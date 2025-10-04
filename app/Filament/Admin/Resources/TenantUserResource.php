@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\TenantUserResource\Pages;
+use App\Models\User;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Tables;
+use Filament\Actions;
+use Filament\Tables\Table;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\BadgeColumn;
+// use Filament\Actions\EditAction;
+// use Filament\Actions\DeleteAction;
+// use Filament\Actions\BulkActionGroup;
+// use Filament\Actions\DeleteBulkAction;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+use BackedEnum;
+
+class TenantUserResource extends Resource
+{
+    protected static ?string $model = User::class;
+
+
+    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-user-group";
+
+    protected static ?string $navigationLabel = null;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.resources.tenant_user.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.resources.tenant_user.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.resources.tenant_user.plural_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.administration');
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->schema([
+            Section::make(__('railsky.sections.user_information'))
+                ->schema([
+                    Grid::make(2)
+                        ->schema([
+                            TextInput::make('name')
+                                ->required()
+                                ->maxLength(255),
+
+                            TextInput::make('email')
+                                ->email()
+                                ->required()
+                                ->unique(ignoreRecord: true)
+                                ->maxLength(255),
+
+                            TextInput::make('password')
+                                ->password()
+                                ->required(fn (string $operation): bool => $operation === 'create')
+                                ->dehydrateStateUsing(fn ($state) => Hash::make($state))
+                                ->dehydrated(fn ($state) => filled($state))
+                                ->confirmed(),
+
+                            TextInput::make('password_confirmation')
+                                ->password()
+                                ->required(fn (string $operation): bool => $operation === 'create'),
+
+                            Select::make('user_type')
+                                ->required()
+                                ->options([
+                                    'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                                    'user' => __('railsky.options.user_type.user'),
+                                ])
+                                ->default('user'),
+
+                            Select::make('roles')
+                                ->relationship('roles', 'name')
+                                ->multiple()
+                                ->preload()
+                                ->searchable()
+                                ->options(function () {
+                                    return Role::where('guard_name', 'web')
+                                        ->whereNotIn('name', ['super_admin'])
+                                        ->pluck('name', 'id');
+                                }),
+
+                            Select::make('operational_divisions')
+                                ->label(__('railsky.labels.operational_divisions'))
+                                ->relationship('operationalDivisions', 'name')
+                                ->multiple()
+                                ->searchable()
+                                ->preload()
+                                ->helperText(__('railsky.help.select_operational_divisions')),
+                        ]),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('name')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('email')
+                    ->searchable()
+                    ->sortable(),
+
+                BadgeColumn::make('user_type')
+                    ->colors([
+                        'warning' => 'tenant_admin',
+                        'success' => 'tenant_user',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                        'tenant_user' => __('railsky.options.user_type.user'),
+                        default => $state,
+                    }),
+
+                TextColumn::make('roles.name')
+                    ->badge()
+                    ->separator(','),
+
+                TextColumn::make('operationalDivisions.name')
+                    ->label(__('railsky.labels.operational_divisions'))
+                    ->badge()
+                    ->separator(','),
+
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('user_type')
+                    ->options([
+                        'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                        'user' => __('railsky.options.user_type.user'),
+                    ]),
+            ])
+            ->actions([
+                Actions\EditAction::make(),
+                Actions\DeleteAction::make()
+                    ->before(function (User $record) {
+                        // Prevent deletion of last tenant admin
+                        if ($record->user_type === 'tenant_admin') {
+                            $tenantAdminCount = User::where('tenant_id', $record->tenant_id)
+                                ->where('user_type', 'tenant_admin')
+                                ->count();
+
+                            if ($tenantAdminCount <= 1) {
+                                throw new \Exception('Cannot delete the last tenant admin.');
+                            }
+                        }
+                    }),
+            ])
+            ->bulkActions([
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->whereIn('user_type', ['tenant_admin', 'user']);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListTenantUsers::route('/'),
+            'create' => Pages\CreateTenantUser::route('/create'),
+            'edit' => Pages\EditTenantUser::route('/{record}/edit'),
+        ];
+    }
+}
