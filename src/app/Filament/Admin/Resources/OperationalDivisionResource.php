@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\OperationalDivisionResource\Pages;
+use App\Models\OperationalDivision;
+use Filament\Forms;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Tables;
+use Filament\Actions;
+use Filament\Tables\Table;
+use BackedEnum;
+use Illuminate\Database\Eloquent\Builder;
+
+class OperationalDivisionResource extends Resource
+{
+    protected static ?string $model = OperationalDivision::class;
+
+    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-building-office";
+
+    protected static ?string $navigationLabel = null;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.resources.operational_division.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.resources.operational_division.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.resources.operational_division.plural_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.administration');
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->schema([
+                Section::make(__('railsky.sections.operational_division_details'))
+                    ->schema([
+                        Forms\Components\TextInput::make('name')
+                            ->label(__('railsky.labels.name'))
+                            ->required()
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('code')
+                            ->label(__('railsky.labels.code'))
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(50),
+
+                        Forms\Components\Select::make('type')
+                            ->label(__('railsky.labels.type'))
+                            ->options([
+                                'eiu' => __('railsky.options.division_type.eiu'),
+                                'evu' => __('railsky.options.division_type.evu'),
+                            ])
+                            ->required(),
+
+                        Forms\Components\Textarea::make('description')
+                            ->label(__('railsky.labels.description'))
+                            ->rows(3),
+
+                        Forms\Components\TextInput::make('address')
+                            ->label(__('railsky.labels.address'))
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('contact_email')
+                            ->label(__('railsky.labels.contact_email'))
+                            ->email()
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('contact_phone')
+                            ->label(__('railsky.labels.contact_phone'))
+                            ->tel()
+                            ->maxLength(50),
+
+                        Forms\Components\Toggle::make('is_primary')
+                            ->label(__('railsky.labels.is_primary'))
+                            ->helperText(__('railsky.help.primary_division_only')),
+
+                        Forms\Components\Select::make('status')
+                            ->label(__('railsky.labels.status'))
+                            ->options([
+                                'active' => __('railsky.options.status.active'),
+                                'inactive' => __('railsky.options.status.inactive'),
+                                'suspended' => __('railsky.options.status.suspended'),
+                            ])
+                            ->default('active')
+                            ->required(),
+                    ])->columns(2),
+
+                Section::make(__('railsky.sections.settings'))
+                    ->description(__('railsky.sections.additional_configurations'))
+                    ->schema([
+                        Forms\Components\KeyValue::make('settings')
+                            ->label(__('railsky.labels.settings'))
+                            ->helperText(__('railsky.help.key_value_settings')),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('name')
+                    ->label(__('railsky.labels.name'))
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('code')
+                    ->label(__('railsky.labels.code'))
+                    ->searchable(),
+
+                Tables\Columns\BadgeColumn::make('type')
+                    ->label(__('railsky.labels.type'))
+                    ->colors([
+                        'primary' => 'eiu',
+                        'success' => 'evu',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'eiu' => 'EIU',
+                        'evu' => 'EVU',
+                        default => $state,
+                    }),
+
+                Tables\Columns\TextColumn::make('deployment_locations_count')
+                    ->label(__('railsky.labels.deployment_locations'))
+                    ->counts('deploymentLocations')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('employees_count')
+                    ->label(__('railsky.labels.employees'))
+                    ->counts('employees')
+                    ->sortable(),
+
+                Tables\Columns\IconColumn::make('is_primary')
+                    ->label(__('railsky.labels.primary'))
+                    ->boolean(),
+
+                Tables\Columns\BadgeColumn::make('status')
+                    ->label(__('railsky.labels.status'))
+                    ->colors([
+                        'success' => 'active',
+                        'warning' => 'inactive',
+                        'danger' => 'suspended',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'active' => __('railsky.options.status.active'),
+                        'inactive' => __('railsky.options.status.inactive'),
+                        'suspended' => __('railsky.options.status.suspended'),
+                        default => $state,
+                    }),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label(__('railsky.labels.created_at'))
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('type')
+                    ->label(__('railsky.labels.type'))
+                    ->options([
+                        'eiu' => __('railsky.options.division_type.eiu_short'),
+                        'evu' => __('railsky.options.division_type.evu_short'),
+                    ]),
+
+                Tables\Filters\SelectFilter::make('status')
+                    ->label(__('railsky.labels.status'))
+                    ->options([
+                        'active' => __('railsky.options.status.active'),
+                        'inactive' => __('railsky.options.status.inactive'),
+                        'suspended' => __('railsky.options.status.suspended'),
+                    ]),
+
+                Tables\Filters\SelectFilter::make('is_primary')
+                    ->label(__('railsky.labels.primary_division'))
+                    ->options([
+                        '1' => __('railsky.options.boolean.yes'),
+                        '0' => __('railsky.options.boolean.no'),
+                    ])
+            ])
+            ->actions([
+                Actions\ViewAction::make(),
+                Actions\EditAction::make(),
+                Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListOperationalDivisions::route('/'),
+            'create' => Pages\CreateOperationalDivision::route('/create'),
+            'view' => Pages\ViewOperationalDivision::route('/{record}'),
+            'edit' => Pages\EditOperationalDivision::route('/{record}/edit'),
+        ];
+    }
+}
