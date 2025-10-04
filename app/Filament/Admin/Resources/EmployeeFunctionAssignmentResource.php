@@ -1,0 +1,234 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource\Pages;
+use App\Models\EmployeeFunctionAssignment;
+use App\Models\Employee;
+use App\Models\EmployeeFunction;
+use App\Models\FunctionAssignmentDivisionVisibility;
+use BackedEnum;
+use Filament\Forms;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Filament\Actions;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class EmployeeFunctionAssignmentResource extends Resource
+{
+    protected static ?string $model = EmployeeFunctionAssignment::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?string $navigationLabel = null;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.resources.employee_function_assignment.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.resources.employee_function_assignment.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.resources.employee_function_assignment.plural_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.personnel_management');
+    }
+
+    protected static ?int $navigationSort = 3;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->schema([
+                Section::make('Funktionszuweisung')
+                    ->schema([
+                        Forms\Components\Select::make('employee_id')
+                            ->label('Mitarbeiter')
+                            ->relationship('employee', 'last_name')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
+                            ->searchable(['first_name', 'last_name', 'employee_number'])
+                            ->required(),
+
+                        Forms\Components\Select::make('employee_function_id')
+                            ->label('Funktion')
+                            ->relationship('employeeFunction', 'name')
+                            ->searchable()
+                            ->required(),
+
+                        Forms\Components\DatePicker::make('assigned_at')
+                            ->label('Zugewiesen am')
+                            ->default(now())
+                            ->required(),
+
+                        Forms\Components\DatePicker::make('valid_until')
+                            ->label('Gültig bis'),
+
+                        Forms\Components\Toggle::make('is_primary')
+                            ->label('Primäre Funktion')
+                            ->default(false),
+
+                        Forms\Components\Toggle::make('is_active')
+                            ->label('Aktiv')
+                            ->default(true),
+
+                        Forms\Components\Textarea::make('notes')
+                            ->label('Bemerkungen')
+                            ->rows(3),
+                    ])->columns(2),
+
+                Section::make('Sichtbarkeit in Betriebsteilen')
+                    ->description('Bestimmen Sie, in welchen Betriebsteilen diese Funktionszuordnung sichtbar ist.')
+                    ->schema([
+                        Forms\Components\Repeater::make('divisionVisibilities')
+                            ->label('')
+                            ->relationship('divisionVisibilities')
+                            ->schema([
+                                Forms\Components\Select::make('operational_division_id')
+                                    ->label('Betriebsteil')
+                                    ->relationship('operationalDivision', 'name')
+                                    ->required()
+                                    ->searchable(),
+
+                                Forms\Components\Toggle::make('is_active')
+                                    ->label('Aktiv')
+                                    ->default(true),
+
+                                Forms\Components\Textarea::make('notes')
+                                    ->label('Notizen')
+                                    ->maxLength(500)
+                                    ->rows(2),
+                            ])
+                            ->columns(3)
+                            ->defaultItems(0)
+                            ->addActionLabel('Sichtbarkeit hinzufügen')
+                            ->collapsible(),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('employee.full_name')
+                    ->label('Mitarbeiter')
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('employeeFunction.name')
+                    ->label('Funktion')
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('assigned_at')
+                    ->label('Zugewiesen am')
+                    ->date()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('valid_until')
+                    ->label('Gültig bis')
+                    ->date()
+                    ->sortable(),
+
+                Tables\Columns\IconColumn::make('is_primary')
+                    ->label('Primär')
+                    ->boolean(),
+
+                Tables\Columns\IconColumn::make('is_active')
+                    ->label('Aktiv')
+                    ->boolean(),
+
+                Tables\Columns\TextColumn::make('visibleInDivisions.name')
+                    ->label('Sichtbar in Betriebsteilen')
+                    ->badge()
+                    ->separator(',')
+                    ->limit(3)
+                    ->tooltip(function ($record) {
+                        $divisions = $record->visibleInDivisions->pluck('name')->toArray();
+                        return count($divisions) > 3 ? implode(', ', $divisions) : null;
+                    }),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Erstellt am')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('updated_at')
+                    ->label('Aktualisiert am')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\TrashedFilter::make(),
+
+                Tables\Filters\SelectFilter::make('employee_function_id')
+                    ->label('Funktion')
+                    ->relationship('employeeFunction', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                Tables\Filters\Filter::make('is_primary')
+                    ->label('Nur primäre Funktionen')
+                    ->query(fn (Builder $query): Builder => $query->where('is_primary', true)),
+
+                Tables\Filters\Filter::make('is_active')
+                    ->label('Nur aktive')
+                    ->query(fn (Builder $query): Builder => $query->where('is_active', true))
+                    ->default(),
+            ])
+            ->actions([
+                Actions\ViewAction::make(),
+                Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
+                    Actions\ForceDeleteBulkAction::make(),
+                    Actions\RestoreBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('assigned_at', 'desc');
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListEmployeeFunctionAssignments::route('/'),
+            'create' => Pages\CreateEmployeeFunctionAssignment::route('/create'),
+            'view' => Pages\ViewEmployeeFunctionAssignment::route('/{record}'),
+            'edit' => Pages\EditEmployeeFunctionAssignment::route('/{record}/edit'),
+        ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
+    }
+}
