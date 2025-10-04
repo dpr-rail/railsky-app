@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zusatzbescheinigung für Triebfahrzeugführer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: white;
+        }
+        
+        .document-container {
+            display: flex;
+            gap: 0;
+            width: 210mm;
+            height: 100mm;
+            margin: 0;
+            padding: 0;
+        }
+
+        .panel {
+            width: 70mm; /* 210mm / 3 = 70mm each */
+            height: 100mm;
+            padding: 1.5mm;
+            background: white;
+            box-sizing: border-box;
+            overflow: hidden;
+            font-size: 5.5pt;
+            flex-shrink: 0;
+        }
+
+        .panel:nth-child(1) {
+            font-size: 7pt;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel:nth-child(1) .hinweise-box {
+            flex: 1;
+            min-height: 22px;
+        }
+
+
+        .panel-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .panel:last-child {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel:nth-child(3) {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel:nth-child(3) .field-label {
+            font-size: 5pt;
+        }
+
+        .panel:nth-child(3) .input-line {
+            font-size: 9.6pt;
+            min-height: 15px;
+            margin-bottom: 6px;
+        }
+
+        .panel:nth-child(3) .title-text {
+            font-size: 12pt;
+        }
+
+        .panel:nth-child(3) .title-box {
+            padding: 6px;
+            margin: 4px 0;
+        }
+
+        .panel:nth-child(3) .field-label {
+            margin-bottom: 4px;
+        }
+
+        .panel:nth-child(3) .panel-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .fold-line {
+            width: 1px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #999 0px,
+                #999 5px,
+                transparent 5px,
+                transparent 10px
+            );
+            flex-shrink: 0;
+        }
+        
+        .header {
+            text-align: center;
+            font-weight: bold;
+            color: #2d5016;
+            font-size: 6pt;
+            margin-bottom: 2px;
+            padding-bottom: 1px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            color: #2d5016;
+            font-size: 6pt;
+            margin: 2px 0 1px 0;
+        }
+        
+        .field-label {
+            font-size: 4.5pt;
+            margin-bottom: 1px;
+            color: #333;
+        }
+        
+        .input-line {
+            border-bottom: 1px dotted #666;
+            min-height: 8px;
+            margin-bottom: 3px;
+            font-size: 6pt;
+            padding-left: 2px;
+        }
+        
+        .checkbox-row {
+            display: flex;
+            gap: 0;
+            margin: 2px 0;
+            justify-content: space-between;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            font-size: 4.5pt;
+        }
+        
+        .checkbox {
+            width: 38px;
+            height: 14px;
+            border: 1px solid #2d5016;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 7pt;
+            font-weight: bold;
+        }
+        
+        .checkbox.checked::after {
+            content: '✕';
+            position: absolute;
+            top: -4px;
+            left: 13px;
+            font-size: 12pt;
+            color: #2d5016;
+        }
+        
+        .date-boxes {
+            display: inline-flex;
+            gap: 1px;
+        }
+        
+        .date-box {
+            width: 10px;
+            height: 12px;
+            border: 1px solid #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6pt;
+        }
+        
+        .license-number-boxes {
+            display: flex;
+            gap: 1px;
+            margin-top: 1px;
+            justify-content: flex-end;
+        }
+        
+        .license-box {
+            width: 11px;
+            height: 15px;
+            border: 1px solid #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6pt;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2px 0;
+        }
+        
+        table td {
+            border-bottom: 1px dotted #666;
+            padding: 1px;
+            font-size: 4.5pt;
+        }
+        
+        .photo-signature-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            margin-top: 2px;
+            align-items: end;
+            flex: 1;
+            min-height: 0;
+            margin-bottom: 3px;
+        }
+        
+        .photo-box {
+            border: 1px solid #333;
+            width: 80%;
+            aspect-ratio: 4 / 5;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .signature-box {
+            border: 1px solid #333;
+            height: 80%;
+            width: 80%;
+            position: relative;
+            align-self: flex-end;
+        }
+        
+        .signature-box::after {
+            content: 'Unterschrift';
+            position: absolute;
+            bottom: 1px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5pt;
+        }
+        
+        .stamp-signature-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            margin-top: auto;
+            margin-bottom: 0;
+            height: 15mm;
+            flex-shrink: 0;
+        }
+        
+        .stamp-box {
+            border: 1px solid #333;
+            height: 100%;
+            position: relative;
+        }
+        
+        .stamp-box::after {
+            content: 'Stempel';
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            font-size: 3.5pt;
+            color: #666;
+        }
+        
+        .signature-box-right {
+            border: 1px solid #333;
+            height: 100%;
+            position: relative;
+        }
+        
+        .signature-box-right::after {
+            content: 'Unterschrift';
+            position: absolute;
+            bottom: 1px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5pt;
+        }
+        
+        .header-logos {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2px;
+            gap: 2px;
+        }
+        
+        .company-logo {
+            flex: 1;
+            max-height: 20px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        
+        .company-logo img {
+            max-width: 100%;
+            max-height: 20px;
+            object-fit: contain;
+            object-position: left center;
+        }
+        
+        .eu-flag {
+            width: 30px;
+            height: 20px;
+            background: #003399;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .eu-flag svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .eu-text {
+            text-align: center;
+            font-size: 3.5pt;
+            margin-bottom: 2px;
+        }
+        
+        .title-box {
+            border: 1px solid #2d5016;
+            padding: 2px;
+            margin: 2px 0;
+            background: #f9f9f9;
+        }
+        
+        .title-text {
+            color: #2d5016;
+            font-weight: bold;
+            font-size: 3pt;
+            text-align: center;
+            line-height: 1.1;
+        }
+        
+        .hinweise-box {
+            border: 1px solid #333;
+            min-height: 22px;
+            padding: 2px;
+            font-size: 4.5pt;
+        }
+    </style>
+</head>
+<body>
+
+<div class="document-container">
+    
+    <!-- Linkes Panel (Innenseite links) -->
+    <div class="panel">
+        <div class="header">Zusatzbescheinigung für Triebfahrzeugführer</div>
+        
+        <div class="section-title">3. Klasse</div>
+        <div style="font-size: 4.5pt; margin-bottom: 2px; line-height: 1.1;">
+            Felder ausfüllen bzw. Felder, die nicht vergeben werden,<br>
+            mit einem Strich versehen.
+        </div>
+        
+        <div class="checkbox-row">
+            <div class="checkbox">{{ $klasse_a1 }}</div>
+            <div class="checkbox">{{ $klasse_a2 }}</div>
+            <div class="checkbox">{{ $klasse_a3 }}</div>
+            <div class="checkbox">{{ $klasse_a4 }}</div>
+            <div class="checkbox">{{ $klasse_a5 }}</div>
+            <div class="checkbox">{{ $klasse_a6 }}</div>
+        </div>
+        
+        <div class="checkbox-row">
+            <div class="checkbox">{{ $klasse_b1 }}</div>
+            <div class="checkbox">{{ $klasse_b2 }}</div>
+            <div class="checkbox">{{ $klasse_b3 }}</div>
+        </div>
+        
+        <div class="hinweise-box">{{ $klasse_hinweise }}</div>
+        
+        <div class="section-title">4. Zusätzliche Angaben</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">{{ $zusaetzliche_angaben_1 }}</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">{{ $zusaetzliche_angaben_2 }}</div>
+        
+        <div class="section-title">5. Sprachkenntnisse</div>
+        <div style="font-size: 4.5pt; margin-bottom: 2px; line-height: 1.1;">
+            Sprachen, die für den Betrieb auf der Infrastruktur nötig<br>
+            sind und in denen der Inhaber Kenntnisse besitzt.
+        </div>
+        
+        <table>
+            <tr>
+                <td style="width: 30%;">Datum</td>
+                <td style="width: 40%;">Sprache</td>
+                <td style="width: 30%;">Hinweise</td>
+            </tr>
+            <tr>
+                <td>{{ $sprache_1_datum }}</td>
+                <td>{{ $sprache_1_name }}</td>
+                <td>{{ $sprache_1_hinweise }}</td>
+            </tr>
+            <tr>
+                <td>{{ $sprache_2_datum }}</td>
+                <td>{{ $sprache_2_name }}</td>
+                <td>{{ $sprache_2_hinweise }}</td>
+            </tr>
+        </table>
+        
+        <div class="section-title">6. Einschränkungen</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">{{ $einschraenkungen_1 }}</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">{{ $einschraenkungen_2 }}</div>
+    </div>
+    
+    <!-- Faltlinie -->
+    <div class="fold-line"></div>
+    
+    <!-- Mittleres Panel (Innenseite mitte) -->
+    <div class="panel">
+        <div class="header">Zusatzbescheinigung für Triebfahrzeugführer</div>
+        
+        <div class="section-title">1. Angaben zum<br>Arbeitgeber/Auftraggeber I</div>
+        
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitgeber_name }}</div>
+        
+        <div class="field-label">Name des Unternehmens</div>
+        <div class="checkbox-group" style="margin: 2px 0;">
+            <span>Verkehrsunternehmen/Halter</span>
+            <span class="checkbox">{{ $ist_verkehrsunternehmen }}</span>
+            <span>Infrastrukturunternehmen</span>
+            <span class="checkbox checked">{{ $ist_infrastrukturunternehmen }}</span>
+        </div>
+        
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $unternehmen_name }}</div>
+        
+        <div class="field-label">Arbeitsort</div>
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitsort }}</div>
+        
+        <div class="field-label">Postanschrift</div>
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitgeber_postanschrift }}</div>
+        
+        <div class="field-label">Ort/Land</div>
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitgeber_ort_land }}</div>
+        
+        <div class="section-title">2. Angaben zum Inhaber</div>
+        
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $geburtsort }}</div>
+        
+        <div class="field-label">Geburtsort</div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+            <span class="field-label">Geburtsdatum</span>
+            <div class="date-boxes">
+                <span class="date-box">{{ substr($geburtsdatum, 0, 1) }}</span>
+                <span class="date-box">{{ substr($geburtsdatum, 1, 1) }}</span>
+                <span class="date-box">{{ substr($geburtsdatum, 2, 1) }}</span>
+                <span class="date-box">{{ substr($geburtsdatum, 3, 1) }}</span>
+                <span style="margin: 0 1px;">-</span>
+                <span class="date-box">{{ substr($geburtsdatum, 5, 1) }}</span>
+                <span class="date-box">{{ substr($geburtsdatum, 6, 1) }}</span>
+                <span style="margin: 0 1px;">-</span>
+                <span class="date-box">{{ substr($geburtsdatum, 8, 1) }}</span>
+                <span class="date-box">{{ substr($geburtsdatum, 9, 1) }}</span>
+            </div>
+        </div>
+        
+        
+        
+        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $staatsangehoerigkeit }}</div>
+      <div class="field-label">Staatsangehörigkeit</div>
+        
+        <div class="photo-signature-area">
+            <div class="signature-box"></div>
+            <div class="photo-box">
+                <img src="{{ $passfoto }}" alt="Passfoto">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Faltlinie -->
+    <div class="fold-line"></div>
+    
+    <!-- Rechtes Panel (Außenseite/Vorderseite) -->
+    <div class="panel">
+        <div class="panel-content-wrapper">
+            <div class="header-logos">
+                <div class="company-logo">
+                    @if(isset($firmenlogo))
+                    <img src="{{ $firmenlogo }}" alt="Firmenlogo">
+                    @endif
+                </div>
+                <div class="eu-flag">
+                    <svg viewBox="0 0 810 540" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="810" height="540" fill="#003399"/>
+                        <g fill="#FFCC00">
+                            <g id="star">
+                                <g id="c">
+                                    <path id="t" d="M0,0v1h0.5z" transform="translate(0,-1)rotate(18)"/>
+                                    <use href="#t" transform="scale(-1,1)"/>
+                                </g>
+                                <use href="#c" transform="rotate(72)"/>
+                                <use href="#c" transform="rotate(144)"/>
+                                <use href="#c" transform="rotate(216)"/>
+                                <use href="#c" transform="rotate(288)"/>
+                            </g>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(30)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(60)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(90)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(120)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(150)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(180)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(210)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(240)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(270)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(300)translate(6,0)"/>
+                            <use href="#star" transform="translate(405,270)scale(26.66667)rotate(330)translate(6,0)"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="eu-text">Europäisches<br>Modell</div>
+
+            <div class="field-label">Nummer des<br>Triebfahrzeugführerscheins</div>
+            <div class="license-number-boxes">
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 0, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 1, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 2, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 3, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 4, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 5, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 6, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 7, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 8, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 9, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 10, 1) }}</span>
+                <span class="license-box">{{ substr($fuehrerschein_nummer, 11, 1) }}</span>
+            </div>
+
+            <div class="title-box">
+                <div class="title-text">
+                    Zusatzbescheinigung
+                </div>
+                <div style="font-size: 7.2pt; text-align: justify; margin-top: 1px; line-height: 1.0; text-justify: inter-word;">
+                    für die Infrastruktur, auf der der Triebfahrzeugführer fahren darf, und für die Fahrzeuge, die der Triebfahrzeugführer führen darf, nach der Richtlinie 2007/59/EG und der Triebfahrzeugführerscheinverordnung
+                </div>
+            </div>
+
+            <div class="input-line" style="margin-top: 6px; font-size: 12pt; min-height: 18px; text-align: center;">{{ $name }}</div>
+            <div class="field-label">Name</div>
+
+            <div class="input-line" style="font-size: 12pt; min-height: 18px; text-align: center;">{{ $vorname }}</div>
+            <div class="field-label">Vorname</div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 3px 0;">
+                <span class="field-label" style="font-size: 3.5pt;">Ausstellungsdatum</span>
+                <div class="date-boxes">
+                    <span class="date-box">{{ substr($ausstellungsdatum, 0, 1) }}</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 1, 1) }}</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 2, 1) }}</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 3, 1) }}</span>
+                    <span style="margin: 0 1px;">-</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 5, 1) }}</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 6, 1) }}</span>
+                    <span style="margin: 0 1px;">-</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 8, 1) }}</span>
+                    <span class="date-box">{{ substr($ausstellungsdatum, 9, 1) }}</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                <span class="field-label" style="font-size: 3.5pt;">Ablauf der Gültigkeit</span>
+                <div class="date-boxes">
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 0, 1) }}</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 1, 1) }}</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 2, 1) }}</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 3, 1) }}</span>
+                    <span style="margin: 0 1px;">-</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 5, 1) }}</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 6, 1) }}</span>
+                    <span style="margin: 0 1px;">-</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 8, 1) }}</span>
+                    <span class="date-box">{{ substr($ablauf_gueltigkeit, 9, 1) }}</span>
+                </div>
+            </div>
+
+            <div class="input-line" style="min-height: 15px; margin-bottom: 8px;">{{ $ausstellende_org }}</div>
+            <div class="field-label" style="margin-bottom: 8px;">Ausstellende Organisationseinheit</div>
+
+            <div class="input-line" style="min-height: 20px; margin-bottom: 8px;">{{ $org_postanschrift }}</div>
+            <div class="field-label">Postanschrift</div>
+        </div>
+
+        <div class="stamp-signature-area">
+            <div class="signature-box-right"></div>
+            <div class="stamp-box"></div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,698 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
+use App\Models\EmployeeMonitoring;
+use App\Models\Employee;
+use App\Models\MonitoringCycle;
+use Filament\Forms;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Tables;
+use Filament\Actions;
+use Filament\Tables\Table;
+// use Filament\Actions\ViewAction;
+// use Filament\Actions\EditAction;
+// use Filament\Actions\DeleteAction;
+// use Filament\Actions\BulkActionGroup;
+// use Filament\Actions\DeleteBulkAction;
+use BackedEnum;
+use Illuminate\Database\Eloquent\Builder;
+
+class EmployeeMonitoringResource extends Resource
+{
+    protected static ?string $model = EmployeeMonitoring::class;
+
+    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-eye";
+
+    protected static ?string $navigationLabel = null;
+
+    public static function canAccess(): bool
+    {
+        // Allow access for users with HR, monitoring, or tenant admin permissions
+        // Temporarily allow all authenticated users for testing
+        return auth()->check();
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.resources.employee_monitoring.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.resources.employee_monitoring.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.resources.employee_monitoring.plural_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.personnel_management');
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->schema([
+                Section::make('Zyklus-Zuordnung')
+                    ->description('Weisen Sie einem Mitarbeiter einen Überwachungszyklus zu. Die Events werden automatisch angezeigt.')
+                    ->schema([
+                        Forms\Components\Select::make('employee_id')
+                            ->label('Mitarbeiter')
+                            ->relationship('employee', 'last_name')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
+                            ->searchable(['first_name', 'last_name', 'employee_number'])
+                            ->required(),
+                        Forms\Components\Select::make('monitoring_cycle_id')
+                            ->label('Überwachungszyklus')
+                            ->relationship('monitoringCycle', 'name')
+                            ->required()
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                if ($state) {
+                                    $cycle = \App\Models\MonitoringCycle::find($state);
+                                    if ($cycle) {
+                                        $set('monitoring_type', 'cycle_based');
+                                        $set('status', 'pending');
+
+                                        // Calculate end date based on cycle duration and start date
+                                        $startDate = $get('start_date') ?: now();
+                                        if ($cycle->frequency_months) {
+                                            $endDate = \Carbon\Carbon::parse($startDate)->addMonths($cycle->frequency_months);
+                                            $set('end_date', $endDate->format('Y-m-d'));
+                                        }
+                                    }
+                                }
+                            }),
+                        Forms\Components\Hidden::make('monitoring_type')
+                            ->default('cycle_based'),
+                        Forms\Components\Select::make('status')
+                            ->label('Status')
+                            ->options([
+                                'pending' => 'Ausstehend',
+                                'active' => 'Aktiv',
+                                'completed' => 'Abgeschlossen',
+                                'cancelled' => 'Storniert',
+                            ])
+                            ->default('pending')
+                            ->required(),
+                        Forms\Components\DatePicker::make('start_date')
+                            ->label('Startdatum')
+                            ->default(now())
+                            ->required()
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, callable $get, callable $set) {
+                                $cycleId = $get('monitoring_cycle_id');
+                                if ($state && $cycleId) {
+                                    $cycle = \App\Models\MonitoringCycle::find($cycleId);
+                                    if ($cycle && $cycle->frequency_months) {
+                                        $endDate = \Carbon\Carbon::parse($state)->addMonths($cycle->frequency_months);
+                                        $set('end_date', $endDate->format('Y-m-d'));
+                                    }
+                                }
+                            }),
+                        Forms\Components\DatePicker::make('end_date')
+                            ->label('Enddatum (automatisch berechnet)')
+                            ->disabled()
+                            ->dehydrated()
+                            ->helperText(__('railsky.help.auto_calculated_end_date')),
+                    ])->columns(2),
+
+                Forms\Components\Placeholder::make('cycle_events_preview')
+                    ->label('')
+                    ->content(function (callable $get) {
+                        $monitoringCycleId = $get('monitoring_cycle_id');
+                        $startDate = $get('start_date');
+
+                        if (!$monitoringCycleId || !$startDate) {
+                            return new \Illuminate\Support\HtmlString('
+                                <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                                    <p class="text-blue-800 dark:text-blue-200 text-sm">
+                                        💡 <strong>Tipp:</strong> Wählen Sie einen Überwachungszyklus aus, um eine Vorschau der automatisch erstellten Events zu sehen.
+                                    </p>
+                                </div>
+                            ');
+                        }
+
+                        // Load monitoring cycle and generate simplified preview
+                        $monitoringCycle = \App\Models\MonitoringCycle::with('events.eventType')->find($monitoringCycleId);
+                        if (!$monitoringCycle) {
+                            return new \Illuminate\Support\HtmlString('<p class="text-gray-500">Überwachungszyklus nicht gefunden.</p>');
+                        }
+
+                        $events = $monitoringCycle->events;
+                        if ($events->isEmpty()) {
+                            return new \Illuminate\Support\HtmlString('
+                                <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                                    <p class="text-yellow-800 dark:text-yellow-200 text-sm">
+                                        ⚠️ <strong>Hinweis:</strong> Diesem Überwachungszyklus sind noch keine Events zugeordnet.
+                                    </p>
+                                </div>
+                            ');
+                        }
+
+                        $startDateCarbon = \Carbon\Carbon::parse($startDate);
+                        $endDateCarbon = \Carbon\Carbon::parse($startDate)->addMonths($monitoringCycle->frequency_months ?? 12);
+
+                        // Create a temporary EmployeeMonitoring to simulate event generation
+                        $tempEmployeeMonitoring = new \App\Models\EmployeeMonitoring([
+                            'monitoring_cycle_id' => $monitoringCycleId,
+                            'start_date' => $startDateCarbon,
+                            'end_date' => $endDateCarbon,
+                        ]);
+                        $tempEmployeeMonitoring->monitoringCycle = $monitoringCycle;
+
+                        // Use the SAME logic as ManageMonitoringCycleEvents - copy the working implementation
+                        $timelineEvents = collect();
+                        $totalDays = $startDateCarbon->diffInDays($endDateCarbon);
+
+                        foreach ($events as $event) {
+                            // Generate occurrences using the same method as the working page
+                            $occurrences = static::generateEventOccurrences($event, $startDateCarbon, $endDateCarbon);
+
+                            foreach ($occurrences as $occurrence) {
+                                $timelineEvents->push([
+                                    'event' => $event,
+                                    'dueDate' => $occurrence['dueDate']->toDateString(),
+                                    'windowStart' => $occurrence['windowStart']->toDateString(),
+                                    'windowEnd' => $occurrence['windowEnd']->toDateString(),
+                                    'occurrence' => $occurrence['occurrence'],
+                                ]);
+                            }
+                        }
+
+                        // Timeline events are already in the correct format above
+
+                        $uniqueId = uniqid();
+
+                        $html = '
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Geplante Events (' . count($timelineEvents) . ')</h3>
+
+                                <div class="overflow-hidden border-2 border-gray-400 dark:border-gray-500 rounded-lg shadow-lg">
+                                    <table class="min-w-full divide-y-2 divide-gray-400 dark:divide-gray-500">
+                                        <thead class="bg-gray-50 dark:bg-gray-800">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Event</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Typ</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Fälligkeitsdatum</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Zeitfenster</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">';
+
+                        foreach ($timelineEvents as $timelineEvent) {
+                            $event = $timelineEvent['event'];
+                            $eventName = $event->name . ($timelineEvent['occurrence'] > 1 ? ' (' . $timelineEvent['occurrence'] . '.)' : '');
+                            $eventType = $event->eventType->name ?? 'Unbekannt';
+                            $dueDate = \Carbon\Carbon::parse($timelineEvent['dueDate'])->format('d.m.Y');
+                            $windowStart = \Carbon\Carbon::parse($timelineEvent['windowStart'])->format('d.m.Y');
+                            $windowEnd = \Carbon\Carbon::parse($timelineEvent['windowEnd'])->format('d.m.Y');
+                            $windowText = $windowStart . ' - ' . $windowEnd;
+
+                            $html .= '
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100 border-r border-gray-200 dark:border-gray-700">' . htmlspecialchars($eventName) . '</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . htmlspecialchars($eventType) . '</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . $dueDate . '</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . $windowText . '</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100">
+                                            Geplant
+                                        </span>
+                                    </td>
+                                </tr>';
+                        }
+
+                        $html .= '
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>';
+
+                        return new \Illuminate\Support\HtmlString($html);
+                    })
+                    ->reactive()
+                    ->columnSpanFull(),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('employee.employee_number')
+                    ->label('Mitarbeiter Nr.')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('employee.full_name')
+                    ->label('Name')
+                    ->getStateUsing(fn ($record) => $record->employee->first_name . ' ' . $record->employee->last_name)
+                    ->searchable(['employee.first_name', 'employee.last_name']),
+                Tables\Columns\TextColumn::make('monitoringCycle.name')
+                    ->label('Zyklus')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('monitoringCycle.frequency_months')
+                    ->label('Zyklus-Dauer')
+                    ->formatStateUsing(fn ($state) => $state ? "{$state} Monate" : '-'),
+                Tables\Columns\SelectColumn::make('status')
+                    ->label('Status')
+                    ->options([
+                        'pending' => 'Ausstehend',
+                        'active' => 'Aktiv',
+                        'completed' => 'Abgeschlossen',
+                        'cancelled' => 'Storniert',
+                    ]),
+                Tables\Columns\TextColumn::make('start_date')
+                    ->label('Von')
+                    ->date()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('end_date')
+                    ->label('Bis')
+                    ->date()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('performance_score')
+                    ->label('Bewertung')
+                    ->numeric(decimalPlaces: 1)
+                    ->suffix(' / 100'),
+                Tables\Columns\IconColumn::make('follow_up_required')
+                    ->label('Nachverfolgung')
+                    ->boolean(),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Erstellt am')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('monitoring_type')
+                    ->label('Überwachungstyp')
+                    ->options([
+                        'performance' => 'Leistungsbeurteilung',
+                        'safety' => 'Sicherheitsüberwachung',
+                        'competency' => 'Kompetenzprüfung',
+                        'behavioral' => 'Verhaltensbeurteilung',
+                        'training' => 'Ausbildungsfortschritt',
+                        'medical' => 'Medizinische Überwachung',
+                    ]),
+                Tables\Filters\SelectFilter::make('status')
+                    ->label('Status')
+                    ->options([
+                        'scheduled' => 'Geplant',
+                        'in_progress' => 'In Bearbeitung',
+                        'pending_review' => 'Prüfung ausstehend',
+                        'completed' => 'Abgeschlossen',
+                        'cancelled' => 'Storniert',
+                    ]),
+                Tables\Filters\Filter::make('overdue')
+                    ->label('Überfällig')
+                    ->query(fn (Builder $query): Builder => $query->where('end_date', '<', now())
+                        ->whereNotIn('status', ['completed', 'cancelled'])),
+                Tables\Filters\Filter::make('follow_up_overdue')
+                    ->label('Nachverfolgung überfällig')
+                    ->query(fn (Builder $query): Builder => $query->where('follow_up_required', true)
+                        ->where('follow_up_date', '<', now())
+                        ->where('status', '!=', 'completed')),
+            ])
+            ->actions([
+                Actions\ViewAction::make(),
+                Actions\EditAction::make(),
+                Actions\Action::make('manage_events')
+                    ->label('Events verwalten')
+                    ->icon('heroicon-o-calendar-days')
+                    ->color('info')
+                    ->url(fn (EmployeeMonitoring $record): string =>
+                        static::getUrl('events', ['record' => $record->id])
+                    ),
+                Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('start_date', 'desc');
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListEmployeeMonitorings::route('/'),
+            'create' => Pages\CreateEmployeeMonitoring::route('/create'),
+            'view' => Pages\ViewEmployeeMonitoring::route('/{record}'),
+            'edit' => Pages\EditEmployeeMonitoring::route('/{record}/edit'),
+            'events' => Pages\ManageEmployeeMonitoringEvents::route('/{record}/events'),
+            'timeline' => Pages\EmployeeMonitoringTimeline::route('/{record}/timeline'),
+        ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->whereHas('employee', function ($query) {
+                $query->where('tenant_id', auth()->user()?->tenant_id);
+            });
+    }
+
+    // Copied EXACTLY from ManageMonitoringCycleEvents - working methods
+    protected static function generateEventOccurrences($event, $startDate, $endDate)
+    {
+        $occurrences = collect();
+
+        if (!$event->is_recurring) {
+            // Single occurrence
+            $dueDate = $event->calculateDueDate($startDate, $endDate);
+            if ($dueDate) {
+                $occurrences->push([
+                    'dueDate' => $dueDate,
+                    'windowStart' => static::calculateWindowStart($event, $startDate, $endDate),
+                    'windowEnd' => static::calculateWindowEnd($event, $startDate, $endDate),
+                    'occurrence' => 1,
+                ]);
+            }
+        } else {
+            // Multiple occurrences based on recurrence pattern
+            switch ($event->recurrence_pattern) {
+                case 'yearly':
+                    $occurrences = static::generateYearlyOccurrences($event, $startDate, $endDate);
+                    break;
+                case 'monthly':
+                    $occurrences = static::generateMonthlyOccurrences($event, $startDate, $endDate);
+                    break;
+                default:
+                    // Fallback to single occurrence
+                    $dueDate = $event->calculateDueDate($startDate, $endDate);
+                    if ($dueDate) {
+                        $occurrences->push([
+                            'dueDate' => $dueDate,
+                            'windowStart' => static::calculateWindowStart($event, $startDate, $endDate),
+                            'windowEnd' => static::calculateWindowEnd($event, $startDate, $endDate),
+                            'occurrence' => 1,
+                        ]);
+                    }
+            }
+        }
+
+        return $occurrences;
+    }
+
+    protected static function generateYearlyOccurrences($event, $startDate, $endDate)
+    {
+        $occurrences = collect();
+
+        // For absolute events, use calendar years, not cycle years
+        $startYear = $startDate->year;
+        $endYear = $endDate->year;
+
+        for ($calendarYear = $startYear; $calendarYear <= $endYear; $calendarYear++) {
+            // Calculate date for this calendar year
+            $dueDate = $event->calculateAbsoluteDateForYear($calendarYear);
+
+            if (!$dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
+                continue;
+            }
+
+            // Calculate window start for this calendar year
+            $windowStartDate = null;
+            if ($event->absolute_window_start_month) {
+                $windowStartDate = $event->calculateAbsoluteWindowStartDateForYear($calendarYear);
+            }
+
+            // If no specific window start configured, use cycle start as fallback
+            if (!$windowStartDate || $windowStartDate->lt($startDate)) {
+                $windowStartDate = $startDate;
+            }
+
+            // Calculate window end (should be the due date for absolute events)
+            $windowEnd = $dueDate;
+
+            $occurrences->push([
+                'dueDate' => $dueDate,
+                'windowStart' => $windowStartDate,
+                'windowEnd' => $windowEnd,
+                'occurrence' => $calendarYear - $startYear + 1,
+            ]);
+        }
+
+        return $occurrences;
+    }
+
+    protected static function generateMonthlyOccurrences($event, $startDate, $endDate)
+    {
+        $occurrences = collect();
+        $totalMonths = $startDate->diffInMonths($endDate);
+
+        for ($month = 0; $month < $totalMonths; $month++) {
+            $monthStartDate = $startDate->copy()->addMonths($month);
+            $monthEndDate = $startDate->copy()->addMonths($month + 1);
+
+            // Don't exceed cycle end date
+            if ($monthStartDate->gt($endDate)) break;
+            if ($monthEndDate->gt($endDate)) {
+                $monthEndDate = $endDate;
+            }
+
+            $dueDate = $event->calculateDueDate($monthStartDate, $monthEndDate);
+            if ($dueDate && $dueDate->lte($endDate)) {
+                $occurrences->push([
+                    'dueDate' => $dueDate,
+                    'windowStart' => static::calculateWindowStart($event, $monthStartDate, $monthEndDate),
+                    'windowEnd' => static::calculateWindowEnd($event, $monthStartDate, $monthEndDate),
+                    'occurrence' => $month + 1,
+                ]);
+            }
+        }
+
+        return $occurrences;
+    }
+
+    protected static function generateEventDescriptions($events, $startDate, $endDate)
+    {
+        $descriptions = [];
+
+        foreach ($events as $event) {
+            $windowStart = static::calculateWindowStart($event, $startDate, $endDate);
+            $windowEnd = static::calculateWindowEnd($event, $startDate, $endDate);
+
+            // Calculate days from cycle start/end
+            $windowStartDays = $startDate->diffInDays($windowStart);
+            $windowEndDays = $startDate->diffInDays($windowEnd);
+            $daysBeforeEnd = $endDate->diffInDays($windowEnd);
+
+            $description = '';
+
+            // Window start description
+            if ($event->scheduling_type === 'absolute') {
+                if ($event->absolute_window_start_month) {
+                    $description .= "Zeitfenster ab {$windowStart->format('d.m.Y')}";
+                } else {
+                    $description .= "Zeitfenster ab Fälligkeitsdatum ({$windowStart->format('d.m.Y')})";
+                }
+            } else {
+                // Relative event
+                if ($event->window_start_type === 'relative_days' && $event->window_start_days !== null) {
+                    $description .= "Zeitfenster ab Tag {$event->window_start_days}";
+                } elseif ($event->window_start_type === 'absolute_date' && $event->window_start_absolute_month) {
+                    $description .= "Zeitfenster ab {$windowStart->format('d.m.Y')}";
+                } elseif ($event->due_after_days) {
+                    $description .= "Zeitfenster ab Tag {$event->due_after_days}";
+                } else {
+                    $description .= "Zeitfenster sofort";
+                }
+            }
+
+            // Window end description
+            if ($event->scheduling_type === 'absolute') {
+                $description .= " - bis {$windowEnd->format('d.m.Y')}";
+            } else {
+                if ($event->due_before_days) {
+                    $description .= " - bis {$event->due_before_days} Tage vor Ende";
+                } else {
+                    $description .= " - bis Ende";
+                }
+            }
+
+            // Duration if available
+            if ($windowStart && $windowEnd) {
+                $durationDays = $windowStart->diffInDays($windowEnd);
+                if ($durationDays > 0) {
+                    $description .= " ({$durationDays} Tage)";
+                }
+            }
+
+            $descriptions[$event->id] = $description;
+        }
+
+        return $descriptions;
+    }
+
+    protected static function calculateWindowStart($event, $startDate, $endDate)
+    {
+        $theoreticalWindowStart = null;
+        $windowEnd = static::calculateWindowEnd($event, $startDate, $endDate);
+
+        // For absolute scheduling, first check if user defined absolute window start dates
+        if ($event->scheduling_type === 'absolute') {
+            $absoluteWindowStart = $event->calculateAbsoluteWindowStartDate($startDate, $endDate);
+            if ($absoluteWindowStart) {
+                $theoreticalWindowStart = $absoluteWindowStart;
+            } elseif ($event->due_after_days) {
+                // Fallback: use due_after_days if available
+                $theoreticalWindowStart = $startDate->copy()->addDays($event->due_after_days);
+            } else {
+                // Default fallback for absolute events: window starts at cycle start
+                return $startDate;
+            }
+        } else {
+            // For relative scheduling, check for user-defined window start configuration
+            if ($event->window_start_type) {
+                switch ($event->window_start_type) {
+                    case 'relative_days':
+                        if ($event->window_start_days !== null) {
+                            $theoreticalWindowStart = $startDate->copy()->addDays($event->window_start_days);
+                        }
+                        break;
+
+                    case 'absolute_date':
+                        if ($event->window_start_absolute_month) {
+                            $windowStartDate = static::calculateRelativeAbsoluteWindowStart($event, $startDate, $endDate);
+                            if ($windowStartDate) {
+                                $theoreticalWindowStart = $windowStartDate;
+                            }
+                        }
+                        break;
+                }
+            } elseif ($event->due_after_days) {
+                // Fallback: For relative scheduling, calculate based on due_after_days
+                $theoreticalWindowStart = $startDate->copy()->addDays($event->due_after_days);
+            } else {
+                return $startDate;
+            }
+        }
+
+        // Apply cycle boundary logic:
+        // 1. If theoretical window start is before period start, use period start
+        // 2. If theoretical window start is after window end, use period start (invalid window)
+        if ($theoreticalWindowStart) {
+            if ($theoreticalWindowStart->lt($startDate)) {
+                return $startDate;
+            }
+
+            if ($windowEnd && $theoreticalWindowStart->gt($windowEnd)) {
+                return $startDate;
+            }
+        }
+
+        return $theoreticalWindowStart ?: $startDate;
+    }
+
+    protected static function calculateWindowEnd($event, $startDate, $endDate)
+    {
+        // For absolute scheduling (specific dates), the window ends at the due date
+        if ($event->scheduling_type === 'absolute') {
+            $dueDate = $event->calculateDueDate($startDate, $endDate);
+            return $dueDate ? $dueDate : $endDate;
+        }
+
+        // For relative scheduling, calculate based on due_before_days
+        $windowEnd = $endDate;
+        if ($event->due_before_days) {
+            $windowEnd = $endDate->copy()->subDays($event->due_before_days);
+        }
+
+        return $windowEnd;
+    }
+
+    protected static function calculateRelativeAbsoluteWindowStart($event, $startDate, $endDate)
+    {
+        // For relative events with absolute window start dates,
+        // calculate the closest matching date within the monitoring period
+        $targetYear = $startDate->year;
+
+        // Try the start year first
+        $windowStartDate = static::calculateAbsoluteWindowStartForYear($event, $targetYear);
+
+        // If the date is before the monitoring start, try the next year
+        if ($windowStartDate && $windowStartDate->lt($startDate)) {
+            $nextYearDate = static::calculateAbsoluteWindowStartForYear($event, $targetYear + 1);
+            if ($nextYearDate && $nextYearDate->lte($endDate)) {
+                $windowStartDate = $nextYearDate;
+            }
+        }
+
+        // If the date is after the monitoring end, try the previous year
+        if ($windowStartDate && $windowStartDate->gt($endDate)) {
+            $prevYearDate = static::calculateAbsoluteWindowStartForYear($event, $targetYear - 1);
+            if ($prevYearDate && $prevYearDate->gte($startDate)) {
+                $windowStartDate = $prevYearDate;
+            }
+        }
+
+        // Return null if the calculated date is outside the monitoring period
+        if ($windowStartDate && $windowStartDate->between($startDate, $endDate)) {
+            return $windowStartDate;
+        }
+
+        return null;
+    }
+
+    protected static function calculateAbsoluteWindowStartForYear($event, $year)
+    {
+        if (!$event->window_start_absolute_month) {
+            return null;
+        }
+
+        try {
+            switch ($event->window_start_absolute_day_type) {
+                case 'date':
+                    if ($event->window_start_absolute_day) {
+                        return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, $event->window_start_absolute_day);
+                    }
+                    break;
+
+                case 'relative_weekday':
+                    if ($event->window_start_absolute_weekday !== null && $event->window_start_absolute_week_occurrence) {
+                        // Use simple Carbon date manipulation for nth weekday
+                        $firstDay = \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+                        $targetWeekday = $event->window_start_absolute_weekday; // 1=Monday, 7=Sunday
+                        $occurrence = $event->window_start_absolute_week_occurrence;
+
+                        // Find first occurrence of target weekday
+                        $firstOccurrence = $firstDay->copy()->next($targetWeekday);
+                        if ($firstOccurrence->month != $event->window_start_absolute_month) {
+                            $firstOccurrence = $firstDay->copy()->previous($targetWeekday)->next($targetWeekday);
+                        }
+
+                        // Calculate nth occurrence
+                        if ($occurrence > 0) {
+                            return $firstOccurrence->addWeeks($occurrence - 1);
+                        } else { // -1 means last occurrence
+                            $lastDay = $firstDay->copy()->endOfMonth();
+                            return $lastDay->previous($targetWeekday);
+                        }
+                    }
+                    break;
+            }
+
+            // Fallback: First day of the month if no specific date rules
+            return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+}
