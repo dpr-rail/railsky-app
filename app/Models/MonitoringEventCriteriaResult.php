@@ -16,15 +16,21 @@ class MonitoringEventCriteriaResult extends Model
         'employee_monitoring_event_execution_id',
         'criteria_name',
         'criteria_code',
+        'criteria_type',
         'score',
         'max_score',
-        'notes',
+        'text_value',
+        'timestamp_value',
+        'boolean_value',
+        'note_value',
         'additional_data',
     ];
 
     protected $casts = [
         'score' => 'decimal:2',
         'max_score' => 'decimal:2',
+        'timestamp_value' => 'datetime',
+        'boolean_value' => 'boolean',
         'additional_data' => 'array',
     ];
 

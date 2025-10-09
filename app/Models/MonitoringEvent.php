@@ -21,6 +21,8 @@ class MonitoringEvent extends Model
         'is_mandatory',
         'evaluation_criteria',
         'instructions',
+        'observation_templates',
+        'recommendation_templates',
         'required_documentation',
         'due_after_days',
         'due_before_days',
@@ -56,6 +58,8 @@ class MonitoringEvent extends Model
     protected $casts = [
         'is_mandatory' => 'boolean',
         'evaluation_criteria' => 'array',
+        'observation_templates' => 'array',
+        'recommendation_templates' => 'array',
         'required_documentation' => 'array',
         'allows_early_completion' => 'boolean',
         'due_after_days' => 'integer',

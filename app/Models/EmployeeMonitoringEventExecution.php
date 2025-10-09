@@ -37,6 +37,10 @@ class EmployeeMonitoringEventExecution extends Model
         'follow_up_date',
         'notes',
         'completed_at',
+        'offline_id',
+        'synced_at',
+        'last_modified_at',
+        'is_synced',
     ];
 
     protected $casts = [
@@ -53,6 +57,9 @@ class EmployeeMonitoringEventExecution extends Model
         'requires_follow_up' => 'boolean',
         'follow_up_actions' => 'array',
         'attachments' => 'array',
+        'synced_at' => 'datetime',
+        'last_modified_at' => 'datetime',
+        'is_synced' => 'boolean',
     ];
 
     public function employeeMonitoring(): BelongsTo

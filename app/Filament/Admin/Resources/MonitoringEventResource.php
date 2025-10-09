@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\MonitoringEventResource\Pages;
 use App\Models\MonitoringEvent;
 use App\Models\MonitoringCycle;
 use App\Models\MonitoringEventType;
+use App\Models\Translation;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -302,42 +303,115 @@ class MonitoringEventResource extends Resource
                             ->minValue(1),
                     ])->columns(2),
 
-                Section::make('Evaluation Criteria')
+                Section::make(Translation::getTranslation('railsky.sections.evaluation_criteria', 'Bewertungskriterien'))
+                    ->description(Translation::getTranslation('railsky.help.evaluation_criteria_description', 'Kriterien festlegen, die bei der Event-Durchführung bewertet werden'))
                     ->schema([
                         Forms\Components\Repeater::make('evaluation_criteria')
-                            ->label('Evaluation Criteria')
+                            ->label(Translation::getTranslation('railsky.sections.evaluation_criteria', 'Bewertungskriterien'))
                             ->schema([
-                                Forms\Components\TextInput::make('criterion')
-                                    ->label('Criterion')
-                                    ->required(),
-                                Forms\Components\Select::make('rating_type')
-                                    ->label('Rating Type')
+                                Forms\Components\Hidden::make('order')
+                                    ->default(fn ($get, $state) => $state ?? 0),
+                                Forms\Components\TextInput::make('name')
+                                    ->label(Translation::getTranslation('railsky.labels.criterion_name', 'Kriteriumsname'))
+                                    ->required()
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.criterion_name', 'z.B. Pünktlichkeit, Sicherheitsausrüstung')),
+                                Forms\Components\TextInput::make('code')
+                                    ->label(Translation::getTranslation('railsky.labels.code', 'Code'))
+                                    ->helperText(Translation::getTranslation('railsky.help.criterion_code', 'Eindeutiger Bezeichner (z.B. punctuality, safety_check)'))
+                                    ->required()
+                                    ->alphaDash(),
+                                Forms\Components\Select::make('type')
+                                    ->label(Translation::getTranslation('railsky.labels.criterion_type', 'Kriteriumstyp'))
                                     ->options([
-                                        'numeric' => 'Numeric Scale (1-10)',
-                                        'likert_5' => 'Likert 5-Point Scale',
-                                        'performance' => 'Performance Scale',
-                                        'presence' => 'Present/Not Present',
-                                        'custom' => 'Custom Scale',
+                                        'score' => Translation::getTranslation('railsky.criterion_types.score', 'Numerische Bewertung'),
+                                        'likert' => Translation::getTranslation('railsky.criterion_types.likert', 'Likert-Skala'),
+                                        'timestamp' => Translation::getTranslation('railsky.criterion_types.timestamp', 'Zeitstempel'),
+                                        'checkbox' => Translation::getTranslation('railsky.criterion_types.checkbox', 'Checkbox (Ja/Nein)'),
+                                        'checkbox_group' => Translation::getTranslation('railsky.criterion_types.checkbox_group', 'Checkbox-Gruppe (Mehrfachauswahl)'),
+                                        'select' => Translation::getTranslation('railsky.criterion_types.select', 'Auswahl (Dropdown)'),
+                                        'radio_group' => Translation::getTranslation('railsky.criterion_types.radio_group', 'Radio-Gruppe (Einzelauswahl)'),
+                                        'text' => Translation::getTranslation('railsky.criterion_types.text', 'Freitext'),
+                                        'select_with_note' => Translation::getTranslation('railsky.criterion_types.select_with_note', 'Auswahl mit Bemerkung'),
                                     ])
-                                    ->default('numeric'),
-                                Forms\Components\TextInput::make('weight')
-                                    ->label('Weight (%)')
+                                    ->default('score')
+                                    ->required()
+                                    ->reactive(),
+                                Forms\Components\TextInput::make('max_score')
+                                    ->label(Translation::getTranslation('railsky.labels.max_score', 'Maximale Punktzahl'))
                                     ->numeric()
-                                    ->default(100),
+                                    ->default(10)
+                                    ->visible(fn ($get) => $get('type') === 'score'),
+                                Forms\Components\Select::make('likert_scale')
+                                    ->label(Translation::getTranslation('railsky.labels.likert_scale_type', 'Likert-Skala-Typ'))
+                                    ->options([
+                                        '5' => Translation::getTranslation('railsky.likert_scale_types.5', '5-Punkte-Skala (Stimme nicht zu bis Stimme zu)'),
+                                        '7' => Translation::getTranslation('railsky.likert_scale_types.7', '7-Punkte-Skala'),
+                                        'satisfaction_5' => Translation::getTranslation('railsky.likert_scale_types.satisfaction_5', '5-Punkte-Zufriedenheit (Sehr unzufrieden bis Sehr zufrieden)'),
+                                        'frequency_5' => Translation::getTranslation('railsky.likert_scale_types.frequency_5', '5-Punkte-Häufigkeit (Nie bis Immer)'),
+                                        'quality_5' => Translation::getTranslation('railsky.likert_scale_types.quality_5', '5-Punkte-Qualität (Sehr schlecht bis Ausgezeichnet)'),
+                                    ])
+                                    ->default('5')
+                                    ->visible(fn ($get) => $get('type') === 'likert'),
+                                Forms\Components\TagsInput::make('options')
+                                    ->label(Translation::getTranslation('railsky.labels.options', 'Optionen'))
+                                    ->helperText(Translation::getTranslation('railsky.help.options_input', 'Optionen eingeben und nach jeder Option Enter drücken'))
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.options', 'Option 1, Option 2, ...'))
+                                    ->visible(fn ($get) => in_array($get('type'), ['checkbox_group', 'select', 'radio_group', 'select_with_note'])),
                                 Forms\Components\Textarea::make('description')
-                                    ->label('Description')
-                                    ->rows(2),
+                                    ->label(Translation::getTranslation('railsky.labels.description', 'Beschreibung/Anweisungen'))
+                                    ->rows(2)
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.criterion_description', 'Optional: Beschreiben Sie, was bewertet werden soll')),
                             ])
                             ->columns(2)
-                            ->collapsible(),
+                            ->collapsible()
+                            ->reorderable()
+                            ->addActionLabel(Translation::getTranslation('railsky.actions.add_criterion', 'Kriterium hinzufügen'))
+                            ->defaultItems(0),
                     ]),
 
-                Section::make('Instructions and Documentation')
+                Section::make(Translation::getTranslation('railsky.sections.instructions_templates', 'Anweisungen & Textbausteine'))
                     ->schema([
                         Forms\Components\Textarea::make('instructions')
-                            ->label('Instructions')
+                            ->label(Translation::getTranslation('railsky.labels.instructions', 'Anweisungen'))
                             ->rows(4)
                             ->helperText(__('railsky.help.event_instructions')),
+
+                        Forms\Components\Repeater::make('observation_templates')
+                            ->label(Translation::getTranslation('railsky.labels.observation_templates', 'Textbausteine für Beobachtungen'))
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label(Translation::getTranslation('railsky.labels.template_label', 'Bezeichnung'))
+                                    ->required()
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.template_label', 'z.B. Standardbeobachtung, Sicherheitshinweis')),
+                                Forms\Components\Textarea::make('text')
+                                    ->label(Translation::getTranslation('railsky.labels.template_text', 'Text'))
+                                    ->required()
+                                    ->rows(3)
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.template_text', 'Der vordefinierte Text...')),
+                            ])
+                            ->columns(1)
+                            ->collapsible()
+                            ->addActionLabel(Translation::getTranslation('railsky.actions.add_template', 'Textbaustein hinzufügen'))
+                            ->defaultItems(0),
+
+                        Forms\Components\Repeater::make('recommendation_templates')
+                            ->label(Translation::getTranslation('railsky.labels.recommendation_templates', 'Textbausteine für Empfehlungen'))
+                            ->schema([
+                                Forms\Components\TextInput::make('label')
+                                    ->label(Translation::getTranslation('railsky.labels.template_label', 'Bezeichnung'))
+                                    ->required()
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.template_label', 'z.B. Nachschulung, Wiederholung')),
+                                Forms\Components\Textarea::make('text')
+                                    ->label(Translation::getTranslation('railsky.labels.template_text', 'Text'))
+                                    ->required()
+                                    ->rows(3)
+                                    ->placeholder(Translation::getTranslation('railsky.placeholders.template_text', 'Der vordefinierte Text...')),
+                            ])
+                            ->columns(1)
+                            ->collapsible()
+                            ->addActionLabel(Translation::getTranslation('railsky.actions.add_template', 'Textbaustein hinzufügen'))
+                            ->defaultItems(0),
+
                         Forms\Components\Repeater::make('required_documentation')
                             ->label('Required Documentation')
                             ->schema([
