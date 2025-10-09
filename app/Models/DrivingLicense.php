@@ -13,6 +13,7 @@ class DrivingLicense extends Model
     protected $fillable = [
         'employee_id',
         'license_number',
+        'jru_number',
         'issue_date',
         'expiry_date',
         'issuing_authority',

@@ -19,7 +19,6 @@ class Employee extends Model
         'operational_division_id',
         'deployment_location_id',
         'employee_number',
-        'jru_number',
         'first_name',
         'last_name',
         'title',
@@ -273,6 +272,16 @@ class Employee extends Model
     public function suspensions(): HasMany
     {
         return $this->hasMany(EmployeeSuspension::class);
+    }
+
+    public function actionPlans(): HasMany
+    {
+        return $this->hasMany(EmployeeActionPlan::class);
+    }
+
+    public function actionPlanTasks(): HasMany
+    {
+        return $this->hasManyThrough(EmployeeActionPlanTask::class, EmployeeActionPlan::class);
     }
 
     public function securityEvents()

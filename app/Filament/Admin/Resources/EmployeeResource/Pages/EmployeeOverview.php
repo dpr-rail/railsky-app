@@ -40,105 +40,221 @@ class EmployeeOverview extends ViewRecord
     {
         return $schema
             ->schema([
-                Tabs::make('EmployeeTabs')
+                Tabs::make('employee_tabs')
                     ->tabs([
-                        Tab::make('details')
-                            ->label('')
+                        Tab::make('Info')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.info_short', 'Info'))
                             ->icon('heroicon-o-user')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.details', 'Details')
-                            ])
                             ->schema([
                                 \Filament\Schemas\Components\View::make('filament.employee.details-table'),
                             ]),
 
-                        Tab::make('functions')
-                            ->label('')
+                        Tab::make('Roles')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.roles_short', 'Rollen'))
                             ->icon('heroicon-o-briefcase')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.functions', 'Funktionen')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.functions-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.functions-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_functions')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('qualifications')
-                            ->label('')
+                        Tab::make('Skills')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.skills_short', 'Quali.'))
                             ->icon('heroicon-o-academic-cap')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.qualifications', 'Qualifikationen')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.qualifications-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.qualifications-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_qualifications')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\QualificationResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('medical_examinations')
-                            ->label('')
+                        Tab::make('Medical')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.medical_short', 'Medizin'))
                             ->icon('heroicon-o-heart')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.medical_examinations', 'Ärztliche Untersuchungen')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.medical-examinations-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.medical-examinations-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_medical_examinations')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\MedicalExaminationResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('language_skills')
-                            ->label('')
+                        Tab::make('Lang.')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.lang_short', 'Sprache'))
                             ->icon('heroicon-o-language')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.language_skills', 'Sprachkenntnisse')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.language-skills-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.language-skills-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_language_skills')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\LanguageSkillResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('monitorings')
-                            ->label('')
+                        Tab::make('Monitor')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.monitor_short', 'Überw.'))
                             ->icon('heroicon-o-eye')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.monitorings', 'Überwachungen')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.monitorings-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.monitorings-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_monitorings')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeMonitoringResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('security_events')
-                            ->label('')
+                        Tab::make('Events')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.events_short', 'Ereign.'))
                             ->icon('heroicon-o-exclamation-triangle')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.security_events', 'Ereignisse')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.security-events-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.security-events-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_security_events')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\SecurityEventResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('suspensions')
-                            ->label('')
+                        Tab::make('Blocks')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.blocks_short', 'Sperr.'))
                             ->icon('heroicon-o-no-symbol')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.suspensions', 'Sperrungen')
-                            ])
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.suspensions-table'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.suspensions-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_suspensions')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeSuspensionResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
 
-                        Tab::make('certificates')
-                            ->label('')
-                            ->icon('heroicon-o-document-text')
-                            ->iconColor('primary')
-                            ->extraAttributes([
-                                'title' => Translation::getTranslation('railsky.tabs.employee.certificates', 'Bescheinigungen')
-                            ])
+                        Tab::make('ActionPlans')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.action_plans_short', 'Aktionsp.'))
+                            ->icon('heroicon-o-clipboard-document-list')
                             ->schema([
-                                \Filament\Schemas\Components\View::make('filament.employee.certificates-combined'),
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.action-plans-table'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_action_plans')
+                                            ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
+                                            ->icon('heroicon-o-list-bullet')
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeActionPlanResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
+                            ]),
+
+                        Tab::make('Certs')
+                            ->label(Translation::getTranslation('railsky.tabs.employee.certs_short', 'Beschein.'))
+                            ->icon('heroicon-o-document-text')
+                            ->schema([
+                                Section::make()
+                                    ->schema([
+                                        \Filament\Schemas\Components\View::make('filament.employee.certificates-combined'),
+                                    ])
+                                    ->headerActions([
+                                        Actions\Action::make('view_all_driving_licenses')
+                                            ->label(Translation::getTranslation('railsky.actions.view_driving_licenses', 'Triebfahrzeugführerscheine'))
+                                            ->icon('heroicon-o-identification')
+                                            ->url(fn() => \App\Filament\Admin\Resources\DrivingLicenseResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                        Actions\Action::make('view_all_additional_certificates')
+                                            ->label(Translation::getTranslation('railsky.actions.view_additional_certificates', 'Zusatzbescheinigungen'))
+                                            ->icon('heroicon-o-document-check')
+                                            ->url(fn() => \App\Filament\Admin\Resources\AdditionalCertificateResource::getUrl('index', [
+                                                'tableFilters' => [
+                                                    'employee_id' => ['value' => $this->record->id]
+                                                ]
+                                            ]))
+                                            ->color('primary')
+                                            ->openUrlInNewTab(),
+                                    ]),
                             ]),
                     ])
                     ->persistTabInQueryString()
