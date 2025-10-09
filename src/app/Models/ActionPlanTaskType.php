@@ -12,6 +12,8 @@ class ActionPlanTaskType extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'employee_action_plan_task_types';
+
     protected $fillable = [
         'tenant_id',
         'code',
@@ -61,7 +63,7 @@ class ActionPlanTaskType extends Model
 
     public function actionPlanTasks(): HasMany
     {
-        return $this->hasMany(SuspensionActionPlanTask::class);
+        return $this->hasMany(EmployeeActionPlanTask::class);
     }
 
     public function scopeActive($query)

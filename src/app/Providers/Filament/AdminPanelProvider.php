@@ -34,7 +34,7 @@ use App\Filament\Admin\Resources\MonitoringEventResource;
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
-use App\Filament\Admin\Resources\SuspensionActionPlanResource;
+use App\Filament\Admin\Resources\EmployeeActionPlanResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Filament\Admin\Widgets\PersonnelStatsWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
@@ -74,7 +74,7 @@ class AdminPanelProvider extends PanelProvider
                 AdditionalCertificateResource::class,
                 MedicalExaminationResource::class,
                 EmployeeSuspensionResource::class,
-                SuspensionActionPlanResource::class,
+                EmployeeActionPlanResource::class,
                 DrivingLicenseResource::class,
                 LanguageSkillResource::class,
                 EmployeeHierarchyResource::class,

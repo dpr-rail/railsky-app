@@ -68,13 +68,6 @@ class EmployeeResource extends Resource
                                             ->label(Translation::getTranslation('railsky.labels.employee_number', 'Employee Number'))
                                             ->required()
                                             ->unique(ignoreRecord: true),
-                                        Forms\Components\TextInput::make('jru_number')
-                                            ->label(Translation::getTranslation('railsky.labels.jru_number', 'JRU Number'))
-                                            ->maxLength(6)
-                                            ->numeric()
-                                            ->nullable()
-                                            ->unique(ignoreRecord: true)
-                                            ->helperText(Translation::getTranslation('railsky.help.jru_number_format', '6-digit JRU number format')),
                                         Forms\Components\TextInput::make('first_name')
                                             ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
                                             ->required(),
