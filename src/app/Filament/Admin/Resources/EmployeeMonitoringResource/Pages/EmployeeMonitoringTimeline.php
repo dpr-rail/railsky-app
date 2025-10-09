@@ -73,12 +73,22 @@ class EmployeeMonitoringTimeline extends Page
             $event = $execution->monitoringEvent;
             if (!$event) continue;
 
+            // Skip if required dates are missing
+            if (!$execution->due_date || !$execution->window_start_date || !$execution->window_end_date) {
+                continue;
+            }
+
             $timelineEvents[] = [
                 'event' => $event,
                 'dueDate' => $execution->due_date->toDateString(),
                 'windowStart' => $execution->window_start_date->toDateString(),
                 'windowEnd' => $execution->window_end_date->toDateString(),
                 'occurrence' => $execution->occurrence_number ?? 1,
+                'status' => $execution->status,
+                'planned_at' => $execution->planned_at ? $execution->planned_at->format('Y-m-d') : null,
+                'executed_at' => $execution->executed_at ? $execution->executed_at->format('Y-m-d') : null,
+                'completed_at' => $execution->completed_at ? $execution->completed_at->toIso8601String() : null,
+                'is_mandatory' => $event->is_mandatory,
             ];
 
             $eventDescriptions[$event->id . '_' . ($execution->occurrence_number ?? 1)] =
