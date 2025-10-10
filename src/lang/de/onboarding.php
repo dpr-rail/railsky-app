@@ -73,13 +73,17 @@ return [
             'title' => 'Kompetenzen',
             'description' => 'Erfassen Sie die Kompetenzen des Mitarbeiters',
         ],
+        'qualifications' => [
+            'title' => 'Qualifikationen',
+            'description' => 'Erfassen Sie die Qualifikationen des Mitarbeiters',
+        ],
+        'language_skills' => [
+            'title' => 'Sprachkenntnisse',
+            'description' => 'Erfassen Sie die Sprachkenntnisse des Mitarbeiters',
+        ],
         'medical_examinations' => [
             'title' => 'Tauglichkeitsuntersuchungen',
             'description' => 'Ordnen Sie die erforderlichen medizinischen Untersuchungen zu',
-        ],
-        'qualifications' => [
-            'title' => 'Qualifikationen und Kompetenzen',
-            'description' => 'Erfassen Sie die Qualifikationen des Mitarbeiters',
         ],
         'monitoring_cycles' => [
             'title' => 'Überwachungszyklen',
@@ -167,14 +171,27 @@ return [
         'authority' => 'Zuständige Behörde',
         'authority_notes' => 'Bemerkungen zur Meldung',
         'summary' => 'Zusammenfassung',
+        'passport_photo' => 'Passfoto',
+        'qualification_type' => 'Qualifikationstyp',
+        'language' => 'Sprache',
+        'language_level' => 'Sprachniveau',
+        'native_speaker' => 'Muttersprachler',
+        'class_a' => 'Klasse A',
+        'class_b' => 'Klasse B',
+        'additional_info' => 'Zusätzliche Angaben',
+        'restrictions' => 'Einschränkungen',
     ],
 
     'actions' => [
         'add_division_assignment' => 'Betriebsteil-Zuordnung hinzufügen',
         'add_function_assignment' => 'Funktionszuweisung hinzufügen',
         'add_competency' => 'Kompetenz hinzufügen',
+        'add_qualification' => 'Qualifikation hinzufügen',
+        'add_language' => 'Sprache hinzufügen',
         'add_medical_examination' => 'Tauglichkeitsuntersuchung hinzufügen',
+        'add_monitoring_cycle' => 'Überwachungszyklus hinzufügen',
         'add_monitoring_assignment' => 'Überwachungszyklus hinzufügen',
+        'add_certificate' => 'Zertifikat hinzufügen',
         'add_additional_certificate' => 'Zusatzbescheinigung hinzufügen',
     ],
 
@@ -206,5 +223,27 @@ return [
             'landesverkehrsministerium' => 'Landesverkehrsministerium',
             'andere' => 'Andere Behörde',
         ],
+        'language_levels' => [
+            'a1' => 'Anfänger',
+            'a2' => 'Grundlegende Kenntnisse',
+            'b1' => 'Fortgeschrittene Sprachverwendung',
+            'b2' => 'Selbständige Sprachverwendung',
+            'c1' => 'Fachkundige Sprachkenntnisse',
+            'c2' => 'Annähernd muttersprachliche Kenntnisse',
+        ],
+    ],
+
+    'help' => [
+        'expires_at_calculated' => 'Wird automatisch basierend auf dem Qualifikationstyp berechnet',
+        'valid_until_max_calculated' => 'Maximal bis zum automatisch berechneten Datum',
+        'valid_until_max_10_years' => 'Maximal 10 Jahre nach Ausstellungsdatum',
+        'next_due_date_calculated' => 'Wird automatisch basierend auf dem Zyklus berechnet',
+        'class_b_single_choice' => 'Nur eine B-Variante auswählbar',
+        'additional_info' => 'Zusätzliche Informationen zur Zusatzbescheinigung',
+        'restrictions' => 'Einschränkungen der Zusatzbescheinigung',
+    ],
+
+    'placeholders' => [
+        'language' => 'z.B. Deutsch, Englisch, Französisch',
     ],
 ];

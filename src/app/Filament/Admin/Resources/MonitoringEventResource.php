@@ -320,6 +320,10 @@ class MonitoringEventResource extends Resource
                                     ->helperText(Translation::getTranslation('railsky.help.criterion_code', 'Eindeutiger Bezeichner (z.B. punctuality, safety_check)'))
                                     ->required()
                                     ->alphaDash(),
+                                Forms\Components\Toggle::make('required')
+                                    ->label(Translation::getTranslation('railsky.labels.required', 'Zwingend erforderlich'))
+                                    ->helperText(Translation::getTranslation('railsky.help.criterion_required', 'Muss bei der Durchführung ausgefüllt werden'))
+                                    ->default(true),
                                 Forms\Components\Select::make('type')
                                     ->label(Translation::getTranslation('railsky.labels.criterion_type', 'Kriteriumstyp'))
                                     ->options([
