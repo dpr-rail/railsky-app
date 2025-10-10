@@ -61,11 +61,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_functions')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -83,11 +79,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_qualifications')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\QualificationResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\QualificationResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -105,11 +97,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_medical_examinations')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\MedicalExaminationResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\MedicalExaminationResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -127,11 +115,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_language_skills')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\LanguageSkillResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\LanguageSkillResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -149,11 +133,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_monitorings')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeMonitoringResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeMonitoringResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -171,11 +151,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_security_events')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\SecurityEventResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\SecurityEventResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -193,11 +169,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_suspensions')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeSuspensionResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeSuspensionResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -215,11 +187,7 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_action_plans')
                                             ->label(Translation::getTranslation('railsky.actions.view_filtered_list', 'Gefilterte Liste öffnen'))
                                             ->icon('heroicon-o-list-bullet')
-                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeActionPlanResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\EmployeeActionPlanResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),
@@ -237,21 +205,13 @@ class EmployeeOverview extends ViewRecord
                                         Actions\Action::make('view_all_driving_licenses')
                                             ->label(Translation::getTranslation('railsky.actions.view_driving_licenses', 'Triebfahrzeugführerscheine'))
                                             ->icon('heroicon-o-identification')
-                                            ->url(fn() => \App\Filament\Admin\Resources\DrivingLicenseResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\DrivingLicenseResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                         Actions\Action::make('view_all_additional_certificates')
                                             ->label(Translation::getTranslation('railsky.actions.view_additional_certificates', 'Zusatzbescheinigungen'))
                                             ->icon('heroicon-o-document-check')
-                                            ->url(fn() => \App\Filament\Admin\Resources\AdditionalCertificateResource::getUrl('index', [
-                                                'tableFilters' => [
-                                                    'employee_id' => ['value' => $this->record->id]
-                                                ]
-                                            ]))
+                                            ->url(fn() => \App\Filament\Admin\Resources\AdditionalCertificateResource::getUrl('index') . '?employee_id=' . $this->record->id)
                                             ->color('primary')
                                             ->openUrlInNewTab(),
                                     ]),

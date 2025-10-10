@@ -263,6 +263,8 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                     ->content($criterion['name'] ?? '');
 
                                 // Build field based on type
+                                $isRequired = $criterion['required'] ?? true;
+
                                 switch ($type) {
                                     case 'score':
                                         $fieldSchema[] = Forms\Components\TextInput::make("criteria.{$index}.score")
@@ -271,6 +273,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                             ->minValue(0)
                                             ->maxValue($criterion['max_score'] ?? 10)
                                             ->default(0)
+                                            ->required($isRequired)
                                             ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max') . ': ' . ($criterion['max_score'] ?? 10));
                                         break;
 
@@ -280,52 +283,60 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
                                             ->label(Translation::getTranslation('railsky.labels.rating', 'Bewertung'))
                                             ->options($likertOptions)
+                                            ->required($isRequired)
                                             ->inline(count($likertOptions) <= 5);
                                         break;
 
                                     case 'timestamp':
                                         $fieldSchema[] = Forms\Components\DateTimePicker::make("criteria.{$index}.timestamp_value")
                                             ->label(Translation::getTranslation('railsky.labels.timestamp', 'Zeitstempel'))
-                                            ->default(now());
+                                            ->default(now())
+                                            ->required($isRequired);
                                         break;
 
                                     case 'checkbox':
                                         $fieldSchema[] = Forms\Components\Checkbox::make("criteria.{$index}.boolean_value")
-                                            ->label(Translation::getTranslation('railsky.labels.value', 'Wert'));
+                                            ->label(Translation::getTranslation('railsky.labels.value', 'Wert'))
+                                            ->required($isRequired);
                                         break;
 
                                     case 'checkbox_group':
                                         $options = $criterion['options'] ?? [];
                                         $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
                                             ->label(Translation::getTranslation('railsky.labels.options', 'Optionen'))
-                                            ->options(array_combine($options, $options));
+                                            ->options(array_combine($options, $options))
+                                            ->required($isRequired);
                                         break;
 
                                     case 'select':
                                         $options = $criterion['options'] ?? [];
                                         $fieldSchema[] = Forms\Components\Select::make("criteria.{$index}.text_value")
                                             ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
-                                            ->options(array_combine($options, $options));
+                                            ->options(array_combine($options, $options))
+                                            ->required($isRequired);
                                         break;
 
                                     case 'radio_group':
                                         $options = $criterion['options'] ?? [];
                                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
                                             ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
-                                            ->options(array_combine($options, $options));
+                                            ->options(array_combine($options, $options))
+                                            ->required($isRequired);
                                         break;
 
                                     case 'text':
                                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.text_value")
                                             ->label(Translation::getTranslation('railsky.labels.text', 'Text'))
-                                            ->rows(2);
+                                            ->rows(2)
+                                            ->required($isRequired);
                                         break;
 
                                     case 'select_with_note':
                                         $options = $criterion['options'] ?? [];
-                                        $fieldSchema[] = Forms\Components\Select::make("criteria.{$index}.text_value")
+                                        $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
                                             ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
-                                            ->options(array_combine($options, $options));
+                                            ->options(array_combine($options, $options))
+                                            ->required($isRequired);
                                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.note_value")
                                             ->label(Translation::getTranslation('railsky.labels.note', 'Bemerkung'))
                                             ->rows(1);
@@ -495,7 +506,9 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                         break;
 
                                     case 'select_with_note':
-                                        $resultData['text_value'] = $criterionData['text_value'] ?? null;
+                                        $resultData['additional_data'] = [
+                                            'selected_options' => $criterionData['checkbox_group_value'] ?? []
+                                        ];
                                         $resultData['note_value'] = $criterionData['note_value'] ?? null;
                                         break;
                                 }
@@ -529,7 +542,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         $record->update($updateData);
                     })
                     ->visible(fn ($record) => in_array($record->status, ['initial', 'scheduled', 'in_progress']))
-                    ->modalWidth('4xl'),
+                    ->modalWidth('7xl'),
                 Actions\Action::make('substitute')
                     ->label('Substitute Event')
                     ->icon('heroicon-o-arrow-path')
