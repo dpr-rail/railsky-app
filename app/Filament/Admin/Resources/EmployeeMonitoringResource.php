@@ -292,6 +292,19 @@ class EmployeeMonitoringResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('employee_id')
+                    ->label('Mitarbeiter')
+                    ->relationship('employee', 'last_name')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
+                    ->searchable(['first_name', 'last_name', 'employee_number'])
+                    ->preload()
+                    ->indicateUsing(function (array $data): ?string {
+                        if (!$data['value']) {
+                            return null;
+                        }
+                        $employee = \App\Models\Employee::find($data['value']);
+                        return $employee ? "Mitarbeiter: {$employee->full_name}" : null;
+                    }),
                 Tables\Filters\SelectFilter::make('monitoring_type')
                     ->label('Überwachungstyp')
                     ->options([

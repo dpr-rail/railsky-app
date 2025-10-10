@@ -12,6 +12,8 @@ use App\Models\MonitoringCycle;
 use App\Models\OperationalDivision;
 use App\Models\DeploymentLocation;
 use App\Models\DrivingLicense;
+use App\Models\LanguageSkill;
+use App\Models\AdditionalCertificate;
 use BackedEnum;
 use Filament\Forms;
 use Filament\Schemas\Schema;
@@ -68,46 +70,29 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     public function mount(): void
     {
-        $this->form->fill();
+        // Set initial defaults - must include all potential keys
+        $defaults = [
+            'employee' => [
+                'entry_date' => now()->format('Y-m-d'),
+                'status' => 'active',
+            ],
+            'start_date' => now()->format('Y-m-d'),
+            'is_primary' => true,
+            'fte' => null,
+            'function_assigned_at' => now()->format('Y-m-d'),
+            'function_is_primary' => true,
+            'function_is_active' => true,
+        ];
 
-        // Set defaults manually after form initialization
-        $this->setDefaults();
+        $this->form->fill($defaults);
     }
 
-    protected function setDefaults(): void
+    public function getFormStatePath(): ?string
     {
-        // Initialize the division_assignments array structure
-        if (!isset($this->data['division_assignments'])) {
-            $this->data['division_assignments'] = [];
-        }
-        if (!isset($this->data['division_assignments'][0])) {
-            $this->data['division_assignments'][0] = [];
-        }
-
-        // Employee defaults
-        if (!isset($this->data['employee']['entry_date'])) {
-            $this->data['employee']['entry_date'] = now()->format('Y-m-d');
-        }
-        if (!isset($this->data['employee']['employment_status'])) {
-            $this->data['employee']['employment_status'] = 'active';
-        }
-
-        // Division assignment defaults
-        if (!isset($this->data['division_assignments'][0]['start_date'])) {
-            $this->data['division_assignments'][0]['start_date'] = now()->format('Y-m-d');
-        }
-        if (!isset($this->data['division_assignments'][0]['fte'])) {
-            $this->data['division_assignments'][0]['fte'] = '1.00';
-        }
-        if (!isset($this->data['division_assignments'][0]['is_primary'])) {
-            $this->data['division_assignments'][0]['is_primary'] = true;
-        }
-
-        // Update form with new data
-        $this->form->fill($this->data);
+        return 'data';
     }
 
-    public function updated($property)
+    public function updated($property, $value)
     {
         // Debug output
         if (str_contains($property, 'division_assignments')) {
@@ -137,10 +122,16 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     ->schema($this->getFunctionAssignmentSchema())
                     ->columns(2),
 
-                Step::make('competencies')
-                    ->label(__('onboarding.sections.competencies.title'))
-                    ->description(__('onboarding.sections.competencies.description'))
-                    ->schema($this->getCompetencySchema())
+                Step::make('qualifications')
+                    ->label(__('onboarding.sections.qualifications.title'))
+                    ->description(__('onboarding.sections.qualifications.description'))
+                    ->schema($this->getQualificationSchema())
+                    ->columns(2),
+
+                Step::make('language_skills')
+                    ->label(__('onboarding.sections.language_skills.title') . ' (Optional)')
+                    ->description(__('onboarding.sections.language_skills.description'))
+                    ->schema($this->getLanguageSkillsSchema())
                     ->columns(2),
 
                 Step::make('medical_examinations')
@@ -156,10 +147,15 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     ->columns(2),
 
                 Step::make('driver_license')
-                    ->label(__('onboarding.sections.driving_licenses.title'))
-                    ->description(__('onboarding.sections.driving_licenses.description'))
+                    ->label(__('onboarding.sections.driving_licenses.title') . ' (Optional)')
+                    ->description(__('onboarding.sections.driving_licenses.description') . ' - Only required for driver functions.')
                     ->schema($this->getDriverLicenseSchema())
-                    ->visible(fn (callable $get) => $this->isDriverFunction($get))
+                    ->columns(2),
+
+                Step::make('additional_certificates')
+                    ->label(__('onboarding.sections.additional_certifications.title') . ' (Optional)')
+                    ->description(__('onboarding.sections.additional_certifications.description') . ' - Only required for driver functions.')
+                    ->schema($this->getAdditionalCertificatesSchema())
                     ->columns(2),
             ])
             ->nextAction(
@@ -168,7 +164,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             ->previousAction(
                 fn (Action $action) => $action->label(__('onboarding.wizard.navigation.previous'))
             )
-            ->submitAction(__('onboarding.wizard.navigation.complete')),
+            ->submitAction(__('onboarding.wizard.navigation.complete'))
+            ->skippable(),
         ];
     }
 
@@ -219,11 +216,18 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->default(fn () => now()->format('Y-m-d'))
                                 ->required(),
 
-                            Forms\Components\Select::make('employee.employment_status')
+                            Forms\Components\Select::make('employee.status')
                                 ->label(__('onboarding.fields.employment_status'))
                                 ->options(__('onboarding.values.employment_status'))
                                 ->default('active')
                                 ->required(),
+
+                            \App\Filament\Forms\Components\PassportPhotoCrop::make('employee.passport_photo')
+                                ->label(__('onboarding.fields.passport_photo'))
+                                ->directory('passport-photos')
+                                ->maxSize(5120)
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
+                                ->columnSpanFull(),
                         ]),
 
                     Forms\Components\Textarea::make('employee.notes')
@@ -268,15 +272,28 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->default('1.00')
                         ->step(0.01)
                         ->minValue(0.01)
-                        ->maxValue(1.00),
+                        ->maxValue(1.00)
+                        ->nullable(),
 
                     Forms\Components\DatePicker::make('start_date')
                         ->label(__('onboarding.fields.start_date'))
-                        ->default(fn () => now()->format('Y-m-d')),
+                        ->default(now()->format('Y-m-d'))
+                        ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
+                            if (!$state) {
+                                $component->state(now()->format('Y-m-d'));
+                            }
+                        })
+                        ->required(),
 
                     Forms\Components\Toggle::make('is_primary')
                         ->label(__('onboarding.fields.is_primary'))
-                        ->default(true),
+                        ->default(true)
+                        ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
+                            if ($state === null) {
+                                $component->state(true);
+                            }
+                        })
+                        ->inline(false),
                 ]),
         ];
     }
@@ -304,11 +321,23 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                     Forms\Components\Toggle::make('function_is_primary')
                         ->label(__('onboarding.fields.is_primary'))
-                        ->default(false),
+                        ->default(true)
+                        ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
+                            if ($state === null) {
+                                $component->state(true);
+                            }
+                        })
+                        ->inline(false),
 
                     Forms\Components\Toggle::make('function_is_active')
                         ->label(__('onboarding.fields.is_active'))
-                        ->default(true),
+                        ->default(true)
+                        ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
+                            if ($state === null) {
+                                $component->state(true);
+                            }
+                        })
+                        ->inline(false),
 
                     Forms\Components\Textarea::make('function_notes')
                         ->label(__('onboarding.fields.notes'))
@@ -319,56 +348,136 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ];
     }
 
-    protected function getCompetencySchema(): array
+    protected function getQualificationSchema(): array
     {
         return [
-            Section::make(__('onboarding.sections.competencies.title'))
-                ->description(__('onboarding.sections.competencies.description'))
+            Section::make(__('onboarding.sections.qualifications.title'))
+                ->description(__('onboarding.sections.qualifications.description'))
                 ->schema([
-                    Forms\Components\Repeater::make('competencies')
-                        ->label(__('onboarding.sections.competencies.title'))
-                        ->addActionLabel(__('onboarding.actions.add_competency'))
-                        ->itemLabel(fn (?array $state): ?string =>
-                            $state['competency_type_id'] ?
-                            \App\Models\QualificationType::find($state['competency_type_id'])?->name :
-                            __('onboarding.fields.competency_type')
-                        )
+                    Forms\Components\Repeater::make('qualifications')
+                        ->label(__('onboarding.sections.qualifications.title'))
+                        ->addActionLabel(__('onboarding.actions.add_qualification'))
                         ->schema([
-                            Grid::make(2)
-                                ->schema([
-                                    Forms\Components\Select::make('competency_type_id')
-                                        ->label(__('onboarding.fields.competency_type'))
-                                        ->options(\App\Models\QualificationType::pluck('name', 'id'))
-                                        ->searchable(),
+                            Forms\Components\Select::make('qualification_type_id')
+                                ->label(__('onboarding.fields.qualification_type'))
+                                ->options(\App\Models\QualificationType::pluck('name', 'id'))
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Automatically calculate expiry date based on qualification type
+                                    if ($state) {
+                                        $qualificationType = \App\Models\QualificationType::find($state);
+                                        if ($qualificationType && $qualificationType->validity_months) {
+                                            $acquiredAt = $get('acquired_at') ?: now()->format('Y-m-d');
+                                            $expiresAt = \Carbon\Carbon::parse($acquiredAt)
+                                                ->addMonths($qualificationType->validity_months)
+                                                ->format('Y-m-d');
+                                            $set('expires_at', $expiresAt);
+                                        }
+                                    }
+                                }),
 
-                                    Forms\Components\DatePicker::make('acquired_at')
-                                        ->label(__('onboarding.fields.acquired_at'))
-                                        ->default(fn () => now()->format('Y-m-d')),
+                            Forms\Components\DatePicker::make('acquired_at')
+                                ->label(__('onboarding.fields.acquired_at'))
+                                ->default(now()->format('Y-m-d'))
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Recalculate expiry when acquired date changes
+                                    $qualificationTypeId = $get('qualification_type_id');
+                                    if ($qualificationTypeId && $state) {
+                                        $qualificationType = \App\Models\QualificationType::find($qualificationTypeId);
+                                        if ($qualificationType && $qualificationType->validity_months) {
+                                            $expiresAt = \Carbon\Carbon::parse($state)
+                                                ->addMonths($qualificationType->validity_months)
+                                                ->format('Y-m-d');
+                                            $set('expires_at', $expiresAt);
+                                        }
+                                    }
+                                }),
 
-                                    Forms\Components\DatePicker::make('expires_at')
-                                        ->label(__('onboarding.fields.expires_at'))
-                                        ->nullable(),
+                            Forms\Components\DatePicker::make('expires_at')
+                                ->label(__('onboarding.fields.expires_at'))
+                                ->disabled()
+                                ->dehydrated()
+                                ->helperText(__('onboarding.help.expires_at_calculated')),
 
-                                    Forms\Components\TextInput::make('certificate_number')
-                                        ->label(__('onboarding.fields.certificate_number'))
-                                        ->maxLength(255),
+                            Forms\Components\TextInput::make('certificate_number')
+                                ->label(__('onboarding.fields.certificate_number'))
+                                ->maxLength(255)
+                                ->nullable(),
 
-                                    Forms\Components\Toggle::make('is_verified')
-                                        ->label(__('onboarding.fields.is_verified'))
-                                        ->default(false),
-                                ]),
+                            Forms\Components\Toggle::make('is_verified')
+                                ->label(__('onboarding.fields.is_verified'))
+                                ->default(true)
+                                ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
+                                    if ($state === null) {
+                                        $component->state(true);
+                                    }
+                                })
+                                ->inline(false),
 
                             Forms\Components\Textarea::make('notes')
                                 ->label(__('onboarding.fields.notes'))
                                 ->maxLength(500)
-                                ->rows(2),
+                                ->rows(2)
+                                ->columnSpanFull(),
                         ])
-                        ->defaultItems(1)
-                        ->minItems(0)
-                        ->maxItems(10)
-                        ->reorderable(false)
+                        ->columns(2)
+                        ->defaultItems(0)
                         ->addable(true)
                         ->deletable(true)
+                        ->reorderable(false)
+                        ->collapsed(false),
+                ]),
+        ];
+    }
+
+    protected function getLanguageSkillsSchema(): array
+    {
+        return [
+            Section::make(__('onboarding.sections.language_skills.title'))
+                ->description(__('onboarding.sections.language_skills.description'))
+                ->schema([
+                    Forms\Components\Repeater::make('language_skills')
+                        ->label(__('onboarding.sections.language_skills.title'))
+                        ->addActionLabel(__('onboarding.actions.add_language'))
+                        ->schema([
+                            Forms\Components\TextInput::make('language')
+                                ->label(__('onboarding.fields.language'))
+                                ->required()
+                                ->maxLength(100)
+                                ->placeholder(__('onboarding.placeholders.language')),
+
+                            Forms\Components\Select::make('level')
+                                ->label(__('onboarding.fields.language_level'))
+                                ->options([
+                                    'A1' => 'A1 - ' . __('onboarding.values.language_levels.a1'),
+                                    'A2' => 'A2 - ' . __('onboarding.values.language_levels.a2'),
+                                    'B1' => 'B1 - ' . __('onboarding.values.language_levels.b1'),
+                                    'B2' => 'B2 - ' . __('onboarding.values.language_levels.b2'),
+                                    'C1' => 'C1 - ' . __('onboarding.values.language_levels.c1'),
+                                    'C2' => 'C2 - ' . __('onboarding.values.language_levels.c2'),
+                                ])
+                                ->required(),
+
+                            Forms\Components\Toggle::make('native_speaker')
+                                ->label(__('onboarding.fields.native_speaker'))
+                                ->default(false)
+                                ->inline(false),
+
+                            Forms\Components\Textarea::make('notes')
+                                ->label(__('onboarding.fields.notes'))
+                                ->maxLength(500)
+                                ->rows(2)
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(3)
+                        ->defaultItems(0)
+                        ->addable(true)
+                        ->deletable(true)
+                        ->reorderable(false)
+                        ->collapsible()
                         ->collapsed(false),
                 ]),
         ];
@@ -381,22 +490,59 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->description(__('onboarding.sections.medical_examinations.description'))
                 ->schema([
                     Forms\Components\Repeater::make('medical_examinations')
-                        ->label('')
+                        ->label(__('onboarding.sections.medical_examinations.title'))
+                        ->addActionLabel(__('onboarding.actions.add_medical_examination'))
                         ->schema([
                             Forms\Components\Select::make('medical_examination_type_id')
                                 ->label(__('onboarding.fields.examination_type'))
                                 ->options(\App\Models\MedicalExaminationType::pluck('name', 'id'))
-                                ->searchable()
-                                ->required(),
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Auto-calculate validity based on examination type
+                                    if ($state) {
+                                        $examinationType = \App\Models\MedicalExaminationType::find($state);
+                                        if ($examinationType && $examinationType->validity_months) {
+                                            $examDate = $get('examination_date') ?: now()->format('Y-m-d');
+                                            $validUntil = \Carbon\Carbon::parse($examDate)
+                                                ->addMonths($examinationType->validity_months)
+                                                ->format('Y-m-d');
+                                            $set('valid_until', $validUntil);
+                                            $set('calculated_valid_until', $validUntil);
+                                        }
+                                    }
+                                }),
 
                             Forms\Components\DatePicker::make('examination_date')
                                 ->label(__('onboarding.fields.examination_date'))
-                                ->default(now())
-                                ->required(),
+                                ->default(now()->format('Y-m-d'))
+                                ->maxDate(now())
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Recalculate validity when exam date changes
+                                    $typeId = $get('medical_examination_type_id');
+                                    if ($typeId && $state) {
+                                        $examinationType = \App\Models\MedicalExaminationType::find($typeId);
+                                        if ($examinationType && $examinationType->validity_months) {
+                                            $validUntil = \Carbon\Carbon::parse($state)
+                                                ->addMonths($examinationType->validity_months)
+                                                ->format('Y-m-d');
+                                            $set('valid_until', $validUntil);
+                                            $set('calculated_valid_until', $validUntil);
+                                        }
+                                    }
+                                }),
+
+                            Forms\Components\Hidden::make('calculated_valid_until'),
 
                             Forms\Components\DatePicker::make('valid_until')
                                 ->label(__('onboarding.fields.valid_until'))
-                                ->required(),
+                                ->required()
+                                ->maxDate(function (callable $get) {
+                                    return $get('calculated_valid_until') ?: now()->addYears(10)->format('Y-m-d');
+                                })
+                                ->helperText(__('onboarding.help.valid_until_max_calculated')),
 
                             Forms\Components\Select::make('result')
                                 ->label(__('onboarding.fields.result'))
@@ -405,7 +551,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                             Forms\Components\TextInput::make('examiner')
                                 ->label(__('onboarding.fields.examiner'))
-                                ->maxLength(255),
+                                ->maxLength(255)
+                                ->nullable(),
 
                             Forms\Components\Textarea::make('notes')
                                 ->label(__('onboarding.fields.notes'))
@@ -415,8 +562,11 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ])
                         ->columns(2)
                         ->defaultItems(0)
+                        ->addable(true)
+                        ->deletable(true)
                         ->reorderable(false)
-                        ->collapsible(),
+                        ->collapsible()
+                        ->collapsed(false),
                 ]),
         ];
     }
@@ -428,26 +578,67 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->description(__('onboarding.sections.monitoring_cycles.description'))
                 ->schema([
                     Forms\Components\Repeater::make('monitoring_assignments')
-                        ->label('')
+                        ->label(__('onboarding.sections.monitoring_cycles.title'))
+                        ->addActionLabel(__('onboarding.actions.add_monitoring_cycle'))
                         ->schema([
                             Forms\Components\Select::make('monitoring_cycle_id')
                                 ->label(__('onboarding.fields.monitoring_cycle'))
                                 ->options(\App\Models\MonitoringCycle::pluck('name', 'id'))
-                                ->searchable()
-                                ->required(),
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Auto-calculate next due date based on cycle
+                                    if ($state) {
+                                        $cycle = \App\Models\MonitoringCycle::find($state);
+                                        if ($cycle && $cycle->interval_months) {
+                                            $startDate = $get('start_date') ?: now()->format('Y-m-d');
+                                            $nextDueDate = \Carbon\Carbon::parse($startDate)
+                                                ->addMonths($cycle->interval_months)
+                                                ->format('Y-m-d');
+                                            $set('next_due_date', $nextDueDate);
+                                        }
+                                    }
+                                }),
 
                             Forms\Components\DatePicker::make('start_date')
                                 ->label(__('onboarding.fields.start_date'))
-                                ->default(now())
-                                ->required(),
+                                ->default(now()->format('Y-m-d'))
+                                ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
+                                    if (!$state) {
+                                        $component->state(now()->format('Y-m-d'));
+                                    }
+                                })
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Recalculate next due date when start date changes
+                                    $cycleId = $get('monitoring_cycle_id');
+                                    if ($cycleId && $state) {
+                                        $cycle = \App\Models\MonitoringCycle::find($cycleId);
+                                        if ($cycle && $cycle->interval_months) {
+                                            $nextDueDate = \Carbon\Carbon::parse($state)
+                                                ->addMonths($cycle->interval_months)
+                                                ->format('Y-m-d');
+                                            $set('next_due_date', $nextDueDate);
+                                        }
+                                    }
+                                }),
 
                             Forms\Components\DatePicker::make('next_due_date')
                                 ->label(__('onboarding.fields.next_due_date'))
-                                ->required(),
+                                ->disabled()
+                                ->dehydrated()
+                                ->helperText(__('onboarding.help.next_due_date_calculated')),
 
                             Forms\Components\Toggle::make('is_active')
                                 ->label(__('onboarding.fields.is_active'))
-                                ->default(true),
+                                ->default(true)
+                                ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
+                                    if ($state === null) {
+                                        $component->state(true);
+                                    }
+                                })
+                                ->inline(false),
 
                             Forms\Components\Textarea::make('notes')
                                 ->label(__('onboarding.fields.notes'))
@@ -457,8 +648,11 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ])
                         ->columns(2)
                         ->defaultItems(0)
+                        ->addable(true)
+                        ->deletable(true)
                         ->reorderable(false)
-                        ->collapsible(),
+                        ->collapsible()
+                        ->collapsed(false),
                 ]),
         ];
     }
@@ -466,25 +660,53 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function getDriverLicenseSchema(): array
     {
         return [
+            Forms\Components\Placeholder::make('driver_info')
+                ->label('')
+                ->content('This section is only required if the employee has a driver function (e.g., "Tf"). You can skip this step if not applicable.')
+                ->columnSpanFull(),
+
             Section::make(__('onboarding.sections.driving_licenses.title'))
                 ->description(__('onboarding.sections.driving_licenses.description'))
                 ->schema([
                     Forms\Components\TextInput::make('driver_license.license_number')
                         ->label(__('onboarding.fields.license_number'))
-                        ->required()
+                        ->requiredWith('driver_license.issued_at')
                         ->maxLength(255),
 
                     Forms\Components\DatePicker::make('driver_license.issued_at')
                         ->label(__('onboarding.fields.issued_at'))
-                        ->required(),
+                        ->requiredWith('driver_license.license_number')
+                        ->live()
+                        ->afterStateUpdated(function ($state, $set) {
+                            // Auto-set valid_until to 10 years after issued_at
+                            if ($state) {
+                                $validUntil = \Carbon\Carbon::parse($state)->addYears(10)->format('Y-m-d');
+                                $set('driver_license.valid_until', $validUntil);
+                                $set('driver_license.calculated_max_valid_until', $validUntil);
+                            }
+                        }),
+
+                    Forms\Components\Hidden::make('driver_license.calculated_max_valid_until'),
 
                     Forms\Components\DatePicker::make('driver_license.valid_until')
                         ->label(__('onboarding.fields.valid_until'))
-                        ->required(),
+                        ->requiredWith('driver_license.license_number')
+                        ->maxDate(function (callable $get) {
+                            $maxDate = $get('driver_license.calculated_max_valid_until');
+                            if ($maxDate) {
+                                return $maxDate;
+                            }
+                            $issuedAt = $get('driver_license.issued_at');
+                            if ($issuedAt) {
+                                return \Carbon\Carbon::parse($issuedAt)->addYears(10)->format('Y-m-d');
+                            }
+                            return now()->addYears(10)->format('Y-m-d');
+                        })
+                        ->helperText(__('onboarding.help.valid_until_max_10_years')),
 
                     Forms\Components\TextInput::make('driver_license.issuing_authority')
                         ->label(__('onboarding.fields.issuing_authority'))
-                        ->required()
+                        ->requiredWith('driver_license.license_number')
                         ->maxLength(255),
 
                     Forms\Components\Textarea::make('driver_license.restrictions')
@@ -499,48 +721,13 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ])
                 ->columns(2),
 
-            Section::make(__('onboarding.sections.additional_certifications.title'))
-                ->description(__('onboarding.sections.additional_certifications.description'))
-                ->schema([
-                    Forms\Components\Repeater::make('additional_certificates')
-                        ->label('')
-                        ->schema([
-                            Forms\Components\TextInput::make('certificate_type')
-                                ->label(__('onboarding.fields.certificate_type'))
-                                ->required()
-                                ->maxLength(255),
-
-                            Forms\Components\TextInput::make('certificate_number')
-                                ->label(__('onboarding.fields.certificate_number'))
-                                ->maxLength(255),
-
-                            Forms\Components\DatePicker::make('issued_at')
-                                ->label(__('onboarding.fields.issued_at'))
-                                ->required(),
-
-                            Forms\Components\DatePicker::make('valid_until')
-                                ->label(__('onboarding.fields.valid_until')),
-
-                            Forms\Components\Textarea::make('notes')
-                                ->label(__('onboarding.fields.notes'))
-                                ->maxLength(500)
-                                ->rows(2)
-                                ->columnSpanFull(),
-                        ])
-                        ->columns(2)
-                        ->defaultItems(0)
-                        ->reorderable(false)
-                        ->collapsible(),
-                ])
-                ->collapsible()
-                ->collapsed(),
-
             Section::make(__('onboarding.sections.authority_notification.title'))
                 ->description(__('onboarding.sections.authority_notification.description'))
                 ->schema([
                     Forms\Components\Toggle::make('driver_license.reported_to_authority')
                         ->label(__('onboarding.fields.reported_to_authority'))
-                        ->default(false),
+                        ->default(false)
+                        ->live(),
 
                     Forms\Components\DatePicker::make('driver_license.reported_at')
                         ->label(__('onboarding.fields.reported_at'))
@@ -564,26 +751,132 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ];
     }
 
-    protected function isDriverFunction(callable $get): bool
+    protected function getAdditionalCertificatesSchema(): array
     {
-        $functionAssignments = $get('function_assignments') ?? [];
+        return [
+            Section::make(__('onboarding.sections.additional_certifications.title'))
+                ->description(__('onboarding.sections.additional_certifications.description'))
+                ->schema([
+                    Forms\Components\Repeater::make('additional_certificates')
+                        ->label(__('onboarding.sections.additional_certifications.title'))
+                        ->addActionLabel(__('onboarding.actions.add_certificate'))
+                        ->schema([
+                            Forms\Components\Toggle::make('class_a')
+                                ->label(__('onboarding.fields.class_a'))
+                                ->default(false)
+                                ->inline(false),
 
-        foreach ($functionAssignments as $assignment) {
-            $functionId = $assignment['employee_function_id'] ?? null;
-            if ($functionId) {
-                $function = \App\Models\EmployeeFunction::find($functionId);
-                if ($function && $function->is_driver_function) {
-                    return true;
-                }
-            }
-        }
+                            Forms\Components\Select::make('class_b')
+                                ->label(__('onboarding.fields.class_b'))
+                                ->options([
+                                    'B' => 'B',
+                                    'B1' => 'B1',
+                                    'B2' => 'B2',
+                                ])
+                                ->nullable()
+                                ->helperText(__('onboarding.help.class_b_single_choice')),
 
-        return false;
+                            Forms\Components\DatePicker::make('issued_at')
+                                ->label(__('onboarding.fields.issued_at'))
+                                ->default(now()->format('Y-m-d'))
+                                ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
+                                    if (!$state) {
+                                        $component->state(now()->format('Y-m-d'));
+                                    }
+                                })
+                                ->required(),
+
+                            Forms\Components\DatePicker::make('valid_until')
+                                ->label(__('onboarding.fields.valid_until'))
+                                ->nullable(),
+
+                            Forms\Components\Textarea::make('additional_info')
+                                ->label(__('onboarding.fields.additional_info'))
+                                ->maxLength(1000)
+                                ->rows(2)
+                                ->columnSpanFull()
+                                ->helperText(__('onboarding.help.additional_info')),
+
+                            Forms\Components\Textarea::make('restrictions')
+                                ->label(__('onboarding.fields.restrictions'))
+                                ->maxLength(1000)
+                                ->rows(2)
+                                ->columnSpanFull()
+                                ->helperText(__('onboarding.help.restrictions')),
+
+                            Forms\Components\Textarea::make('notes')
+                                ->label(__('onboarding.fields.notes'))
+                                ->maxLength(500)
+                                ->rows(2)
+                                ->columnSpanFull(),
+                        ])
+                        ->columns(2)
+                        ->defaultItems(0)
+                        ->addable(true)
+                        ->deletable(true)
+                        ->reorderable(false)
+                        ->collapsible(),
+                ]),
+        ];
     }
 
     public function hasSkippableSteps(): bool
     {
         return true;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('saveAndExit')
+                ->label('Speichern & Beenden')
+                ->action('saveAndExit')
+                ->color('gray')
+                ->icon('heroicon-o-check-circle')
+                ->requiresConfirmation()
+                ->modalHeading('Speichern & Beenden')
+                ->modalDescription('Möchten Sie den Eintritt mit den bisher erfassten Daten speichern? Sie können die fehlenden Informationen später ergänzen.')
+                ->modalSubmitActionLabel('Ja, speichern'),
+        ];
+    }
+
+    public function saveAndExit(): void
+    {
+        try {
+            $formData = $this->form->getState();
+
+            // Only validate required employee fields, not optional steps
+            if (empty($formData['employee']['first_name']) ||
+                empty($formData['employee']['last_name']) ||
+                empty($formData['employee']['employee_number'])) {
+                \Filament\Notifications\Notification::make()
+                    ->title('Fehler')
+                    ->body('Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname, Personalnummer).')
+                    ->danger()
+                    ->send();
+                return;
+            }
+
+            DB::transaction(function () use ($formData) {
+                $this->data = $formData;
+                $this->processAllSteps();
+            });
+
+            \Filament\Notifications\Notification::make()
+                ->title('Eintritt gespeichert')
+                ->body('Der Mitarbeiter wurde erfolgreich angelegt. Sie können die fehlenden Daten später ergänzen.')
+                ->success()
+                ->send();
+
+            $this->redirect(route('filament.admin.resources.employees.view', $this->employee));
+
+        } catch (\Exception $exception) {
+            \Filament\Notifications\Notification::make()
+                ->title('Fehler beim Speichern')
+                ->body($exception->getMessage())
+                ->danger()
+                ->send();
+        }
     }
 
     public function submit(): void
@@ -598,6 +891,11 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 $this->data = $formData;
                 $this->processAllSteps();
             });
+
+            \Filament\Notifications\Notification::make()
+                ->title(__('onboarding.wizard.messages.onboarding_complete'))
+                ->success()
+                ->send();
 
             $this->redirect(route('filament.admin.resources.employees.view', $this->employee));
 
@@ -621,12 +919,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             $errors['employee.employee_number'] = 'Personalnummer ist erforderlich.';
         }
 
-        // Validate division assignment
-        if (empty($data['operational_division_id'])) {
-            $errors['operational_division_id'] = 'Betriebsteil ist erforderlich.';
-        }
-        if (empty($data['start_date'])) {
-            $errors['start_date'] = 'Startdatum ist erforderlich.';
+        // Validate division assignment if operational_division_id is provided
+        if (!empty($data['operational_division_id']) && empty($data['start_date'])) {
+            $errors['start_date'] = 'Startdatum ist erforderlich wenn Betriebsteil zugeordnet wird.';
         }
 
         if (!empty($errors)) {
@@ -637,25 +932,60 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createEmployee(): void
     {
         $employeeData = $this->data['employee'] ?? [];
-        $divisionAssignments = $this->data['division_assignments'] ?? [];
-        $functionAssignments = $this->data['function_assignments'] ?? [];
-        $competencies = $this->data['competencies'] ?? [];
+        $qualifications = $this->data['qualifications'] ?? [];
+        $languageSkills = $this->data['language_skills'] ?? [];
         $medicalExaminations = $this->data['medical_examinations'] ?? [];
         $monitoringAssignments = $this->data['monitoring_assignments'] ?? [];
         $driverLicense = $this->data['driver_license'] ?? null;
         $additionalCertificates = $this->data['additional_certificates'] ?? [];
 
-        $this->employee = Employee::create($employeeData);
+        // Only create employee if it doesn't exist yet
+        if (!$this->employee) {
+            // Add tenant_id if not present
+            if (!isset($employeeData['tenant_id'])) {
+                $employeeData['tenant_id'] = auth()->user()->tenant_id ?? 1;
+            }
+
+            // Set defaults ONLY for absolutely required database fields that have NOT NULL constraints
+            $employeeData['operational_division_id'] = $employeeData['operational_division_id'] ??
+                ($this->data['operational_division_id'] ?? \App\Models\OperationalDivision::first()->id);
+            $employeeData['nationality'] = $employeeData['nationality'] ?? 'Unbekannt';
+            $employeeData['gender'] = $employeeData['gender'] ?? 'other';
+            $employeeData['email'] = $employeeData['email'] ?? null;
+            $employeeData['phone'] = $employeeData['phone'] ?? null;
+            $employeeData['street'] = $employeeData['street'] ?? null;
+            $employeeData['house_number'] = $employeeData['house_number'] ?? null;
+            $employeeData['postal_code'] = $employeeData['postal_code'] ?? null;
+            $employeeData['city'] = $employeeData['city'] ?? null;
+            $employeeData['country'] = $employeeData['country'] ?? 'Germany';
+            $employeeData['employment_type'] = $employeeData['employment_type'] ?? 'full_time';
+            $employeeData['contract_type'] = $employeeData['contract_type'] ?? 'permanent';
+            $employeeData['weekly_hours'] = $employeeData['weekly_hours'] ?? 40;
+            $employeeData['vacation_days'] = $employeeData['vacation_days'] ?? 30;
+            $employeeData['position'] = $employeeData['position'] ?? 'Unbekannt';
+            $employeeData['status'] = $employeeData['status'] ?? 'active';
+
+            $this->employee = Employee::create($employeeData);
+        }
 
         // Create division assignments - pass the whole form data
-        $this->createDivisionAssignments($this->data);
+        if (!empty($this->data['operational_division_id'])) {
+            $this->createDivisionAssignments($this->data);
+        }
 
         // Create function assignments - pass the whole form data
-        $this->createFunctionAssignments($this->data);
+        if (!empty($this->data['employee_function_id'])) {
+            $this->createFunctionAssignments($this->data);
+        }
 
-        // Create competencies
-        if (!empty($competencies)) {
-            $this->createCompetencies($competencies);
+        // Create qualifications
+        if (!empty($qualifications)) {
+            $this->createQualifications($qualifications);
+        }
+
+        // Create language skills
+        if (!empty($languageSkills)) {
+            $this->createLanguageSkills($languageSkills);
         }
 
         // Create medical examinations
@@ -669,25 +999,32 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
 
         // Create driver license if applicable
-        if ($driverLicense) {
-            $this->createDriverLicense($driverLicense, $additionalCertificates);
+        if (!empty($driverLicense['license_number'])) {
+            $this->createDriverLicense($driverLicense);
+        }
+
+        // Create additional certificates (separate from driver license)
+        if (!empty($additionalCertificates)) {
+            $this->createAdditionalCertificates($additionalCertificates);
         }
     }
 
     protected function createDivisionAssignments(array $formData): void
     {
-        // Create division assignment from flat form data
-        EmployeeDivisionAssignment::create([
-            'employee_id' => $this->employee->id,
-            'operational_division_id' => $formData['operational_division_id'],
-            'deployment_location_id' => $formData['deployment_location_id'] ?? null,
-            'supervisor_id' => $formData['supervisor_id'] ?? null,
-            'fte' => $formData['fte'] ?? 1.00,
-            'start_date' => $formData['start_date'] ?? today(),
-            'end_date' => null,
-            'is_primary' => $formData['is_primary'] ?? true,
-            'is_active' => true,
-        ]);
+        // Only create division assignment if operational_division_id is provided
+        if (!empty($formData['operational_division_id'])) {
+            EmployeeDivisionAssignment::create([
+                'employee_id' => $this->employee->id,
+                'operational_division_id' => $formData['operational_division_id'],
+                'deployment_location_id' => $formData['deployment_location_id'] ?? null,
+                'supervisor_id' => $formData['supervisor_id'] ?? null,
+                'fte' => $formData['fte'] ?? 1.00,
+                'start_date' => $formData['start_date'] ?? today(),
+                'end_date' => null,
+                'is_primary' => $formData['is_primary'] ?? true,
+                'is_active' => true,
+            ]);
+        }
     }
 
     protected function createFunctionAssignments(array $data): void
@@ -707,19 +1044,33 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
     }
 
-    protected function createCompetencies(array $competencies): void
+    protected function createQualifications(array $qualifications): void
     {
-        foreach ($competencies as $competency) {
+        foreach ($qualifications as $qualification) {
             \App\Models\EmployeeQualification::create([
-                'tenant_id' => auth()->user()->tenant_id ?? 1,
                 'employee_id' => $this->employee->id,
-                'competency_type_id' => $competency['competency_type_id'],
-                'acquired_at' => $competency['acquired_at'] ?? now(),
-                'expires_at' => $competency['expires_at'] ?? null,
-                'certificate_number' => $competency['certificate_number'] ?? null,
-                'is_verified' => $competency['is_verified'] ?? false,
-                'status' => 'active',
-                'notes' => $competency['notes'] ?? null,
+                'competency_type_id' => $qualification['qualification_type_id'] ?? null,
+                'issue_date' => $qualification['acquired_at'] ?? now(),
+                'expiry_date' => $qualification['expires_at'] ?? null,
+                'certificate_number' => $qualification['certificate_number'] ?? null,
+                'status' => 'valid',
+                'notes' => $qualification['notes'] ?? null,
+            ]);
+        }
+    }
+
+    protected function createLanguageSkills(array $languageSkills): void
+    {
+        foreach ($languageSkills as $skill) {
+            // Map native_speaker to 'native' level if true
+            $level = ($skill['native_speaker'] ?? false) ? 'native' : $skill['level'];
+
+            \App\Models\LanguageSkill::create([
+                'employee_id' => $this->employee->id,
+                'language' => $skill['language'],
+                'level' => $level,
+                'certificate' => $skill['certificate'] ?? null,
+                'certificate_date' => $skill['certificate_date'] ?? null,
             ]);
         }
     }
@@ -727,15 +1078,25 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createMedicalExaminations(array $medicalExaminations): void
     {
         foreach ($medicalExaminations as $examination) {
+            // Map result values from wizard to database values
+            $resultMapping = [
+                'passed' => 'fit',
+                'failed' => 'unfit',
+                'conditional' => 'fit_with_restrictions',
+                'pending' => 'temporarily_unfit',
+            ];
+
+            $result = $resultMapping[$examination['result']] ?? 'fit';
+
             \App\Models\MedicalExamination::create([
-                'tenant_id' => auth()->user()->tenant_id,
                 'employee_id' => $this->employee->id,
                 'medical_examination_type_id' => $examination['medical_examination_type_id'],
                 'examination_date' => $examination['examination_date'] ?? now(),
-                'valid_until' => $examination['valid_until'],
-                'result' => $examination['result'],
-                'examiner' => $examination['examiner'] ?? null,
-                'status' => 'valid',
+                'next_examination_date' => $examination['valid_until'] ?? now()->addYear(),
+                'result' => $result,
+                'examining_doctor' => $examination['examiner'] ?? null,
+                'certificate_number' => $examination['certificate_number'] ?? null,
+                'restrictions' => $examination['restrictions'] ?? null,
                 'notes' => $examination['notes'] ?? null,
             ]);
         }
@@ -744,48 +1105,72 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createMonitoringAssignments(array $monitoringAssignments): void
     {
         foreach ($monitoringAssignments as $monitoring) {
+            // Get cycle for monitoring_type and end_date calculation
+            $cycle = \App\Models\MonitoringCycle::find($monitoring['monitoring_cycle_id']);
+            $monitoringType = $cycle ? $cycle->name : 'Standard';
+
+            // Calculate end_date based on cycle frequency
+            $startDate = $monitoring['start_date'] ?? now();
+            $endDate = null;
+
+            if ($cycle && $cycle->frequency_months) {
+                $endDate = \Carbon\Carbon::parse($startDate)->addMonths($cycle->frequency_months)->format('Y-m-d');
+            } else {
+                // Default to 12 months if no frequency defined
+                $endDate = \Carbon\Carbon::parse($startDate)->addMonths(12)->format('Y-m-d');
+            }
+
             \App\Models\EmployeeMonitoring::create([
-                'tenant_id' => auth()->user()->tenant_id,
                 'employee_id' => $this->employee->id,
                 'monitoring_cycle_id' => $monitoring['monitoring_cycle_id'],
-                'start_date' => $monitoring['start_date'] ?? now(),
-                'next_due_date' => $monitoring['next_due_date'],
+                'monitoring_type' => $monitoringType,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
                 'is_active' => $monitoring['is_active'] ?? true,
-                'status' => 'active',
+                'status' => 'pending',
                 'notes' => $monitoring['notes'] ?? null,
             ]);
         }
     }
 
-    protected function createDriverLicense(?array $driverLicense, array $additionalCertificates = []): void
+    protected function createDriverLicense(?array $driverLicense): void
     {
         if (!$driverLicense) {
             return;
         }
 
-        $license = DrivingLicense::create([
-            'tenant_id' => auth()->user()->tenant_id,
+        // Only create if license_number is provided
+        if (empty($driverLicense['license_number'])) {
+            return;
+        }
+
+        DrivingLicense::create([
             'employee_id' => $this->employee->id,
             'license_number' => $driverLicense['license_number'],
-            'issued_at' => $driverLicense['issued_at'],
-            'valid_until' => $driverLicense['valid_until'],
-            'issuing_authority' => $driverLicense['issuing_authority'],
-            'restrictions' => $driverLicense['restrictions'] ?? null,
-            'reported_to_authority' => $driverLicense['reported_to_authority'] ?? false,
-            'reported_at' => $driverLicense['reported_at'] ?? null,
-            'authority_reference' => $driverLicense['authority_reference'] ?? null,
-            'reporting_notes' => $driverLicense['reporting_notes'] ?? null,
-            'status' => 'active',
-            'notes' => $driverLicense['notes'] ?? null,
+            'issue_date' => $driverLicense['issued_at'] ?? now(),
+            'expiry_date' => $driverLicense['valid_until'] ?? now()->addYears(10),
+            'issuing_authority' => $driverLicense['issuing_authority'] ?? null,
+            'status' => 'valid',
+            'jru_number' => $driverLicense['jru_number'] ?? null,
+            'adr_license' => $driverLicense['adr_license'] ?? false,
+            'adr_expiry_date' => $driverLicense['adr_expiry_date'] ?? null,
+            'classes' => $driverLicense['classes'] ?? null,
+            'document_path' => $driverLicense['document_path'] ?? null,
         ]);
+    }
 
+    protected function createAdditionalCertificates(array $additionalCertificates): void
+    {
         foreach ($additionalCertificates as $certificate) {
-            \App\Models\DrivingLicenseCertificate::create([
-                'driving_license_id' => $license->id,
-                'certificate_type' => $certificate['certificate_type'],
-                'certificate_number' => $certificate['certificate_number'] ?? null,
-                'issued_at' => $certificate['issued_at'],
-                'valid_until' => $certificate['valid_until'] ?? null,
+            \App\Models\AdditionalCertificate::create([
+                'employee_id' => $this->employee->id,
+                'issue_date' => $certificate['issued_at'] ?? now(),
+                'expiry_date' => $certificate['valid_until'] ?? null,
+                'has_class_a' => $certificate['class_a'] ?? false,
+                'class_b_type' => $certificate['class_b'] ?? null,
+                'additional_information' => $certificate['additional_info'] ?? null,
+                'restrictions' => $certificate['restrictions'] ?? null,
+                'status' => 'valid',
                 'notes' => $certificate['notes'] ?? null,
             ]);
         }
