@@ -32,6 +32,7 @@ use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
 use App\Filament\Admin\Resources\MonitoringEventTypeResource;
 use App\Filament\Admin\Resources\MonitoringEventResource;
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
+use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\EmployeeActionPlanResource;
@@ -68,8 +69,9 @@ class AdminPanelProvider extends PanelProvider
             ->resources([
                 // Personnel Management
                 EmployeeResource::class,
-                EmployeeFunctionAssignmentResource::class,
+                EmployeeMonitoringEventExecutionResource::class,
                 EmployeeMonitoringResource::class,
+                EmployeeFunctionAssignmentResource::class,
                 QualificationResource::class,
                 AdditionalCertificateResource::class,
                 MedicalExaminationResource::class,
