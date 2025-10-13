@@ -6,7 +6,7 @@ use App\Filament\Admin\Resources\EmployeeSuspensionResource\Pages;
 use App\Models\EmployeeSuspension;
 use App\Models\Employee;
 use App\Models\SuspensionReason;
-use App\Models\SuspensionActionPlanTask;
+use App\Models\EmployeeActionPlanTask;
 use App\Models\ActionPlanTaskType;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -260,11 +260,11 @@ class EmployeeSuspensionResource extends Resource
                                                     ->columnSpanFull(),
                                                 Forms\Components\Select::make('priority')
                                                     ->label('Priorität')
-                                                    ->options(SuspensionActionPlanTask::PRIORITIES)
+                                                    ->options(EmployeeActionPlanTask::PRIORITIES)
                                                     ->default('medium'),
                                                 Forms\Components\Select::make('status')
                                                     ->label('Status')
-                                                    ->options(SuspensionActionPlanTask::STATUSES)
+                                                    ->options(EmployeeActionPlanTask::STATUSES)
                                                     ->default('pending'),
                                                 Forms\Components\DatePicker::make('due_date')
                                                     ->label('Fällig am'),
@@ -287,7 +287,7 @@ class EmployeeSuspensionResource extends Resource
                                                     ->reactive(),
                                                 Forms\Components\Select::make('approval_status')
                                                     ->label('Genehmigungsstatus')
-                                                    ->options(SuspensionActionPlanTask::APPROVAL_STATUSES)
+                                                    ->options(EmployeeActionPlanTask::APPROVAL_STATUSES)
                                                     ->default('not_required')
                                                     ->visible(fn (callable $get) => $get('requires_approval')),
                                                 Forms\Components\TextInput::make('progress_percentage')
