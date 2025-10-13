@@ -37,6 +37,7 @@ class AdditionalCertificate extends Model
 
     // Status Options
     const STATUSES = [
+        'in_progress' => 'In Bearbeitung',
         'valid' => 'Gültig',
         'expiring' => 'Läuft ab',
         'expired' => 'Abgelaufen',

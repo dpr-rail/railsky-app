@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmployeeSuspension extends Model
@@ -97,9 +99,21 @@ class EmployeeSuspension extends Model
         return $this->morphTo();
     }
 
-    public function actionPlanTasks(): HasMany
+    public function actionPlan(): HasOne
     {
-        return $this->hasMany(SuspensionActionPlanTask::class);
+        return $this->hasOne(EmployeeActionPlan::class, 'employee_suspension_id');
+    }
+
+    public function actionPlanTasks(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            EmployeeActionPlanTask::class,
+            EmployeeActionPlan::class,
+            'employee_suspension_id', // Foreign key on action_plans table
+            'employee_action_plan_id', // Foreign key on action_plan_tasks table
+            'id', // Local key on suspensions table
+            'id' // Local key on action_plans table
+        );
     }
 
     public function workflowSteps(): HasMany

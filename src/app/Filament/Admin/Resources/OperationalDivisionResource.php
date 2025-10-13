@@ -69,12 +69,36 @@ class OperationalDivisionResource extends Resource
 
                         Forms\Components\Textarea::make('description')
                             ->label(__('railsky.labels.description'))
-                            ->rows(3),
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ])->columns(2),
 
-                        Forms\Components\TextInput::make('address')
-                            ->label(__('railsky.labels.address'))
+                Section::make(__('railsky.sections.address'))
+                    ->schema([
+                        Forms\Components\TextInput::make('street')
+                            ->label(__('railsky.labels.street'))
                             ->maxLength(255),
 
+                        Forms\Components\TextInput::make('house_number')
+                            ->label(__('railsky.labels.house_number'))
+                            ->maxLength(20),
+
+                        Forms\Components\TextInput::make('postal_code')
+                            ->label(__('railsky.labels.postal_code'))
+                            ->maxLength(20),
+
+                        Forms\Components\TextInput::make('city')
+                            ->label(__('railsky.labels.city'))
+                            ->maxLength(255),
+
+                        Forms\Components\TextInput::make('country')
+                            ->label(__('railsky.labels.country'))
+                            ->default('Deutschland')
+                            ->maxLength(255),
+                    ])->columns(3),
+
+                Section::make(__('railsky.sections.contact'))
+                    ->schema([
                         Forms\Components\TextInput::make('contact_email')
                             ->label(__('railsky.labels.contact_email'))
                             ->email()
@@ -84,7 +108,10 @@ class OperationalDivisionResource extends Resource
                             ->label(__('railsky.labels.contact_phone'))
                             ->tel()
                             ->maxLength(50),
+                    ])->columns(2),
 
+                Section::make(__('railsky.sections.status_settings'))
+                    ->schema([
                         Forms\Components\Toggle::make('is_primary')
                             ->label(__('railsky.labels.is_primary'))
                             ->helperText(__('railsky.help.primary_division_only')),

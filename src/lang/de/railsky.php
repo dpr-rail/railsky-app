@@ -483,7 +483,7 @@ return array (
       'all_current' => 'Alle Qualifikationen sind aktuell.',
     ),
   ),
-  'placeholders' => 
+  'placeholders' =>
   array (
     'search_by_surname' => 'Nachname eingeben zum Suchen...',
     'select_operational_division' => 'Betriebsteil auswählen...',
@@ -491,5 +491,19 @@ return array (
     'search_by_position' => 'Nach Position suchen...',
     'select_status' => 'Status auswählen...',
     'select_employee_function' => 'Funktion auswählen...',
+  ),
+  'hierarchy' =>
+  array (
+    'zoom_in' => 'Vergrößern',
+    'zoom_out' => 'Verkleinern',
+    'reset' => 'Zurücksetzen',
+    'toggle_orientation' => 'Ausrichtung ändern',
+    'subordinate' => 'Untergebener',
+    'subordinates' => 'Untergebene',
+    'no_position' => 'Keine Position',
+    'organization' => 'Organisation',
+    'root' => 'Root',
+    'no_hierarchy_data' => 'Keine Hierarchiedaten',
+    'error_loading' => 'Fehler beim Laden des Organigramms. Bitte versuchen Sie es erneut.',
   ),
 );

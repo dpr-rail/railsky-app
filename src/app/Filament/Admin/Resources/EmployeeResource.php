@@ -81,9 +81,12 @@ class EmployeeResource extends Resource
                                             ->required(),
                                         Forms\Components\TextInput::make('birth_place')
                                             ->label(Translation::getTranslation('railsky.labels.birth_place', 'Birth Place')),
-                                        Forms\Components\TextInput::make('nationality')
+                                        Forms\Components\Select::make('nationality_code')
                                             ->label(Translation::getTranslation('railsky.labels.nationality', 'Nationality'))
-                                            ->default('German'),
+                                            ->options(\App\Models\Nationality::getForSelect())
+                                            ->searchable()
+                                            ->required()
+                                            ->default(fn () => auth()->user()->tenant->default_nationality_code ?? 'DE'),
                                         Forms\Components\Select::make('gender')
                                             ->label(Translation::getTranslation('railsky.labels.gender', 'Gender'))
                                             ->options([
@@ -231,11 +234,13 @@ class EmployeeResource extends Resource
                 Tables\Columns\TextColumn::make('first_name')
                     ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->description(fn (Employee $record): ?string => $record->deploymentLocation?->name),
                 Tables\Columns\TextColumn::make('last_name')
                     ->label(Translation::getTranslation('railsky.labels.last_name', 'Last Name'))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->description(fn (Employee $record): ?string => $record->deploymentLocation?->name),
                 Tables\Columns\TextColumn::make('position')
                     ->label(Translation::getTranslation('railsky.labels.position', 'Position'))
                     ->searchable(),

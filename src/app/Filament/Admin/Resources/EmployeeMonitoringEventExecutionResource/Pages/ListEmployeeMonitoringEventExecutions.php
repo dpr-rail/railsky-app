@@ -4,9 +4,8 @@ namespace App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
 use App\Models\MonitoringEventType;
-use App\Models\Translation;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Resources\Components\Tab;
+use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListEmployeeMonitoringEventExecutions extends ListRecords
@@ -22,10 +21,7 @@ class ListEmployeeMonitoringEventExecutions extends ListRecords
 
     public function getTabs(): array
     {
-        $tabs = [
-            'all' => Tab::make(Translation::getTranslation('railsky.tabs.all', 'Alle'))
-                ->badge(fn () => \App\Models\EmployeeMonitoringEventExecution::count()),
-        ];
+        $tabs = [];
 
         // Get all monitoring event types that the user has access to
         $eventTypes = MonitoringEventType::all();

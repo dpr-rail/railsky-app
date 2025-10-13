@@ -86,6 +86,29 @@ class EmployeeActionPlanTask extends Model
     const APPROVAL_APPROVED = 'approved';
     const APPROVAL_REJECTED = 'rejected';
 
+    // Array constants for Filament forms
+    const PRIORITIES = [
+        'low' => 'Niedrig',
+        'medium' => 'Mittel',
+        'high' => 'Hoch',
+        'critical' => 'Kritisch',
+    ];
+
+    const STATUSES = [
+        'pending' => 'Ausstehend',
+        'in_progress' => 'In Bearbeitung',
+        'completed' => 'Abgeschlossen',
+        'cancelled' => 'Abgebrochen',
+        'overdue' => 'Überfällig',
+    ];
+
+    const APPROVAL_STATUSES = [
+        'not_required' => 'Nicht erforderlich',
+        'pending' => 'Ausstehend',
+        'approved' => 'Genehmigt',
+        'rejected' => 'Abgelehnt',
+    ];
+
     // Relationships
     public function actionPlan(): BelongsTo
     {

@@ -30,10 +30,14 @@ class Tenant extends Model
         'contact_email',
         'contact_phone',
         'address',
+        'postal_code',
+        'city',
         'country',
         'timezone',
         'locale',
         'theme_settings',
+        'logo',
+        'default_nationality_code',
     ];
 
     protected $casts = [
@@ -59,6 +63,11 @@ class Tenant extends Model
     public function subscriptionItems()
     {
         return $this->hasMany(SubscriptionItem::class);
+    }
+
+    public function defaultNationality()
+    {
+        return $this->belongsTo(Nationality::class, 'default_nationality_code', 'code');
     }
 
     public function isActive(): bool

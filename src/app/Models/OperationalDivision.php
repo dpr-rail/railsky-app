@@ -18,6 +18,11 @@ class OperationalDivision extends Model
         'type', // 'eiu' or 'evu'
         'description',
         'address',
+        'street',
+        'house_number',
+        'postal_code',
+        'city',
+        'country',
         'contact_email',
         'contact_phone',
         'is_primary',
