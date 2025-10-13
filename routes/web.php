@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdditionalCertificateController;
 use App\Http\Controllers\PhotoCropController;
+use App\Http\Controllers\Admin\EmployeeHierarchyController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -12,6 +13,8 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/additional-certificate/generate/{employee}', [AdditionalCertificateController::class, 'generate'])
         ->name('additional-certificate.generate');
+    Route::get('/additional-certificate/generate-preview/{employee}', [AdditionalCertificateController::class, 'generatePreview'])
+        ->name('additional-certificate.generate-preview');
     Route::get('/additional-certificate/print/{employee}', [AdditionalCertificateController::class, 'print'])
         ->name('additional-certificate.print');
     Route::get('/additional-certificate/preview/{employee}', [AdditionalCertificateController::class, 'preview'])
@@ -24,6 +27,12 @@ Route::middleware(['auth'])->group(function () {
         ->name('admin.upload-cropped-photo');
     Route::post('/admin/remove-passport-photo', [PhotoCropController::class, 'removePassportPhoto'])
         ->name('admin.remove-passport-photo');
+});
+
+// Employee Hierarchy API
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/api/employee-hierarchy', [EmployeeHierarchyController::class, 'getHierarchyData'])
+        ->name('admin.api.employee-hierarchy');
 });
 
 

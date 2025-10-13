@@ -76,11 +76,10 @@ class AdditionalCertificateResource extends Resource
                                         Forms\Components\TextInput::make('issuing_authority')
                                             ->label('Ausstellende Behörde')
                                             ->maxLength(255),
-                                        Forms\Components\Select::make('status')
+                                        Forms\Components\Placeholder::make('status_display')
                                             ->label('Status')
-                                            ->options(AdditionalCertificate::STATUSES)
-                                            ->default('valid')
-                                            ->required(),
+                                            ->content(fn ($record) => $record ? AdditionalCertificate::STATUSES[$record->status] ?? $record->status : 'In Bearbeitung')
+                                            ->helperText('Der Status kann nur über die Aktions-Buttons geändert werden.'),
                                     ])->columns(2),
                             ]),
 
@@ -172,6 +171,7 @@ class AdditionalCertificateResource extends Resource
                 Tables\Columns\BadgeColumn::make('status')
                     ->label('Status')
                     ->colors([
+                        'gray' => 'in_progress',
                         'success' => 'valid',
                         'warning' => 'expiring',
                         'danger' => 'expired',
@@ -204,14 +204,75 @@ class AdditionalCertificateResource extends Resource
                     ),
             ])
             ->actions([
-                Actions\Action::make('generate_certificate')
-                    ->label('PDF generieren')
-                    ->icon('heroicon-o-document-text')
-                    ->url(fn ($record) => route('additional-certificate.generate', $record->employee))
+                Actions\Action::make('generate_preview')
+                    ->label('Vorschau')
+                    ->icon('heroicon-o-eye')
+                    ->color('info')
+                    ->url(fn ($record) => route('additional-certificate.generate-preview', ['employee' => $record->employee_id]))
                     ->openUrlInNewTab(),
+
+                Actions\Action::make('generate_certificate')
+                    ->label('Ausgabe')
+                    ->icon('heroicon-o-document-check')
+                    ->color('success')
+                    ->url(fn ($record) => route('additional-certificate.generate', ['employee' => $record->employee_id]))
+                    ->openUrlInNewTab()
+                    ->visible(fn ($record) => in_array($record->status, ['in_progress', null])),
+
+                Actions\Action::make('suspend')
+                    ->label('Aussetzen')
+                    ->icon('heroicon-o-pause')
+                    ->color('warning')
+                    ->form([
+                        Forms\Components\Textarea::make('suspension_reason')
+                            ->label('Begründung für Aussetzung')
+                            ->required()
+                            ->rows(4)
+                            ->helperText('Bitte geben Sie einen ausführlichen Grund für die Aussetzung an.'),
+                    ])
+                    ->action(function ($record, array $data) {
+                        $timestamp = now()->format('Y-m-d H:i:s');
+                        $reason = "[{$timestamp}] AUSGESETZT: " . $data['suspension_reason'];
+
+                        // Append to existing notes or create new
+                        $existingNotes = $record->notes ? $record->notes . "\n\n" : '';
+
+                        $record->update([
+                            'status' => 'suspended',
+                            'notes' => $existingNotes . $reason,
+                        ]);
+                    })
+                    ->visible(fn ($record) => $record->status === 'valid'),
+
+                Actions\Action::make('revoke')
+                    ->label('Widerrufen')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->form([
+                        Forms\Components\Textarea::make('revocation_reason')
+                            ->label('Begründung für Widerruf')
+                            ->required()
+                            ->rows(4)
+                            ->helperText('Bitte geben Sie einen ausführlichen Grund für den Widerruf an.'),
+                    ])
+                    ->action(function ($record, array $data) {
+                        $timestamp = now()->format('Y-m-d H:i:s');
+                        $reason = "[{$timestamp}] WIDERRUFEN: " . $data['revocation_reason'];
+
+                        // Append to existing notes or create new
+                        $existingNotes = $record->notes ? $record->notes . "\n\n" : '';
+
+                        $record->update([
+                            'status' => 'revoked',
+                            'notes' => $existingNotes . $reason,
+                        ]);
+                    })
+                    ->visible(fn ($record) => $record->status === 'valid'),
+
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
-                Actions\DeleteAction::make(),
+                Actions\DeleteAction::make()
+                    ->visible(fn ($record) => !in_array($record->status, ['valid'])),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

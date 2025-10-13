@@ -25,6 +25,7 @@ class Employee extends Model
         'birth_date',
         'birth_place',
         'nationality',
+        'nationality_code',
         'gender',
         'email',
         'phone',
@@ -89,6 +90,11 @@ class Employee extends Model
     public function deploymentLocation(): BelongsTo
     {
         return $this->belongsTo(DeploymentLocation::class);
+    }
+
+    public function nationality(): BelongsTo
+    {
+        return $this->belongsTo(Nationality::class, 'nationality_code', 'code');
     }
 
     // Legacy relationship for backward compatibility

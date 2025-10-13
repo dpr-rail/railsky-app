@@ -441,18 +441,18 @@
             <span>Infrastrukturunternehmen</span>
             <span class="checkbox checked">{{ $ist_infrastrukturunternehmen }}</span>
         </div>
-        
+
         <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $unternehmen_name }}</div>
-        
+
         <div class="field-label">Arbeitsort</div>
         <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitsort }}</div>
         
         <div class="field-label">Postanschrift</div>
         <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitgeber_postanschrift }}</div>
-        
+
         <div class="field-label">Ort/Land</div>
-        <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $arbeitgeber_ort_land }}</div>
-        
+        <div style="margin-bottom: 3px;">{{ $arbeitgeber_ort_land }}</div>
+
         <div class="section-title">2. Angaben zum Inhaber</div>
         
         <div class="input-line" style="min-height: 8px; margin-bottom: 3px;">{{ $geburtsort }}</div>
@@ -496,9 +496,7 @@
         <div class="panel-content-wrapper">
             <div class="header-logos">
                 <div class="company-logo">
-                    @if(isset($firmenlogo))
                     <img src="{{ $firmenlogo }}" alt="Firmenlogo">
-                    @endif
                 </div>
                 <div class="eu-flag">
                     <svg viewBox="0 0 810 540" xmlns="http://www.w3.org/2000/svg">
