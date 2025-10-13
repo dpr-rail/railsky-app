@@ -13,7 +13,7 @@ class AdditionalCertificateServiceNew
     /**
      * Generate additional certificate PDF for an employee
      */
-    public function generateCertificate(Employee $employee): string
+    public function generateCertificate(Employee $employee, bool $isPreview = false): string
     {
         // Get the employee's additional certificate
         $certificate = $employee->additionalCertificates()->latest()->first();
@@ -23,7 +23,7 @@ class AdditionalCertificateServiceNew
         }
 
         // Generate PDF using HTML template approach
-        $outputPath = $this->generatePdfFromTemplate($certificate);
+        $outputPath = $this->generatePdfFromTemplate($certificate, $isPreview);
 
         return $outputPath;
     }
@@ -31,7 +31,7 @@ class AdditionalCertificateServiceNew
     /**
      * Generate PDF from HTML template
      */
-    private function generatePdfFromTemplate(AdditionalCertificate $certificate): string
+    private function generatePdfFromTemplate(AdditionalCertificate $certificate, bool $isPreview = false): string
     {
         // Load the HTML template
         $templatePath = base_path('../Pdf templates/zb vorderseite.html');
@@ -47,11 +47,12 @@ class AdditionalCertificateServiceNew
         $html = $this->processTemplate($replacedData['html'], $replacedData['data']);
 
         // Generate the complete HTML with front and back pages
-        $fullHtml = $this->generateCompleteHtml($html, $certificate);
+        $fullHtml = $this->generateCompleteHtml($html, $certificate, $isPreview);
 
         // Generate filename and path
         $timestamp = Carbon::now()->format('Y-m-d_H-i-s');
-        $filename = "zusatzbescheinigung_{$certificate->employee->employee_number}_{$timestamp}.pdf";
+        $prefix = $isPreview ? 'preview_' : '';
+        $filename = "{$prefix}zusatzbescheinigung_{$certificate->employee->employee_number}_{$timestamp}.pdf";
         $outputPath = storage_path('app/certificates/' . $filename);
 
         // Ensure certificates directory exists
@@ -115,16 +116,18 @@ class AdditionalCertificateServiceNew
 
         // Prepare replacements array
         $replacements = [
-            // Class checkboxes (A1-A6, B1-B3) - fill with 'X' or empty
-            '{{ $klasse_a1 }}' => 'A1',
-            '{{ $klasse_a2 }}' => 'A2',
-            '{{ $klasse_a3 }}' => 'A3',
-            '{{ $klasse_a4 }}' => 'A4',
-            '{{ $klasse_a5 }}' => 'A5',
-            '{{ $klasse_a6 }}' => 'A6',
-            '{{ $klasse_b1 }}' => 'B1',
-            '{{ $klasse_b2 }}' => 'B2',
-            '{{ $klasse_b3 }}' => 'B3',
+            // Class checkboxes (A1-A6, B1-B3)
+            // If class_a is active, only first box shows 'A', rest empty
+            // If class_b is set (B, B1, or B2), value always goes in first B box
+            '{{ $klasse_a1 }}' => $certificate->has_class_a ? 'A' : '',
+            '{{ $klasse_a2 }}' => '',
+            '{{ $klasse_a3 }}' => '',
+            '{{ $klasse_a4 }}' => '',
+            '{{ $klasse_a5 }}' => '',
+            '{{ $klasse_a6 }}' => '',
+            '{{ $klasse_b1 }}' => $certificate->class_b_type ?? '',
+            '{{ $klasse_b2 }}' => '',
+            '{{ $klasse_b3 }}' => '',
             '{{ $klasse_hinweise }}' => '',
 
             // Additional information
@@ -143,19 +146,20 @@ class AdditionalCertificateServiceNew
             '{{ $einschraenkungen_1 }}' => $certificate->restrictions ?: '',
             '{{ $einschraenkungen_2 }}' => '',
 
-            // Employer information
-            '{{ $arbeitgeber_name }}' => $employee->operationalDivision->name ?? '',
-            '{{ $ist_verkehrsunternehmen }}' => 'X',
-            '{{ $ist_infrastrukturunternehmen }}' => '',
-            '{{ $unternehmen_name }}' => $employee->operationalDivision->name ?? '',
-            '{{ $arbeitsort }}' => $employee->deploymentLocation->name ?? '',
-            '{{ $arbeitgeber_postanschrift }}' => $employee->street . ' ' . $employee->house_number,
-            '{{ $arbeitgeber_ort_land }}' => ($employee->postal_code ? $employee->postal_code . ' ' : '') . $employee->city . ', ' . ($employee->country ?: 'Deutschland'),
+            // Employer information (Tenant and Operational Division / Betriebsteil)
+            // Note: Labels in template are BELOW the fields!
+            '{{ $arbeitgeber_name }}' => $employee->tenant->name ?? '',  // Label below: "Name des Unternehmens"
+            '{{ $ist_verkehrsunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'evu') ? 'X' : '',
+            '{{ $ist_infrastrukturunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'eiu') ? 'X' : '',
+            '{{ $unternehmen_name }}' => $employee->operationalDivision->name ?? '',  // Label below: "Arbeitsort"
+            '{{ $arbeitsort }}' => trim(($employee->operationalDivision->street ?? '') . ' ' . ($employee->operationalDivision->house_number ?? '')),  // Label below: "Postanschrift"
+            '{{ $arbeitgeber_postanschrift }}' => trim(($employee->operationalDivision->postal_code ? $employee->operationalDivision->postal_code . ' ' : '') . ($employee->operationalDivision->city ?? '') . ($employee->operationalDivision->country ? ', ' . $employee->operationalDivision->country : '')),  // Label below: "Ort/Land"
+            '{{ $arbeitgeber_ort_land }}' => '',  // Not used in current template structure
 
             // Employee information
             '{{ $geburtsort }}' => $employee->birth_place ?: '',
             '{{ $geburtsdatum }}' => $employee->birth_date ? $employee->birth_date->format('Y-m-d') : '',
-            '{{ $staatsangehoerigkeit }}' => $employee->nationality ?: '',
+            '{{ $staatsangehoerigkeit }}' => $employee->nationality ? $employee->nationality->name : ($employee->nationality ?: ''),
 
             // License and dates
             '{{ $fuehrerschein_nummer }}' => $licenseNumber,
@@ -163,12 +167,12 @@ class AdditionalCertificateServiceNew
             '{{ $vorname }}' => $employee->first_name,
             '{{ $ausstellungsdatum }}' => now()->format('Y-m-d'), // Today's date
             '{{ $ablauf_gueltigkeit }}' => $certificate->expiry_date ? $certificate->expiry_date->format('Y-m-d') : '',
-            '{{ $ausstellende_org }}' => $certificate->issuing_authority ?: '',
-            '{{ $org_postanschrift }}' => '',
+            '{{ $ausstellende_org }}' => $employee->tenant->name ?? '',
+            '{{ $org_postanschrift }}' => $this->getTenantAddress($employee),
 
             // Image placeholders
             '{{ $passfoto }}' => $this->getPassportPhotoDataUrl($employee),
-            '{{ $firmenlogo }}' => '',
+            '{{ $firmenlogo }}' => $this->getTenantLogoDataUrl($employee),
         ];
 
         // Process HTML with replacements
@@ -222,6 +226,82 @@ class AdditionalCertificateServiceNew
         }
 
         return '';
+    }
+
+    /**
+     * Get tenant logo as data URL for embedding in HTML
+     */
+    private function getTenantLogoDataUrl(Employee $employee): string
+    {
+        $tenant = $employee->tenant;
+
+        if (!$tenant || !$tenant->logo) {
+            return '';
+        }
+
+        $logoPath = storage_path('app/public/' . $tenant->logo);
+
+        if (!file_exists($logoPath)) {
+            return '';
+        }
+
+        $extension = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
+
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'svg', 'gif'])) {
+            $imageData = file_get_contents($logoPath);
+
+            // Determine MIME type
+            $mimeTypes = [
+                'png' => 'image/png',
+                'jpg' => 'image/jpeg',
+                'jpeg' => 'image/jpeg',
+                'svg' => 'image/svg+xml',
+                'gif' => 'image/gif',
+            ];
+
+            $mimeType = $mimeTypes[$extension] ?? 'image/jpeg';
+
+            return 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
+        }
+
+        return '';
+    }
+
+    /**
+     * Get tenant address as formatted string
+     */
+    private function getTenantAddress(Employee $employee): string
+    {
+        $tenant = $employee->tenant;
+
+        if (!$tenant) {
+            return '';
+        }
+
+        $addressParts = [];
+
+        // Add street and postal address
+        if ($tenant->address) {
+            $addressParts[] = $tenant->address;
+        }
+
+        // Add postal code, city and country on new line
+        $locationParts = [];
+        if ($tenant->postal_code) {
+            $locationParts[] = $tenant->postal_code;
+        }
+        if ($tenant->city) {
+            $locationParts[] = $tenant->city;
+        }
+        if ($tenant->country) {
+            $locationParts[] = $tenant->country;
+        }
+
+        if (!empty($locationParts)) {
+            $addressParts[] = implode(' ', $locationParts);
+        }
+
+        return implode(', ', $addressParts);
     }
 
     /**
@@ -815,9 +895,49 @@ class AdditionalCertificateServiceNew
     /**
      * Generate complete HTML with front and back pages
      */
-    private function generateCompleteHtml(string $frontPageHtml, AdditionalCertificate $certificate): string
+    private function generateCompleteHtml(string $frontPageHtml, AdditionalCertificate $certificate, bool $isPreview = false): string
     {
         $backPageHtml = $this->generateBackPageHtml($certificate);
+
+        // Watermark styles and text based on status or preview mode
+        $watermarkStyles = '';
+        $watermarkHtml = '';
+
+        // Determine watermark text based on status
+        $watermarkText = '';
+        $watermarkColor = 'rgba(255, 0, 0, 0.15)'; // Default red
+
+        if ($certificate->status === 'suspended') {
+            $watermarkText = 'AUSGESETZT / SUSPENDED';
+            $watermarkColor = 'rgba(255, 165, 0, 0.15)'; // Orange
+        } elseif ($certificate->status === 'revoked') {
+            $watermarkText = 'WIDERRUFEN / REVOKED';
+            $watermarkColor = 'rgba(255, 0, 0, 0.2)'; // Stronger red
+        } elseif ($certificate->status === 'expired') {
+            $watermarkText = 'ABGELAUFEN / EXPIRED';
+            $watermarkColor = 'rgba(128, 128, 128, 0.15)'; // Gray
+        } elseif ($isPreview) {
+            $watermarkText = 'VORSCHAU / PREVIEW';
+            $watermarkColor = 'rgba(255, 0, 0, 0.15)'; // Red
+        }
+
+        if ($watermarkText) {
+            $watermarkStyles = '
+                .watermark {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%) rotate(-45deg);
+                    font-size: 48pt;
+                    font-weight: bold;
+                    color: ' . $watermarkColor . ';
+                    z-index: 9999;
+                    pointer-events: none;
+                    white-space: nowrap;
+                }
+            ';
+            $watermarkHtml = '<div class="watermark">' . $watermarkText . '</div>';
+        }
 
         return '
         <!DOCTYPE html>
@@ -849,13 +969,16 @@ class AdditionalCertificateServiceNew
                 * {
                     page-break-inside: avoid !important;
                 }
+                ' . $watermarkStyles . '
             </style>
         </head>
         <body>
             <div class="page">
+                ' . $watermarkHtml . '
                 ' . $frontPageHtml . '
             </div>
             <div class="page">
+                ' . $watermarkHtml . '
                 ' . $backPageHtml . '
             </div>
         </body>

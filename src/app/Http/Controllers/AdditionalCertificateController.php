@@ -15,29 +15,74 @@ class AdditionalCertificateController extends Controller
     ) {}
 
     /**
-     * Generate and download additional certificate PDF
+     * Generate and download additional certificate PDF (final version)
      */
     public function generate(Employee $employee)
     {
         try {
-            // Check if employee has additional certificates
-            if (!$this->certificateService->hasAdditionalCertificates($employee)) {
-                return back()->with('error', 'Dieser Mitarbeiter hat keine gültigen Zusatzbescheinigungen.');
+            // Get the latest certificate
+            $certificate = $employee->additionalCertificates()->latest()->first();
+
+            if (!$certificate) {
+                return back()->with('error', 'Dieser Mitarbeiter hat keine Zusatzbescheinigungen.');
             }
 
-            // Generate the certificate
-            $pdfPath = $this->certificateService->generateCertificate($employee);
+            // Generate the certificate (final version without watermark)
+            $pdfPath = $this->certificateService->generateCertificate($employee, false);
+
+            // Update certificate status to valid if not already
+            if ($certificate->status !== 'valid') {
+                $certificate->update(['status' => 'valid']);
+            }
 
             // Get download filename
             $filename = $this->certificateService->getDownloadFilename($employee);
 
-            // Return PDF download response
-            return response()->download($pdfPath, $filename, [
+            // Return PDF for inline viewing (opens in browser)
+            return response()->file($pdfPath, [
                 'Content-Type' => 'application/pdf',
-            ])->deleteFileAfterSend(true);
+                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            ]);
 
         } catch (\Exception $e) {
+            \Log::error('Error generating certificate: ' . $e->getMessage());
             return back()->with('error', 'Fehler beim Generieren der Zusatzbescheinigung: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Generate preview PDF with watermark
+     */
+    public function generatePreview(Employee $employee)
+    {
+        try {
+            // Get the latest certificate
+            $certificate = $employee->additionalCertificates()->latest()->first();
+
+            if (!$certificate) {
+                return back()->with('error', 'Dieser Mitarbeiter hat keine Zusatzbescheinigungen.');
+            }
+
+            // Generate the certificate (preview version with watermark based on status)
+            $pdfPath = $this->certificateService->generateCertificate($employee, true);
+
+            // Update certificate status to in_progress only if it has no status yet
+            if (!$certificate->status) {
+                $certificate->update(['status' => 'in_progress']);
+            }
+
+            // Get download filename
+            $filename = 'preview_' . $this->certificateService->getDownloadFilename($employee);
+
+            // Return PDF for inline viewing (opens in browser)
+            return response()->file($pdfPath, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error generating preview: ' . $e->getMessage());
+            return back()->with('error', 'Fehler beim Generieren der Vorschau: ' . $e->getMessage());
         }
     }
 
@@ -52,8 +97,12 @@ class AdditionalCertificateController extends Controller
                 abort(404, 'Keine gültigen Zusatzbescheinigungen gefunden.');
             }
 
-            // Generate the certificate
-            $pdfPath = $this->certificateService->generateCertificate($employee);
+            // Get certificate to check status
+            $certificate = $employee->additionalCertificates()->latest()->first();
+
+            // Generate the certificate (with watermark if status is not valid)
+            $isPreview = $certificate && $certificate->status !== 'valid';
+            $pdfPath = $this->certificateService->generateCertificate($employee, $isPreview);
 
             // Return PDF for inline viewing/printing
             $headers = [
