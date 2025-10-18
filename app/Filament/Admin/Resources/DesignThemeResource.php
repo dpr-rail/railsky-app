@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\DesignThemeResource\Pages;
 use App\Models\DesignTheme;
 use Filament\Forms;
@@ -22,7 +24,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class DesignThemeResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = DesignTheme::class;
+    protected static ?string $requiredModule = null;
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-paint-brush";
 
@@ -208,9 +214,5 @@ class DesignThemeResource extends Resource
         ];
     }
 
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()?->tenant_id);
-    }
+    // Removed getEloquentQuery - not needed as each tenant has their own database
 }

@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
+// use Illuminate\Database\Eloquent\SoftDeletes; // Check if table has deleted_at column
 
 class EventStatus extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory; // Removed SoftDeletes - verify if table has deleted_at column
 
     protected $fillable = [
-        'tenant_id',
+        // 'tenant_id', // Not needed - each tenant has their own database
         'name',
         'code',
         'description',
@@ -31,10 +31,7 @@ class EventStatus extends Model
         'requires_approval' => 'boolean',
     ];
 
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    // Removed tenant() relationship - not needed as each tenant has their own database
 
     public function securityEvents(): HasMany
     {
@@ -46,10 +43,7 @@ class EventStatus extends Model
         return $query->where('is_active', true);
     }
 
-    public function scopeForTenant($query, $tenantId)
-    {
-        return $query->where('tenant_id', $tenantId);
-    }
+    // Removed scopeForTenant - not needed as each tenant has their own database
 
     public function scopeFinalStatuses($query)
     {

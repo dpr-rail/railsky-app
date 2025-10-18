@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\SeverityLevelResource\Pages;
 use App\Models\SeverityLevel;
 use Filament\Forms;
@@ -21,7 +23,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SeverityLevelResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = SeverityLevel::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-shield-exclamation";
 
@@ -44,7 +50,7 @@ class SeverityLevelResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema

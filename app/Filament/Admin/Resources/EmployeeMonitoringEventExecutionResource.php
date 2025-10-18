@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEventType;
 use App\Models\Translation;
+use App\Forms\Components\SignaturePad;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -14,11 +15,17 @@ use Filament\Forms;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Grid;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use BackedEnum;
+use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EmployeeMonitoringEventExecutionResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = EmployeeMonitoringEventExecution::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
@@ -317,10 +324,17 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         ->label(Translation::getTranslation('railsky.labels.executor', 'Durchführender'))
                         ->options(\App\Models\Employee::where('status', 'active')->get()->pluck('full_name', 'id'))
                         ->searchable()
-                        ->required(),
+                        ->required()
+                        ->default(function () {
+                            $user = auth()->user();
+                            if ($user) {
+                                $employee = \App\Models\Employee::where('user_id', $user->id)->first();
+                                return $employee ? $employee->id : null;
+                            }
+                            return null;
+                        }),
                     Forms\Components\TextInput::make('location')
-                        ->label(Translation::getTranslation('railsky.labels.location', 'Ort'))
-                        ->required(),
+                        ->label(Translation::getTranslation('railsky.labels.location', 'Ort')),
                     Forms\Components\DateTimePicker::make('executed_at')
                         ->label(Translation::getTranslation('railsky.labels.executed_at', 'Ausgeführt am'))
                         ->default(now())
@@ -433,6 +447,15 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.note_value")
                             ->label(Translation::getTranslation('railsky.labels.note', 'Bemerkung'))
                             ->rows(1);
+                        break;
+
+                    case 'signature':
+                        $fieldSchema[] = SignaturePad::make("criteria.{$index}.signature_data")
+                            ->label(Translation::getTranslation('railsky.labels.signature', 'Unterschrift'))
+                            ->helperText(Translation::getTranslation('railsky.help.signature_pad', 'Bitte unterschreiben Sie mit der Maus oder dem Finger'))
+                            ->required($isRequired)
+                            ->canvasHeight(200)
+                            ->penColor('#000000');
                         break;
                 }
 
@@ -608,6 +631,28 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             'selected_options' => $criterionData['checkbox_group_value'] ?? []
                         ];
                         $resultData['note_value'] = $criterionData['note_value'] ?? null;
+                        break;
+
+                    case 'signature':
+                        // Convert base64 signature to image and store
+                        if (isset($criterionData['signature_data']) && !empty($criterionData['signature_data'])) {
+                            $signatureData = $criterionData['signature_data'];
+
+                            // Extract base64 data
+                            if (preg_match('/^data:image\/(\w+);base64,/', $signatureData, $matches)) {
+                                $imageType = $matches[1];
+                                $signatureData = substr($signatureData, strpos($signatureData, ',') + 1);
+                                $signatureData = base64_decode($signatureData);
+
+                                // Generate unique filename
+                                $filename = 'monitoring-signatures/' . uniqid('signature_', true) . '.' . $imageType;
+
+                                // Store the file
+                                Storage::disk('local')->put($filename, $signatureData);
+
+                                $resultData['text_value'] = $filename;
+                            }
+                        }
                         break;
                 }
 

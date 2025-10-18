@@ -14,10 +14,15 @@ use Filament\Tables\Table;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EventFactorResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = EventFactor::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-rectangle-stack";
 
@@ -40,7 +45,7 @@ class EventFactorResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema

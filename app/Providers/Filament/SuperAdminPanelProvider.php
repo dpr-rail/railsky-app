@@ -12,6 +12,13 @@ use App\Filament\SuperAdmin\Resources\TenantResource;
 use App\Filament\SuperAdmin\Resources\UserResource;
 use App\Filament\SuperAdmin\Resources\RoleResource;
 use App\Filament\SuperAdmin\Resources\TranslationResource;
+use App\Filament\SuperAdmin\Resources\SubscriptionItemResource;
+use App\Filament\SuperAdmin\Resources\InvoiceResource;
+use App\Filament\SuperAdmin\Resources\BillableItemResource;
+use App\Filament\SuperAdmin\Resources\CombinationDiscountResource;
+use App\Filament\SuperAdmin\Resources\PriceChangeResource;
+use App\Filament\SuperAdmin\Pages\SystemSettings;
+use App\Filament\SuperAdmin\Pages\BulkPriceChange;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -43,9 +50,18 @@ class SuperAdminPanelProvider extends PanelProvider
                 UserResource::class,
                 RoleResource::class,
                 TranslationResource::class,
+
+                // Billing & Subscriptions
+                BillableItemResource::class,
+                CombinationDiscountResource::class,
+                PriceChangeResource::class,
+                SubscriptionItemResource::class,
+                InvoiceResource::class,
             ])
             ->pages([
                 Dashboard::class,
+                SystemSettings::class,
+                BulkPriceChange::class,
             ])
             ->widgets([
                 AccountWidget::class,

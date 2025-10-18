@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\EmployeeHierarchyResource\Pages;
 use App\Models\Employee;
 use Filament\Forms;
@@ -21,7 +23,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeHierarchyResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = Employee::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-user-group";
 
