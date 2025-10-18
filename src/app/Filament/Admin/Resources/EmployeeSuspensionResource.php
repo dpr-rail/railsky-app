@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\EmployeeSuspensionResource\Pages;
 use App\Models\EmployeeSuspension;
 use App\Models\Employee;
@@ -26,7 +28,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeSuspensionResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = EmployeeSuspension::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-no-symbol";
 
@@ -219,12 +225,61 @@ class EmployeeSuspensionResource extends Resource
                                             ->rows(3),
                                     ])->columns(2),
 
+                                Section::make('Aktionsplan Details')
+                                    ->description('Details des zugeordneten strukturierten Aktionsplans')
+                                    ->schema([
+                                        Forms\Components\Placeholder::make('action_plan_title')
+                                            ->label('Aktionsplan Titel')
+                                            ->content(fn ($record) => $record->actionPlan?->title ?? 'Kein Aktionsplan erstellt'),
+
+                                        Forms\Components\Placeholder::make('action_plan_status')
+                                            ->label('Aktionsplan Status')
+                                            ->content(function ($record) {
+                                                if (!$record->actionPlan) {
+                                                    return '-';
+                                                }
+                                                $statusLabels = [
+                                                    'pending' => 'Ausstehend',
+                                                    'in_progress' => 'In Bearbeitung',
+                                                    'completed' => 'Abgeschlossen',
+                                                    'failed' => 'Fehlgeschlagen',
+                                                    'cancelled' => 'Abgebrochen',
+                                                ];
+                                                return $statusLabels[$record->actionPlan->status] ?? $record->actionPlan->status;
+                                            }),
+
+                                        Forms\Components\Placeholder::make('action_plan_progress')
+                                            ->label('Fortschritt')
+                                            ->content(function ($record) {
+                                                if (!$record->actionPlan) {
+                                                    return '-';
+                                                }
+                                                $total = $record->actionPlan->total_tasks;
+                                                $completed = $record->actionPlan->completed_tasks;
+                                                $percentage = $total > 0 ? $record->actionPlan->getProgressPercentage() : 0;
+                                                return "{$completed}/{$total} Aufgaben ({$percentage}%)";
+                                            }),
+
+                                        Forms\Components\Placeholder::make('action_plan_deadline')
+                                            ->label('Frist')
+                                            ->content(fn ($record) => $record->actionPlan?->deadline?->format('d.m.Y') ?? '-'),
+
+                                        Forms\Components\Placeholder::make('action_plan_created')
+                                            ->label('Erstellt am')
+                                            ->content(fn ($record) => $record->actionPlan?->created_at?->format('d.m.Y H:i') ?? '-'),
+
+                                        Forms\Components\Placeholder::make('action_plan_updated')
+                                            ->label('Aktualisiert am')
+                                            ->content(fn ($record) => $record->actionPlan?->updated_at?->format('d.m.Y H:i') ?? '-'),
+                                    ])
+                                    ->columns(3)
+                                    ->visible(fn ($record) => $record && $record->actionPlan),
+
                                 Section::make('Aktionsplan-Aufgaben')
                                     ->description('Strukturierte Aufgaben mit Verantwortlichkeiten, Fristen und Genehmigungsworkflow')
                                     ->schema([
                                         Forms\Components\Repeater::make('actionPlanTasks')
                                             ->label('')
-                                            ->relationship('actionPlanTasks')
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
                                                     ->label('Aufgabe')
@@ -232,11 +287,8 @@ class EmployeeSuspensionResource extends Resource
                                                     ->columnSpan(2),
                                                 Forms\Components\Select::make('action_plan_task_type_id')
                                                     ->label('Typ')
-                                                    ->relationship('taskType', 'name')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->display_name)
                                                     ->options(function () {
-                                                        return ActionPlanTaskType::forTenant(auth()->user()->tenant_id)
-                                                            ->active()
+                                                        return ActionPlanTaskType::active()
                                                             ->orderBy('sort_order')
                                                             ->orderBy('name')
                                                             ->get()
@@ -274,14 +326,24 @@ class EmployeeSuspensionResource extends Resource
                                                     ->step(0.5),
                                                 Forms\Components\Select::make('assigned_to_employee_id')
                                                     ->label('Zugewiesen an')
-                                                    ->relationship('assignedTo', 'last_name')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
-                                                    ->searchable(['first_name', 'last_name', 'employee_number']),
+                                                    ->options(function () {
+                                                        return \App\Models\Employee::orderBy('employee_number')
+                                                            ->get()
+                                                            ->mapWithKeys(fn ($employee) => [
+                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                                            ]);
+                                                    })
+                                                    ->searchable(),
                                                 Forms\Components\Select::make('supervisor_employee_id')
                                                     ->label('Supervisor')
-                                                    ->relationship('supervisor', 'last_name')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
-                                                    ->searchable(['first_name', 'last_name', 'employee_number']),
+                                                    ->options(function () {
+                                                        return \App\Models\Employee::orderBy('employee_number')
+                                                            ->get()
+                                                            ->mapWithKeys(fn ($employee) => [
+                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                                            ]);
+                                                    })
+                                                    ->searchable(),
                                                 Forms\Components\Toggle::make('requires_approval')
                                                     ->label('Genehmigung erforderlich')
                                                     ->reactive(),
@@ -304,12 +366,86 @@ class EmployeeSuspensionResource extends Resource
                                                     ->columnSpanFull(),
                                             ])
                                             ->collapsed()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'Neue Aufgabe')
+                                            ->itemLabel(function (array $state): ?string {
+                                                if (!isset($state['title'])) {
+                                                    return 'Neue Aufgabe';
+                                                }
+
+                                                $label = $state['title'];
+
+                                                // Add task type if available
+                                                if (isset($state['action_plan_task_type_id'])) {
+                                                    $taskType = ActionPlanTaskType::find($state['action_plan_task_type_id']);
+                                                    if ($taskType) {
+                                                        $label .= " [{$taskType->display_name}]";
+                                                    }
+                                                }
+
+                                                // Add status if available
+                                                if (isset($state['status'])) {
+                                                    $statuses = EmployeeActionPlanTask::STATUSES;
+                                                    $statusLabel = $statuses[$state['status']] ?? $state['status'];
+                                                    $label .= " - {$statusLabel}";
+                                                }
+
+                                                // Add priority if available
+                                                if (isset($state['priority'])) {
+                                                    $priorities = EmployeeActionPlanTask::PRIORITIES;
+                                                    $priorityLabel = $priorities[$state['priority']] ?? $state['priority'];
+                                                    $label .= " | Priorität: {$priorityLabel}";
+                                                }
+
+                                                // Add due date if available
+                                                if (isset($state['due_date']) && $state['due_date']) {
+                                                    $dueDate = $state['due_date'];
+                                                    if ($dueDate instanceof \Carbon\Carbon) {
+                                                        $label .= " | Fällig: " . $dueDate->format('d.m.Y');
+                                                    } elseif (is_string($dueDate)) {
+                                                        try {
+                                                            $label .= " | Fällig: " . \Carbon\Carbon::parse($dueDate)->format('d.m.Y');
+                                                        } catch (\Exception $e) {
+                                                            // Ignore parsing errors
+                                                        }
+                                                    }
+                                                }
+
+                                                return $label;
+                                            })
                                             ->orderColumn('sort_order')
                                             ->reorderableWithButtons()
                                             ->addActionLabel('Aufgabe hinzufügen')
                                             ->collapsible()
-                                            ->columns(3),
+                                            ->columns(3)
+                                            ->saveRelationshipsUsing(function ($component, $state, $record) {
+                                                // Stelle sicher, dass ein ActionPlan existiert
+                                                if (!$record->actionPlan) {
+                                                    $actionPlan = $record->actionPlan()->create([
+                                                        'employee_id' => $record->employee_id,
+                                                        'title' => 'Maßnahmenplan für Sperrung',
+                                                        'status' => 'in_progress',
+                                                    ]);
+                                                } else {
+                                                    $actionPlan = $record->actionPlan;
+                                                }
+
+                                                // Lösche bestehende Tasks
+                                                $actionPlan->tasks()->delete();
+
+                                                // Erstelle neue Tasks
+                                                foreach ($state ?? [] as $index => $taskData) {
+                                                    $taskData['employee_action_plan_id'] = $actionPlan->id;
+                                                    $taskData['sort_order'] = $index;
+                                                    $actionPlan->tasks()->create($taskData);
+                                                }
+
+                                                $actionPlan->updateTaskCounts();
+                                            })
+                                            ->loadStateFromRelationshipsUsing(function ($component, $record) {
+                                                if ($record && $record->actionPlan) {
+                                                    return $record->actionPlan->tasks()->orderBy('sort_order')->get()->toArray();
+                                                }
+                                                return [];
+                                            }),
                                     ]),
 
                                 Section::make('Dokumentenreferenzen')

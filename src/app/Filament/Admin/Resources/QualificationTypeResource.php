@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\QualificationTypeResource\Pages;
 use App\Models\QualificationType;
 use Filament\Forms;
@@ -22,7 +24,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class QualificationTypeResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = QualificationType::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-academic-cap";
 
@@ -45,7 +51,7 @@ class QualificationTypeResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema

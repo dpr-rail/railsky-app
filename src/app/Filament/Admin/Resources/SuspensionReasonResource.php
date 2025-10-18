@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\SuspensionReasonResource\Pages;
 use App\Models\SuspensionReason;
 use Filament\Forms;
@@ -21,7 +23,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SuspensionReasonResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = SuspensionReason::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-exclamation-triangle";
 
@@ -44,7 +50,7 @@ class SuspensionReasonResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema

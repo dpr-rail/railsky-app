@@ -56,6 +56,7 @@ class TenantSettings extends Page implements HasForms
             'city' => $tenant->city,
             'country' => $tenant->country,
             'default_nationality_code' => $tenant->default_nationality_code,
+            'design_theme_id' => $tenant->design_theme_id,
             // Don't fill logo field to avoid loading issues
         ]);
     }
@@ -143,6 +144,33 @@ class TenantSettings extends Page implements HasForms
                             ->searchable()
                             ->default('DE')
                             ->helperText('Diese Staatsangehörigkeit wird automatisch beim Anlegen neuer Mitarbeiter vorausgewählt.'),
+                    ])->columns(1),
+
+                Section::make('Design-Einstellungen')
+                    ->schema([
+                        Forms\Components\Select::make('design_theme_id')
+                            ->label('Design-Theme')
+                            ->options(function () {
+                                return \App\Models\DesignTheme::where('is_active', true)
+                                    ->pluck('name', 'id')
+                                    ->toArray();
+                            })
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Wählen Sie ein Design-Theme für Ihr Unternehmen. Wenn kein Theme ausgewählt ist, wird das Standard-Theme verwendet.')
+                            ->reactive()
+                            ->afterStateUpdated(function ($state) {
+                                if ($state) {
+                                    $theme = \App\Models\DesignTheme::find($state);
+                                    if ($theme) {
+                                        \Filament\Notifications\Notification::make()
+                                            ->title('Theme-Vorschau')
+                                            ->body("Theme '{$theme->name}' - {$theme->description}")
+                                            ->info()
+                                            ->send();
+                                    }
+                                }
+                            }),
                     ])->columns(1),
             ])
             ->statePath('data');
