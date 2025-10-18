@@ -195,11 +195,35 @@ return array (
       'label' => 'Medical Examination Type',
       'plural_label' => 'Medical Examination Types',
     ),
-    'severity_level' => 
+    'severity_level' =>
     array (
       'navigation_label' => 'Severity Levels',
       'label' => 'Severity Level',
       'plural_label' => 'Severity Levels',
+    ),
+    'subscription_plan' =>
+    array (
+      'navigation_label' => 'Subscription Plans',
+      'label' => 'Subscription Plan',
+      'plural_label' => 'Subscription Plans',
+    ),
+    'invoice' =>
+    array (
+      'navigation_label' => 'Invoices',
+      'label' => 'Invoice',
+      'plural_label' => 'Invoices',
+    ),
+    'subscription' =>
+    array (
+      'navigation_label' => 'Subscriptions',
+      'label' => 'Subscription',
+      'plural_label' => 'Subscriptions',
+    ),
+    'billable_item' =>
+    array (
+      'navigation_label' => 'Billable Items',
+      'label' => 'Billable Item',
+      'plural_label' => 'Billable Items',
     ),
   ),
   'common' => 
@@ -242,6 +266,7 @@ return array (
       'system_administration' => 'System Administration',
       'personnel_management' => 'Personnel Management',
       'administration' => 'Administration',
+      'master_data' => 'Master Data',
       'infrastructure_management' => 'Infrastructure Management',
       'infrastructure_core' => 'Infrastructure Core',
       'signaling_control' => 'Signaling & Control',

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
 use App\Models\DeploymentLocation;
@@ -27,7 +28,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = Employee::class;
+    protected static ?string $requiredModule = 'personnel_module';
 
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-users";
@@ -234,13 +238,11 @@ class EmployeeResource extends Resource
                 Tables\Columns\TextColumn::make('first_name')
                     ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
                     ->searchable()
-                    ->sortable()
-                    ->description(fn (Employee $record): ?string => $record->deploymentLocation?->name),
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('last_name')
                     ->label(Translation::getTranslation('railsky.labels.last_name', 'Last Name'))
                     ->searchable()
-                    ->sortable()
-                    ->description(fn (Employee $record): ?string => $record->deploymentLocation?->name),
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('position')
                     ->label(Translation::getTranslation('railsky.labels.position', 'Position'))
                     ->searchable(),
@@ -272,6 +274,7 @@ class EmployeeResource extends Resource
                     ->date()
                     ->sortable(),
             ])
+            ->actionsPosition(\Filament\Tables\Enums\RecordActionsPosition::BeforeColumns)
             ->filters([
                 Tables\Filters\Filter::make('last_name')
                     ->form([
@@ -319,8 +322,10 @@ class EmployeeResource extends Resource
                     }),
             ])
             ->actions([
-                Actions\ViewAction::make(),
-                Actions\EditAction::make(),
+                Actions\ViewAction::make()
+                    ->iconButton(),
+                Actions\EditAction::make()
+                    ->iconButton(),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

@@ -37,11 +37,13 @@ use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeR
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\EmployeeActionPlanResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
+use App\Filament\Admin\Resources\InvoiceResource;
 use App\Filament\Admin\Widgets\PersonnelStatsWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
 use App\Filament\Admin\Widgets\EmployeeSearchWidget;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+use App\Filament\Admin\Pages\Marketplace;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -61,9 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->colors([
-                'primary' => Color::Blue,
-            ])
+            ->colors($this->getThemeColors())
             ->brandName('RailSky')
             ->favicon(asset('favicon.ico'))
             ->resources([
@@ -84,8 +84,12 @@ class AdminPanelProvider extends PanelProvider
                 // Event/Incident Management (CSM ASLP)
                 SecurityEventResource::class,
 
-                // Administration
+                // Administration & Billing
                 TenantUserResource::class,
+                DesignThemeResource::class,
+                InvoiceResource::class,
+
+                // Master Data (Stammdaten)
                 EmployeeFunctionResource::class,
                 QualificationTypeResource::class,
                 MedicalExaminationTypeResource::class,
@@ -100,12 +104,12 @@ class AdminPanelProvider extends PanelProvider
                 MonitoringEventResource::class,
                 SuspensionReasonResource::class,
                 ActionPlanTaskTypeResource::class,
-                DesignThemeResource::class,
             ])
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
             ->pages([
                 Dashboard::class,
                 EmployeeOnboardingWizard::class,
+                Marketplace::class,
             ])
             ->widgets([
                 EmployeeSearchWidget::class,
@@ -133,7 +137,255 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 __('railsky.navigation.groups.personnel_management'),
                 __('railsky.navigation.groups.administration'),
+                'Billing',
+                __('railsky.navigation.groups.master_data'),
                 __('railsky.navigation.groups.reports'),
-            ]);
+            ])
+            ->renderHook(
+                'panels::scripts.before',
+                fn (): string => '<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>'
+            )
+            ->renderHook(
+                'panels::scripts.before',
+                fn (): string => <<<'JS'
+                <script>
+                    document.addEventListener('alpine:init', () => {
+                        Alpine.data('signaturePadComponent', ({ state, canvasHeight, penColor }) => ({
+                            signaturePad: null,
+                            state: state,
+
+                            init() {
+                                const canvas = this.$refs.canvas;
+                                const container = canvas.parentElement;
+
+                                // Wait for the element to be fully rendered
+                                setTimeout(() => {
+                                    const resizeCanvas = () => {
+                                        // Get the container width, ensure it's not zero
+                                        const width = container.offsetWidth || 500;
+                                        const height = canvasHeight || 200;
+
+                                        // Set the canvas internal size
+                                        canvas.width = width;
+                                        canvas.height = height;
+
+                                        // Restore signature after resize
+                                        if (this.state && this.signaturePad) {
+                                            this.signaturePad.fromDataURL(this.state);
+                                        }
+                                    };
+
+                                    // Initialize signature pad
+                                    this.signaturePad = new SignaturePad(canvas, {
+                                        backgroundColor: 'rgb(255, 255, 255)',
+                                        penColor: penColor,
+                                        minWidth: 0.5,
+                                        maxWidth: 2.5,
+                                        throttle: 16,
+                                        velocityFilterWeight: 0.7,
+                                        onEnd: () => {
+                                            this.save();
+                                        }
+                                    });
+
+                                    // Set initial size
+                                    resizeCanvas();
+
+                                    // Load existing signature
+                                    if (this.state) {
+                                        setTimeout(() => {
+                                            this.signaturePad.fromDataURL(this.state);
+                                        }, 50);
+                                    }
+
+                                    // Redraw on window resize
+                                    window.addEventListener('resize', resizeCanvas);
+
+                                    // Make sure canvas is visible
+                                    canvas.style.display = 'block';
+                                    canvas.style.touchAction = 'none';
+                                }, 100);
+                            },
+
+                            save() {
+                                if (!this.signaturePad.isEmpty()) {
+                                    this.state = this.signaturePad.toDataURL('image/png');
+                                } else {
+                                    this.state = null;
+                                }
+                            },
+
+                            clear() {
+                                this.signaturePad.clear();
+                                this.state = null;
+                            },
+
+                            undo() {
+                                const data = this.signaturePad.toData();
+                                if (data) {
+                                    data.pop();
+                                    this.signaturePad.fromData(data);
+                                    this.save();
+                                }
+                            }
+                        }));
+                    });
+                </script>
+                JS
+            )
+            ->renderHook(
+                'panels::styles.before',
+                fn (): string => $this->getThemeStyles()
+            );
+    }
+
+    protected function getThemeColors(): array
+    {
+        // Get the current tenant's theme
+        $theme = $this->getCurrentTheme();
+
+        if (!$theme || !$theme->primary_color) {
+            // Default Filament colors
+            return [
+                'primary' => Color::Blue,
+                'gray' => Color::Slate,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
+                'success' => Color::Green,
+                'warning' => Color::Orange,
+            ];
+        }
+
+        // Convert hex colors to Filament Color objects
+        return [
+            'primary' => $this->hexToFilamentColor($theme->primary_color),
+            'secondary' => $theme->secondary_color ? $this->hexToFilamentColor($theme->secondary_color) : Color::Gray,
+            'gray' => Color::Slate,
+            'danger' => Color::Rose,
+            'info' => $theme->accent_color ? $this->hexToFilamentColor($theme->accent_color) : Color::Sky,
+            'success' => Color::Green,
+            'warning' => Color::Orange,
+        ];
+    }
+
+    protected function getCurrentTheme(): ?\App\Models\DesignTheme
+    {
+        // During config phase, auth might not be available yet
+        try {
+            if (auth()->check()) {
+                $tenant = auth()->user()->tenant;
+
+                if ($tenant && $tenant->design_theme_id) {
+                    return $tenant->designTheme;
+                }
+            }
+        } catch (\Exception $e) {
+            // Auth not available yet, try to get default theme
+        }
+
+        // Fallback to default theme
+        return \App\Models\DesignTheme::where('is_default', true)
+            ->where('is_active', true)
+            ->first();
+    }
+
+    protected function hexToFilamentColor(string $hex): array
+    {
+        // Remove # if present
+        $hex = ltrim($hex, '#');
+
+        // Convert hex to RGB
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+
+        // Generate color shades (50-950) based on the base color
+        // This is a simplified version - Filament expects 11 shades
+        return [
+            50 => $this->lightenColor($r, $g, $b, 0.95),
+            100 => $this->lightenColor($r, $g, $b, 0.9),
+            200 => $this->lightenColor($r, $g, $b, 0.75),
+            300 => $this->lightenColor($r, $g, $b, 0.6),
+            400 => $this->lightenColor($r, $g, $b, 0.3),
+            500 => "rgb($r, $g, $b)", // Base color
+            600 => $this->darkenColor($r, $g, $b, 0.15),
+            700 => $this->darkenColor($r, $g, $b, 0.3),
+            800 => $this->darkenColor($r, $g, $b, 0.45),
+            900 => $this->darkenColor($r, $g, $b, 0.6),
+            950 => $this->darkenColor($r, $g, $b, 0.75),
+        ];
+    }
+
+    protected function lightenColor(int $r, int $g, int $b, float $percent): string
+    {
+        $r = min(255, $r + (255 - $r) * $percent);
+        $g = min(255, $g + (255 - $g) * $percent);
+        $b = min(255, $b + (255 - $b) * $percent);
+
+        return sprintf('rgb(%d, %d, %d)', round($r), round($g), round($b));
+    }
+
+    protected function darkenColor(int $r, int $g, int $b, float $percent): string
+    {
+        $r = max(0, $r * (1 - $percent));
+        $g = max(0, $g * (1 - $percent));
+        $b = max(0, $b * (1 - $percent));
+
+        return sprintf('rgb(%d, %d, %d)', round($r), round($g), round($b));
+    }
+
+    protected function getThemeStyles(): string
+    {
+        // Get additional CSS customizations from theme
+        $theme = $this->getCurrentTheme();
+
+        if (!$theme) {
+            return '';
+        }
+
+        $css = '<style>';
+
+        // Add custom CSS variables for additional colors
+        $css .= ':root {';
+
+        if ($theme->background_color) {
+            $css .= '--theme-background: ' . $theme->background_color . ';';
+        }
+
+        if ($theme->text_color) {
+            $css .= '--theme-text: ' . $theme->text_color . ';';
+        }
+
+        if ($theme->sidebar_color) {
+            $css .= '--theme-sidebar: ' . $theme->sidebar_color . ';';
+        }
+
+        if ($theme->header_color) {
+            $css .= '--theme-header: ' . $theme->header_color . ';';
+        }
+
+        $css .= '}';
+
+        // Apply theme-specific customizations
+        if ($theme->sidebar_color) {
+            $css .= '.fi-sidebar { background-color: var(--theme-sidebar) !important; }';
+        }
+
+        if ($theme->header_color) {
+            $css .= '.fi-topbar { background-color: var(--theme-header) !important; }';
+        }
+
+        if ($theme->background_color) {
+            $css .= 'body, .fi-body { background-color: var(--theme-background) !important; }';
+        }
+
+        // Add custom CSS if provided
+        if ($theme->custom_css) {
+            $css .= $theme->custom_css;
+        }
+
+        $css .= '</style>';
+
+        return $css;
     }
 }

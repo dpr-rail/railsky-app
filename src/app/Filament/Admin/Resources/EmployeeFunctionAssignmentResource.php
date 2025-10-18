@@ -18,10 +18,15 @@ use Filament\Tables\Table;
 use Filament\Actions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EmployeeFunctionAssignmentResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = EmployeeFunctionAssignment::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

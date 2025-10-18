@@ -11,7 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'subscription.access' => \App\Http\Middleware\CheckSubscriptionAccess::class,
+            'readonly.access' => \App\Http\Middleware\EnforceReadOnlyAccess::class,
+        ]);
+
+        // Apply read-only middleware to all web routes (admin panel)
+        $middleware->web(append: [
+            \App\Http\Middleware\EnforceReadOnlyAccess::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

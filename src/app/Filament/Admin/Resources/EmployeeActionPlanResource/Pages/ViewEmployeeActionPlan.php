@@ -17,4 +17,12 @@ class ViewEmployeeActionPlan extends ViewRecord
             Actions\DeleteAction::make(),
         ];
     }
+
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        // Load the tasks relationship
+        $this->record->load('tasks');
+
+        return $data;
+    }
 }

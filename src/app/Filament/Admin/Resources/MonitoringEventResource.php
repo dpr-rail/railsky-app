@@ -16,10 +16,15 @@ use Filament\Actions;
 use Filament\Tables\Table;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
+use App\Filament\Concerns\HasSubscriptionAccess;
 
 class MonitoringEventResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = MonitoringEvent::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-calendar-days";
 
@@ -42,7 +47,7 @@ class MonitoringEventResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema
@@ -336,6 +341,7 @@ class MonitoringEventResource extends Resource
                                         'radio_group' => Translation::getTranslation('railsky.criterion_types.radio_group', 'Radio-Gruppe (Einzelauswahl)'),
                                         'text' => Translation::getTranslation('railsky.criterion_types.text', 'Freitext'),
                                         'select_with_note' => Translation::getTranslation('railsky.criterion_types.select_with_note', 'Auswahl mit Bemerkung'),
+                                        'signature' => Translation::getTranslation('railsky.criterion_types.signature', 'Unterschrift'),
                                     ])
                                     ->default('score')
                                     ->required()

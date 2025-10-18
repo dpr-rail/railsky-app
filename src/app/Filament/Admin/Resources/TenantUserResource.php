@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\TenantUserResource\Pages;
 use App\Models\User;
 use Filament\Resources\Resource;
@@ -27,7 +29,11 @@ use BackedEnum;
 
 class TenantUserResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = User::class;
+    protected static ?string $requiredModule = null;
+    protected static ?string $requiredFeature = null;
 
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-user-group";

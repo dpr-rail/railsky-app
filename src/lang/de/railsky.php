@@ -195,11 +195,35 @@ return array (
       'label' => 'Medizinischer Untersuchungstyp',
       'plural_label' => 'Medizinische Untersuchungstypen',
     ),
-    'severity_level' => 
+    'severity_level' =>
     array (
       'navigation_label' => 'Schweregrade',
       'label' => 'Schweregrad',
       'plural_label' => 'Schweregrade',
+    ),
+    'subscription_plan' =>
+    array (
+      'navigation_label' => 'Abonnement-Pläne',
+      'label' => 'Abonnement-Plan',
+      'plural_label' => 'Abonnement-Pläne',
+    ),
+    'invoice' =>
+    array (
+      'navigation_label' => 'Rechnungen',
+      'label' => 'Rechnung',
+      'plural_label' => 'Rechnungen',
+    ),
+    'subscription' =>
+    array (
+      'navigation_label' => 'Abonnements',
+      'label' => 'Abonnement',
+      'plural_label' => 'Abonnements',
+    ),
+    'billable_item' =>
+    array (
+      'navigation_label' => 'Abrechenbare Artikel',
+      'label' => 'Abrechenbarer Artikel',
+      'plural_label' => 'Abrechenbare Artikel',
     ),
   ),
   'common' => 
@@ -242,6 +266,7 @@ return array (
       'system_administration' => 'Systemadministration',
       'personnel_management' => 'Personalmanagement',
       'administration' => 'Administration',
+      'master_data' => 'Stammdaten',
       'infrastructure_management' => 'Infrastrukturmanagement',
       'infrastructure_core' => 'Infrastruktur Basis',
       'signaling_control' => 'Signaltechnik & Steuerung',
