@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
+// use Illuminate\Database\Eloquent\SoftDeletes; // Not used - table has no deleted_at column
 
 class DesignTheme extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory; // Removed SoftDeletes
 
     protected $fillable = [
-        'tenant_id',
+        // 'tenant_id', // Not needed - each tenant has their own database
         'name',
         'description',
         'primary_color',
@@ -42,10 +42,7 @@ class DesignTheme extends Model
         'auto' => 'Automatisch',
     ];
 
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    // Removed tenant() relationship - not needed as each tenant has their own database
 
     public function scopeActive($query)
     {
@@ -85,16 +82,49 @@ class DesignTheme extends Model
         $colors = $this->getColorPalette();
         $css = ":root {\n";
 
+        // Generate basic CSS variables
         foreach ($colors as $name => $color) {
             if ($color) {
-                $css .= "    --color-{$name}: {$color};\n";
+                $css .= "    --theme-{$name}: {$color};\n";
             }
         }
 
-        $css .= "}\n";
+        $css .= "}\n\n";
+
+        // Generate Filament-specific CSS overrides
+        $css .= "/* Filament Theme Overrides */\n";
+
+        if ($this->primary_color) {
+            $css .= ".fi-color-custom { color: {$this->primary_color} !important; }\n";
+            $css .= ".fi-btn-color-primary { background-color: {$this->primary_color} !important; }\n";
+            $css .= ".fi-badge-color-primary { background-color: {$this->primary_color} !important; }\n";
+        }
+
+        if ($this->sidebar_color) {
+            $css .= ".fi-sidebar { background-color: {$this->sidebar_color} !important; }\n";
+            $css .= ".fi-sidebar-nav { background-color: {$this->sidebar_color} !important; }\n";
+        }
+
+        if ($this->header_color) {
+            $css .= ".fi-topbar { background-color: {$this->header_color} !important; }\n";
+        }
+
+        if ($this->background_color) {
+            $css .= "body { background-color: {$this->background_color} !important; }\n";
+            $css .= ".fi-body { background-color: {$this->background_color} !important; }\n";
+        }
+
+        if ($this->text_color) {
+            $css .= "body { color: {$this->text_color} !important; }\n";
+        }
+
+        if ($this->accent_color) {
+            $css .= ".fi-link { color: {$this->accent_color} !important; }\n";
+            $css .= "a { color: {$this->accent_color} !important; }\n";
+        }
 
         if ($this->custom_css) {
-            $css .= "\n" . $this->custom_css;
+            $css .= "\n/* Custom CSS */\n" . $this->custom_css . "\n";
         }
 
         return $css;

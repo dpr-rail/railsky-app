@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\OperatingUnitResource\Pages;
 use App\Models\OperatingUnit;
 use Filament\Forms;
@@ -21,7 +23,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class OperatingUnitResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = OperatingUnit::class;
+    protected static ?string $requiredModule = null;
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-building-office";
 

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\MedicalExaminationResource\Pages;
 use App\Models\MedicalExamination;
 use App\Models\Employee;
@@ -27,7 +29,11 @@ use Carbon\Carbon;
 
 class MedicalExaminationResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = MedicalExamination::class;
+    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";
 

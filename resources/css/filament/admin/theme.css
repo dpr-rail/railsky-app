@@ -1,4 +1,6 @@
-@import '../../../../vendor/filament/filament/resources/css/theme.css';
+/* Temporarily commented out problematic import */
+/* @import '../../../../vendor/filament/filament/resources/css/theme.css'; */
+@import '../../../../vendor/filament/filament/resources/css/index.css';
 
 @config '../../../../tailwind.config.js';
 

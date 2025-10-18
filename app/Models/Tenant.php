@@ -38,6 +38,7 @@ class Tenant extends Model
         'theme_settings',
         'logo',
         'default_nationality_code',
+        'design_theme_id',
     ];
 
     protected $casts = [
@@ -60,6 +61,18 @@ class Tenant extends Model
         return $this->hasMany(OperationalDivision::class);
     }
 
+    public function subscription()
+    {
+        return $this->hasOne(Subscription::class, 'user_id')
+            ->where('stripe_status', 'active')
+            ->latest();
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class, 'user_id');
+    }
+
     public function subscriptionItems()
     {
         return $this->hasMany(SubscriptionItem::class);
@@ -68,6 +81,11 @@ class Tenant extends Model
     public function defaultNationality()
     {
         return $this->belongsTo(Nationality::class, 'default_nationality_code', 'code');
+    }
+
+    public function designTheme()
+    {
+        return $this->belongsTo(DesignTheme::class);
     }
 
     public function isActive(): bool
@@ -98,5 +116,93 @@ class Tenant extends Model
     public function getDatabaseConnectionName(): string
     {
         return "tenant_{$this->slug}";
+    }
+
+    /**
+     * Check if tenant has access to a module
+     */
+    public function hasModule(string $moduleCode): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->hasModule($this, $moduleCode);
+    }
+
+    /**
+     * Check if tenant has access to a feature
+     */
+    public function hasFeature(string $featureCode): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->hasFeature($this, $featureCode);
+    }
+
+    /**
+     * Check if tenant has access to an operating unit
+     */
+    public function hasOperatingUnit(string $unitCode): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->hasOperatingUnit($this, $unitCode);
+    }
+
+    /**
+     * Get available quantity for an operating unit
+     */
+    public function getOperatingUnitQuantity(string $unitCode): int
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->getOperatingUnitQuantity($this, $unitCode);
+    }
+
+    /**
+     * Check if tenant has any active subscription
+     */
+    public function hasActiveSubscription(): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->hasActiveSubscription($this);
+    }
+
+    /**
+     * Get all active modules
+     */
+    public function getActiveModules(): array
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->getActiveModules($this);
+    }
+
+    /**
+     * Get all active features
+     */
+    public function getActiveFeatures(): array
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->getActiveFeatures($this);
+    }
+
+    /**
+     * Check if tenant is in trial period
+     */
+    public function isInTrial(): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->isInTrial($this);
+    }
+
+    /**
+     * Get expiring subscriptions
+     */
+    public function getExpiringSubscriptions(int $days = 30): array
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->getExpiringSubscriptions($this, $days);
+    }
+
+    /**
+     * Clear subscription cache
+     */
+    public function clearSubscriptionCache(): void
+    {
+        app(\App\Services\SubscriptionAccessService::class)->clearTenantCache($this);
+    }
+
+    /**
+     * Check if tenant can access a resource
+     */
+    public function canAccessResource(?string $requiredModule = null, ?string $requiredFeature = null): bool
+    {
+        return app(\App\Services\SubscriptionAccessService::class)->canAccessResource($this, $requiredModule, $requiredFeature);
     }
 }

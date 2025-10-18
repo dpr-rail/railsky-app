@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
+
 use App\Filament\Admin\Resources\DeploymentLocationResource\Pages;
 use App\Models\DeploymentLocation;
 use App\Models\OperationalDivision;
@@ -19,7 +21,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class DeploymentLocationResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = DeploymentLocation::class;
+    protected static ?string $requiredModule = null;
+    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-map-pin";
 
@@ -42,7 +48,7 @@ class DeploymentLocationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.administration');
+        return __('railsky.navigation.groups.master_data');
     }
 
     public static function form(Schema $schema): Schema
