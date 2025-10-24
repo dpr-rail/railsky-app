@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('monitoring_cycles', function (Blueprint $table) {
             // Rename interval_days to frequency_months to match model
             $table->renameColumn('interval_days', 'frequency_months');

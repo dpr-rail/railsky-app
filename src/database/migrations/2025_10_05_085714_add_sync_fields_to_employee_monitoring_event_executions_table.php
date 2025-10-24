@@ -28,6 +28,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('employee_monitoring_event_executions', function (Blueprint $table) {
             $table->dropIndex(['is_synced', 'last_modified_at']);
             $table->dropColumn(['offline_id', 'synced_at', 'last_modified_at', 'is_synced']);

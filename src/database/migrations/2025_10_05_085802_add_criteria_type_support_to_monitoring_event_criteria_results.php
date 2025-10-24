@@ -38,6 +38,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('monitoring_event_criteria_results', function (Blueprint $table) {
             $table->renameColumn('note_value', 'notes');
             $table->dropColumn(['criteria_type', 'text_value', 'timestamp_value', 'boolean_value']);

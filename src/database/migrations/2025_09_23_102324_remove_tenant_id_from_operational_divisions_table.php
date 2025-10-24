@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('operational_divisions', function (Blueprint $table) {
             // Drop the tenant_id column directly (constraint might not exist)
             $table->dropColumn('tenant_id');

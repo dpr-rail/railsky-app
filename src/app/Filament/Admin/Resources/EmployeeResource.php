@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
 use App\Filament\Concerns\HasSubscriptionAccess;
+use App\Filament\Concerns\HasEmployeeAccessControl;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
 use App\Models\DeploymentLocation;
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
 class EmployeeResource extends Resource
 {
     use HasSubscriptionAccess;
+    use HasEmployeeAccessControl;
 
     protected static ?string $model = Employee::class;
     protected static ?string $requiredModule = 'personnel_module';

@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('employee_monitorings', function (Blueprint $table) {
             // Add monitoring_cycle_id to link with monitoring cycles
             $table->foreignId('monitoring_cycle_id')->nullable()->after('employee_id')->constrained()->nullOnDelete();

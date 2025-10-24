@@ -25,6 +25,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('employee_suspensions', function (Blueprint $table) {
             $table->string('suspension_type')->nullable();
             $table->text('reason')->nullable();

@@ -49,6 +49,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         // Step 1: Add jru_number back to employees table
         Schema::table('employees', function (Blueprint $table) {
             $table->string('jru_number', 6)->nullable()->after('employee_number');

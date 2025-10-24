@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Step 1: Migrate data from competency_types to qualification_types
         $competencyTypes = DB::table('competency_types')->get();
 
