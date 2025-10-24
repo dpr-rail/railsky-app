@@ -40,6 +40,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('suspension_reasons', function (Blueprint $table) {
             $table->dropForeign(['tenant_id']);
             $table->dropSoftDeletes();

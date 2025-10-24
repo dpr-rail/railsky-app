@@ -55,6 +55,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('medical_examinations', function (Blueprint $table) {
             // Add back the old column
             $table->string('examination_type')->after('employee_id');

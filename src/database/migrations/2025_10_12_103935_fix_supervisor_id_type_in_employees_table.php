@@ -29,6 +29,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('employees', function (Blueprint $table) {
             // Drop foreign key constraint
             $table->dropForeign(['supervisor_id']);

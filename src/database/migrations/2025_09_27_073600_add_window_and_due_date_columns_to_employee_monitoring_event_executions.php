@@ -28,6 +28,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('employee_monitoring_event_executions', function (Blueprint $table) {
             // Add back planned_date
             $table->date('planned_date')->nullable()->after('monitoring_event_id');

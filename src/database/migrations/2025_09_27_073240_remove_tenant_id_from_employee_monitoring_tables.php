@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Remove tenant_id from employee_monitoring_event_executions
         Schema::table('employee_monitoring_event_executions', function (Blueprint $table) {
             $table->dropForeign(['tenant_id']);

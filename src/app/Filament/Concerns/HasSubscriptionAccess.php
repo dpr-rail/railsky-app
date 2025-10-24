@@ -3,13 +3,16 @@
 namespace App\Filament\Concerns;
 
 use Illuminate\Support\Facades\Auth;
+use App\Services\SubscriptionAccessService;
 
 trait HasSubscriptionAccess
 {
     /**
-     * Define these properties in your resource:
+     * LEGACY: Define these properties in your resource (optional, for backwards compatibility):
      * protected static ?string $requiredModule = null;
      * protected static ?string $requiredFeature = null;
+     *
+     * NEW: Access is now controlled via the dynamic Permission Matrix in Super-Admin Panel
      */
 
     /**
@@ -39,19 +42,11 @@ trait HasSubscriptionAccess
             return false;
         }
 
-        // Check module access
-        $requiredModule = static::getRequiredModule();
-        if ($requiredModule && !$tenant->hasModule($requiredModule)) {
-            return false;
-        }
+        // Use dynamic permission matrix check
+        $subscriptionService = app(SubscriptionAccessService::class);
+        $resourceClass = static::class;
 
-        // Check feature access
-        $requiredFeature = static::getRequiredFeature();
-        if ($requiredFeature && !$tenant->hasFeature($requiredFeature)) {
-            return false;
-        }
-
-        return true;
+        return $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
     }
 
     /**
@@ -81,23 +76,15 @@ trait HasSubscriptionAccess
             return false;
         }
 
-        // Check module access
-        $requiredModule = static::getRequiredModule();
-        if ($requiredModule && !$tenant->hasModule($requiredModule)) {
-            return false;
-        }
+        // Use dynamic permission matrix check
+        $subscriptionService = app(SubscriptionAccessService::class);
+        $resourceClass = static::class;
 
-        // Check feature access
-        $requiredFeature = static::getRequiredFeature();
-        if ($requiredFeature && !$tenant->hasFeature($requiredFeature)) {
-            return false;
-        }
-
-        return true;
+        return $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
     }
 
     /**
-     * Get the required module code
+     * LEGACY: Get the required module code (kept for backwards compatibility)
      */
     public static function getRequiredModule(): ?string
     {
@@ -105,7 +92,7 @@ trait HasSubscriptionAccess
     }
 
     /**
-     * Get the required feature code
+     * LEGACY: Get the required feature code (kept for backwards compatibility)
      */
     public static function getRequiredFeature(): ?string
     {
