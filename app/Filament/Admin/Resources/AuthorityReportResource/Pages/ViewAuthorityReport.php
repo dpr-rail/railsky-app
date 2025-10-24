@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Filament\Admin\Resources\AuthorityReportResource\Pages;
+
+use App\Filament\Admin\Resources\AuthorityReportResource;
+use App\Models\AuthorityReport;
+use App\Services\AuthorityReportService;
+use Filament\Actions;
+use Filament\Resources\Pages\ViewRecord;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
+
+class ViewAuthorityReport extends ViewRecord
+{
+    protected static string $resource = AuthorityReportResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Actions\Action::make('send')
+                ->label('Absenden')
+                ->icon('heroicon-o-paper-airplane')
+                ->color('success')
+                ->requiresConfirmation()
+                ->modalHeading('Meldung absenden')
+                ->modalDescription(fn (AuthorityReport $record) =>
+                    "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
+                )
+                ->action(function (AuthorityReport $record, AuthorityReportService $service) {
+                    try {
+                        $service->queueReport($record, Auth::user());
+
+                        Notification::make()
+                            ->success()
+                            ->title('Meldung wird versendet')
+                            ->body('Die Meldung wurde in die Warteschlange eingereiht.')
+                            ->send();
+
+                        $this->redirect($this->getResource()::getUrl('index'));
+                    } catch (\Exception $e) {
+                        Notification::make()
+                            ->danger()
+                            ->title('Fehler beim Versenden')
+                            ->body($e->getMessage())
+                            ->send();
+                    }
+                })
+                ->visible(fn (AuthorityReport $record) => $record->canSend()),
+
+            Actions\Action::make('download_pdf')
+                ->label('PDF herunterladen')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('info')
+                ->url(fn (AuthorityReport $record) => route('authority-report.download-pdf', $record))
+                ->openUrlInNewTab()
+                ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/' . $record->pdf_path))),
+
+            Actions\Action::make('view_thread')
+                ->label('Konversation anzeigen')
+                ->icon('heroicon-o-chat-bubble-left-right')
+                ->color('info')
+                ->modalHeading('E-Mail Konversation')
+                ->modalContent(function (AuthorityReport $record) {
+                    $messages = $record->getThreadMessages();
+                    return view('filament.admin.modals.authority-report-thread', [
+                        'messages' => $messages,
+                    ]);
+                })
+                ->visible(fn (AuthorityReport $record) => $record->thread_id !== null),
+
+            Actions\EditAction::make()
+                ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+
+            Actions\DeleteAction::make()
+                ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+        ];
+    }
+}

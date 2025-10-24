@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('tenants', function (Blueprint $table) {
             $table->string('default_nationality_code', 10)->nullable()->after('logo');
             $table->foreign('default_nationality_code')

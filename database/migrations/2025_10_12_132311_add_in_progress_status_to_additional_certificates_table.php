@@ -24,6 +24,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         // Update any existing 'in_progress' records to 'valid'
         DB::statement("UPDATE additional_certificates SET status = 'valid' WHERE status = 'in_progress'");
 

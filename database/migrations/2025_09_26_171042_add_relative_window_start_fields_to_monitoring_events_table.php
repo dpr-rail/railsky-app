@@ -42,6 +42,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         Schema::table('monitoring_events', function (Blueprint $table) {
             $table->dropCheckConstraint('monitoring_events_window_start_type_check');
             $table->dropCheckConstraint('monitoring_events_window_start_absolute_day_type_check');

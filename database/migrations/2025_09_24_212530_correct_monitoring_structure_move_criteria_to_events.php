@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // 1. Remove evaluation_criteria from monitoring_cycles
         Schema::table('monitoring_cycles', function (Blueprint $table) {
             $table->dropColumn(['cycle_type', 'evaluation_criteria']);

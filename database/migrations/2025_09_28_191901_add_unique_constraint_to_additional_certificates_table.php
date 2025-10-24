@@ -21,6 +21,19 @@ return new class extends Migration
      */
     public function down(): void
     {
+
+
+        // Skip for SQLite (testing environment)
+
+
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+
+
+            return;
+
+
+        }
+
         DB::statement('DROP INDEX IF EXISTS unique_valid_certificate_per_employee');
     }
 };

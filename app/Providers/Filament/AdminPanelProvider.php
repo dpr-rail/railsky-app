@@ -284,9 +284,14 @@ class AdminPanelProvider extends PanelProvider
         }
 
         // Fallback to default theme
-        return \App\Models\DesignTheme::where('is_default', true)
-            ->where('is_active', true)
-            ->first();
+        try {
+            return \App\Models\DesignTheme::where('is_default', true)
+                ->where('is_active', true)
+                ->first();
+        } catch (\Exception $e) {
+            // Table might not exist yet (e.g., during migrations)
+            return null;
+        }
     }
 
     protected function hexToFilamentColor(string $hex): array

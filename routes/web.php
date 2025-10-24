@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdditionalCertificateController;
 use App\Http\Controllers\PhotoCropController;
 use App\Http\Controllers\Admin\EmployeeHierarchyController;
+use App\Http\Controllers\AuthorityReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -33,6 +34,12 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/admin/api/employee-hierarchy', [EmployeeHierarchyController::class, 'getHierarchyData'])
         ->name('admin.api.employee-hierarchy');
+});
+
+// Authority Report routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('/authority-report/{authorityReport}/download-pdf', [AuthorityReportController::class, 'downloadPdf'])
+        ->name('authority-report.download-pdf');
 });
 
 
