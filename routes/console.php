@@ -19,3 +19,7 @@ Schedule::command('prices:notify-upcoming --days=30')->weeklyOn(1, '09:00');
 
 // Reminder notification (7 days before)
 Schedule::command('prices:notify-upcoming --days=7')->weeklyOn(1, '09:00');
+
+// Check for expiring driver functions and suggest employment end reports
+Schedule::command('driver-functions:check-expiring --days=30')->dailyAt('08:00'); // 30 days warning
+Schedule::command('driver-functions:check-expiring --days=7')->dailyAt('08:00');  // 7 days warning

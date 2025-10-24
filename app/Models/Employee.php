@@ -113,6 +113,11 @@ class Employee extends Model
         return $this->hasMany(Employee::class, 'supervisor_id');
     }
 
+    public function directReports(): HasMany
+    {
+        return $this->subordinates();
+    }
+
     public function divisionAssignments(): HasMany
     {
         return $this->hasMany(EmployeeDivisionAssignment::class);

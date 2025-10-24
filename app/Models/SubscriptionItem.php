@@ -201,7 +201,7 @@ class SubscriptionItem extends Model
             return false;
         }
 
-        $daysSinceExpiration = now()->diffInDays($this->subscription_end);
+        $daysSinceExpiration = $this->subscription_end->diffInDays(now());
         return $daysSinceExpiration > 30 &&
                $daysSinceExpiration <= 120 &&
                $this->status === self::STATUS_DEACTIVATED;

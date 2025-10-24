@@ -28,6 +28,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Skip for SQLite (testing environment)
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('subscription_items', function (Blueprint $table) {
             $table->dropColumn(['cancellation_requested_at', 'cancellation_date', 'cancellation_reason']);
         });

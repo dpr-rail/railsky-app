@@ -15,6 +15,7 @@ class User extends Authenticatable implements FilamentUser
 
     protected $fillable = [
         'tenant_id',
+        'employee_id',
         'name',
         'email',
         'password',
@@ -26,6 +27,7 @@ class User extends Authenticatable implements FilamentUser
         'timezone',
         'locale',
         'avatar',
+        'signature_path',
         'preferences',
     ];
 
@@ -50,6 +52,11 @@ class User extends Authenticatable implements FilamentUser
     public function tenant()
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     public function operationalDivisions()
@@ -102,5 +109,26 @@ class User extends Authenticatable implements FilamentUser
     public function has2FAEnabled(): bool
     {
         return $this->google2fa_enabled && !empty($this->google2fa_secret);
+    }
+
+    /**
+     * Get signature URL or null
+     */
+    public function getSignatureUrlAttribute(): ?string
+    {
+        if (!$this->signature_path) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($this->signature_path);
+    }
+
+    /**
+     * Check if user has uploaded signature
+     */
+    public function hasSignature(): bool
+    {
+        return !empty($this->signature_path) &&
+               \Illuminate\Support\Facades\Storage::exists($this->signature_path);
     }
 }
