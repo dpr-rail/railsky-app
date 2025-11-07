@@ -1,0 +1,153 @@
+import 'dart:io';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../auth/data/datasources/auth_remote_datasource.dart';
+import '../../data/models/qr_payload_model.dart';
+import '../../domain/entities/onboarding_state.dart';
+import '../../../../core/config/tenant_config.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/security/encryption_service.dart';
+import '../../../../core/storage/secure_storage_service.dart';
+
+part 'onboarding_provider.g.dart';
+
+/// Onboarding provider for QR-Code based device onboarding
+@riverpod
+class OnboardingNotifier extends _$OnboardingNotifier {
+  @override
+  OnboardingState build() {
+    return const OnboardingState.initial();
+  }
+
+  /// Scan QR-Code and complete onboarding
+  Future<void> scanAndOnboard(String qrData) async {
+    state = const OnboardingState.loading();
+
+    try {
+      // 1. Decrypt QR Payload (AES-256)
+      final encryptionService = ref.read(encryptionServiceProvider);
+      final decryptedJson = await encryptionService.decryptQrPayload(qrData);
+      final payload = QrPayloadModel.fromJson(decryptedJson);
+
+      print('📱 QR Payload decrypted: ${payload.tenantSubdomain}');
+
+      // 2. Validate Expiry
+      if (payload.isExpired) {
+        throw OnboardingException(
+          'QR-Code abgelaufen. Bitte neuen Code generieren.',
+        );
+      }
+
+      // 3. Validate API Version
+      if (payload.apiVersion != 'v1') {
+        throw OnboardingException(
+          'Inkompatible API-Version: ${payload.apiVersion}',
+        );
+      }
+
+      // 4. Get Device Info for Token Binding
+      final deviceInfo = await _getDeviceInfo();
+      print(
+        '📱 Device Info: ${deviceInfo.deviceId} - ${deviceInfo.deviceName}',
+      );
+
+      // 5. Set Tenant Configuration
+      await ref
+          .read(tenantConfigNotifierProvider.notifier)
+          .setTenant(payload.tenantSubdomain);
+
+      print('🏢 Tenant configured: ${payload.tenantSubdomain}');
+
+      // Ensure the tenant config is fully loaded before re-initializing Dio
+      await ref.read(tenantConfigNotifierProvider.future);
+
+      // 6. Create Dio client with correct baseUrl
+      ref.invalidate(dioProvider);
+      final dio = ref.read(dioProvider);
+
+      print('🌐 Dio baseUrl: ${dio.options.baseUrl}');
+
+      final authApi = AuthRemoteDatasource(dio);
+
+      final authResponse = await authApi.exchangeOnboardingToken(
+        oneTimeToken: payload.oneTimeToken,
+        deviceId: deviceInfo.deviceId,
+        deviceName: deviceInfo.deviceName,
+      );
+
+      print('🔑 Token exchanged successfully');
+
+      // 7. Save Auth Token + Device ID securely
+      final secureStorage = ref.read(secureStorageServiceProvider);
+      await secureStorage.saveAuthToken(authResponse.token);
+      await secureStorage.saveDeviceId(deviceInfo.deviceId);
+      await secureStorage.saveUser(authResponse.user.toJson());
+
+      print('💾 Auth data saved securely');
+
+      // 8. Generate and save Isar Encryption Key
+      final isarEncryptionKey = encryptionService.generateEncryptionKey();
+      await secureStorage.saveIsarEncryptionKey(isarEncryptionKey);
+
+      print('🔐 Isar encryption key generated');
+
+      // 9. Initial Sync (would be triggered by sync provider)
+      // TODO: Trigger initial sync
+      print('🔄 Ready for initial sync');
+
+      state = OnboardingState.success(authResponse);
+    } on OnboardingException catch (e) {
+      state = OnboardingState.error(e.message);
+    } catch (e, stackTrace) {
+      print('❌ Onboarding failed: $e');
+      print('Stack trace: $stackTrace');
+      state = OnboardingState.error('Onboarding fehlgeschlagen: $e');
+    }
+  }
+
+  /// Get device information for token binding
+  Future<DeviceInfoData> _getDeviceInfo() async {
+    final deviceInfo = DeviceInfoPlugin();
+    String deviceId;
+    String deviceName;
+
+    if (Platform.isAndroid) {
+      final androidInfo = await deviceInfo.androidInfo;
+      deviceId = androidInfo.id;
+      deviceName = '${androidInfo.manufacturer} ${androidInfo.model}';
+    } else if (Platform.isIOS) {
+      final iosInfo = await deviceInfo.iosInfo;
+      deviceId = iosInfo.identifierForVendor ?? 'unknown-ios';
+      deviceName = '${iosInfo.name} ${iosInfo.model}';
+    } else {
+      // Web or other platforms
+      deviceId = 'web_${DateTime.now().millisecondsSinceEpoch}';
+      deviceName = 'Web Browser';
+    }
+
+    return DeviceInfoData(deviceId: deviceId, deviceName: deviceName);
+  }
+
+  /// Reset state to initial
+  void reset() {
+    state = const OnboardingState.initial();
+  }
+}
+
+/// Device info data class
+class DeviceInfoData {
+  final String deviceId;
+  final String deviceName;
+
+  DeviceInfoData({required this.deviceId, required this.deviceName});
+}
+
+/// Custom exception for onboarding errors
+class OnboardingException implements Exception {
+  final String message;
+
+  OnboardingException(this.message);
+
+  @override
+  String toString() => message;
+}

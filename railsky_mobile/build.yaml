@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          # Set to true if you want to use json_serializable with freezed
+          json: true
+      json_serializable:
+        options:
+          # It is recommended to set explicit_to_json to true when using
+          # json_serializable with freezed.
+          # This will generate toJson methods that call toJson on nested objects.
+          explicit_to_json: true
