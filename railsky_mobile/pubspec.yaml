@@ -1,0 +1,82 @@
+name: railsky_mobile
+description: RailSky Personnel Management Mobile App (BSI-Compliant)
+version: 2.0.0+1
+publish_to: "none"
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.4.0
+  riverpod_annotation: ^2.3.0
+
+  # API Client
+  dio: ^5.4.0
+  retrofit: ^4.0.0
+  json_annotation: ^4.8.1
+
+  # Offline Storage
+  isar: ^3.1.0
+  isar_flutter_libs: ^3.1.0
+  path_provider: ^2.1.0
+
+  # Authentication & Security
+  flutter_secure_storage: ^9.0.0 # iOS Keychain, Android KeyStore
+  mobile_scanner: ^3.5.2 # QR-Code Scanner (updated from qr_code_scanner)
+  encrypt: ^5.0.1 # AES-256 encryption
+  crypto: ^3.0.3 # SHA-256, HMAC
+  device_info_plus: ^9.0.0 # Device-ID for token binding
+
+  # UI Components
+  google_fonts: ^6.1.0
+  flutter_screenutil: ^5.9.0
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+
+  # Forms & Validation
+  flutter_form_builder: ^10.2.0
+  form_builder_validators: ^11.2.0
+
+  # Signature Capture
+  signature: ^5.4.0
+
+  # Background Sync
+  workmanager: ^0.9.0+3
+  connectivity_plus: ^5.0.0
+
+  # Utilities
+  intl: 0.20.2 # Pinned by flutter_localizations
+  logger: ^2.0.0
+  freezed_annotation: ^2.4.1
+  dartz: ^0.10.1 # Functional error handling
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Code Generation
+  build_runner: ^2.4.6
+  riverpod_generator: ^2.3.0
+  retrofit_generator: ^8.0.0
+  json_serializable: ^6.7.1
+  isar_generator: ^3.1.0
+  freezed: ^2.4.5
+
+  # Linting
+  flutter_lints: ^3.0.0
+
+  # Testing
+  mockito: ^5.4.2
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
