@@ -12,6 +12,8 @@ class UserModel with _$UserModel {
     required String name,
     required String email,
     @JsonKey(name: 'tenant_id') int? tenantId,
+    @JsonKey(name: 'tenant_subdomain') int? tenantSubdomainId, // Tenant ID for X-Tenant header (sent as int by backend)
+    @JsonKey(name: 'tenant_name') String? tenantName,
     @JsonKey(name: 'user_type') String? userType,
     String? locale,
     String? timezone,

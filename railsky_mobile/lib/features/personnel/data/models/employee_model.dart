@@ -107,23 +107,27 @@ extension EmployeeModelX on EmployeeModel {
   static EmployeeModel fromJson(Map<String, dynamic> json) {
     return EmployeeModel()
       ..employeeId = json['id'] as int
-      ..tenantId = json['tenant_id'] as int
-      ..personnelNumber = json['personnel_number'] as String
-      ..firstName = json['first_name'] as String
-      ..lastName = json['last_name'] as String
+      ..tenantId = json['tenant_id'] as int? ?? 0 // Default to 0 if not sent
+      ..personnelNumber = json['employee_number'] as String? ?? '' // API uses employee_number
+      ..firstName = json['first_name'] as String? ?? ''
+      ..lastName = json['last_name'] as String? ?? ''
       ..email = json['email'] as String?
       ..phone = json['phone'] as String?
-      ..birthDate = json['birth_date'] as String?
-      ..nationality = json['nationality'] as String?
-      ..employmentStartDate = json['employment_start_date'] as String?
-      ..employmentEndDate = json['employment_end_date'] as String?
-      ..employmentStatus = json['employment_status'] as String
+      ..birthDate = json['date_of_birth'] as String? // API uses date_of_birth
+      ..nationality = json['nationality'] != null
+          ? (json['nationality'] is String
+              ? json['nationality'] as String
+              : json['nationality']['code'] as String?) // Handle nested nationality object
+          : null
+      ..employmentStartDate = json['hire_date'] as String? // API uses hire_date
+      ..employmentEndDate = json['termination_date'] as String? // API uses termination_date
+      ..employmentStatus = json['employment_status'] as String? ?? 'active'
       ..operatingUnitId = json['operating_unit_id'] as int?
       ..operatingUnitName = json['operating_unit_name'] as String?
       ..divisionId = json['division_id'] as int?
       ..divisionName = json['division_name'] as String?
       ..isActive = json['is_active'] as bool? ?? true
-      ..photoUrl = json['photo_url'] as String?
+      ..photoUrl = json['photo_path'] as String? // API uses photo_path
       ..updatedAt = json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now()

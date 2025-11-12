@@ -84,6 +84,12 @@ class SecurityEventModel {
 
 /// Extension methods for SecurityEventModel
 extension SecurityEventModelX on SecurityEventModel {
+  /// Alias for occurrenceDate (for compatibility)
+  DateTime? get eventDate => occurrenceDate;
+
+  /// Alias for eventStatusName (for compatibility)
+  String? get status => eventStatusName;
+
   /// Get CSM classification display name
   String get csmClassificationName {
     switch (csmClassification) {

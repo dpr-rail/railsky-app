@@ -13,7 +13,7 @@ class OperatingUnit extends Model
     protected $table = 'operational_divisions';
 
     protected $fillable = [
-        'tenant_id',
+        // No tenant_id in multi-database tenancy
         'name',
         'code',
         'type', // 'eiu' or 'evu'
@@ -31,10 +31,8 @@ class OperatingUnit extends Model
         'settings' => 'array',
     ];
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    // No tenant relationship in multi-database tenancy
+    // Use tenancy()->tenant to get current tenant
 
     public function users()
     {

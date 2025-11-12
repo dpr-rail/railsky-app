@@ -23,7 +23,7 @@ class InvoicePayment extends Page
     public function mount($invoice): void
     {
         $this->invoice = Invoice::where('id', $invoice)
-            ->where('tenant_id', Auth::user()->tenant_id)
+            ->where('tenant_id', current_tenant_id())
             ->firstOrFail();
 
         // Check if invoice is already paid
@@ -51,7 +51,7 @@ class InvoicePayment extends Page
     public function payWithStripe(string $paymentMethod): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
 
             // Get Stripe settings
             $stripeSecretKey = SystemSetting::get('stripe_secret_key');

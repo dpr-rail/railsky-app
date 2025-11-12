@@ -12,7 +12,6 @@ class DesignTheme extends Model
     use HasFactory; // Removed SoftDeletes
 
     protected $fillable = [
-        // 'tenant_id', // Not needed - each tenant has their own database
         'name',
         'description',
         'primary_color',
@@ -41,8 +40,6 @@ class DesignTheme extends Model
         'dark' => 'Dunkel',
         'auto' => 'Automatisch',
     ];
-
-    // Removed tenant() relationship - not needed as each tenant has their own database
 
     public function scopeActive($query)
     {

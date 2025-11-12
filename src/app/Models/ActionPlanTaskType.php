@@ -15,7 +15,6 @@ class ActionPlanTaskType extends Model
     protected $table = 'employee_action_plan_task_types';
 
     protected $fillable = [
-        'tenant_id',
         'code',
         'name',
         'name_de',
@@ -56,11 +55,6 @@ class ActionPlanTaskType extends Model
         'compliance_officer' => 'Compliance-Beauftragter',
     ];
 
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function actionPlanTasks(): HasMany
     {
         return $this->hasMany(EmployeeActionPlanTask::class);
@@ -76,10 +70,6 @@ class ActionPlanTaskType extends Model
         return $query->where('category', $category);
     }
 
-    public function scopeForTenant($query, $tenantId)
-    {
-        return $query->where('tenant_id', $tenantId);
-    }
 
     public function getDisplayNameAttribute(): string
     {

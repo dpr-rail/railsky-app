@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\Tenant;
+use App\Mail\TenantAdminCreated;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Exception;
 
 class TenantDatabaseService
@@ -28,8 +31,14 @@ class TenantDatabaseService
             // Step 4: Seed basic data
             $steps[] = $this->seedBasicData($tenant);
 
-            // Step 5: Create initial admin user
-            $steps[] = $this->createInitialAdminUser($tenant);
+            // Step 5: Create initial admin user (if not already created)
+            // Note: This is skipped if called from CreateTenant page (which creates the admin itself)
+            // Only used when setting up database manually or from other contexts
+            if (!$this->tenantHasAdminUser($tenant)) {
+                $steps[] = $this->createInitialAdminUser($tenant);
+            } else {
+                $steps[] = "✓ Admin user already exists, skipping creation";
+            }
 
             return [
                 'success' => true,
@@ -108,27 +117,71 @@ class TenantDatabaseService
             // Switch to tenant database connection
             $tenantConnection = DB::connection('tenant');
 
-            // Seed roles and permissions for tenant
+            // 1. ALWAYS: Seed roles and permissions for tenant
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'RolesAndPermissionsSeeder',
                 '--force' => true
             ]);
 
-            // Create basic operational point types lookup
-            $this->seedOperationalPointTypes($tenantConnection);
+            // 2. ALWAYS: Seed ALL lookup tables regardless of module
+            // This ensures data is available when modules are added later
 
-            // Create basic track types lookup
+            // Personal Management lookup data (for all tenants)
+            // Medical examination types
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'MedicalExaminationTypesSeeder',
+                '--force' => true
+            ]);
+
+            // Event types (CSM ASLP categories A, B, C)
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'EventTypeSeeder',
+                '--force' => true
+            ]);
+
+            // Event factors
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'EventFactorSeeder',
+                '--force' => true
+            ]);
+
+            // CSM ASLP configuration
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'CSMASLPSeeder',
+                '--force' => true
+            ]);
+
+            // Event management configuration
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'EventManagementSeeder',
+                '--force' => true
+            ]);
+
+            // Authority monitoring event types
+            Artisan::call('db:seed', [
+                '--database' => 'tenant',
+                '--class' => 'AuthorityMonitoringEventTypeSeeder',
+                '--force' => true
+            ]);
+
+            // Infrastructure lookup data (for all tenants)
+            $this->seedOperationalPointTypes($tenantConnection);
             $this->seedTrackTypes($tenantConnection);
 
-            return "✓ Basic data seeded for tenant: {$tenant->name}";
+            return "✓ All lookup data seeded for tenant: {$tenant->name}";
 
         } catch (Exception $e) {
             throw new Exception("Seeding failed: " . $e->getMessage());
         }
     }
 
-    private function seedOperationalPointTypes(DB $connection): void
+    private function seedOperationalPointTypes($connection): void
     {
         $types = [
             ['code' => 'passenger_station', 'name_de' => 'Personenbahnhof', 'name_en' => 'Passenger Station'],
@@ -146,7 +199,7 @@ class TenantDatabaseService
         }
     }
 
-    private function seedTrackTypes(DB $connection): void
+    private function seedTrackTypes($connection): void
     {
         $types = [
             ['code' => 'main_line', 'name_de' => 'Hauptstrecke', 'name_en' => 'Main Line'],
@@ -164,21 +217,40 @@ class TenantDatabaseService
         }
     }
 
+    /**
+     * Check if tenant already has an admin user
+     */
+    private function tenantHasAdminUser(Tenant $tenant): bool
+    {
+        try {
+            $this->configureTenantConnection($tenant->database_name);
+            $tenantConnection = DB::connection('tenant');
+
+            $userCount = $tenantConnection->table('users')->count();
+            return $userCount > 0;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
     private function createInitialAdminUser(Tenant $tenant): string
     {
         try {
+            // Generate simple password for tenant admin (without special characters)
+            $password = $this->generateSimplePassword();
+
             // Switch to tenant database
             $tenantConnection = DB::connection('tenant');
 
             // Create initial tenant admin user
+            // Note: No tenant_id column in tenant database - each tenant has its own database
             $userId = $tenantConnection->table('users')->insertGetId([
-                'name' => 'Tenant Administrator',
+                'name' => $tenant->contact_name ?? 'Tenant Administrator',
                 'email' => $tenant->contact_email,
-                'password' => bcrypt('admin123'),
-                'email_verified_at' => now(),
+                'password' => bcrypt($password),
                 'user_type' => 'tenant_admin',
-                'tenant_id' => $tenant->id,
                 'is_active' => true,
+                'email_verified_at' => now(),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -193,11 +265,71 @@ class TenantDatabaseService
                 ]);
             }
 
-            return "✓ Created initial admin user: {$tenant->contact_email}";
+            // Generate login URL based on tenant domain or slug
+            $loginUrl = $this->generateTenantLoginUrl($tenant);
+
+            // Send welcome email with credentials
+            Mail::to($tenant->contact_email)->send(
+                new TenantAdminCreated(
+                    tenant: $tenant,
+                    email: $tenant->contact_email,
+                    password: $password,
+                    loginUrl: $loginUrl
+                )
+            );
+
+            return "✓ Created admin user and sent credentials to: {$tenant->contact_email}";
 
         } catch (Exception $e) {
             throw new Exception("User creation failed: " . $e->getMessage());
         }
+    }
+
+    /**
+     * Generate a simple random password (no special characters)
+     */
+    private function generateSimplePassword(int $length = 12): string
+    {
+        // Generate a password with only uppercase, lowercase, and numbers (no special characters)
+        $uppercase = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Removed I, O
+        $lowercase = 'abcdefghjkmnpqrstuvwxyz'; // Removed i, l, o
+        $numbers = '23456789'; // Removed 0, 1
+
+        $password = '';
+        // Ensure at least one of each type
+        $password .= $uppercase[random_int(0, strlen($uppercase) - 1)];
+        $password .= $lowercase[random_int(0, strlen($lowercase) - 1)];
+        $password .= $numbers[random_int(0, strlen($numbers) - 1)];
+
+        // Fill the rest with random characters from all types
+        $allChars = $uppercase . $lowercase . $numbers;
+        for ($i = 3; $i < $length; $i++) {
+            $password .= $allChars[random_int(0, strlen($allChars) - 1)];
+        }
+
+        // Shuffle the password to make it more random
+        return str_shuffle($password);
+    }
+
+    /**
+     * Generate the login URL for the tenant
+     */
+    private function generateTenantLoginUrl(Tenant $tenant): string
+    {
+        // Check if tenant has a custom domain
+        if ($tenant->domain) {
+            $domain = $tenant->domain;
+            // If it's a localhost domain, use http, otherwise https
+            $protocol = str_contains($domain, 'localhost') ? 'http' : 'https';
+            return "{$protocol}://{$domain}/admin/login";
+        }
+
+        // Fallback to slug-based subdomain
+        $baseUrl = config('app.url');
+        $domain = str_replace(['http://', 'https://'], '', $baseUrl);
+        $protocol = str_contains($baseUrl, 'https') ? 'https' : 'http';
+
+        return "{$protocol}://{$tenant->slug}.{$domain}/admin/login";
     }
 
     public function deleteTenantDatabase(Tenant $tenant): array

@@ -28,12 +28,12 @@ class EnforceReadOnlyAccess
             return $next($request);
         }
 
-        $user = Auth::user();
-        $tenant = $user->tenant;
-
-        if (!$tenant) {
+        // In multi-database tenancy, get tenant from tenancy context
+        if (!tenancy()->initialized) {
             return $next($request);
         }
+
+        $tenant = tenancy()->tenant;
 
         // Check if any of the tenant's subscriptions are in read-only status
         $readOnlySubscriptions = SubscriptionItem::where('tenant_id', $tenant->id)
@@ -52,16 +52,13 @@ class EnforceReadOnlyAccess
                 ->exists();
 
             if ($hasAnyDeactivated) {
-                Notification::make()
-                    ->danger()
-                    ->title('Zugriff deaktiviert')
-                    ->body('Ihr Zugang wurde deaktiviert. Bitte kontaktieren Sie den Support für eine Reaktivierung.')
-                    ->persistent()
-                    ->send();
+                // Properly handle logout with session management
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
-                // Log out the user
-                Auth::logout();
-                return redirect()->route('filament.admin.auth.login');
+                return redirect()->route('filament.admin.auth.login')
+                    ->with('danger', 'Ihr Zugang wurde deaktiviert. Bitte kontaktieren Sie den Support für eine Reaktivierung.');
             }
         }
 

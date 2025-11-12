@@ -9,11 +9,17 @@ return array (
       'label' => 'Benutzer',
       'plural_label' => 'Benutzer',
     ),
-    'role' => 
+    'role' =>
     array (
       'navigation_label' => 'Rollen',
       'label' => 'Rolle',
       'plural_label' => 'Rollen',
+    ),
+    'permission' =>
+    array (
+      'navigation_label' => 'Berechtigungen',
+      'label' => 'Berechtigung',
+      'plural_label' => 'Berechtigungen',
     ),
     'translation' => 
     array (
@@ -308,6 +314,7 @@ return array (
     'security_settings' => 'Sicherheitseinstellungen',
     'additional_information' => 'Zusätzliche Informationen',
     'role_information' => 'Rolleninformationen',
+    'permission_information' => 'Berechtigungsinformationen',
     'permissions' => 'Berechtigungen',
     'status_plan' => 'Status & Plan',
     'module_access' => 'Modulzugriff',
@@ -331,6 +338,9 @@ return array (
     'last_login_ip' => 'Letzte Login-IP',
     'users' => 'Benutzer',
     'permissions' => 'Berechtigungen',
+    'permissions_count' => 'Anzahl Berechtigungen',
+    'users_count' => 'Anzahl Benutzer',
+    'roles_count' => 'Anzahl Rollen',
     'infrastructure_module' => 'Infrastruktur-Modul',
     'personnel_module' => 'Personal-Modul',
     'api_access' => 'API-Zugriff',
@@ -408,9 +418,15 @@ return array (
   'help' => 
   array (
     'role_name_example' => 'Rollenname (z.B. tenant_admin, employee_manager)',
+    'role_name_hint' => 'Eindeutiger Name für diese Rolle (z.B. employee_manager, division_admin)',
+    'permission_name_hint' => 'Eindeutiger Name für diese Berechtigung (z.B. view_employees, edit_qualifications)',
+    'select_permissions' => 'Wählen Sie die Berechtigungen aus, die dieser Rolle zugewiesen werden sollen',
+    'tenant_name_auto_slug' => 'Subdomain und Datenbankname werden automatisch aus dem Namen generiert',
     'subdomain_format' => 'Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt',
-    'custom_domain_optional' => 'Benutzerdefinierte Domain (optional)',
+    'subdomain_auto_generated' => 'Wird automatisch aus dem Mandantennamen generiert (z.B. "EVU Lummerland" → "evu-lummerland")',
+    'custom_domain_optional' => 'Benutzerdefinierte Domain (optional, z.B. "lummerland.railsky.app" oder "eigene-domain.de")',
     'database_name_format' => 'Datenbankname (nur Kleinbuchstaben, Zahlen, Unterstriche)',
+    'database_auto_generated' => 'Wird automatisch generiert (z.B. "railsky_evulummerland")',
     'trial_expiration_date' => 'Ablaufdatum der Testversion',
     'subscription_expiration' => 'Wann das aktuelle Abonnement abläuft',
     'translation_key_example' => 'Übersetzungsschlüssel (z.B. users.name, tenants.status.active)',
@@ -452,6 +468,8 @@ return array (
     'examination_base_type' => 'Grundtyp der Untersuchung - spezifische Details werden über Name/Code definiert',
     'primary_division_only' => 'Nur ein Hauptbetriebsteil pro Mandant erlaubt',
     'key_value_settings' => 'Zusätzliche Konfigurationseinstellungen im Schlüssel-Wert-Format',
+    'primary_contact_person' => 'Hauptansprechpartner für diesen Mandanten (z.B. Geschäftsführer, IT-Verantwortlicher)',
+    'primary_contact_email' => 'E-Mail-Adresse für wichtige Benachrichtigungen und Support-Anfragen',
     'default_validity_duration' => 'Standard-Gültigkeitsdauer für medizinische Untersuchungen',
     'select_required_functions' => 'Wählen Sie alle Mitarbeiterfunktionen aus, die diese Untersuchung erfordern',
     'interval_examples' => 'Beispiele: 12 Monate, 24 Monate, 36 Monate',

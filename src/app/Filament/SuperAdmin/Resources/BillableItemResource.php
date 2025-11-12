@@ -120,24 +120,34 @@ class BillableItemResource extends Resource
                             ->helperText('Full year price (according to CLAUDE.md: no discount, just monthly * 12)'),
                     ])->columns(2),
 
-                Section::make('Feature Settings')
+                Section::make('Module Dependencies')
                     ->schema([
                         Forms\Components\Toggle::make('is_core_feature')
                             ->label('Is Core Feature')
                             ->helperText('Is this included in a module price?')
-                            ->default(false),
+                            ->default(false)
+                            ->visible(fn ($get) => $get('item_type') === BillableItem::TYPE_FEATURE),
                         Forms\Components\Select::make('requires_module')
                             ->label('Requires Module')
                             ->options(fn () => BillableItem::modules()->pluck('name', 'code'))
+                            ->required(fn ($get) => $get('item_type') === BillableItem::TYPE_OPERATING_UNIT)
                             ->nullable()
-                            ->helperText('If this is a feature, which module does it require?')
-                            ->visible(fn ($get) => $get('item_type') === BillableItem::TYPE_FEATURE),
+                            ->native(false)
+                            ->searchable()
+                            ->helperText(fn ($get) => match($get('item_type')) {
+                                BillableItem::TYPE_FEATURE => 'Which module does this feature require?',
+                                BillableItem::TYPE_OPERATING_UNIT => 'REQUIRED: Which module does this operating unit belong to?',
+                                default => 'Leave empty for modules'
+                            })
+                            ->visible(fn ($get) => in_array($get('item_type'), [BillableItem::TYPE_FEATURE, BillableItem::TYPE_OPERATING_UNIT])),
                         Forms\Components\TextInput::make('max_quantity')
                             ->label('Max Quantity')
                             ->numeric()
                             ->nullable()
-                            ->helperText('Leave empty for unlimited'),
-                    ])->columns(2),
+                            ->helperText('Leave empty for unlimited')
+                            ->visible(fn ($get) => $get('item_type') === BillableItem::TYPE_OPERATING_UNIT),
+                    ])->columns(2)
+                    ->visible(fn ($get) => $get('item_type') !== BillableItem::TYPE_MODULE),
 
                 Section::make('Stripe Integration')
                     ->schema([
@@ -199,6 +209,18 @@ class BillableItemResource extends Resource
                     ->label('Name')
                     ->searchable()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('requires_module')
+                    ->label('Module')
+                    ->searchable()
+                    ->sortable()
+                    ->badge()
+                    ->color('info')
+                    ->formatStateUsing(function ($state) {
+                        if (!$state) return '-';
+                        $module = BillableItem::where('code', $state)->first();
+                        return $module ? $module->name : $state;
+                    })
+                    ->visible(fn () => true),
                 Tables\Columns\TextColumn::make('price_monthly')
                     ->label('Monthly')
                     ->money('EUR')

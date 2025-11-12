@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            // No tenant_id needed - using multi-database tenancy
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
             $table->foreignId('operating_unit_id')->constrained()->onDelete('cascade');
 
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('title')->nullable();
             $table->date('birth_date');
             $table->string('birth_place')->nullable();
-            $table->string('nationality');
+            $table->string('nationality_code', 2);
             $table->enum('gender', ['male', 'female', 'other']);
 
             // Kontaktdaten
@@ -70,8 +70,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['tenant_id', 'employee_number']);
-            $table->index(['tenant_id', 'status']);
+            $table->index('employee_number');
+            $table->index('status');
             $table->index('operating_unit_id');
         });
     }

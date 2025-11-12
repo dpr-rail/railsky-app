@@ -3,13 +3,82 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Cashier\Billable;
+use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
+use Stancl\Tenancy\Database\Concerns\HasDatabase;
+use Stancl\Tenancy\Database\Concerns\HasDomains;
+use Stancl\Tenancy\Contracts\TenantWithDatabase;
 
-class Tenant extends Model
+class Tenant extends BaseTenant implements TenantWithDatabase
 {
     use HasFactory, SoftDeletes, Billable;
+    use HasDatabase, HasDomains;
+
+    // Disable VirtualColumn/HasDataColumn functionality - we use real columns
+    protected function encodeAttributes(): void
+    {
+        // Do nothing - don't encode attributes into data column
+    }
+
+    protected function decodeVirtualColumn(): void
+    {
+        // Do nothing - don't decode from data column
+    }
+
+    public function getColumnForQuery(string $column): string
+    {
+        // Map Stancl's internal keys to our actual column names
+        $columnMap = [
+            'tenancy_db_name' => 'database_name',
+        ];
+
+        return $columnMap[$column] ?? $column;
+    }
+
+    // Override performInsert to extract data from JSON back to columns
+    protected function performInsert(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        // Stancl has moved everything into 'data' JSON by now
+        // We need to extract it back out
+        if (isset($this->attributes['data'])) {
+            $data = is_string($this->attributes['data'])
+                ? json_decode($this->attributes['data'], true)
+                : $this->attributes['data'];
+
+            if (is_array($data)) {
+                // Set each field as direct attribute
+                foreach ($data as $key => $value) {
+                    $this->attributes[$key] = $value;
+                }
+            }
+
+            // Remove the data field
+            unset($this->attributes['data']);
+        }
+
+        return parent::performInsert($query);
+    }
+
+    // Same for updates
+    protected function performUpdate(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        if (isset($this->attributes['data'])) {
+            $data = is_string($this->attributes['data'])
+                ? json_decode($this->attributes['data'], true)
+                : $this->attributes['data'];
+
+            if (is_array($data)) {
+                foreach ($data as $key => $value) {
+                    $this->attributes[$key] = $value;
+                }
+            }
+
+            unset($this->attributes['data']);
+        }
+
+        return parent::performUpdate($query);
+    }
 
     protected $fillable = [
         'name',
@@ -86,6 +155,33 @@ class Tenant extends Model
     public function designTheme()
     {
         return $this->belongsTo(DesignTheme::class);
+    }
+
+    /**
+     * Override getInternal to map internal keys to our actual database columns
+     */
+    public function getInternal(string $key)
+    {
+        // Map Stancl's internal key 'tenancy_db_name' or 'db_name' to our 'database_name' column
+        if ($key === 'tenancy_db_name' || $key === 'db_name') {
+            return $this->database_name;
+        }
+
+        return parent::getInternal($key);
+    }
+
+    /**
+     * Override setInternal to map internal keys to our actual database columns
+     */
+    public function setInternal(string $key, $value): self
+    {
+        // Map Stancl's internal key 'tenancy_db_name' to our 'database_name' column
+        if ($key === 'tenancy_db_name' || $key === 'db_name') {
+            $this->database_name = $value;
+            return $this;
+        }
+
+        return parent::setInternal($key, $value);
     }
 
     public function isActive(): bool

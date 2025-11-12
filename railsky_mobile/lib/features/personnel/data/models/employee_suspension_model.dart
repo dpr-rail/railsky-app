@@ -52,6 +52,9 @@ class EmployeeSuspensionModel {
 
 /// Extension methods for EmployeeSuspensionModel
 extension EmployeeSuspensionModelX on EmployeeSuspensionModel {
+  /// Alias for suspensionReasonName (for compatibility)
+  String? get reason => suspensionReasonName;
+
   /// Check if suspension is currently active
   bool get isActive {
     if (status != 'active') return false;

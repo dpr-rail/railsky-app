@@ -57,14 +57,21 @@ class OnboardingNotifier extends _$OnboardingNotifier {
           .setTenant(payload.tenantSubdomain);
 
       print('🏢 Tenant configured: ${payload.tenantSubdomain}');
+      print('👀 Tenant config before invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
 
-      // Ensure the tenant config is fully loaded before re-initializing Dio
-      await ref.read(tenantConfigNotifierProvider.future);
+      // Ensure the tenant config is fully loaded and available before re-initializing Dio
+      final tenantConfig = await ref.watch(tenantConfigNotifierProvider.future);
+
+      if (tenantConfig == null) {
+        throw OnboardingException('Tenant configuration could not be loaded.');
+      }
 
       // 6. Create Dio client with correct baseUrl
       ref.invalidate(dioProvider);
+      // Now that tenantConfig is guaranteed to be non-null, dioProvider should not throw.
       final dio = ref.read(dioProvider);
 
+      print('👀 Tenant config after invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
       print('🌐 Dio baseUrl: ${dio.options.baseUrl}');
 
       final authApi = AuthRemoteDatasource(dio);
@@ -77,11 +84,18 @@ class OnboardingNotifier extends _$OnboardingNotifier {
 
       print('🔑 Token exchanged successfully');
 
-      // 7. Save Auth Token + Device ID securely
+      // 7. Save Auth Token + Device ID + Tenant ID securely
       final secureStorage = ref.read(secureStorageServiceProvider);
       await secureStorage.saveAuthToken(authResponse.token);
       await secureStorage.saveDeviceId(deviceInfo.deviceId);
       await secureStorage.saveUser(authResponse.user.toJson());
+
+      // IMPORTANT: Save tenant ID from auth response (not from QR code!)
+      // This ID is used for X-Tenant header in API requests
+      if (authResponse.user.tenantSubdomainId != null) {
+        await secureStorage.saveTenantId(authResponse.user.tenantSubdomainId!.toString());
+        print('🏢 Tenant ID saved: ${authResponse.user.tenantSubdomainId}');
+      }
 
       print('💾 Auth data saved securely');
 

@@ -50,93 +50,183 @@
                             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead class="bg-gray-50 dark:bg-gray-800/50">
                                     <tr>
-                                        <th scope="col" class="sticky left-0 z-10 bg-gray-50 dark:bg-gray-800/50 px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-200 dark:border-gray-700">
+                                        <th scope="col" class="sticky left-0 z-10 bg-gray-50 dark:bg-gray-800/50 px-4 py-2 text-left font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-300 dark:border-gray-600" style="font-size: 10px;">
                                             Resource / Module·Feature
                                         </th>
-                                        @foreach($billableItems as $item)
-                                            <th scope="col" class="px-3 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
+                                        @php $columnIndex = 0; @endphp
+                                        @foreach($billableItems as $moduleCode => $moduleData)
+                                            {{-- Module Column --}}
+                                            @php
+                                                $module = $moduleData['module'];
+                                                $isEven = $columnIndex % 2 === 0;
+                                                $columnIndex++;
+                                            @endphp
+                                            <th scope="col" class="px-2 py-2 text-center font-medium text-gray-700 dark:text-gray-300 uppercase tracking-tight" style="vertical-align: middle; font-size: 10px; min-width: 100px; background-color: {{ $isEven ? '#bfdbfe' : '#e5e7eb' }};">
                                                 <div class="flex flex-col items-center space-y-1">
-                                                    <div class="font-semibold">{{ $item['name'] }}</div>
-                                                    <div class="text-[10px] text-gray-400">
-                                                        @if($item['item_type'] === 'module')
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                                                Module
-                                                            </span>
-                                                        @else
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
-                                                                Feature
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                    <div class="flex space-x-1 mt-1">
+                                                    <div class="font-bold" style="font-size: 11px;">{{ $module['name'] }}</div>
+                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded font-semibold bg-blue-600 text-white dark:bg-blue-700" style="font-size: 9px;">
+                                                        Module
+                                                    </span>
+                                                    <div class="flex space-x-0.5 mt-0.5">
                                                         <button
-                                                            wire:click="bulkGrantModule('{{ $item['code'] }}')"
-                                                            class="text-xs text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                            wire:click="bulkGrantModule('{{ $module['code'] }}')"
+                                                            class="font-medium text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                            style="font-size: 9px;"
                                                             title="Grant all"
                                                         >
-                                                            Grant All
+                                                            Grant
                                                         </button>
-                                                        <span class="text-gray-300">|</span>
+                                                        <span class="text-gray-400" style="font-size: 9px;">|</span>
                                                         <button
-                                                            wire:click="bulkRevokeModule('{{ $item['code'] }}')"
-                                                            class="text-xs text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                            wire:click="bulkRevokeModule('{{ $module['code'] }}')"
+                                                            class="font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                            style="font-size: 9px;"
                                                             title="Revoke all"
                                                         >
-                                                            Revoke All
+                                                            Revoke
                                                         </button>
                                                     </div>
                                                 </div>
                                             </th>
+
+                                            {{-- Features of this Module --}}
+                                            @foreach($moduleData['features'] as $feature)
+                                                @php
+                                                    $isEven = $columnIndex % 2 === 0;
+                                                    $columnIndex++;
+                                                @endphp
+                                                <th scope="col" class="px-2 py-2 text-center font-medium text-gray-700 dark:text-gray-300 uppercase tracking-tight" style="vertical-align: middle; font-size: 10px; min-width: 100px; background-color: {{ $isEven ? '#bfdbfe' : '#e5e7eb' }};">
+                                                    <div class="flex flex-col items-center space-y-1">
+                                                        <div class="font-bold" style="font-size: 11px;">{{ $feature['name'] }}</div>
+                                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded font-semibold bg-purple-600 text-white dark:bg-purple-700" style="font-size: 9px;">
+                                                            Feature
+                                                        </span>
+                                                        <div class="flex space-x-0.5 mt-0.5">
+                                                            <button
+                                                                wire:click="bulkGrantModule('{{ $feature['code'] }}')"
+                                                                class="font-medium text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                                style="font-size: 9px;"
+                                                                title="Grant all"
+                                                            >
+                                                                Grant
+                                                            </button>
+                                                            <span class="text-gray-400" style="font-size: 9px;">|</span>
+                                                            <button
+                                                                wire:click="bulkRevokeModule('{{ $feature['code'] }}')"
+                                                                class="font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                                style="font-size: 9px;"
+                                                                title="Revoke all"
+                                                            >
+                                                                Revoke
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </th>
+                                            @endforeach
                                         @endforeach
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+                                    @php $rowIndex = 0; @endphp
                                     @foreach($resources as $groupName => $groupResources)
                                         {{-- Group Header --}}
                                         <tr class="bg-gray-100 dark:bg-gray-800">
-                                            <td colspan="{{ count($billableItems) + 1 }}" class="px-6 py-2 text-sm font-semibold text-gray-900 dark:text-white">
+                                            <td colspan="999" class="px-6 py-2 text-sm font-semibold text-gray-900 dark:text-white">
                                                 {{ $groupName ?: 'Ungrouped' }}
                                             </td>
                                         </tr>
 
                                         {{-- Resources in Group --}}
                                         @foreach($groupResources as $resource)
-                                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                                                <td class="sticky left-0 z-10 bg-white dark:bg-gray-900 px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white border-r border-gray-200 dark:border-gray-700">
-                                                    <div class="flex items-center space-x-2">
-                                                        <span>{{ $resource['resource_name'] }}</span>
+                                            @php
+                                                $isEvenRow = $rowIndex % 2 === 0;
+                                                $rowIndex++;
+                                            @endphp
+                                            <tr class="hover:bg-blue-50 dark:hover:bg-blue-950/30">
+                                                <td class="sticky left-0 z-10 px-3 py-2 font-medium text-gray-900 dark:text-white border-r-2 border-gray-300 dark:border-gray-600" style="vertical-align: middle; font-size: 11px; background-color: {{ $isEvenRow ? '#ffffff' : '#f3f4f6' }};">
+                                                    <div class="flex items-center space-x-1.5">
+                                                        <span class="whitespace-nowrap">{{ $resource['resource_name'] }}</span>
                                                         @if($resource['is_system_resource'])
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" style="font-size: 9px;">
                                                                 System
                                                             </span>
                                                         @endif
                                                     </div>
-                                                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                                    <div class="text-gray-500 dark:text-gray-400 mt-0.5" style="font-size: 9px;">
                                                         {{ $resource['resource_type'] }}
                                                     </div>
                                                 </td>
 
-                                                @foreach($billableItems as $item)
+                                                @php $columnIndex = 0; @endphp
+                                                @foreach($billableItems as $moduleCode => $moduleData)
+                                                    {{-- Module Column --}}
                                                     @php
-                                                        $key = $item['code'] . '_' . $resource['id'];
+                                                        $module = $moduleData['module'];
+                                                        $key = $module['code'] . '_' . $resource['id'];
                                                         $hasPermission = isset($permissions[$key]) && $permissions[$key];
+                                                        $isEvenCol = $columnIndex % 2 === 0;
+                                                        $columnIndex++;
+                                                        // Combine row and column banding colors
+                                                        if ($isEvenRow && $isEvenCol) {
+                                                            $bgColor = '#dbeafe'; // light blue
+                                                        } elseif ($isEvenRow && !$isEvenCol) {
+                                                            $bgColor = '#ffffff'; // white
+                                                        } elseif (!$isEvenRow && $isEvenCol) {
+                                                            $bgColor = '#bfdbfe'; // darker blue
+                                                        } else {
+                                                            $bgColor = '#f3f4f6'; // gray
+                                                        }
                                                     @endphp
-                                                    <td class="px-3 py-4 whitespace-nowrap text-center">
+                                                    <td class="px-2 py-2" style="vertical-align: middle; text-align: center; background-color: {{ $bgColor }};">
                                                         @if($resource['is_system_resource'])
-                                                            <span class="text-gray-400 dark:text-gray-600" title="System resource - always accessible">
-                                                                <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                                                </svg>
+                                                            <span class="text-gray-400 dark:text-gray-600 font-bold" style="font-size: 10px;" title="System resource - always accessible">
+                                                                —
                                                             </span>
                                                         @else
                                                             <input
                                                                 type="checkbox"
-                                                                wire:click="togglePermission('{{ $item['code'] }}', {{ $resource['id'] }})"
+                                                                wire:click="togglePermission('{{ $module['code'] }}', {{ $resource['id'] }})"
                                                                 {{ $hasPermission ? 'checked' : '' }}
-                                                                class="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                                                                class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                                                                style="margin: 0 auto; display: inline-block;"
                                                             />
                                                         @endif
                                                     </td>
+
+                                                    {{-- Features of this Module --}}
+                                                    @foreach($moduleData['features'] as $feature)
+                                                        @php
+                                                            $key = $feature['code'] . '_' . $resource['id'];
+                                                            $hasPermission = isset($permissions[$key]) && $permissions[$key];
+                                                            $isEvenCol = $columnIndex % 2 === 0;
+                                                            $columnIndex++;
+                                                            // Combine row and column banding colors
+                                                            if ($isEvenRow && $isEvenCol) {
+                                                                $bgColor = '#dbeafe'; // light blue
+                                                            } elseif ($isEvenRow && !$isEvenCol) {
+                                                                $bgColor = '#ffffff'; // white
+                                                            } elseif (!$isEvenRow && $isEvenCol) {
+                                                                $bgColor = '#bfdbfe'; // darker blue
+                                                            } else {
+                                                                $bgColor = '#f3f4f6'; // gray
+                                                            }
+                                                        @endphp
+                                                        <td class="px-2 py-2" style="vertical-align: middle; text-align: center; background-color: {{ $bgColor }};">
+                                                            @if($resource['is_system_resource'])
+                                                                <span class="text-gray-400 dark:text-gray-600 font-bold" style="font-size: 10px;" title="System resource - always accessible">
+                                                                    —
+                                                                </span>
+                                                            @else
+                                                                <input
+                                                                    type="checkbox"
+                                                                    wire:click="togglePermission('{{ $feature['code'] }}', {{ $resource['id'] }})"
+                                                                    {{ $hasPermission ? 'checked' : '' }}
+                                                                    class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                                                                    style="margin: 0 auto; display: inline-block;"
+                                                                />
+                                                            @endif
+                                                        </td>
+                                                    @endforeach
                                                 @endforeach
                                             </tr>
                                         @endforeach
@@ -165,6 +255,10 @@
                             System
                         </span>
                         <span class="text-gray-600 dark:text-gray-400">No subscription required</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-4 bg-blue-50/50 dark:bg-blue-950/20 border border-gray-200 dark:border-gray-700 rounded"></div>
+                        <span class="text-gray-600 dark:text-gray-400">Banded columns</span>
                     </div>
                 </div>
             </x-filament::card>

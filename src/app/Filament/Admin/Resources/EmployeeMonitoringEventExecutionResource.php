@@ -24,7 +24,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeMonitoringEventExecution::class;
-    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredModule = 'personal_management';
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
@@ -584,7 +584,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             foreach ($criteriaData as $criterionData) {
                 $type = $criterionData['type'] ?? 'score';
                 $resultData = [
-                    'tenant_id' => auth()->user()->tenant_id,
+                    'tenant_id' => current_tenant_id(),
                     'employee_monitoring_event_execution_id' => $record->id,
                     'criteria_name' => $criterionData['name'] ?? '',
                     'criteria_code' => $criterionData['code'] ?? '',

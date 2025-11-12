@@ -5,14 +5,6 @@ import '../storage/secure_storage_service.dart';
 
 part 'tenant_interceptor.g.dart';
 
-@riverpod
-TenantInterceptor tenantInterceptor(TenantInterceptorRef ref) {
-  return TenantInterceptor(
-    ref.watch(tenantConfigNotifierProvider).value,
-    ref.watch(secureStorageServiceProvider),
-  );
-}
-
 /// Interceptor for tenant-specific API configuration
 ///
 /// Adds:
@@ -32,7 +24,13 @@ class TenantInterceptor extends Interceptor {
   ) async {
     // Set tenant-specific base URL
     options.baseUrl = _tenantConfig?.apiBaseUrl ?? '';
-    options.headers['X-Tenant'] = _tenantConfig?.subdomain ?? '';
+
+    // Set X-Tenant header with tenant ID (not subdomain!)
+    // The tenant ID is stored separately during onboarding
+    final tenantId = await _secureStorage.getTenantId();
+    if (tenantId != null) {
+      options.headers['X-Tenant'] = tenantId;
+    }
 
     // Add Device-ID for token binding validation
     final deviceId = await _secureStorage.getDeviceId();
@@ -58,4 +56,11 @@ class TenantInterceptor extends Interceptor {
 
     handler.next(err);
   }
+}
+
+@riverpod
+TenantInterceptor tenantInterceptor(TenantInterceptorRef ref) {
+  final tenantConfig = ref.watch(tenantConfigNotifierProvider).value;
+  final secureStorage = ref.watch(secureStorageServiceProvider);
+  return TenantInterceptor(tenantConfig, secureStorage);
 }

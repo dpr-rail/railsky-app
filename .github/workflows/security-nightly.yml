@@ -1,0 +1,54 @@
+name: Nightly Security Scan
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # Täglich um 2:00 Uhr UTC
+  workflow_dispatch:
+
+jobs:
+  security-audit:
+    name: Comprehensive Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_pgsql
+          coverage: none
+
+      - name: Install Composer Dependencies
+        working-directory: ./src
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run Composer Audit
+        working-directory: ./src
+        run: composer audit
+
+      - name: Generate SBOM for Vulnerability Check
+        working-directory: ./src
+        run: composer show --format=json > sbom-nightly.json
+
+      - name: Check SBOM against NVD Database
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'sbom'
+          input: './src/sbom-nightly.json'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Create GitHub Issue on Vulnerabilities
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'Kritische Schwachstellen in Dependencies (Nightly Scan)',
+              body: 'Der nächtliche Security-Scan hat kritische Schwachstellen gefunden. Bitte prüfen und patchen.',
+              labels: ['security', 'critical']
+            })

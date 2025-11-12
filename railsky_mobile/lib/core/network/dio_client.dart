@@ -1,14 +1,11 @@
-import 'dart:io';
+import 'package:railsky_mobile/core/storage/secure_storage_service.dart';
 
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../config/tenant_config.dart';
 import 'api_interceptor.dart';
 import 'tenant_interceptor.dart';
-import 'offline_queue_interceptor.dart';
-import '../security/certificate_pinning_service.dart';
 
 part 'dio_client.g.dart';
 
@@ -22,38 +19,52 @@ part 'dio_client.g.dart';
 /// - Logging
 @riverpod
 Dio dio(DioRef ref) {
-  final tenantAsync = ref.watch(tenantConfigNotifierProvider);
+  final tenantConfig = ref.watch(tenantConfigNotifierProvider).value; // This will be null initially
+  final secureStorage = ref.watch(secureStorageServiceProvider);
+  final apiInterceptor = ref.watch(apiInterceptorProvider);
 
-  // Default Base URL für Entwicklungsmodus
-  String baseUrl = 'http://10.0.2.2:8000';
-  String xTenant = 'default';
-
-  tenantAsync.whenData((tenant) {
-    if (tenant != null && tenant.apiBaseUrl.isNotEmpty) {
-      baseUrl = tenant.apiBaseUrl;
-      xTenant = tenant.subdomain;
-    }
-  });
+  // If tenantConfig is null, it means the tenant is not yet loaded or configured.
+  // We should not proceed with creating a Dio instance that expects a tenant.
+  // This will cause any consumers of dioProvider to go into a loading/error state
+  // until the tenantConfig is available.
+  if (tenantConfig == null) {
+    throw Exception('Tenant configuration not available yet.');
+  }
 
   final dio = Dio(
     BaseOptions(
-      baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'X-Tenant': xTenant,
       },
     ),
   );
 
-  dio.interceptors.add(LogInterceptor(
-    requestBody: true,
-    responseBody: true,
-    error: true,
-    logPrint: (obj) => print('🌐 API: $obj'),
-  ));
+  // Order of interceptors is important
+  dio.interceptors.addAll([
+    // 1. Tenant-specific configuration (BaseURL, X-Tenant, X-Device-ID)
+    TenantInterceptor(tenantConfig, secureStorage),
+
+    // 2. Authentication (Bearer Token)
+    apiInterceptor,
+
+    // 3. Offline Queueing (optional, for specific use-cases)
+    // dio.interceptors.add(offlineInterceptor);
+
+    // 4. Logging (should be the last one)
+    LogInterceptor(
+      requestBody: true,
+      responseBody: true,
+      error: true,
+      logPrint: (obj) => print('🌐 API: $obj'),
+    ),
+  ]);
+
+  // 5. Certificate Pinning for enhanced security
+  // final certificatePinningService = ref.watch(certificatePinningServiceProvider);
+  // certificatePinningService.configure(dio);
 
   return dio;
 }

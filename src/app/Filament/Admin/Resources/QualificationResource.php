@@ -31,7 +31,7 @@ class QualificationResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeQualification::class;
-    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredModule = 'personal_management';
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";
@@ -244,7 +244,6 @@ class QualificationResource extends Resource
     {
         return parent::getEloquentQuery()
             ->whereHas('employee', function (Builder $query) {
-                $query->where('tenant_id', auth()->user()->tenant_id);
             });
     }
 

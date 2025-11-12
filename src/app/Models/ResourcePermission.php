@@ -12,6 +12,12 @@ class ResourcePermission extends Model
     const TYPE_PAGE = 'page';
     const TYPE_TABLE = 'table';
 
+    /**
+     * This model lives in the CENTRAL database (landlord)
+     * NOT in tenant databases!
+     */
+    protected $connection = 'pgsql';
+
     protected $fillable = [
         'resource_type',
         'resource_class',

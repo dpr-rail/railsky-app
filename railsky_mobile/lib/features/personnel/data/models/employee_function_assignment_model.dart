@@ -44,6 +44,12 @@ extension EmployeeFunctionAssignmentModelX on EmployeeFunctionAssignmentModel {
     return true;
   }
 
+  /// Alias for startDate (for compatibility)
+  DateTime? get assignedAt => startDate;
+
+  /// Alias for endDate (for compatibility)
+  DateTime? get validUntil => endDate;
+
   /// Convert to JSON for API
   Map<String, dynamic> toJson() {
     return {

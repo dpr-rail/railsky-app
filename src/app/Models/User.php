@@ -5,16 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
 class User extends Authenticatable implements FilamentUser
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasApiTokens, HasRoles;
 
     protected $fillable = [
-        'tenant_id',
+        // 'tenant_id', // Removed - users are now per-tenant database
         'employee_id',
         'name',
         'email',
@@ -49,10 +50,13 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    // Tenant relationship removed in multi-database tenancy
+    // Users are stored in tenant-specific databases
+    // Use tenancy()->tenant to get current tenant instead
+    // public function tenant()
+    // {
+    //     return $this->belongsTo(Tenant::class);
+    // }
 
     public function employee()
     {
@@ -95,7 +99,9 @@ class User extends Authenticatable implements FilamentUser
         }
 
         if ($panel->getId() === 'admin') {
-            return $this->isTenantAdmin() && $this->tenant && $this->tenant->isActive();
+            // In multi-database tenancy, users are already in tenant DB
+            // No need to check tenant relationship
+            return $this->isTenantAdmin() && $this->is_active;
         }
 
         return false;

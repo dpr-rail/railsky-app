@@ -7,7 +7,6 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
-use App\Filament\Pages\Auth\Login;
 use App\Filament\SuperAdmin\Resources\TenantResource;
 use App\Filament\SuperAdmin\Resources\UserResource;
 use App\Filament\SuperAdmin\Resources\RoleResource;
@@ -19,6 +18,7 @@ use App\Filament\SuperAdmin\Resources\CombinationDiscountResource;
 use App\Filament\SuperAdmin\Resources\PriceChangeResource;
 use App\Filament\SuperAdmin\Pages\SystemSettings;
 use App\Filament\SuperAdmin\Pages\BulkPriceChange;
+use App\Filament\SuperAdmin\Pages\PermissionMatrix;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -62,6 +62,7 @@ class SuperAdminPanelProvider extends PanelProvider
                 Dashboard::class,
                 SystemSettings::class,
                 BulkPriceChange::class,
+                PermissionMatrix::class,
             ])
             ->widgets([
                 AccountWidget::class,
@@ -71,7 +72,7 @@ class SuperAdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                AuthenticateSession::class,
+                // AuthenticateSession::class,  // DISABLED - causes session regeneration issues with Livewire
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
                 SubstituteBindings::class,
