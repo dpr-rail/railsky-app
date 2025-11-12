@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Cashier\Cashier;
+use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class BillableItem extends Model
 {
@@ -20,6 +21,7 @@ class BillableItem extends Model
         'code',
         'name',
         'description',
+        'resource_group',
         'price_monthly',
         'price_yearly',
         'stripe_product_id',

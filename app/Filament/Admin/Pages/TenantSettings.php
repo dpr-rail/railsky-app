@@ -44,7 +44,8 @@ class TenantSettings extends Page implements HasForms
 
     public function mount(): void
     {
-        $tenant = Auth::user()->tenant;
+        // In multi-database tenancy, get tenant from tenancy context
+        $tenant = tenancy()->tenant;
 
         $this->form->fill([
             'name' => $tenant->name,
@@ -76,7 +77,7 @@ class TenantSettings extends Page implements HasForms
                         Forms\Components\Placeholder::make('current_logo')
                             ->label('Aktuelles Logo')
                             ->content(function () {
-                                $tenant = Auth::user()->tenant;
+                                $tenant = tenancy()->tenant;
                                 if ($tenant && $tenant->logo) {
                                     $logoUrl = asset('storage/' . $tenant->logo);
                                     return new \Illuminate\Support\HtmlString(
@@ -85,7 +86,7 @@ class TenantSettings extends Page implements HasForms
                                 }
                                 return 'Kein Logo hochgeladen';
                             })
-                            ->visible(fn () => Auth::user()->tenant && Auth::user()->tenant->logo),
+                            ->visible(fn () => tenancy()->tenant && tenancy()->tenant->logo),
 
                         Forms\Components\FileUpload::make('logo')
                             ->label('Neues Logo hochladen')
@@ -180,7 +181,8 @@ class TenantSettings extends Page implements HasForms
     {
         $data = $this->form->getState();
 
-        $tenant = Auth::user()->tenant;
+        // In multi-database tenancy, get tenant from tenancy context
+        $tenant = tenancy()->tenant;
 
         // Only update logo if a new one was uploaded
         if (empty($data['logo'])) {

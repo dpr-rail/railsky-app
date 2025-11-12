@@ -94,7 +94,10 @@ class TenancyServiceProvider extends ServiceProvider
 
     public function register()
     {
-        //
+        // Bind the TenantDatabaseManager to our custom implementation
+        $this->app->singleton(\Stancl\Tenancy\Contracts\TenantDatabaseManager::class, function ($app) {
+            return new \App\Tenancy\LandlordPostgreSQLDatabaseManager();
+        });
     }
 
     public function boot()

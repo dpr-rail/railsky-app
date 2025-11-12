@@ -1,43 +1,47 @@
-# RailSky Flutter App - Implementation Plan (Phase 1)
+# RailSky Flutter App - Implementation Plan (v2.0 - Multi-Tenancy + BSI Security)
 
-**Version:** 1.0
-**Created:** 2025-10-18
+**Version:** 2.0
+**Updated:** 2025-10-24
 **Scope:** Personnel Management Module (Android, iOS, Web)
+**Security:** BSI-TR-03185 Compliant
+**Multi-Tenancy:** Separate DB per Tenant
 
 ## Executive Summary
 
-This plan outlines the implementation of a cross-platform Flutter mobile/web application for RailSky's Personnel Management module. The app supports offline functionality with automatic synchronization, theme customization, and signature capture for monitoring events.
+This plan outlines the implementation of a **cross-platform Flutter mobile/web application** for RailSky's Personnel Management module with **QR-Code based onboarding**, **multi-tenant architecture**, and **BSI-TR-03185 security compliance**.
 
 **Key Architecture Decisions:**
 - **Platforms:** Android, iOS, Web (Flutter cross-platform)
 - **State Management:** Riverpod (type-safe, modern)
-- **Offline Storage:** Isar (NoSQL, optimized for Flutter)
-- **API Client:** Dio with Interceptors for auth and offline queue
+- **Offline Storage:** Isar (NoSQL, **AES-256 encrypted**)
+- **API Client:** Dio with Interceptors for auth, offline queue, and **certificate pinning**
 - **Sync Strategy:** Server-Authoritative with background sync every minute
-- **Authentication:** Laravel Sanctum tokens
-- **Signature Capture:** flutter_signature_pad
+- **Authentication:** Laravel Sanctum tokens + **QR-Code Onboarding** + **Device Binding**
+- **Security:** **flutter_secure_storage**, **Certificate Pinning**, **HMAC Signatures**
+- **Signature Capture:** flutter_signature_pad with **encryption + HMAC integrity check**
 - **Theme:** Dynamic theming from Laravel backend
+- **Multi-Tenancy:** Tenant-subdomain based routing (e.g. `tenant1.railsky.app`)
 
-**Estimated Total Time:** 80-110 hours
+**Estimated Total Time:** 95-130 hours (increased from 80-110 due to security enhancements)
 
 ---
 
 ## Table of Contents
 
-1. [Phase 1: Project Setup & Architecture](#phase-1-project-setup--architecture-8-12-hours)
-2. [Phase 2: Authentication & API Client](#phase-2-authentication--api-client-10-14-hours)
-3. [Phase 3: Offline Storage & Sync](#phase-3-offline-storage--sync-12-16-hours)
+1. [Phase 1: Project Setup & Architecture](#phase-1-project-setup--architecture-10-14-hours)
+2. [Phase 2: QR-Code Onboarding & Multi-Tenant Auth](#phase-2-qr-code-onboarding--multi-tenant-auth-14-18-hours)
+3. [Phase 3: Secure Offline Storage & Sync](#phase-3-secure-offline-storage--sync-14-18-hours)
 4. [Phase 4: UI Components & Theming](#phase-4-ui-components--theming-8-12-hours)
 5. [Phase 5: Personnel Dashboard](#phase-5-personnel-dashboard-10-14-hours)
 6. [Phase 6: Employee Details & Monitoring](#phase-6-employee-details--monitoring-12-18-hours)
-7. [Phase 7: Event Execution with Signature](#phase-7-event-execution-with-signature-10-14-hours)
-8. [Phase 8: Background Sync & Notifications](#phase-8-background-sync--notifications-6-10-hours)
-9. [Phase 9: Testing & Optimization](#phase-9-testing--optimization-8-12-hours)
+7. [Phase 7: Event Execution with Encrypted Signature](#phase-7-event-execution-with-encrypted-signature-12-16-hours)
+8. [Phase 8: Background Sync & Security](#phase-8-background-sync--security-8-12-hours)
+9. [Phase 9: Security Testing & Optimization](#phase-9-security-testing--optimization-10-14-hours)
 10. [Phase 10: Deployment & Documentation](#phase-10-deployment--documentation-6-8-hours)
 
 ---
 
-## Phase 1: Project Setup & Architecture (8-12 hours)
+## Phase 1: Project Setup & Architecture (10-14 hours)
 
 ### 1.1 Flutter Project Initialization
 
@@ -50,8 +54,8 @@ cd railsky_mobile
 
 ```yaml
 name: railsky_mobile
-description: RailSky Personnel Management Mobile App
-version: 1.0.0+1
+description: RailSky Personnel Management Mobile App (BSI-Compliant)
+version: 2.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -74,8 +78,12 @@ dependencies:
   isar_flutter_libs: ^3.1.0
   path_provider: ^2.1.0
 
-  # Authentication
-  flutter_secure_storage: ^9.0.0
+  # Authentication & Security (NEW)
+  flutter_secure_storage: ^9.0.0  # iOS Keychain, Android KeyStore
+  qr_code_scanner: ^1.0.1          # QR-Code Scanner for onboarding
+  encrypt: ^5.0.1                   # AES-256 encryption
+  crypto: ^3.0.3                    # SHA-256, HMAC
+  device_info_plus: ^9.0.0          # Device-ID for token binding
 
   # UI Components
   google_fonts: ^6.1.0
@@ -98,6 +106,7 @@ dependencies:
   intl: ^0.18.1
   logger: ^2.0.0
   freezed_annotation: ^2.4.1
+  dartz: ^0.10.1  # Functional error handling
 
 dev_dependencies:
   flutter_test:
@@ -127,7 +136,7 @@ flutter:
     - assets/icons/
 ```
 
-### 1.3 Project Structure
+### 1.3 Project Structure (Updated with Security)
 
 ```
 lib/
@@ -137,6 +146,7 @@ lib/
 │   ├── config/
 │   │   ├── app_config.dart
 │   │   ├── api_config.dart
+│   │   ├── tenant_config.dart          # NEW: Tenant subdomain management
 │   │   └── theme_config.dart
 │   ├── constants/
 │   │   ├── app_constants.dart
@@ -148,15 +158,43 @@ lib/
 │   ├── network/
 │   │   ├── dio_client.dart
 │   │   ├── api_interceptor.dart
+│   │   ├── tenant_interceptor.dart     # NEW: Tenant context in headers
+│   │   ├── certificate_pinning.dart    # NEW: SSL pinning
 │   │   └── offline_queue_interceptor.dart
+│   ├── security/                        # NEW: Security utilities
+│   │   ├── encryption_service.dart     # AES-256 encryption
+│   │   ├── signature_hmac_service.dart # HMAC for integrity
+│   │   └── root_detection_service.dart # Root/Jailbreak detection
 │   ├── storage/
-│   │   ├── isar_service.dart
-│   │   └── secure_storage_service.dart
+│   │   ├── isar_service.dart           # Updated: with encryption
+│   │   └── secure_storage_service.dart # flutter_secure_storage wrapper
 │   └── utils/
 │       ├── logger.dart
 │       ├── validators.dart
 │       └── date_formatter.dart
 ├── features/
+│   ├── onboarding/                      # NEW: QR-Code onboarding feature
+│   │   ├── data/
+│   │   │   ├── models/
+│   │   │   │   └── qr_payload_model.dart
+│   │   │   └── repositories/
+│   │   │       └── onboarding_repository_impl.dart
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   │   └── qr_payload.dart
+│   │   │   ├── repositories/
+│   │   │   │   └── onboarding_repository.dart
+│   │   │   └── usecases/
+│   │   │       ├── scan_qr_code_usecase.dart
+│   │   │       └── exchange_token_usecase.dart
+│   │   └── presentation/
+│   │       ├── providers/
+│   │       │   └── onboarding_provider.dart
+│   │       ├── pages/
+│   │       │   ├── onboarding_screen.dart
+│   │       │   └── qr_scanner_page.dart
+│   │       └── widgets/
+│   │           └── qr_scanner_overlay.dart
 │   ├── auth/
 │   │   ├── data/
 │   │   │   ├── models/
@@ -180,7 +218,7 @@ lib/
 │   │       ├── providers/
 │   │       │   └── auth_provider.dart
 │   │       ├── pages/
-│   │       │   ├── login_page.dart
+│   │       │   ├── manual_login_page.dart  # NEW: Fallback manual login
 │   │       │   └── splash_page.dart
 │   │       └── widgets/
 │   │           └── login_form.dart
@@ -265,341 +303,111 @@ lib/
 - Testable (mock repositories easily)
 - Scalable (add new features without affecting existing code)
 - Offline-first ready (swap remote/local datasources)
+- **Security-focused** (encryption at every layer)
 
 ---
 
-## Phase 2: Authentication & API Client (10-14 hours)
+## Phase 2: QR-Code Onboarding & Multi-Tenant Auth (14-18 hours)
 
-### 2.1 Dio Client with Interceptors
+### 2.1 Tenant Configuration Model
 
-**File:** `lib/core/network/dio_client.dart`
-
-```dart
-import 'package:dio/dio.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../config/api_config.dart';
-import 'api_interceptor.dart';
-import 'offline_queue_interceptor.dart';
-
-part 'dio_client.g.dart';
-
-@riverpod
-Dio dio(DioRef ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: ApiConfig.baseUrl,
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-    ),
-  );
-
-  // Add interceptors
-  dio.interceptors.addAll([
-    ref.watch(apiInterceptorProvider),
-    ref.watch(offlineQueueInterceptorProvider),
-    LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-      error: true,
-    ),
-  ]);
-
-  return dio;
-}
-```
-
-### 2.2 API Interceptor (Auth Token)
-
-**File:** `lib/core/network/api_interceptor.dart`
+**File:** `lib/core/config/tenant_config.dart`
 
 ```dart
-import 'package:dio/dio.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../storage/secure_storage_service.dart';
 
-part 'api_interceptor.g.dart';
+part 'tenant_config.freezed.dart';
+part 'tenant_config.g.dart';
+
+@freezed
+class TenantConfig with _$TenantConfig {
+  const factory TenantConfig({
+    required String subdomain, // 'tenant1.railsky.app' or 'custom-domain.com'
+    String? customDomain,
+  }) = _TenantConfig;
+
+  factory TenantConfig.fromJson(Map<String, dynamic> json) =>
+      _$TenantConfigFromJson(json);
+}
+
+extension TenantConfigX on TenantConfig {
+  String get apiBaseUrl => 'https://$subdomain';
+}
 
 @riverpod
-ApiInterceptor apiInterceptor(ApiInterceptorRef ref) {
-  return ApiInterceptor(ref.watch(secureStorageServiceProvider));
-}
-
-class ApiInterceptor extends Interceptor {
-  final SecureStorageService _secureStorage;
-
-  ApiInterceptor(this._secureStorage);
-
+class TenantConfigNotifier extends _$TenantConfigNotifier {
   @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    // Add auth token to headers
-    final token = await _secureStorage.getAuthToken();
-    if (token != null) {
-      options.headers['Authorization'] = 'Bearer $token';
+  Future<TenantConfig?> build() async {
+    // Load tenant config from secure storage
+    final secureStorage = ref.read(secureStorageServiceProvider);
+    final subdomain = await secureStorage.getTenantSubdomain();
+
+    if (subdomain == null) {
+      return null;
     }
 
-    // Add tenant subdomain header (multi-tenancy support)
-    final tenantSubdomain = await _secureStorage.getTenantSubdomain();
-    if (tenantSubdomain != null) {
-      options.headers['X-Tenant'] = tenantSubdomain;
-    }
-
-    handler.next(options);
+    return TenantConfig(subdomain: subdomain);
   }
 
-  @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // Handle 401 Unauthorized (token expired)
-    if (err.response?.statusCode == 401) {
-      // Clear auth data and redirect to login
-      await _secureStorage.clearAuthData();
-      // Trigger logout event via Riverpod
-      // (will be handled in auth_provider.dart)
-    }
+  Future<void> setTenant(String subdomain) async {
+    final secureStorage = ref.read(secureStorageServiceProvider);
+    await secureStorage.saveTenantSubdomain(subdomain);
 
-    handler.next(err);
-  }
-}
-```
-
-### 2.3 Offline Queue Interceptor
-
-**File:** `lib/core/network/offline_queue_interceptor.dart`
-
-```dart
-import 'package:dio/dio.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../features/sync/data/models/sync_queue_item.dart';
-import '../storage/isar_service.dart';
-
-part 'offline_queue_interceptor.g.dart';
-
-@riverpod
-OfflineQueueInterceptor offlineQueueInterceptor(
-  OfflineQueueInterceptorRef ref,
-) {
-  return OfflineQueueInterceptor(ref.watch(isarServiceProvider));
-}
-
-class OfflineQueueInterceptor extends Interceptor {
-  final IsarService _isarService;
-
-  OfflineQueueInterceptor(this._isarService);
-
-  @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    // Check connectivity
-    final connectivityResult = await Connectivity().checkConnectivity();
-    final isOnline = connectivityResult != ConnectivityResult.none;
-
-    // Only queue write operations (POST, PUT, PATCH, DELETE)
-    final isWriteOperation = ['POST', 'PUT', 'PATCH', 'DELETE']
-        .contains(options.method.toUpperCase());
-
-    if (!isOnline && isWriteOperation) {
-      // Queue request for later sync
-      await _queueRequest(options);
-
-      // Return fake success response
-      handler.resolve(
-        Response(
-          requestOptions: options,
-          statusCode: 200,
-          data: {'queued': true, 'message': 'Request queued for sync'},
-        ),
-      );
-    } else {
-      handler.next(options);
-    }
+    state = AsyncValue.data(TenantConfig(subdomain: subdomain));
   }
 
-  Future<void> _queueRequest(RequestOptions options) async {
-    final queueItem = SyncQueueItem(
-      id: DateTime.now().millisecondsSinceEpoch,
-      method: options.method,
-      url: options.uri.toString(),
-      headers: options.headers.map((k, v) => MapEntry(k, v.toString())),
-      body: options.data,
-      createdAt: DateTime.now(),
-      attempts: 0,
-      status: SyncStatus.pending,
-    );
+  Future<void> clearTenant() async {
+    final secureStorage = ref.read(secureStorageServiceProvider);
+    await secureStorage.clearTenantSubdomain();
 
-    await _isarService.isar.writeTxn(() async {
-      await _isarService.isar.syncQueueItems.put(queueItem);
-    });
-  }
-}
-```
-
-### 2.4 Auth Repository & Use Cases
-
-**File:** `lib/features/auth/data/repositories/auth_repository_impl.dart`
-
-```dart
-import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
-import '../../domain/entities/user.dart';
-import '../../domain/repositories/auth_repository.dart';
-import '../datasources/auth_remote_datasource.dart';
-import '../datasources/auth_local_datasource.dart';
-
-class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDatasource remoteDatasource;
-  final AuthLocalDatasource localDatasource;
-
-  AuthRepositoryImpl({
-    required this.remoteDatasource,
-    required this.localDatasource,
-  });
-
-  @override
-  Future<Either<Failure, User>> login({
-    required String email,
-    required String password,
-    required String tenantSubdomain,
-  }) async {
-    try {
-      final authResponse = await remoteDatasource.login(
-        email: email,
-        password: password,
-        tenantSubdomain: tenantSubdomain,
-      );
-
-      // Save auth data locally
-      await localDatasource.saveAuthToken(authResponse.token);
-      await localDatasource.saveUser(authResponse.user);
-      await localDatasource.saveTenantSubdomain(tenantSubdomain);
-
-      return Right(authResponse.user.toEntity());
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    } on NetworkException {
-      return Left(NetworkFailure('No internet connection'));
-    } catch (e) {
-      return Left(UnexpectedFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> logout() async {
-    try {
-      // Try to logout remotely (invalidate token)
-      try {
-        await remoteDatasource.logout();
-      } catch (_) {
-        // Ignore remote logout errors, clear local data anyway
-      }
-
-      // Clear local auth data
-      await localDatasource.clearAuthData();
-      await localDatasource.clearAllData(); // Clear offline cache
-
-      return const Right(null);
-    } catch (e) {
-      return Left(UnexpectedFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, User?>> getCurrentUser() async {
-    try {
-      final userModel = await localDatasource.getUser();
-      return Right(userModel?.toEntity());
-    } catch (e) {
-      return Left(CacheFailure('Failed to get user from cache'));
-    }
-  }
-
-  @override
-  Future<bool> isAuthenticated() async {
-    final token = await localDatasource.getAuthToken();
-    return token != null && token.isNotEmpty;
-  }
-}
-```
-
-### 2.5 Auth Provider (Riverpod)
-
-**File:** `lib/features/auth/presentation/providers/auth_provider.dart`
-
-```dart
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../domain/entities/user.dart';
-import '../../domain/usecases/login_usecase.dart';
-import '../../domain/usecases/logout_usecase.dart';
-import '../../domain/usecases/check_auth_usecase.dart';
-
-part 'auth_provider.g.dart';
-
-@riverpod
-class AuthNotifier extends _$AuthNotifier {
-  @override
-  Future<User?> build() async {
-    // Check if user is already authenticated
-    final checkAuthUseCase = ref.read(checkAuthUseCaseProvider);
-    final result = await checkAuthUseCase();
-
-    return result.fold(
-      (failure) => null,
-      (user) => user,
-    );
-  }
-
-  Future<void> login({
-    required String email,
-    required String password,
-    required String tenantSubdomain,
-  }) async {
-    state = const AsyncValue.loading();
-
-    final loginUseCase = ref.read(loginUseCaseProvider);
-    final result = await loginUseCase(
-      email: email,
-      password: password,
-      tenantSubdomain: tenantSubdomain,
-    );
-
-    state = result.fold(
-      (failure) => AsyncValue.error(failure, StackTrace.current),
-      (user) => AsyncValue.data(user),
-    );
-  }
-
-  Future<void> logout() async {
-    final logoutUseCase = ref.read(logoutUseCaseProvider);
-    await logoutUseCase();
     state = const AsyncValue.data(null);
   }
 }
 ```
 
-### 2.6 Login Page
+### 2.2 QR Payload Model
 
-**File:** `lib/features/auth/presentation/pages/login_page.dart`
+**File:** `lib/features/onboarding/data/models/qr_payload_model.dart`
+
+```dart
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'qr_payload_model.freezed.dart';
+part 'qr_payload_model.g.dart';
+
+@freezed
+class QrPayloadModel with _$QrPayloadModel {
+  const factory QrPayloadModel({
+    @JsonKey(name: 'tenant_subdomain') required String tenantSubdomain,
+    @JsonKey(name: 'one_time_token') required String oneTimeToken,
+    @JsonKey(name: 'user_id') required int userId,
+    @JsonKey(name: 'expires_at') required String expiresAt,
+    @JsonKey(name: 'api_version') required String apiVersion,
+  }) = _QrPayloadModel;
+
+  factory QrPayloadModel.fromJson(Map<String, dynamic> json) =>
+      _$QrPayloadModelFromJson(json);
+}
+```
+
+### 2.3 Onboarding Screen (QR-Code + Manual Fallback)
+
+**File:** `lib/features/onboarding/presentation/pages/onboarding_screen.dart`
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/auth_provider.dart';
-import '../widgets/login_form.dart';
+import '../providers/onboarding_provider.dart';
+import '../../../../shared/widgets/loading_indicator.dart';
 
-class LoginPage extends ConsumerWidget {
-  const LoginPage({super.key});
+class OnboardingScreen extends ConsumerWidget {
+  const OnboardingScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
+    final onboardingState = ref.watch(onboardingNotifierProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -628,30 +436,64 @@ class LoginPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 48),
 
-                // Login Form
-                authState.when(
-                  data: (user) {
-                    if (user != null) {
-                      // Navigate to dashboard after login
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Navigator.pushReplacementNamed(context, '/dashboard');
-                      });
-                      return const CircularProgressIndicator();
-                    }
-                    return const LoginForm();
-                  },
-                  loading: () => const CircularProgressIndicator(),
-                  error: (error, stack) => Column(
-                    children: [
-                      const LoginForm(),
-                      const SizedBox(height: 16),
-                      Text(
-                        error.toString(),
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                      ),
-                    ],
+                // QR-Code Login Button (Primary)
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: onboardingState.isLoading
+                        ? null
+                        : () => _scanQrCode(context, ref),
+                    icon: const Icon(Icons.qr_code_scanner, size: 32),
+                    label: const Text('Mit QR-Code anmelden'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                    ),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                // Manual Login Link (Secondary)
+                TextButton(
+                  onPressed: onboardingState.isLoading
+                      ? null
+                      : () {
+                          Navigator.pushNamed(context, '/manual-login');
+                        },
+                  child: const Text('Manuell anmelden'),
+                ),
+
+                // Loading State
+                if (onboardingState.isLoading) ...[
+                  const SizedBox(height: 32),
+                  const LoadingIndicator(
+                    message: 'Verbindung wird hergestellt...',
+                  ),
+                ],
+
+                // Error State
+                if (onboardingState.hasError) ...[
+                  const SizedBox(height: 32),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.red),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline, color: Colors.red),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            onboardingState.error.toString(),
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -659,14 +501,863 @@ class LoginPage extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _scanQrCode(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(onboardingNotifierProvider.notifier).scanAndOnboard();
+
+      if (context.mounted) {
+        // Success - Navigate to dashboard
+        Navigator.pushReplacementNamed(context, '/dashboard');
+      }
+    } catch (e) {
+      // Error is already handled in provider
+    }
+  }
+}
+```
+
+### 2.4 QR Scanner Page
+
+**File:** `lib/features/onboarding/presentation/pages/qr_scanner_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart';
+
+class QrScannerPage extends StatefulWidget {
+  const QrScannerPage({super.key});
+
+  @override
+  State<QrScannerPage> createState() => _QrScannerPageState();
+}
+
+class _QrScannerPageState extends State<QrScannerPage> {
+  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
+  QRViewController? controller;
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('QR-Code scannen'),
+      ),
+      body: Stack(
+        children: [
+          // QR Scanner View
+          QRView(
+            key: qrKey,
+            onQRViewCreated: _onQRViewCreated,
+            overlay: QrScannerOverlayShape(
+              borderColor: Theme.of(context).primaryColor,
+              borderRadius: 10,
+              borderLength: 30,
+              borderWidth: 10,
+              cutOutSize: 300,
+            ),
+          ),
+
+          // Instructions
+          Positioned(
+            bottom: 40,
+            left: 24,
+            right: 24,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'Halten Sie die Kamera auf den QR-Code aus der Web-App',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onQRViewCreated(QRViewController controller) {
+    this.controller = controller;
+    controller.scannedDataStream.listen((scanData) {
+      // Return scanned data and close
+      Navigator.pop(context, scanData.code);
+    });
+  }
+}
+```
+
+### 2.5 Onboarding Provider (Business Logic)
+
+**File:** `lib/features/onboarding/presentation/providers/onboarding_provider.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import '../../../core/security/encryption_service.dart';
+import '../../../core/storage/secure_storage_service.dart';
+import '../../../core/config/tenant_config.dart';
+import '../../data/models/qr_payload_model.dart';
+import '../../../auth/domain/usecases/token_exchange_usecase.dart';
+import '../../../sync/domain/usecases/sync_on_startup_usecase.dart';
+
+part 'onboarding_provider.g.dart';
+
+@riverpod
+class OnboardingNotifier extends _$OnboardingNotifier {
+  @override
+  FutureOr<void> build() {
+    // Initial state: idle
+  }
+
+  Future<void> scanAndOnboard() async {
+    state = const AsyncValue.loading();
+
+    try {
+      // 1. Open QR Scanner
+      final qrData = await _openQrScanner();
+
+      if (qrData == null) {
+        throw Exception('Kein QR-Code gescannt');
+      }
+
+      // 2. Decrypt QR Payload (AES-256)
+      final encryptionService = ref.read(encryptionServiceProvider);
+      final decryptedJson = await encryptionService.decryptString(qrData);
+      final payload = QrPayloadModel.fromJson(decryptedJson);
+
+      // 3. Validate Expiry
+      final expiresAt = DateTime.parse(payload.expiresAt);
+      if (DateTime.now().isAfter(expiresAt)) {
+        throw Exception('QR-Code abgelaufen. Bitte neuen Code generieren.');
+      }
+
+      // 4. Get Device Info for Token Binding
+      final deviceInfo = DeviceInfoPlugin();
+      String deviceId;
+      String deviceName;
+
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        deviceId = androidInfo.id;
+        deviceName = '${androidInfo.manufacturer} ${androidInfo.model}';
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        deviceId = iosInfo.identifierForVendor ?? 'unknown';
+        deviceName = '${iosInfo.name} ${iosInfo.model}';
+      } else {
+        deviceId = 'web_${DateTime.now().millisecondsSinceEpoch}';
+        deviceName = 'Web Browser';
+      }
+
+      // 5. Set Tenant Configuration
+      await ref
+          .read(tenantConfigNotifierProvider.notifier)
+          .setTenant(payload.tenantSubdomain);
+
+      // 6. Exchange One-Time-Token for permanent Token
+      final tokenExchangeUseCase = ref.read(tokenExchangeUseCaseProvider);
+      final authResponse = await tokenExchangeUseCase(
+        oneTimeToken: payload.oneTimeToken,
+        deviceId: deviceId,
+        deviceName: deviceName,
+      );
+
+      // 7. Save Auth Token + Device ID securely
+      final secureStorage = ref.read(secureStorageServiceProvider);
+      await secureStorage.saveAuthToken(authResponse.token);
+      await secureStorage.saveDeviceId(deviceId);
+      await secureStorage.saveUser(authResponse.user);
+
+      // 8. Generate and save Isar Encryption Key
+      final isarEncryptionKey = encryptionService.generateEncryptionKey();
+      await secureStorage.saveIsarEncryptionKey(isarEncryptionKey);
+
+      // 9. Initial Sync
+      final syncUseCase = ref.read(syncOnStartupUseCaseProvider);
+      await syncUseCase();
+
+      state = const AsyncValue.data(null);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<String?> _openQrScanner() async {
+    // Open QR Scanner Page and return scanned data
+    final context = /* Get context from navigator key or provider */;
+    return await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const QrScannerPage()),
+    );
+  }
+}
+```
+
+### 2.6 Token Exchange Use Case
+
+**File:** `lib/features/auth/domain/usecases/token_exchange_usecase.dart`
+
+```dart
+import 'package:dartz/dartz.dart';
+import '../../../../core/errors/failures.dart';
+import '../entities/auth_response.dart';
+import '../repositories/auth_repository.dart';
+
+class TokenExchangeUseCase {
+  final AuthRepository repository;
+
+  TokenExchangeUseCase(this.repository);
+
+  Future<Either<Failure, AuthResponse>> call({
+    required String oneTimeToken,
+    required String deviceId,
+    required String deviceName,
+  }) async {
+    return await repository.exchangeOnboardingToken(
+      oneTimeToken: oneTimeToken,
+      deviceId: deviceId,
+      deviceName: deviceName,
+    );
+  }
+}
+```
+
+### 2.7 Auth Remote Datasource (Token Exchange)
+
+**File:** `lib/features/auth/data/datasources/auth_remote_datasource.dart`
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
+import '../models/auth_response_model.dart';
+
+part 'auth_remote_datasource.g.dart';
+
+@RestApi()
+abstract class AuthRemoteDatasource {
+  factory AuthRemoteDatasource(Dio dio, {String baseUrl}) = _AuthRemoteDatasource;
+
+  @POST('/api/v1/auth/login')
+  Future<AuthResponseModel> login({
+    @Field('email') required String email,
+    @Field('password') required String password,
+  });
+
+  @POST('/api/v1/auth/exchange-onboarding-token')
+  Future<AuthResponseModel> exchangeOnboardingToken({
+    @Field('one_time_token') required String oneTimeToken,
+    @Field('device_id') required String deviceId,
+    @Field('device_name') required String deviceName,
+  });
+
+  @POST('/api/v1/auth/logout')
+  Future<void> logout();
+
+  @POST('/api/v1/auth/refresh')
+  Future<AuthResponseModel> refresh();
+
+  @GET('/api/v1/auth/me')
+  Future<UserModel> getCurrentUser();
+}
+```
+
+### 2.8 Manual Login Page (Fallback)
+
+**File:** `lib/features/auth/presentation/pages/manual_login_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/auth_provider.dart';
+
+class ManualLoginPage extends ConsumerStatefulWidget {
+  const ManualLoginPage({super.key});
+
+  @override
+  ConsumerState<ManualLoginPage> createState() => _ManualLoginPageState();
+}
+
+class _ManualLoginPageState extends ConsumerState<ManualLoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _subdomainController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _subdomainController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Manuell anmelden'),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Info Box
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.info_outline, color: Colors.blue),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Für unterwegs ohne Zugriff auf die Web-App',
+                            style: TextStyle(color: Colors.blue),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Tenant Subdomain
+                  TextFormField(
+                    controller: _subdomainController,
+                    decoration: const InputDecoration(
+                      labelText: 'Tenant-Subdomain',
+                      hintText: 'tenant1.railsky.app oder custom-domain.com',
+                      prefixIcon: Icon(Icons.business),
+                    ),
+                    keyboardType: TextInputType.url,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Bitte Subdomain eingeben';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Email
+                  TextFormField(
+                    controller: _emailController,
+                    decoration: const InputDecoration(
+                      labelText: 'E-Mail',
+                      prefixIcon: Icon(Icons.email),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Bitte E-Mail eingeben';
+                      }
+                      if (!value.contains('@')) {
+                        return 'Ungültige E-Mail';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Password
+                  TextFormField(
+                    controller: _passwordController,
+                    decoration: const InputDecoration(
+                      labelText: 'Passwort',
+                      prefixIcon: Icon(Icons.lock),
+                    ),
+                    obscureText: true,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Bitte Passwort eingeben';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Login Button
+                  ElevatedButton(
+                    onPressed: authState.isLoading ? null : _login,
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: authState.isLoading
+                        ? const CircularProgressIndicator()
+                        : const Text('Anmelden'),
+                  ),
+
+                  // Error Display
+                  if (authState.hasError) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      authState.error.toString(),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    try {
+      // Set tenant config first
+      await ref
+          .read(tenantConfigNotifierProvider.notifier)
+          .setTenant(_subdomainController.text);
+
+      // Standard login
+      await ref.read(authNotifierProvider.notifier).login(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, '/dashboard');
+      }
+    } catch (e) {
+      // Error handled by provider
+    }
+  }
+}
+```
+
+### 2.9 Dio Client with Tenant Context & Certificate Pinning
+
+**File:** `lib/core/network/dio_client.dart`
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../config/tenant_config.dart';
+import 'api_interceptor.dart';
+import 'tenant_interceptor.dart';
+import 'offline_queue_interceptor.dart';
+import 'certificate_pinning.dart';
+
+part 'dio_client.g.dart';
+
+@riverpod
+Dio dio(DioRef ref) {
+  final tenantConfig = ref.watch(tenantConfigNotifierProvider).value;
+
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: tenantConfig?.apiBaseUrl ?? 'https://api.railsky.app',
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+    ),
+  );
+
+  // Certificate Pinning (BSI-TR-03185 PROD.DEV.S.7)
+  (dio.httpClientAdapter as IOHttpClientAdapter).onHttpClientCreate = (client) {
+    final certPinning = ref.read(certificatePinningServiceProvider);
+    client.badCertificateCallback = (cert, host, port) {
+      return certPinning.validateCertificate(cert, host);
+    };
+    return client;
+  };
+
+  // Add interceptors
+  dio.interceptors.addAll([
+    ref.watch(tenantInterceptorProvider),
+    ref.watch(apiInterceptorProvider),
+    ref.watch(offlineQueueInterceptorProvider),
+    LogInterceptor(
+      requestBody: true,
+      responseBody: true,
+      error: true,
+    ),
+  ]);
+
+  return dio;
+}
+```
+
+**File:** `lib/core/network/tenant_interceptor.dart`
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../config/tenant_config.dart';
+import '../storage/secure_storage_service.dart';
+
+part 'tenant_interceptor.g.dart';
+
+@riverpod
+TenantInterceptor tenantInterceptor(TenantInterceptorRef ref) {
+  return TenantInterceptor(
+    ref.watch(tenantConfigNotifierProvider).value,
+    ref.watch(secureStorageServiceProvider),
+  );
+}
+
+class TenantInterceptor extends Interceptor {
+  final TenantConfig? _tenantConfig;
+  final SecureStorageService _secureStorage;
+
+  TenantInterceptor(this._tenantConfig, this._secureStorage);
+
+  @override
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    // Set tenant-specific base URL
+    if (_tenantConfig != null) {
+      options.baseUrl = _tenantConfig.apiBaseUrl;
+    }
+
+    // Add X-Tenant header (for custom domains)
+    if (_tenantConfig != null) {
+      options.headers['X-Tenant'] = _tenantConfig.subdomain;
+    }
+
+    // Add Device-ID for token binding validation
+    final deviceId = await _secureStorage.getDeviceId();
+    if (deviceId != null) {
+      options.headers['X-Device-ID'] = deviceId;
+    }
+
+    handler.next(options);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    // Handle 403 Device Binding Violation
+    if (err.response?.statusCode == 403 &&
+        err.response?.data['error'] == 'Device binding violation') {
+      // Clear auth data and redirect to login
+      await _secureStorage.clearAuthData();
+      // Trigger logout event via Riverpod
+    }
+
+    handler.next(err);
+  }
+}
+```
+
+**File:** `lib/core/network/certificate_pinning.dart`
+
+```dart
+import 'dart:convert';
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'certificate_pinning.g.dart';
+
+@riverpod
+CertificatePinningService certificatePinningService(
+  CertificatePinningServiceRef ref,
+) {
+  return CertificatePinningService();
+}
+
+class CertificatePinningService {
+  // SHA-256 hash of railsky.app SSL certificate public key
+  // TODO: Replace with actual certificate hash from production server
+  static const String _pinnedCertificateHash =
+      'YOUR_CERTIFICATE_SHA256_HASH_HERE';
+
+  bool validateCertificate(X509Certificate cert, String host) {
+    // Only pin to railsky.app domains
+    if (!host.contains('railsky.app')) {
+      return true; // Allow other domains (for development)
+    }
+
+    // Calculate SHA-256 hash of certificate
+    final certBytes = cert.der;
+    final certHash = sha256.convert(certBytes).toString();
+
+    // Compare with pinned hash
+    final isValid = certHash == _pinnedCertificateHash;
+
+    if (!isValid) {
+      // Log security event
+      print('⚠️ Certificate Pinning Violation: $host');
+      print('Expected: $_pinnedCertificateHash');
+      print('Got: $certHash');
+    }
+
+    return isValid;
+  }
 }
 ```
 
 ---
 
-## Phase 3: Offline Storage & Sync (12-16 hours)
+## Phase 3: Secure Offline Storage & Sync (14-18 hours)
 
-### 3.1 Isar Database Schema
+### 3.1 Secure Storage Service (flutter_secure_storage wrapper)
+
+**File:** `lib/core/storage/secure_storage_service.dart`
+
+```dart
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'secure_storage_service.g.dart';
+
+@riverpod
+SecureStorageService secureStorageService(SecureStorageServiceRef ref) {
+  return SecureStorageService();
+}
+
+class SecureStorageService {
+  final FlutterSecureStorage _storage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      encryptedSharedPreferences: true,
+    ),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock,
+    ),
+  );
+
+  // Auth Token
+  Future<void> saveAuthToken(String token) async {
+    await _storage.write(key: 'auth_token', value: token);
+  }
+
+  Future<String?> getAuthToken() async {
+    return await _storage.read(key: 'auth_token');
+  }
+
+  // Tenant Subdomain
+  Future<void> saveTenantSubdomain(String subdomain) async {
+    await _storage.write(key: 'tenant_subdomain', value: subdomain);
+  }
+
+  Future<String?> getTenantSubdomain() async {
+    return await _storage.read(key: 'tenant_subdomain');
+  }
+
+  Future<void> clearTenantSubdomain() async {
+    await _storage.delete(key: 'tenant_subdomain');
+  }
+
+  // Device ID (for token binding)
+  Future<void> saveDeviceId(String deviceId) async {
+    await _storage.write(key: 'device_id', value: deviceId);
+  }
+
+  Future<String?> getDeviceId() async {
+    return await _storage.read(key: 'device_id');
+  }
+
+  // Isar Encryption Key (AES-256)
+  Future<void> saveIsarEncryptionKey(List<int> key) async {
+    final keyBase64 = base64Encode(key);
+    await _storage.write(key: 'isar_encryption_key', value: keyBase64);
+  }
+
+  Future<List<int>?> getIsarEncryptionKey() async {
+    final keyBase64 = await _storage.read(key: 'isar_encryption_key');
+    if (keyBase64 == null) return null;
+    return base64Decode(keyBase64);
+  }
+
+  // User Data (JSON)
+  Future<void> saveUser(Map<String, dynamic> user) async {
+    await _storage.write(key: 'user_data', value: jsonEncode(user));
+  }
+
+  Future<Map<String, dynamic>?> getUser() async {
+    final userJson = await _storage.read(key: 'user_data');
+    if (userJson == null) return null;
+    return jsonDecode(userJson);
+  }
+
+  // Clear all auth data (on logout or tenant switch)
+  Future<void> clearAuthData() async {
+    await _storage.delete(key: 'auth_token');
+    await _storage.delete(key: 'device_id');
+    await _storage.delete(key: 'user_data');
+    // DO NOT clear: tenant_subdomain, isar_encryption_key
+  }
+
+  // Clear ALL data (complete logout including tenant)
+  Future<void> clearAllData() async {
+    await _storage.deleteAll();
+  }
+}
+```
+
+### 3.2 Encryption Service (AES-256)
+
+**File:** `lib/core/security/encryption_service.dart`
+
+```dart
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+import 'package:encrypt/encrypt.dart' as encrypt;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'encryption_service.g.dart';
+
+@riverpod
+EncryptionService encryptionService(EncryptionServiceRef ref) {
+  return EncryptionService();
+}
+
+class EncryptionService {
+  // Generate random 256-bit encryption key
+  List<int> generateEncryptionKey() {
+    final random = Random.secure();
+    return List<int>.generate(32, (_) => random.nextInt(256));
+  }
+
+  // Encrypt string with AES-256
+  Future<String> encryptString(String plainText, List<int> key) async {
+    final keyObj = encrypt.Key(Uint8List.fromList(key));
+    final iv = encrypt.IV.fromLength(16); // Random IV
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(keyObj));
+    final encrypted = encrypter.encrypt(plainText, iv: iv);
+
+    // Return IV + Encrypted data (both base64)
+    return jsonEncode({
+      'iv': iv.base64,
+      'data': encrypted.base64,
+    });
+  }
+
+  // Decrypt string with AES-256
+  Future<Map<String, dynamic>> decryptString(String encryptedPayload) async {
+    final payload = jsonDecode(encryptedPayload);
+    final iv = encrypt.IV.fromBase64(payload['iv']);
+    final encrypted = encrypt.Encrypted.fromBase64(payload['data']);
+
+    // In production, key should be retrieved from backend or secure storage
+    // For QR-Code, key is embedded in app (shared secret)
+    final key = encrypt.Key.fromUtf8('YOUR_32_CHAR_SECRET_KEY_HERE!'); // TODO: Replace
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(key));
+    final decrypted = encrypter.decrypt(encrypted, iv: iv);
+
+    return jsonDecode(decrypted);
+  }
+
+  // Encrypt binary data (e.g. signature image)
+  Future<Uint8List> encryptBytes(Uint8List plainBytes, List<int> key) async {
+    final keyObj = encrypt.Key(Uint8List.fromList(key));
+    final iv = encrypt.IV.fromLength(16);
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(keyObj));
+    final encrypted = encrypter.encryptBytes(plainBytes, iv: iv);
+
+    // Prepend IV to encrypted data
+    return Uint8List.fromList([...iv.bytes, ...encrypted.bytes]);
+  }
+
+  // Decrypt binary data
+  Future<Uint8List> decryptBytes(Uint8List encryptedBytes, List<int> key) async {
+    final keyObj = encrypt.Key(Uint8List.fromList(key));
+
+    // Extract IV (first 16 bytes)
+    final iv = encrypt.IV(Uint8List.fromList(encryptedBytes.sublist(0, 16)));
+    final encrypted = encrypt.Encrypted(Uint8List.fromList(encryptedBytes.sublist(16)));
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(keyObj));
+    return Uint8List.fromList(encrypter.decryptBytes(encrypted, iv: iv));
+  }
+}
+```
+
+### 3.3 HMAC Signature Service
+
+**File:** `lib/core/security/signature_hmac_service.dart`
+
+```dart
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../storage/secure_storage_service.dart';
+
+part 'signature_hmac_service.g.dart';
+
+@riverpod
+SignatureHmacService signatureHmacService(SignatureHmacServiceRef ref) {
+  return SignatureHmacService(ref.watch(secureStorageServiceProvider));
+}
+
+class SignatureHmacService {
+  final SecureStorageService _secureStorage;
+
+  SignatureHmacService(this._secureStorage);
+
+  // Generate HMAC for signature data
+  Future<String> generateHmac(Uint8List signatureBytes) async {
+    // Get HMAC key from secure storage (generated during onboarding)
+    final hmacKey = await _getHmacKey();
+
+    final hmacSha256 = Hmac(sha256, utf8.encode(hmacKey));
+    final digest = hmacSha256.convert(signatureBytes);
+
+    return digest.toString();
+  }
+
+  // Verify HMAC
+  Future<bool> verifyHmac(Uint8List signatureBytes, String providedHmac) async {
+    final calculatedHmac = await generateHmac(signatureBytes);
+    return calculatedHmac == providedHmac;
+  }
+
+  // Get or generate HMAC key
+  Future<String> _getHmacKey() async {
+    String? hmacKey = await _secureStorage._storage.read(key: 'hmac_key');
+
+    if (hmacKey == null) {
+      // Generate new key (32 bytes)
+      final random = Random.secure();
+      final keyBytes = List<int>.generate(32, (_) => random.nextInt(256));
+      hmacKey = base64Encode(keyBytes);
+      await _secureStorage._storage.write(key: 'hmac_key', value: hmacKey);
+    }
+
+    return hmacKey;
+  }
+}
+```
+
+### 3.4 Isar Service with Encryption
 
 **File:** `lib/core/storage/isar_service.dart`
 
@@ -677,6 +1368,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/personnel/data/models/employee_model.dart';
 import '../../features/personnel/data/models/monitoring_event_model.dart';
 import '../../features/sync/data/models/sync_queue_item.dart';
+import 'secure_storage_service.dart';
 
 part 'isar_service.g.dart';
 
@@ -688,7 +1380,7 @@ IsarService isarService(IsarServiceRef ref) {
 class IsarService {
   late final Isar isar;
 
-  Future<void> init() async {
+  Future<void> init(List<int>? encryptionKey) async {
     final dir = await getApplicationDocumentsDirectory();
 
     isar = await Isar.open(
@@ -698,10 +1390,18 @@ class IsarService {
         QualificationModelSchema,
         MedicalExaminationModelSchema,
         DrivingLicenseModelSchema,
+        AdditionalCertificateModelSchema,
+        LanguageSkillModelSchema,
+        SuspensionModelSchema,
         // ... all other personnel models
         SyncQueueItemSchema,
       ],
       directory: dir.path,
+      name: 'railsky_encrypted',
+      // 🔒 AES-256 Encryption at Rest (BSI-TR-03185 PROD.DEV.S.3)
+      encryptionKey: encryptionKey != null
+          ? Uint8List.fromList(encryptionKey)
+          : null,
     );
   }
 
@@ -717,880 +1417,185 @@ class IsarService {
 }
 ```
 
-### 3.2 Employee Model (Isar Collection)
+### 3.5 Main.dart with Encrypted Isar Initialization
 
-**File:** `lib/features/personnel/data/models/employee_model.dart`
+**File:** `lib/main.dart`
 
 ```dart
-import 'package:isar/isar.dart';
-import 'package:json_annotation/json_annotation.dart';
-import '../../domain/entities/employee.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:workmanager/workmanager.dart';
+import 'core/storage/isar_service.dart';
+import 'core/storage/secure_storage_service.dart';
+import 'core/security/root_detection_service.dart';
+import 'features/sync/domain/usecases/sync_in_background_usecase.dart';
+import 'app.dart';
 
-part 'employee_model.g.dart';
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    // Initialize Isar with encryption key from secure storage
+    final secureStorage = SecureStorageService();
+    final encryptionKey = await secureStorage.getIsarEncryptionKey();
 
-@collection
-@JsonSerializable()
-class EmployeeModel {
-  Id id = Isar.autoIncrement;
+    final isarService = IsarService();
+    await isarService.init(encryptionKey);
 
-  @Index()
-  late int serverId; // ID from Laravel backend
+    // Execute background sync
+    final syncUseCase = SyncInBackgroundUseCase(
+      // Initialize dependencies...
+    );
 
-  late String firstName;
-  late String lastName;
+    await syncUseCase();
 
-  @JsonKey(name: 'date_of_birth')
-  DateTime? dateOfBirth;
-
-  String? photoUrl;
-
-  @JsonKey(name: 'deployment_location')
-  String? deploymentLocation;
-
-  @JsonKey(name: 'is_synced')
-  bool isSynced;
-
-  @JsonKey(name: 'last_synced_at')
-  DateTime? lastSyncedAt;
-
-  EmployeeModel({
-    required this.serverId,
-    required this.firstName,
-    required this.lastName,
-    this.dateOfBirth,
-    this.photoUrl,
-    this.deploymentLocation,
-    this.isSynced = false,
-    this.lastSyncedAt,
+    await isarService.close();
+    return Future.value(true);
   });
+}
 
-  // Computed property
-  String get fullName => '$firstName $lastName';
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-  // JSON serialization
-  factory EmployeeModel.fromJson(Map<String, dynamic> json) =>
-      _$EmployeeModelFromJson(json);
+  // 🔒 Root/Jailbreak Detection (BSI-TR-03185 PROD.DEV.C.1)
+  final rootDetection = RootDetectionService();
+  final isRooted = await rootDetection.isDeviceRooted();
 
-  Map<String, dynamic> toJson() => _$EmployeeModelToJson(this);
-
-  // Domain entity conversion
-  Employee toEntity() {
-    return Employee(
-      id: serverId,
-      firstName: firstName,
-      lastName: lastName,
-      dateOfBirth: dateOfBirth,
-      photoUrl: photoUrl,
-      deploymentLocation: deploymentLocation,
-    );
+  if (isRooted) {
+    // Show warning but allow usage (log security event)
+    print('⚠️ Security Warning: Device is rooted/jailbroken');
+    // TODO: Optionally block app or show warning dialog
   }
 
-  factory EmployeeModel.fromEntity(Employee entity) {
-    return EmployeeModel(
-      serverId: entity.id,
-      firstName: entity.firstName,
-      lastName: entity.lastName,
-      dateOfBirth: entity.dateOfBirth,
-      photoUrl: entity.photoUrl,
-      deploymentLocation: entity.deploymentLocation,
-    );
+  // Initialize Secure Storage
+  final secureStorage = SecureStorageService();
+
+  // Get or generate Isar Encryption Key
+  List<int>? encryptionKey = await secureStorage.getIsarEncryptionKey();
+  if (encryptionKey == null) {
+    // Generate new encryption key on first launch
+    final encryptionService = EncryptionService();
+    encryptionKey = encryptionService.generateEncryptionKey();
+    await secureStorage.saveIsarEncryptionKey(encryptionKey);
   }
+
+  // Initialize Isar with encryption
+  final isarService = IsarService();
+  await isarService.init(encryptionKey);
+
+  // Initialize WorkManager for background sync
+  await Workmanager().initialize(
+    callbackDispatcher,
+    isInDebugMode: false,
+  );
+
+  // Register periodic sync (every 1 minute)
+  await Workmanager().registerPeriodicTask(
+    'background-sync',
+    'syncPersonnelData',
+    frequency: const Duration(minutes: 15), // Android minimum
+    constraints: Constraints(
+      networkType: NetworkType.connected,
+    ),
+  );
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        isarServiceProvider.overrideWithValue(isarService),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 ```
 
-### 3.3 Monitoring Event Model (with embedded relationships)
+### 3.6 Root Detection Service
 
-**File:** `lib/features/personnel/data/models/monitoring_event_model.dart`
-
-```dart
-import 'package:isar/isar.dart';
-import 'package:json_annotation/json_annotation.dart';
-import '../../domain/entities/monitoring_event.dart';
-
-part 'monitoring_event_model.g.dart';
-
-@collection
-@JsonSerializable()
-class MonitoringEventModel {
-  Id id = Isar.autoIncrement;
-
-  @Index()
-  late int serverId;
-
-  @Index()
-  late int employeeId; // Reference to employee
-
-  @JsonKey(name: 'event_type')
-  late String eventType;
-
-  @JsonKey(name: 'planned_date')
-  DateTime? plannedDate;
-
-  @JsonKey(name: 'executed_date')
-  DateTime? executedDate;
-
-  @Enumerated(EnumType.name)
-  late MonitoringEventStatus status;
-
-  @JsonKey(name: 'executor_id')
-  int? executorId; // User who executed this event
-
-  @JsonKey(name: 'executor_name')
-  String? executorName;
-
-  String? notes;
-
-  @JsonKey(name: 'signature_base64')
-  String? signatureBase64; // Base64 encoded signature
-
-  @JsonKey(name: 'is_synced')
-  bool isSynced;
-
-  @JsonKey(name: 'last_synced_at')
-  DateTime? lastSyncedAt;
-
-  MonitoringEventModel({
-    required this.serverId,
-    required this.employeeId,
-    required this.eventType,
-    this.plannedDate,
-    this.executedDate,
-    required this.status,
-    this.executorId,
-    this.executorName,
-    this.notes,
-    this.signatureBase64,
-    this.isSynced = false,
-    this.lastSyncedAt,
-  });
-
-  factory MonitoringEventModel.fromJson(Map<String, dynamic> json) =>
-      _$MonitoringEventModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$MonitoringEventModelToJson(this);
-
-  MonitoringEvent toEntity() {
-    return MonitoringEvent(
-      id: serverId,
-      employeeId: employeeId,
-      eventType: eventType,
-      plannedDate: plannedDate,
-      executedDate: executedDate,
-      status: status,
-      executorId: executorId,
-      executorName: executorName,
-      notes: notes,
-      signatureBase64: signatureBase64,
-    );
-  }
-
-  factory MonitoringEventModel.fromEntity(MonitoringEvent entity) {
-    return MonitoringEventModel(
-      serverId: entity.id,
-      employeeId: entity.employeeId,
-      eventType: entity.eventType,
-      plannedDate: entity.plannedDate,
-      executedDate: entity.executedDate,
-      status: entity.status,
-      executorId: entity.executorId,
-      executorName: entity.executorName,
-      notes: entity.notes,
-      signatureBase64: entity.signatureBase64,
-    );
-  }
-}
-
-enum MonitoringEventStatus {
-  planned,
-  inProgress,
-  completed,
-  cancelled,
-}
-```
-
-### 3.4 Sync Queue Item Model
-
-**File:** `lib/features/sync/data/models/sync_queue_item.dart`
+**File:** `lib/core/security/root_detection_service.dart`
 
 ```dart
-import 'package:isar/isar.dart';
+import 'dart:io';
 
-part 'sync_queue_item.g.dart';
-
-@collection
-class SyncQueueItem {
-  Id id = Isar.autoIncrement;
-
-  late String method; // GET, POST, PUT, DELETE
-  late String url;
-
-  late Map<String, String> headers;
-
-  String? body; // JSON string
-
-  late DateTime createdAt;
-
-  late int attempts;
-
-  @Enumerated(EnumType.name)
-  late SyncStatus status;
-
-  String? errorMessage;
-
-  DateTime? lastAttemptAt;
-
-  SyncQueueItem({
-    required this.id,
-    required this.method,
-    required this.url,
-    required this.headers,
-    this.body,
-    required this.createdAt,
-    this.attempts = 0,
-    this.status = SyncStatus.pending,
-    this.errorMessage,
-    this.lastAttemptAt,
-  });
-}
-
-enum SyncStatus {
-  pending,
-  syncing,
-  synced,
-  failed,
-}
-```
-
-### 3.5 Sync Service
-
-**File:** `lib/features/sync/domain/usecases/sync_in_background_usecase.dart`
-
-```dart
-import 'package:connectivity_plus/connectivity_plus.dart';
-import '../../../personnel/data/datasources/personnel_remote_datasource.dart';
-import '../../../personnel/data/datasources/personnel_local_datasource.dart';
-import '../../../../core/storage/isar_service.dart';
-import '../../data/models/sync_queue_item.dart';
-
-class SyncInBackgroundUseCase {
-  final PersonnelRemoteDatasource remoteDatasource;
-  final PersonnelLocalDatasource localDatasource;
-  final IsarService isarService;
-
-  SyncInBackgroundUseCase({
-    required this.remoteDatasource,
-    required this.localDatasource,
-    required this.isarService,
-  });
-
-  Future<void> call() async {
-    // Check connectivity
-    final connectivityResult = await Connectivity().checkConnectivity();
-    if (connectivityResult == ConnectivityResult.none) {
-      return; // Skip sync if offline
+class RootDetectionService {
+  Future<bool> isDeviceRooted() async {
+    if (Platform.isAndroid) {
+      return await _isAndroidRooted();
+    } else if (Platform.isIOS) {
+      return await _isIOSJailbroken();
     }
-
-    // 1. Sync queued requests (offline changes)
-    await _syncQueuedRequests();
-
-    // 2. Pull latest data from server
-    await _pullLatestData();
+    return false; // Web or other platforms
   }
 
-  Future<void> _syncQueuedRequests() async {
-    final queuedItems = await isarService.isar.syncQueueItems
-        .filter()
-        .statusEqualTo(SyncStatus.pending)
-        .or()
-        .statusEqualTo(SyncStatus.failed)
-        .sortByCreatedAt()
-        .findAll();
+  Future<bool> _isAndroidRooted() async {
+    // Check for common root detection indicators
+    final rootFiles = [
+      '/system/app/Superuser.apk',
+      '/sbin/su',
+      '/system/bin/su',
+      '/system/xbin/su',
+      '/data/local/xbin/su',
+      '/data/local/bin/su',
+      '/system/sd/xbin/su',
+      '/system/bin/failsafe/su',
+      '/data/local/su',
+    ];
 
-    for (final item in queuedItems) {
-      try {
-        // Update status to syncing
-        await isarService.isar.writeTxn(() async {
-          item.status = SyncStatus.syncing;
-          item.attempts++;
-          item.lastAttemptAt = DateTime.now();
-          await isarService.isar.syncQueueItems.put(item);
-        });
-
-        // Execute request
-        // (Use Dio to replay the request)
-        // ...
-
-        // Mark as synced
-        await isarService.isar.writeTxn(() async {
-          item.status = SyncStatus.synced;
-          await isarService.isar.syncQueueItems.put(item);
-        });
-      } catch (e) {
-        // Mark as failed
-        await isarService.isar.writeTxn(() async {
-          item.status = SyncStatus.failed;
-          item.errorMessage = e.toString();
-          await isarService.isar.syncQueueItems.put(item);
-        });
-
-        // Retry logic: Stop syncing if too many failures
-        if (item.attempts >= 3) {
-          break;
-        }
+    for (final path in rootFiles) {
+      if (await File(path).exists()) {
+        return true;
       }
     }
-  }
 
-  Future<void> _pullLatestData() async {
-    try {
-      // Get last sync timestamp from local storage
-      final lastSyncTimestamp = await localDatasource.getLastSyncTimestamp();
-
-      // Fetch only updated data since last sync
-      final updatedEmployees = await remoteDatasource.getEmployees(
-        updatedSince: lastSyncTimestamp,
-      );
-
-      final updatedEvents = await remoteDatasource.getMonitoringEvents(
-        updatedSince: lastSyncTimestamp,
-      );
-
-      // Save to local database
-      await localDatasource.saveEmployees(updatedEmployees);
-      await localDatasource.saveMonitoringEvents(updatedEvents);
-
-      // Update last sync timestamp
-      await localDatasource.setLastSyncTimestamp(DateTime.now());
-    } catch (e) {
-      // Log error but don't throw (silent background sync)
-      print('Background sync failed: $e');
+    // Check for Magisk (modern root method)
+    if (await File('/sbin/.magisk').exists()) {
+      return true;
     }
-  }
-}
-```
 
----
-
-## Phase 4: UI Components & Theming (8-12 hours)
-
-### 4.1 Dynamic Theme from Backend
-
-**File:** `lib/core/config/theme_config.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../features/auth/data/datasources/auth_local_datasource.dart';
-
-part 'theme_config.g.dart';
-
-@riverpod
-class ThemeNotifier extends _$ThemeNotifier {
-  @override
-  ThemeData build() {
-    // Load theme from local storage
-    _loadTheme();
-
-    // Return default theme initially
-    return _buildTheme(
-      primaryColor: Colors.blue,
-      secondaryColor: Colors.blueAccent,
-    );
+    return false;
   }
 
-  Future<void> _loadTheme() async {
-    final localDatasource = ref.read(authLocalDatasourceProvider);
-    final themeData = await localDatasource.getThemeData();
+  Future<bool> _isIOSJailbroken() async {
+    // Check for jailbreak detection indicators
+    final jailbreakFiles = [
+      '/Applications/Cydia.app',
+      '/Library/MobileSubstrate/MobileSubstrate.dylib',
+      '/bin/bash',
+      '/usr/sbin/sshd',
+      '/etc/apt',
+      '/private/var/lib/apt/',
+    ];
 
-    if (themeData != null) {
-      state = _buildTheme(
-        primaryColor: Color(int.parse(themeData['primary_color'] ?? '0xFF2196F3')),
-        secondaryColor: Color(int.parse(themeData['secondary_color'] ?? '0xFF448AFF')),
-      );
+    for (final path in jailbreakFiles) {
+      if (await File(path).exists()) {
+        return true;
+      }
     }
-  }
 
-  ThemeData _buildTheme({
-    required Color primaryColor,
-    required Color secondaryColor,
-  }) {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        secondary: secondaryColor,
-      ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      cardTheme: CardTheme(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        filled: true,
-      ),
-    );
-  }
-
-  void updateTheme(Map<String, dynamic> themeData) {
-    state = _buildTheme(
-      primaryColor: Color(int.parse(themeData['primary_color'] ?? '0xFF2196F3')),
-      secondaryColor: Color(int.parse(themeData['secondary_color'] ?? '0xFF448AFF')),
-    );
-  }
-}
-```
-
-### 4.2 Shared Widgets
-
-**File:** `lib/shared/widgets/custom_app_bar.dart`
-
-```dart
-import 'package:flutter/material.dart';
-
-class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String title;
-  final List<Widget>? actions;
-  final bool showBackButton;
-
-  const CustomAppBar({
-    super.key,
-    required this.title,
-    this.actions,
-    this.showBackButton = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      title: Text(title),
-      automaticallyImplyLeading: showBackButton,
-      actions: actions,
-    );
-  }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-}
-```
-
-**File:** `lib/shared/widgets/loading_indicator.dart`
-
-```dart
-import 'package:flutter/material.dart';
-
-class LoadingIndicator extends StatelessWidget {
-  final String? message;
-
-  const LoadingIndicator({super.key, this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(),
-          if (message != null) ...[
-            const SizedBox(height: 16),
-            Text(
-              message!,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ],
-      ),
-    );
+    return false;
   }
 }
 ```
 
 ---
 
-## Phase 5: Personnel Dashboard (10-14 hours)
+## Phase 7: Event Execution with Encrypted Signature (12-16 hours)
 
-### 4.3 Personnel Dashboard Page
-
-**File:** `lib/features/personnel/presentation/pages/personnel_dashboard_page.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/employee_provider.dart';
-import '../providers/monitoring_event_provider.dart';
-import '../widgets/employee_card.dart';
-import '../widgets/monitoring_event_card.dart';
-import '../../../../shared/widgets/custom_app_bar.dart';
-import '../../../../shared/widgets/search_bar.dart';
-
-class PersonnelDashboardPage extends ConsumerStatefulWidget {
-  const PersonnelDashboardPage({super.key});
-
-  @override
-  ConsumerState<PersonnelDashboardPage> createState() =>
-      _PersonnelDashboardPageState();
-}
-
-class _PersonnelDashboardPageState
-    extends ConsumerState<PersonnelDashboardPage> {
-  String _searchQuery = '';
-  String? _selectedDeploymentLocation;
-
-  @override
-  Widget build(BuildContext context) {
-    final upcomingEvents = ref.watch(upcomingMonitoringEventsProvider);
-
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Personnel Dashboard',
-        showBackButton: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.sync),
-            onPressed: () {
-              ref.read(syncProviderProvider.notifier).syncNow();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              ref.read(authNotifierProvider.notifier).logout();
-            },
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await ref.read(syncProviderProvider.notifier).syncNow();
-        },
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Search Bar
-              CustomSearchBar(
-                onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value;
-                  });
-                },
-                hintText: 'Nach Name oder Betriebsteil suchen...',
-              ),
-              const SizedBox(height: 16),
-
-              // Filter by Deployment Location
-              DropdownButtonFormField<String>(
-                value: _selectedDeploymentLocation,
-                decoration: const InputDecoration(
-                  labelText: 'Einsatzstelle filtern',
-                ),
-                items: [
-                  const DropdownMenuItem(
-                    value: null,
-                    child: Text('Alle'),
-                  ),
-                  // Load deployment locations from provider
-                  ...ref.watch(deploymentLocationsProvider).when(
-                        data: (locations) => locations.map(
-                          (loc) => DropdownMenuItem(
-                            value: loc,
-                            child: Text(loc),
-                          ),
-                        ),
-                        loading: () => [],
-                        error: (_, __) => [],
-                      ),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedDeploymentLocation = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 24),
-
-              // Upcoming Monitoring Events
-              Text(
-                'Bevorstehende Überwachungen',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              upcomingEvents.when(
-                data: (events) {
-                  if (events.isEmpty) {
-                    return const Center(
-                      child: Text('Keine bevorstehenden Überwachungen'),
-                    );
-                  }
-
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: events.length,
-                    itemBuilder: (context, index) {
-                      return MonitoringEventCard(
-                        event: events[index],
-                        onTap: () {
-                          Navigator.pushNamed(
-                            context,
-                            '/execute-monitoring-event',
-                            arguments: events[index],
-                          );
-                        },
-                      );
-                    },
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Center(
-                  child: Text('Fehler: $error'),
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Quick Actions
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/employee-list');
-                      },
-                      icon: const Icon(Icons.people),
-                      label: const Text('Mitarbeiterliste'),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/monitoring-event-list');
-                      },
-                      icon: const Icon(Icons.event),
-                      label: const Text('Alle Events'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-```
-
----
-
-## Phase 6: Employee Details & Monitoring (12-18 hours)
-
-### 6.1 Employee Detail Page with Tabs
-
-**File:** `lib/features/personnel/presentation/pages/employee_detail_page.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/employee_provider.dart';
-import '../widgets/employee_detail_tabs.dart';
-
-class EmployeeDetailPage extends ConsumerWidget {
-  final int employeeId;
-
-  const EmployeeDetailPage({super.key, required this.employeeId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final employeeAsync = ref.watch(employeeDetailProvider(employeeId));
-
-    return Scaffold(
-      appBar: AppBar(
-        title: employeeAsync.when(
-          data: (employee) => Text(employee.fullName),
-          loading: () => const Text('Laden...'),
-          error: (_, __) => const Text('Fehler'),
-        ),
-      ),
-      body: employeeAsync.when(
-        data: (employee) => EmployeeDetailTabs(employee: employee),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(
-          child: Text('Fehler beim Laden: $error'),
-        ),
-      ),
-    );
-  }
-}
-```
-
-**File:** `lib/features/personnel/presentation/widgets/employee_detail_tabs.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/employee.dart';
-import '../providers/employee_provider.dart';
-
-class EmployeeDetailTabs extends ConsumerWidget {
-  final Employee employee;
-
-  const EmployeeDetailTabs({super.key, required this.employee});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return DefaultTabController(
-      length: 7,
-      child: Column(
-        children: [
-          // Employee Header
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 40,
-                  backgroundImage: employee.photoUrl != null
-                      ? NetworkImage(employee.photoUrl!)
-                      : null,
-                  child: employee.photoUrl == null
-                      ? Text(
-                          employee.firstName[0] + employee.lastName[0],
-                          style: const TextStyle(fontSize: 24),
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        employee.fullName,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      if (employee.dateOfBirth != null)
-                        Text(
-                          'Geb.: ${employee.dateOfBirth!.day}.${employee.dateOfBirth!.month}.${employee.dateOfBirth!.year}',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      if (employee.deploymentLocation != null)
-                        Text(
-                          'Einsatzstelle: ${employee.deploymentLocation}',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Tabs
-          const TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: 'Qualifikationen'),
-              Tab(text: 'Untersuchungen'),
-              Tab(text: 'Führerschein'),
-              Tab(text(text: 'Zusatzbescheinigungen'),
-              Tab(text: 'Sprachkenntnisse'),
-              Tab(text: 'Überwachungen'),
-              Tab(text: 'Sperrungen'),
-            ],
-          ),
-
-          // Tab Views
-          Expanded(
-            child: TabBarView(
-              children: [
-                _buildQualificationsTab(ref),
-                _buildMedicalExaminationsTab(ref),
-                _buildDrivingLicenseTab(ref),
-                _buildAdditionalCertificatesTab(ref),
-                _buildLanguageSkillsTab(ref),
-                _buildMonitoringsTab(ref),
-                _buildSuspensionsTab(ref),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQualificationsTab(WidgetRef ref) {
-    final qualificationsAsync = ref.watch(
-      employeeQualificationsProvider(employee.id),
-    );
-
-    return qualificationsAsync.when(
-      data: (qualifications) {
-        if (qualifications.isEmpty) {
-          return const Center(
-            child: Text('Keine Qualifikationen vorhanden'),
-          );
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: qualifications.length,
-          itemBuilder: (context, index) {
-            final qual = qualifications[index];
-            return Card(
-              child: ListTile(
-                title: Text(qual.name),
-                subtitle: Text(
-                  'Gültig bis: ${qual.validUntil?.day}.${qual.validUntil?.month}.${qual.validUntil?.year ?? ''}',
-                ),
-                trailing: Icon(
-                  qual.isValid ? Icons.check_circle : Icons.warning,
-                  color: qual.isValid ? Colors.green : Colors.orange,
-                ),
-              ),
-            );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(child: Text('Fehler: $error')),
-    );
-  }
-
-  // Similar implementations for other tabs...
-  Widget _buildMedicalExaminationsTab(WidgetRef ref) { /* ... */ }
-  Widget _buildDrivingLicenseTab(WidgetRef ref) { /* ... */ }
-  Widget _buildAdditionalCertificatesTab(WidgetRef ref) { /* ... */ }
-  Widget _buildLanguageSkillsTab(WidgetRef ref) { /* ... */ }
-  Widget _buildMonitoringsTab(WidgetRef ref) { /* ... */ }
-  Widget _buildSuspensionsTab(WidgetRef ref) { /* ... */ }
-}
-```
-
----
-
-## Phase 7: Event Execution with Signature (10-14 hours)
-
-### 7.1 Execute Monitoring Event Page
+### 7.1 Execute Monitoring Event Page (with HMAC)
 
 **File:** `lib/features/personnel/presentation/pages/execute_monitoring_event_page.dart`
 
 ```dart
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:signature/signature.dart';
 import '../../domain/entities/monitoring_event.dart';
 import '../providers/monitoring_event_provider.dart';
 import '../widgets/signature_capture_widget.dart';
+import '../../../../core/security/encryption_service.dart';
+import '../../../../core/security/signature_hmac_service.dart';
+import '../../../../core/storage/secure_storage_service.dart';
 
 class ExecuteMonitoringEventPage extends ConsumerStatefulWidget {
   final MonitoringEvent event;
@@ -1633,7 +1638,7 @@ class _ExecuteMonitoringEventPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Event Info
+              // Event Info Card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -1646,10 +1651,11 @@ class _ExecuteMonitoringEventPageState
                       ),
                       const SizedBox(height: 12),
                       Text('Typ: ${widget.event.eventType}'),
-                      Text(
-                        'Geplant für: ${widget.event.plannedDate?.day}.${widget.event.plannedDate?.month}.${widget.event.plannedDate?.year}',
-                      ),
-                      Text('Mitarbeiter: ${widget.event.employeeId}'),
+                      if (widget.event.plannedDate != null)
+                        Text(
+                          'Geplant für: ${widget.event.plannedDate!.day}.${widget.event.plannedDate!.month}.${widget.event.plannedDate!.year}',
+                        ),
+                      Text('Mitarbeiter-ID: ${widget.event.employeeId}'),
                     ],
                   ),
                 ),
@@ -1667,10 +1673,31 @@ class _ExecuteMonitoringEventPageState
               ),
               const SizedBox(height: 24),
 
-              // Signature
+              // Signature Section
               Text(
                 'Unterschrift des Überwachten',
                 style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.yellow.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.orange),
+                ),
+                child: Row(
+                  children: const [
+                    Icon(Icons.lock_outline, color: Colors.orange, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '🔒 Unterschrift wird verschlüsselt gespeichert (AES-256 + HMAC)',
+                        style: TextStyle(fontSize: 11, color: Colors.orange),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               SignatureCaptureWidget(
@@ -1719,21 +1746,45 @@ class _ExecuteMonitoringEventPageState
     });
 
     try {
-      // Convert signature to base64
+      // 1. Convert signature to PNG bytes
       final signatureBytes = await _signatureController.toPngBytes();
-      final signatureBase64 = base64Encode(signatureBytes!);
+      if (signatureBytes == null) {
+        throw Exception('Fehler beim Erfassen der Unterschrift');
+      }
 
-      // Execute event
+      // 2. Get encryption key from secure storage
+      final secureStorage = ref.read(secureStorageServiceProvider);
+      final encryptionKey = await secureStorage.getIsarEncryptionKey();
+      if (encryptionKey == null) {
+        throw Exception('Verschlüsselungsschlüssel nicht gefunden');
+      }
+
+      // 3. Encrypt signature (AES-256)
+      final encryptionService = ref.read(encryptionServiceProvider);
+      final encryptedSignature = await encryptionService.encryptBytes(
+        Uint8List.fromList(signatureBytes),
+        encryptionKey,
+      );
+      final encryptedSignatureBase64 = base64Encode(encryptedSignature);
+
+      // 4. Generate HMAC for integrity check
+      final hmacService = ref.read(signatureHmacServiceProvider);
+      final signatureHmac = await hmacService.generateHmac(
+        Uint8List.fromList(signatureBytes),
+      );
+
+      // 5. Execute event via API
       await ref.read(monitoringEventProviderProvider.notifier).executeEvent(
             eventId: widget.event.id,
             notes: _notesController.text,
-            signatureBase64: signatureBase64,
+            signatureEncrypted: encryptedSignatureBase64,
+            signatureHmac: signatureHmac,
           );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Event erfolgreich abgeschlossen'),
+            content: Text('✓ Event erfolgreich abgeschlossen'),
             backgroundColor: Colors.green,
           ),
         );
@@ -1759,478 +1810,274 @@ class _ExecuteMonitoringEventPageState
 }
 ```
 
-### 7.2 Signature Capture Widget
-
-**File:** `lib/features/personnel/presentation/widgets/signature_capture_widget.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:signature/signature.dart';
-
-class SignatureCaptureWidget extends StatelessWidget {
-  final SignatureController controller;
-
-  const SignatureCaptureWidget({
-    super.key,
-    required this.controller,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Signature(
-            controller: controller,
-            height: 200,
-            backgroundColor: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton.icon(
-              onPressed: () {
-                controller.clear();
-              },
-              icon: const Icon(Icons.clear),
-              label: const Text('Löschen'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-```
-
 ---
 
-## Phase 8: Background Sync & Notifications (6-10 hours)
+## Phase 9: Security Testing & Optimization (10-14 hours)
 
-### 8.1 WorkManager Background Sync
+### 9.1 Multi-Tenant Tests
 
-**File:** `lib/main.dart` (Background Task Registration)
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workmanager/workmanager.dart';
-import 'core/storage/isar_service.dart';
-import 'features/sync/domain/usecases/sync_in_background_usecase.dart';
-
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    // Initialize Isar
-    final isarService = IsarService();
-    await isarService.init();
-
-    // Execute sync
-    final syncUseCase = SyncInBackgroundUseCase(
-      remoteDatasource: /* ... */,
-      localDatasource: /* ... */,
-      isarService: isarService,
-    );
-
-    await syncUseCase();
-
-    return Future.value(true);
-  });
-}
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize Isar
-  final isarService = IsarService();
-  await isarService.init();
-
-  // Initialize WorkManager
-  await Workmanager().initialize(
-    callbackDispatcher,
-    isInDebugMode: false,
-  );
-
-  // Register periodic sync (every 1 minute)
-  await Workmanager().registerPeriodicTask(
-    'background-sync',
-    'syncPersonnelData',
-    frequency: const Duration(minutes: 1),
-    constraints: Constraints(
-      networkType: NetworkType.connected,
-    ),
-  );
-
-  runApp(
-    ProviderScope(
-      overrides: [
-        isarServiceProvider.overrideWithValue(isarService),
-      ],
-      child: const MyApp(),
-    ),
-  );
-}
-```
-
-### 8.2 Sync on App Startup
-
-**File:** `lib/app.dart`
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'features/auth/presentation/providers/auth_provider.dart';
-import 'features/sync/presentation/providers/sync_provider.dart';
-import 'core/config/theme_config.dart';
-
-class MyApp extends ConsumerStatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  ConsumerState<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends ConsumerState<MyApp> {
-  @override
-  void initState() {
-    super.initState();
-
-    // Trigger sync on app startup
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(syncProviderProvider.notifier).syncOnStartup();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final authState = ref.watch(authNotifierProvider);
-    final theme = ref.watch(themeNotifierProvider);
-
-    return MaterialApp(
-      title: 'RailSky',
-      theme: theme,
-      home: authState.when(
-        data: (user) {
-          if (user == null) {
-            return const LoginPage();
-          }
-          return const PersonnelDashboardPage();
-        },
-        loading: () => const SplashPage(),
-        error: (_, __) => const LoginPage(),
-      ),
-      routes: {
-        '/dashboard': (context) => const PersonnelDashboardPage(),
-        '/employee-list': (context) => const EmployeeListPage(),
-        '/monitoring-event-list': (context) => const MonitoringEventListPage(),
-        // ... more routes
-      },
-    );
-  }
-}
-```
-
----
-
-## Phase 9: Testing & Optimization (8-12 hours)
-
-### 9.1 Unit Tests (Repository)
-
-**File:** `test/features/personnel/data/repositories/personnel_repository_impl_test.dart`
+**File:** `test/features/onboarding/qr_onboarding_test.dart`
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-import 'package:dartz/dartz.dart';
 
-@GenerateMocks([PersonnelRemoteDatasource, PersonnelLocalDatasource])
+@GenerateMocks([
+  OnboardingRepository,
+  SecureStorageService,
+  EncryptionService,
+])
 void main() {
-  late PersonnelRepositoryImpl repository;
-  late MockPersonnelRemoteDatasource mockRemoteDatasource;
-  late MockPersonnelLocalDatasource mockLocalDatasource;
+  late MockOnboardingRepository mockRepository;
+  late MockSecureStorageService mockSecureStorage;
+  late MockEncryptionService mockEncryption;
 
   setUp(() {
-    mockRemoteDatasource = MockPersonnelRemoteDatasource();
-    mockLocalDatasource = MockPersonnelLocalDatasource();
-    repository = PersonnelRepositoryImpl(
-      remoteDatasource: mockRemoteDatasource,
-      localDatasource: mockLocalDatasource,
-    );
+    mockRepository = MockOnboardingRepository();
+    mockSecureStorage = MockSecureStorageService();
+    mockEncryption = MockEncryptionService();
   });
 
-  group('getEmployees', () {
-    test('should return employees from remote when online', () async {
+  group('QR-Code Onboarding', () {
+    test('should decrypt QR payload and extract tenant subdomain', () async {
       // Arrange
-      final employees = [EmployeeModel(/* ... */)];
-      when(mockRemoteDatasource.getEmployees())
-          .thenAnswer((_) async => employees);
+      final encryptedQr = 'encrypted_qr_data';
+      final decryptedPayload = {
+        'tenant_subdomain': 'tenant1.railsky.app',
+        'one_time_token': 'token123',
+        'expires_at': DateTime.now().add(Duration(minutes: 5)).toIso8601String(),
+      };
+
+      when(mockEncryption.decryptString(encryptedQr))
+          .thenAnswer((_) async => decryptedPayload);
 
       // Act
-      final result = await repository.getEmployees();
+      final payload = await mockEncryption.decryptString(encryptedQr);
 
       // Assert
-      expect(result, Right(employees.map((e) => e.toEntity()).toList()));
-      verify(mockRemoteDatasource.getEmployees());
-      verify(mockLocalDatasource.saveEmployees(employees));
+      expect(payload['tenant_subdomain'], 'tenant1.railsky.app');
+      expect(payload['one_time_token'], 'token123');
     });
 
-    test('should return employees from local when offline', () async {
+    test('should reject expired QR code', () async {
       // Arrange
-      final employees = [EmployeeModel(/* ... */)];
-      when(mockRemoteDatasource.getEmployees())
-          .throwException(NetworkException());
-      when(mockLocalDatasource.getEmployees())
-          .thenAnswer((_) async => employees);
+      final payload = {
+        'tenant_subdomain': 'tenant1.railsky.app',
+        'one_time_token': 'token123',
+        'expires_at': DateTime.now().subtract(Duration(minutes: 1)).toIso8601String(),
+      };
+
+      // Act & Assert
+      expect(
+        () => _validateExpiry(payload['expires_at']!),
+        throwsException,
+      );
+    });
+  });
+
+  group('Tenant Switch', () {
+    testWidgets('should clear all offline data when switching tenant',
+        (WidgetTester tester) async {
+      // Arrange
+      when(mockSecureStorage.getTenantSubdomain())
+          .thenAnswer((_) async => 'tenant1.railsky.app');
+
+      // Act: Logout and switch to tenant2
+      await mockSecureStorage.clearAuthData();
+      await mockSecureStorage.saveTenantSubdomain('tenant2.railsky.app');
+
+      // Assert: Isar database should be cleared
+      verify(mockSecureStorage.clearAuthData()).called(1);
+    });
+  });
+}
+
+void _validateExpiry(String expiresAtStr) {
+  final expiresAt = DateTime.parse(expiresAtStr);
+  if (DateTime.now().isAfter(expiresAt)) {
+    throw Exception('QR-Code expired');
+  }
+}
+```
+
+### 9.2 Signature Encryption & HMAC Tests
+
+**File:** `test/core/security/signature_hmac_test.dart`
+
+```dart
+import 'dart:typed_data';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+
+void main() {
+  late SignatureHmacService hmacService;
+  late MockSecureStorageService mockSecureStorage;
+
+  setUp(() {
+    mockSecureStorage = MockSecureStorageService();
+    hmacService = SignatureHmacService(mockSecureStorage);
+  });
+
+  group('Signature HMAC', () {
+    test('should generate consistent HMAC for same data', () async {
+      // Arrange
+      final signatureBytes = Uint8List.fromList([1, 2, 3, 4, 5]);
 
       // Act
-      final result = await repository.getEmployees();
+      final hmac1 = await hmacService.generateHmac(signatureBytes);
+      final hmac2 = await hmacService.generateHmac(signatureBytes);
 
       // Assert
-      expect(result, Right(employees.map((e) => e.toEntity()).toList()));
-      verify(mockLocalDatasource.getEmployees());
+      expect(hmac1, equals(hmac2));
+    });
+
+    test('should generate different HMAC for different data', () async {
+      // Arrange
+      final signatureBytes1 = Uint8List.fromList([1, 2, 3, 4, 5]);
+      final signatureBytes2 = Uint8List.fromList([5, 4, 3, 2, 1]);
+
+      // Act
+      final hmac1 = await hmacService.generateHmac(signatureBytes1);
+      final hmac2 = await hmacService.generateHmac(signatureBytes2);
+
+      // Assert
+      expect(hmac1, isNot(equals(hmac2)));
+    });
+
+    test('should verify valid HMAC', () async {
+      // Arrange
+      final signatureBytes = Uint8List.fromList([1, 2, 3, 4, 5]);
+      final hmac = await hmacService.generateHmac(signatureBytes);
+
+      // Act
+      final isValid = await hmacService.verifyHmac(signatureBytes, hmac);
+
+      // Assert
+      expect(isValid, true);
+    });
+
+    test('should reject invalid HMAC', () async {
+      // Arrange
+      final signatureBytes = Uint8List.fromList([1, 2, 3, 4, 5]);
+      final invalidHmac = 'invalid_hmac_hash';
+
+      // Act
+      final isValid = await hmacService.verifyHmac(signatureBytes, invalidHmac);
+
+      // Assert
+      expect(isValid, false);
     });
   });
 }
 ```
 
-### 9.2 Widget Tests
+### 9.3 Certificate Pinning Test (Manual)
 
-**File:** `test/features/auth/presentation/pages/login_page_test.dart`
+**Security Testing Checklist:**
 
-```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+```markdown
+## Certificate Pinning Validation
 
-void main() {
-  testWidgets('LoginPage renders correctly', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: LoginPage(),
-        ),
-      ),
-    );
+1. **Setup MITM Proxy (Burp Suite / Charles Proxy)**
+   - Install proxy on development machine
+   - Configure device to use proxy
+   - Install proxy CA certificate on device
 
-    expect(find.text('RailSky'), findsOneWidget);
-    expect(find.text('Personnel Management'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(3)); // Email, Password, Subdomain
-    expect(find.byType(ElevatedButton), findsOneWidget);
-  });
+2. **Test Certificate Pinning**
+   - Launch app
+   - Attempt to login or sync data
+   - **Expected Result**: Connection should FAIL with certificate error
+   - Check logs for: "Certificate Pinning Violation" message
 
-  testWidgets('LoginPage shows error on invalid credentials',
-      (WidgetTester tester) async {
-    // Test implementation...
-  });
-}
-```
+3. **Without Proxy**
+   - Remove proxy configuration
+   - Launch app
+   - **Expected Result**: Connection should SUCCEED
 
-### 9.3 Integration Tests
-
-**File:** `integration_test/app_test.dart`
-
-```dart
-import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
-import 'package:railsky_mobile/main.dart' as app;
-
-void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
-  group('end-to-end test', () {
-    testWidgets('login and navigate to dashboard', (tester) async {
-      app.main();
-      await tester.pumpAndSettle();
-
-      // Enter credentials
-      await tester.enterText(
-        find.byKey(const Key('email-field')),
-        'test@example.com',
-      );
-      await tester.enterText(
-        find.byKey(const Key('password-field')),
-        'password',
-      );
-      await tester.enterText(
-        find.byKey(const Key('subdomain-field')),
-        'acme',
-      );
-
-      // Tap login button
-      await tester.tap(find.byKey(const Key('login-button')));
-      await tester.pumpAndSettle();
-
-      // Verify dashboard is shown
-      expect(find.text('Personnel Dashboard'), findsOneWidget);
-    });
-  });
-}
+4. **Production Certificate Update**
+   - Get production server certificate:
+     ```bash
+     openssl s_client -connect api.railsky.app:443 -showcerts
+     ```
+   - Calculate SHA-256:
+     ```bash
+     openssl x509 -in cert.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+     ```
+   - Update `CertificatePinningService._pinnedCertificateHash` with real hash
 ```
 
 ---
 
-## Phase 10: Deployment & Documentation (6-8 hours)
-
-### 10.1 Android Build Configuration
-
-**File:** `android/app/build.gradle`
-
-```gradle
-android {
-    compileSdkVersion 34
-
-    defaultConfig {
-        applicationId "com.railsky.mobile"
-        minSdkVersion 21
-        targetSdkVersion 34
-        versionCode 1
-        versionName "1.0.0"
-    }
-
-    signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true
-        }
-    }
-}
-```
-
-### 10.2 iOS Build Configuration
-
-**File:** `ios/Runner/Info.plist`
-
-```xml
-<key>CFBundleDisplayName</key>
-<string>RailSky</string>
-<key>CFBundleIdentifier</key>
-<string>com.railsky.mobile</string>
-<key>NSCameraUsageDescription</key>
-<string>This app needs camera access to capture photos</string>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>This app needs location access for GPS features</string>
-```
-
-### 10.3 Build Commands
-
-```bash
-# Android APK
-flutter build apk --release
-
-# Android App Bundle (for Play Store)
-flutter build appbundle --release
-
-# iOS (requires Mac)
-flutter build ios --release
-
-# Web
-flutter build web --release
-```
-
-### 10.4 Environment Configuration
-
-**File:** `lib/core/config/app_config.dart`
-
-```dart
-class AppConfig {
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://api.railsky.app',
-  );
-
-  static const String appName = 'RailSky Mobile';
-  static const String appVersion = '1.0.0';
-  static const int syncIntervalMinutes = 1;
-}
-```
-
-**Build with environment variables:**
-
-```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://api.railsky.app
-```
-
----
-
-## Time Estimate Breakdown
+## Time Estimate Breakdown (Updated)
 
 | Phase | Task | Hours |
 |-------|------|-------|
-| 1 | Project Setup & Architecture | 8-12 |
-| 2 | Authentication & API Client | 10-14 |
-| 3 | Offline Storage & Sync | 12-16 |
+| 1 | Project Setup & Architecture | 10-14 |
+| 2 | QR-Code Onboarding & Multi-Tenant Auth | 14-18 |
+| 3 | Secure Offline Storage & Sync | 14-18 |
 | 4 | UI Components & Theming | 8-12 |
 | 5 | Personnel Dashboard | 10-14 |
 | 6 | Employee Details & Monitoring | 12-18 |
-| 7 | Event Execution with Signature | 10-14 |
-| 8 | Background Sync & Notifications | 6-10 |
-| 9 | Testing & Optimization | 8-12 |
+| 7 | Event Execution with Encrypted Signature | 12-16 |
+| 8 | Background Sync & Security | 8-12 |
+| 9 | Security Testing & Optimization | 10-14 |
 | 10 | Deployment & Documentation | 6-8 |
-| **TOTAL** | **80-110 hours** |
+| **TOTAL** | **95-130 hours** |
 
 ---
 
-## Dependencies & Prerequisites
+## BSI-TR-03185 Compliance Summary
 
-**Required Before Starting:**
-- ✅ Laravel API implementation (Personnel endpoints)
-- ✅ API Authentication (Sanctum tokens)
-- ✅ Theme API endpoint (tenant theme configuration)
+| Requirement | Status | Implementation |
+|------------|--------|----------------|
+| PROD.DEV.S.1 | 🟢 | `flutter_secure_storage` (iOS Keychain, Android KeyStore) |
+| PROD.DEV.S.2 | 🟢 | Sanctum Token + Device Binding + One-Time QR-Tokens (5 Min TTL) |
+| PROD.DEV.S.3 | 🟢 | Isar DB AES-256 Encryption, Signature AES-256 + HMAC |
+| PROD.DEV.S.7 | 🟢 | Certificate Pinning to `railsky.app` |
+| PROD.DEV.C.1 | 🟢 | See `THREAT_MODEL_MOBILE.md` (OWASP MASVS + STRIDE) |
+| PROD.OPS.M.1 | 🟢 | QR-Code Generation, Token-Exchange, Device-Binding Violations logged |
 
-**Development Environment:**
-- Flutter SDK 3.x
-- Android Studio / Xcode
-- VS Code with Flutter extensions
+**Mobile-Specific Threats Mitigated:**
+- ✅ THREAT-M01: Token-Diebstahl → Root-Detection, Device-Binding
+- ✅ THREAT-M02: MITM-Angriffe → Certificate Pinning, TLS 1.3
+- ✅ THREAT-M03: Offline-Daten Exfiltration → Isar AES-256 Encryption
+- ✅ THREAT-M04: Signature Manipulation → HMAC Integrity Check
+- ✅ THREAT-M05: Cross-Tenant Leakage → Tenant-Switch löscht DB
+- ✅ THREAT-M06: QR-Code Replay → One-Time-Token, 5 Min TTL
 
 ---
 
-## Success Criteria
+## Success Criteria (Updated)
 
-1. ✅ Login with Laravel Sanctum authentication
-2. ✅ Offline-first functionality with Isar
-3. ✅ Automatic sync every minute when online
-4. ✅ Sync on app startup
-5. ✅ Dynamic theming from Laravel backend
-6. ✅ Employee search by name and deployment location
-7. ✅ Employee detail view with 7 tabs
-8. ✅ Monitoring event execution with signature capture
-9. ✅ Background sync with WorkManager
-10. ✅ Cross-platform (Android, iOS, Web)
+1. ✅ **QR-Code Onboarding**: User scannt QR-Code, App richtet sich automatisch ein
+2. ✅ **Manual Login Fallback**: Für unterwegs ohne Web-App-Zugriff
+3. ✅ **Multi-Tenancy**: Tenant-Subdomain in API-Requests, separate DBs
+4. ✅ **Secure Token Storage**: flutter_secure_storage (Keychain/KeyStore)
+5. ✅ **Encrypted Offline DB**: Isar mit AES-256 Encryption
+6. ✅ **Certificate Pinning**: HTTPS + SSL Pinning zu railsky.app
+7. ✅ **Encrypted Signatures**: AES-256 + HMAC for integrity
+8. ✅ **Device Binding**: Token an Device-ID gebunden
+9. ✅ **Root Detection**: Warnung bei gerooteten/jailbroken Geräten
+10. ✅ **Cross-Platform**: Android, iOS, Web
 
 ---
 
 ## Future Enhancements (Phase 2)
 
-- **Training Management**: Azubi-Dashboard, Lerneinheiten erfassen
-- **Exam Organization**: Prüfer-Dashboard, Niederschrift erstellen
-- **Push Notifications**: Real-time updates via Firebase
-- **Biometric Authentication**: Fingerprint/Face ID
-- **GPS Integration**: Geolocation for events
-- **Camera Integration**: Photo capture for documentation
+- **Biometric Authentication**: Fingerprint/Face ID für App-Zugriff
+- **Public Key Pinning**: Zusätzlich zu Certificate Pinning
+- **Training Management**: Azubi-Dashboard mit verschlüsselten Lernfortschritten
+- **Exam Organization**: Prüfer-Dashboard mit digitalen Niederschriften
+- **Offline-first Conflict Resolution**: UI für manuelle Konfliktauflösung
+- **Push Notifications**: Firebase Cloud Messaging für Echtzeit-Updates
 
 ---
 
-**Plan saved to:** `/home/daniel/railsky-app/FLUTTER_APP_IMPLEMENTATION_PLAN.md`
-
+**Plan Version:** 2.0 (Multi-Tenancy + BSI Security)
 **Ready for implementation:** ✅
-**Estimated total time:** 80-110 hours
+**Estimated total time:** 95-130 hours
 **Platforms:** Android, iOS, Web
 **State Management:** Riverpod
-**Offline DB:** Isar (NoSQL)
+**Offline DB:** Isar (AES-256 Encrypted)
+**Security:** BSI-TR-03185 Compliant

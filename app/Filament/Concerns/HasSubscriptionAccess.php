@@ -20,14 +20,9 @@ trait HasSubscriptionAccess
      */
     public static function canAccess(): bool
     {
-        // Check parent access first
-        if (!parent::canAccess()) {
-            return false;
-        }
-
-        // SuperAdmin panel bypasses subscription checks
+        // SuperAdmin panel bypasses all checks
         if (request()->is('super-admin/*')) {
-            return true;
+            return parent::canAccess();
         }
 
         // Check if user is authenticated
@@ -35,7 +30,7 @@ trait HasSubscriptionAccess
             return false;
         }
 
-        $tenant = Auth::user()->tenant;
+        $tenant = current_tenant();
 
         // If no tenant, deny access
         if (!$tenant) {
@@ -46,7 +41,22 @@ trait HasSubscriptionAccess
         $subscriptionService = app(SubscriptionAccessService::class);
         $resourceClass = static::class;
 
-        return $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
+        $hasSubscriptionAccess = $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
+
+        // If subscription access is denied, return false immediately
+        if (!$hasSubscriptionAccess) {
+            return false;
+        }
+
+        // For system resources, skip parent::canAccess() policy checks
+        // and return true if subscription access is granted
+        $resourcePermission = \App\Models\ResourcePermission::where('resource_class', $resourceClass)->first();
+        if ($resourcePermission && $resourcePermission->is_system_resource) {
+            return true;
+        }
+
+        // For non-system resources, also check parent access (Policies, etc.)
+        return parent::canAccess();
     }
 
     /**
@@ -54,14 +64,9 @@ trait HasSubscriptionAccess
      */
     public static function shouldRegisterNavigation(): bool
     {
-        // Check parent registration first
-        if (!parent::shouldRegisterNavigation()) {
-            return false;
-        }
-
-        // SuperAdmin panel bypasses subscription checks
+        // SuperAdmin panel bypasses all checks
         if (request()->is('super-admin/*')) {
-            return true;
+            return parent::shouldRegisterNavigation();
         }
 
         // Check if user is authenticated
@@ -69,7 +74,7 @@ trait HasSubscriptionAccess
             return false;
         }
 
-        $tenant = Auth::user()->tenant;
+        $tenant = current_tenant();
 
         // If no tenant, don't show in navigation
         if (!$tenant) {
@@ -80,7 +85,22 @@ trait HasSubscriptionAccess
         $subscriptionService = app(SubscriptionAccessService::class);
         $resourceClass = static::class;
 
-        return $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
+        $hasSubscriptionAccess = $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
+
+        // If subscription access is denied, return false immediately
+        if (!$hasSubscriptionAccess) {
+            return false;
+        }
+
+        // For system resources, skip parent::shouldRegisterNavigation() policy checks
+        // and return true if subscription access is granted
+        $resourcePermission = \App\Models\ResourcePermission::where('resource_class', $resourceClass)->first();
+        if ($resourcePermission && $resourcePermission->is_system_resource) {
+            return true;
+        }
+
+        // For non-system resources, also check parent navigation registration (Policies, etc.)
+        return parent::shouldRegisterNavigation();
     }
 
     /**

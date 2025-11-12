@@ -50,8 +50,7 @@ class InvoiceResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         // Filter invoices to show only current tenant's invoices
-        return parent::getEloquentQuery()
-            ->where('tenant_id', Auth::user()->tenant_id);
+        return parent::getEloquentQuery();
     }
 
     public static function form(Schema $schema): Schema

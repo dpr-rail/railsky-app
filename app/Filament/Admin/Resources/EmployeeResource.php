@@ -33,7 +33,7 @@ class EmployeeResource extends Resource
     use HasEmployeeAccessControl;
 
     protected static ?string $model = Employee::class;
-    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredModule = 'personal_management';
 
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-users";
@@ -57,7 +57,7 @@ class EmployeeResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return Translation::getTranslation('railsky.navigation.groups.personnel_management', 'Personnel Management');
+        return __('railsky.navigation.groups.personnel_management');
     }
 
     public static function form(Schema $schema): Schema
@@ -92,7 +92,7 @@ class EmployeeResource extends Resource
                                             ->options(\App\Models\Nationality::getForSelect())
                                             ->searchable()
                                             ->required()
-                                            ->default(fn () => auth()->user()->tenant->default_nationality_code ?? 'DE'),
+                                            ->default(fn () => current_tenant()->default_nationality_code ?? 'DE'),
                                         Forms\Components\Select::make('gender')
                                             ->label(Translation::getTranslation('railsky.labels.gender', 'Gender'))
                                             ->options([

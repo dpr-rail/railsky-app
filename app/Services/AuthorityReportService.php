@@ -44,10 +44,9 @@ class AuthorityReportService
             throw new \Exception('Employee must have an active Tf-function to create employment start report');
         }
 
-        $setting = $this->getAuthoritySettings($employee->tenant_id);
+        $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $employee->tenant_id,
             'employee_id' => $employee->id,
             'additional_certificate_id' => $certificate->id,
             'employee_function_assignment_id' => $tfFunction->id,
@@ -78,7 +77,7 @@ class AuthorityReportService
             throw new \Exception('Function must have ended (valid_until in the past)');
         }
 
-        $setting = $this->getAuthoritySettings($assignment->employee->tenant_id);
+        $setting = $this->getAuthoritySettings();
 
         // Get the certificate used during this employment period
         $certificate = $assignment->employee->additionalCertificates()
@@ -87,7 +86,6 @@ class AuthorityReportService
             ->first();
 
         return AuthorityReport::create([
-            'tenant_id' => $assignment->employee->tenant_id,
             'employee_id' => $assignment->employee_id,
             'additional_certificate_id' => $certificate?->id,
             'employee_function_assignment_id' => $assignment->id,
@@ -134,10 +132,9 @@ class AuthorityReportService
             throw new \Exception('Employee must have a valid certificate');
         }
 
-        $setting = $this->getAuthoritySettings($execution->employeeMonitoring->employee->tenant_id);
+        $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $execution->employeeMonitoring->employee->tenant_id,
             'employee_id' => $execution->employeeMonitoring->employee_id,
             'additional_certificate_id' => $certificate->id,
             'employee_function_assignment_id' => $tfFunction->id,
@@ -166,10 +163,9 @@ class AuthorityReportService
             ->where('status', 'valid')
             ->first();
 
-        $setting = $this->getAuthoritySettings($employee->tenant_id);
+        $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $employee->tenant_id,
             'employee_id' => $employee->id,
             'additional_certificate_id' => $certificate?->id,
             'report_type' => AuthorityReport::TYPE_INFORMAL,
@@ -263,7 +259,7 @@ class AuthorityReportService
         }
 
         // Check minimum interval since last competence check
-        $setting = $this->getAuthoritySettings($employee->tenant_id);
+        $setting = $this->getAuthoritySettings();
         $lastCheck = AuthorityReport::where('employee_id', $employee->id)
             ->where('report_type', AuthorityReport::TYPE_COMPETENCE_CHECK)
             ->where('status', AuthorityReport::STATUS_SENT)
@@ -298,9 +294,9 @@ class AuthorityReportService
     /**
      * Get authority settings for tenant
      */
-    private function getAuthoritySettings(int $tenantId): AuthorityReportSetting
+    private function getAuthoritySettings(): AuthorityReportSetting
     {
-        $setting = AuthorityReportSetting::where('tenant_id', $tenantId)->first();
+        $setting = AuthorityReportSetting::first();
 
         if (!$setting) {
             throw new \Exception('Authority report settings not configured for this tenant');

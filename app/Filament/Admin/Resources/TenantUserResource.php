@@ -109,7 +109,11 @@ class TenantUserResource extends Resource
 
                             Select::make('operational_divisions')
                                 ->label(__('railsky.labels.operational_divisions'))
-                                ->relationship('operationalDivisions', 'name')
+                                ->relationship(
+                                    name: 'operationalDivisions',
+                                    titleAttribute: 'name',
+                                    modifyQueryUsing: fn ($query) => $query->select('operational_divisions.*')
+                                )
                                 ->multiple()
                                 ->searchable()
                                 ->preload()
@@ -169,8 +173,8 @@ class TenantUserResource extends Resource
                     ->before(function (User $record) {
                         // Prevent deletion of last tenant admin
                         if ($record->user_type === 'tenant_admin') {
-                            $tenantAdminCount = User::where('tenant_id', $record->tenant_id)
-                                ->where('user_type', 'tenant_admin')
+                            // In multi-database tenancy, no tenant_id column needed
+                            $tenantAdminCount = User::where('user_type', 'tenant_admin')
                                 ->count();
 
                             if ($tenantAdminCount <= 1) {
@@ -188,8 +192,9 @@ class TenantUserResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
+        // In multi-database tenancy, there is no tenant_id column
+        // Each tenant has their own database, so all users in the current DB belong to this tenant
         return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()->tenant_id)
             ->whereIn('user_type', ['tenant_admin', 'user']);
     }
 

@@ -2,35 +2,44 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
 use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Actions;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
+use BackedEnum;
+use UnitEnum;
 
 class AuthorityReportResource extends Resource
 {
+    use HasSubscriptionAccess;
+
     protected static ?string $model = AuthorityReport::class;
+    protected static ?string $requiredModule = 'personal_management';
+    protected static ?string $requiredFeature = 'personal_drivermanagement';
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Personalmanagement';
+    protected static UnitEnum|string|null $navigationGroup = 'Personalmanagement';
 
     protected static ?string $navigationLabel = 'Behördenmeldungen';
 
     protected static ?int $navigationSort = 98;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
-                Forms\Components\Section::make('Meldungsdetails')
+                Section::make('Meldungsdetails')
                     ->schema([
                         Forms\Components\Select::make('employee_id')
                             ->label('Mitarbeiter')
@@ -60,7 +69,7 @@ class AuthorityReportResource extends Resource
                         Forms\Components\Textarea::make('body')
                             ->label('Nachricht')
                             ->rows(5)
-                            ->visible(fn (Forms\Get $get) => $get('report_type') === AuthorityReport::TYPE_INFORMAL)
+                            ->visible(fn ($get) => $get('report_type') === AuthorityReport::TYPE_INFORMAL)
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Textarea::make('notes')
@@ -71,7 +80,7 @@ class AuthorityReportResource extends Resource
                     ])
                     ->columns(1),
 
-                Forms\Components\Section::make('Status')
+                Section::make('Status')
                     ->schema([
                         Forms\Components\Placeholder::make('status_name')
                             ->label('Status')
@@ -143,7 +152,7 @@ class AuthorityReportResource extends Resource
                     ->label('Versuche')
                     ->badge()
                     ->color('warning')
-                    ->visible(fn (AuthorityReport $record) => $record->retry_count > 0)
+                    ->visible(fn (?AuthorityReport $record) => $record && $record->retry_count > 0)
                     ->toggleable(),
             ])
             ->filters([
@@ -184,9 +193,9 @@ class AuthorityReportResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
+                Actions\ViewAction::make(),
 
-                Tables\Actions\Action::make('send')
+                Actions\Action::make('send')
                     ->label('Absenden')
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
@@ -214,7 +223,23 @@ class AuthorityReportResource extends Resource
                     })
                     ->visible(fn (AuthorityReport $record) => $record->canSend()),
 
-                Tables\Actions\Action::make('download_pdf')
+                Actions\Action::make('preview_pdf')
+                    ->label('PDF Vorschau')
+                    ->icon('heroicon-o-eye')
+                    ->color('info')
+                    ->action(function (AuthorityReport $record) {
+                        $pdfService = app(\App\Services\AuthorityReportPdfService::class);
+                        $pdfPath = $pdfService->generatePdf($record, Auth::user());
+
+                        // Store path for later download/send
+                        $record->update(['pdf_path' => $pdfPath]);
+
+                        // Redirect to PDF download
+                        return redirect()->route('authority-report.download-pdf', $record);
+                    })
+                    ->visible(fn (AuthorityReport $record) => !$record->is_sent && $record->is_formal),
+
+                Actions\Action::make('download_pdf')
                     ->label('PDF herunterladen')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('info')
@@ -222,15 +247,15 @@ class AuthorityReportResource extends Resource
                     ->openUrlInNewTab()
                     ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/' . $record->pdf_path))),
 
-                Tables\Actions\EditAction::make()
+                Actions\EditAction::make()
                     ->visible(fn (AuthorityReport $record) => !$record->is_sent),
 
-                Tables\Actions\DeleteAction::make()
+                Actions\DeleteAction::make()
                     ->visible(fn (AuthorityReport $record) => !$record->is_sent),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc')
@@ -250,14 +275,13 @@ class AuthorityReportResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->where('tenant_id', Auth::user()->tenant_id)
             ->with(['employee', 'additionalCertificate', 'sentByUser']);
     }
 
     public static function getNavigationBadge(): ?string
     {
-        $draftCount = AuthorityReport::where('tenant_id', Auth::user()->tenant_id)
-            ->whereIn('status', [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])
+        // Multi-database tenancy - no tenant_id needed
+        $draftCount = AuthorityReport::whereIn('status', [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])
             ->count();
 
         return $draftCount > 0 ? (string) $draftCount : null;

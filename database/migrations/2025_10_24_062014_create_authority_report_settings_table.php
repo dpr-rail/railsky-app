@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('authority_report_settings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->unique()->constrained('tenants')->onDelete('cascade');
+            // No tenant_id needed - using multi-database tenancy
             $table->string('authority_email', 255);
             $table->integer('competence_check_interval_months')->default(36);
             $table->integer('retention_period_years')->default(10);
             $table->timestamps();
 
-            $table->comment('Tenant-specific settings for authority reporting system');
+            $table->comment('Settings for authority reporting system (multi-database tenancy)');
         });
     }
 

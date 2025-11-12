@@ -25,7 +25,7 @@ class InvoicePaymentSuccess extends Page
     public function mount($invoice): void
     {
         $this->invoice = Invoice::where('id', $invoice)
-            ->where('tenant_id', Auth::user()->tenant_id)
+            ->where('tenant_id', current_tenant_id())
             ->firstOrFail();
 
         // Get Stripe session ID from URL

@@ -2,15 +2,24 @@
 
 namespace App\Filament\Admin\Pages;
 
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Schema;
 use Filament\Pages\Page;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-class UserProfile extends Page
+class UserProfile extends Page implements HasForms
 {
+    use InteractsWithForms;
+
     protected string $view = 'filament.admin.pages.user-profile';
 
     protected static ?int $navigationSort = 100;
@@ -49,24 +58,24 @@ class UserProfile extends Page
         ]);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
-                Forms\Components\Section::make('Persönliche Informationen')
+                Section::make('Persönliche Informationen')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
+                        TextInput::make('name')
                             ->label('Name')
                             ->required()
                             ->maxLength(255),
 
-                        Forms\Components\TextInput::make('email')
+                        TextInput::make('email')
                             ->label('E-Mail')
                             ->email()
                             ->required()
                             ->maxLength(255),
 
-                        Forms\Components\Select::make('timezone')
+                        Select::make('timezone')
                             ->label('Zeitzone')
                             ->options([
                                 'Europe/Berlin' => 'Europe/Berlin (MEZ)',
@@ -75,7 +84,7 @@ class UserProfile extends Page
                             ])
                             ->default('Europe/Berlin'),
 
-                        Forms\Components\Select::make('locale')
+                        Select::make('locale')
                             ->label('Sprache')
                             ->options([
                                 'de' => 'Deutsch',
@@ -85,10 +94,10 @@ class UserProfile extends Page
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Unterschrift')
+                Section::make('Unterschrift')
                     ->description('Ihre Unterschrift wird für Behördenmeldungen verwendet')
                     ->schema([
-                        Forms\Components\FileUpload::make('signature_path')
+                        FileUpload::make('signature_path')
                             ->label('Unterschrift hochladen')
                             ->image()
                             ->imageEditor()
@@ -104,7 +113,7 @@ class UserProfile extends Page
                             ->imagePreviewHeight('100')
                             ->panelLayout('compact'),
 
-                        Forms\Components\Placeholder::make('signature_info')
+                        Placeholder::make('signature_info')
                             ->content(function () {
                                 $user = Auth::user();
                                 if ($user->hasSignature()) {
@@ -116,16 +125,16 @@ class UserProfile extends Page
                     ])
                     ->columns(1),
 
-                Forms\Components\Section::make('Passwort ändern')
+                Section::make('Passwort ändern')
                     ->schema([
-                        Forms\Components\TextInput::make('current_password')
+                        TextInput::make('current_password')
                             ->label('Aktuelles Passwort')
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
                             ->requiredWith('new_password'),
 
-                        Forms\Components\TextInput::make('new_password')
+                        TextInput::make('new_password')
                             ->label('Neues Passwort')
                             ->password()
                             ->revealable()
@@ -133,7 +142,7 @@ class UserProfile extends Page
                             ->confirmed()
                             ->minLength(8),
 
-                        Forms\Components\TextInput::make('new_password_confirmation')
+                        TextInput::make('new_password_confirmation')
                             ->label('Neues Passwort bestätigen')
                             ->password()
                             ->revealable()
@@ -189,9 +198,9 @@ class UserProfile extends Page
     protected function getFormActions(): array
     {
         return [
-            Forms\Components\Actions\Action::make('save')
+            Action::make('save')
                 ->label('Speichern')
-                ->submit('save')
+                ->action('save')
                 ->color('primary'),
         ];
     }

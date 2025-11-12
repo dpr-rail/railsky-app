@@ -26,12 +26,12 @@ class CheckSubscriptionAccess
             return $next($request);
         }
 
-        $tenant = Auth::user()->tenant;
-
-        // If no tenant, skip
-        if (!$tenant) {
+        // In multi-database tenancy, get tenant from tenancy context
+        if (!tenancy()->initialized) {
             return $next($request);
         }
+
+        $tenant = tenancy()->tenant;
 
         // Check module access
         if ($requiredModule && !$tenant->hasModule($requiredModule)) {
