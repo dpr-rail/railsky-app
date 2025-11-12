@@ -89,7 +89,7 @@ class TenantDataDeletionService
     private function getModuleTables(string $moduleCode): array
     {
         $moduleTables = [
-            'personnel_module' => [
+            'personal_management' => [
                 // Core Personnel Tables
                 'employees',
                 'employee_contacts',

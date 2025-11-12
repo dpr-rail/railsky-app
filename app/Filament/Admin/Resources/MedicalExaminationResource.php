@@ -32,7 +32,7 @@ class MedicalExaminationResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = MedicalExamination::class;
-    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredModule = 'personal_management';
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";

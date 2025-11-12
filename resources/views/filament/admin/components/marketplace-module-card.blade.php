@@ -15,6 +15,16 @@
             ->where('is_active', true)
             ->first();
     }
+
+    // Debug logging
+    \Log::info('Marketplace Module Card Debug', [
+        'module_code' => $item->code,
+        'module_name' => $item->name,
+        'is_subscribed' => $item->is_subscribed ?? 'NOT SET',
+        'has_operating_units' => $hasOperatingUnits,
+        'operating_unit_code' => $operatingUnit ? $operatingUnit->code : 'NULL',
+        'will_show_operating_units' => ($operatingUnit && !$item->is_subscribed),
+    ]);
 @endphp
 
 <div x-data="{

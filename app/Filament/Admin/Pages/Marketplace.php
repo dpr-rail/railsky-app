@@ -68,6 +68,16 @@ class Marketplace extends Page
                         return $this->enrichItemWithSubscriptionStatus($feature);
                     });
 
+                // Load operating units for this module
+                $enriched->operating_units = BillableItem::where('item_type', BillableItem::TYPE_OPERATING_UNIT)
+                    ->where('requires_module', $item->code)
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->get()
+                    ->map(function ($operatingUnit) {
+                        return $this->enrichItemWithSubscriptionStatus($operatingUnit);
+                    });
+
                 return $enriched;
             });
 
@@ -116,7 +126,7 @@ class Marketplace extends Page
 
     protected function enrichItemWithSubscriptionStatus($item)
     {
-        $tenant = Auth::user()->tenant;
+        $tenant = current_tenant();
 
         // Get subscription regardless of status (to show expired/deactivated ones too)
         $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
@@ -144,7 +154,7 @@ class Marketplace extends Page
     public function bookMultipleModules(array $moduleCodes, string $billingPeriod = 'yearly', bool $isTrial = false): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
 
             if (empty($moduleCodes)) {
                 Notification::make()
@@ -217,19 +227,13 @@ class Marketplace extends Page
 
             $appliedDiscount = CombinationDiscount::getBestDiscountForModules($activeModuleCodes, $totalPrice);
 
-            // Create invoices for all subscriptions (one invoice with all items OR separate invoices)
+            // Create ONE invoice for all subscriptions in this order
             $invoiceService = app(InvoiceService::class);
-            $invoices = [];
-
-            foreach ($createdSubscriptions as $sub) {
-                $invoice = $invoiceService->createInvoiceForSubscription(
-                    $tenant,
-                    $sub['subscription'],
-                    $sub['item'],
-                    $appliedDiscount
-                );
-                $invoices[] = $invoice->invoice_number;
-            }
+            $invoice = $invoiceService->createInvoiceForMultipleSubscriptions(
+                $tenant,
+                $createdSubscriptions,
+                $appliedDiscount
+            );
 
             DB::commit();
 
@@ -247,7 +251,7 @@ class Marketplace extends Page
             if ($isTrial) {
                 $message .= '. Your 30-day trial has started.';
             } else {
-                $message .= ". Invoices created: " . implode(', ', $invoices);
+                $message .= ". Invoice created: {$invoice->invoice_number}";
             }
 
             Notification::make()
@@ -272,7 +276,7 @@ class Marketplace extends Page
     public function bookModuleWithFeatures(string $moduleCode, array $featureCodes = [], int $operatingUnits = 1, bool $isTrial = false, string $billingPeriod = 'yearly'): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
 
             // Check if module is already actively subscribed
             $existingModuleSubscription = SubscriptionItem::where('tenant_id', $tenant->id)
@@ -365,8 +369,10 @@ class Marketplace extends Page
             // Find best applicable combination discount
             $appliedDiscount = CombinationDiscount::getBestDiscountForModules($activeModuleCodes, $totalModulePrice);
 
-            $invoiceService = app(InvoiceService::class);
-            $invoice = $invoiceService->createInvoiceForSubscription($tenant, $moduleSubscription, $module, $appliedDiscount);
+            // Collect all created subscriptions for ONE invoice
+            $createdSubscriptions = [
+                ['subscription' => $moduleSubscription, 'item' => $module]
+            ];
 
             // Subscribe to selected features
             $subscribedFeatures = [];
@@ -395,7 +401,7 @@ class Marketplace extends Page
                         'stripe_price_id' => $featureStripePriceId,
                     ]);
 
-                    $invoiceService->createInvoiceForSubscription($tenant, $featureSubscription, $feature);
+                    $createdSubscriptions[] = ['subscription' => $featureSubscription, 'item' => $feature];
                     $subscribedFeatures[] = $feature->name;
                 }
             }
@@ -428,9 +434,17 @@ class Marketplace extends Page
                         'stripe_price_id' => $operatingUnitStripePriceId,
                     ]);
 
-                    $invoiceService->createInvoiceForSubscription($tenant, $operatingUnitSubscription, $operatingUnit);
+                    $createdSubscriptions[] = ['subscription' => $operatingUnitSubscription, 'item' => $operatingUnit];
                 }
             }
+
+            // Create ONE invoice for all items in this order
+            $invoiceService = app(InvoiceService::class);
+            $invoice = $invoiceService->createInvoiceForMultipleSubscriptions(
+                $tenant,
+                $createdSubscriptions,
+                $appliedDiscount
+            );
 
             DB::commit();
 
@@ -476,7 +490,7 @@ class Marketplace extends Page
     public function bookItem(string $itemCode, bool $isTrial = false, string $billingPeriod = 'yearly'): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
             $item = BillableItem::where('code', $itemCode)->firstOrFail();
 
             // Check if already subscribed
@@ -582,11 +596,21 @@ class Marketplace extends Page
         }
     }
 
-    public function increaseQuantity(string $itemCode): void
+    public function increaseQuantity(string $itemCode, int $additionalUnits = 1, string $billingPeriod = 'yearly'): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
             $item = BillableItem::where('code', $itemCode)->firstOrFail();
+
+            // Validate additionalUnits
+            if ($additionalUnits < 1) {
+                Notification::make()
+                    ->warning()
+                    ->title('Invalid Quantity')
+                    ->body('Please select at least 1 additional unit.')
+                    ->send();
+                return;
+            }
 
             // Get or check for existing subscription
             $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
@@ -597,25 +621,26 @@ class Marketplace extends Page
             DB::beginTransaction();
 
             if (!$subscription) {
-                // No existing subscription - create a new one for the first additional operating unit
-                // Get the module subscription to inherit billing period and end date
+                // No existing subscription - create a new one for the additional operating units
+                // Get the module subscription to check trial status and end date
                 $moduleSubscription = SubscriptionItem::where('tenant_id', $tenant->id)
                     ->where('item_code', $item->requires_module)
                     ->where('status', SubscriptionItem::STATUS_ACTIVE)
                     ->firstOrFail();
 
-                $unitPrice = $moduleSubscription->billing_period === 'monthly' ? $item->price_monthly : $item->price_yearly;
-                $stripePriceId = $moduleSubscription->billing_period === 'monthly' ? $item->stripe_price_id_monthly : $item->stripe_price_id_yearly;
+                // Use the billing period from parameter (allows user to choose different period)
+                $unitPrice = $billingPeriod === 'monthly' ? $item->price_monthly : $item->price_yearly;
+                $stripePriceId = $billingPeriod === 'monthly' ? $item->stripe_price_id_monthly : $item->stripe_price_id_yearly;
 
                 $subscription = SubscriptionItem::create([
                     'tenant_id' => $tenant->id,
                     'item_type' => $item->item_type,
                     'item_code' => $item->code,
                     'item_name' => $item->name,
-                    'quantity' => 1,
+                    'quantity' => $additionalUnits,
                     'unit_price' => $unitPrice,
-                    'billing_period' => $moduleSubscription->billing_period,
-                    'total_price' => $unitPrice,
+                    'billing_period' => $billingPeriod,
+                    'total_price' => $unitPrice * $additionalUnits,
                     'subscription_start' => now(),
                     'subscription_end' => $moduleSubscription->subscription_end,
                     'is_trial' => $moduleSubscription->is_trial,
@@ -623,21 +648,23 @@ class Marketplace extends Page
                     'stripe_price_id' => $stripePriceId,
                 ]);
 
-                // Generate invoice for the first additional unit
+                // Generate invoice for the additional units
                 if (!$subscription->is_trial) {
                     $invoiceService = app(InvoiceService::class);
                     $invoice = $invoiceService->createInvoiceForSubscription($tenant, $subscription, $item);
                 }
 
-                $message = "Added 1 additional {$item->name}. Total: 2 units (1 included + 1 additional).";
+                $totalUnits = 1 + $additionalUnits;
+                $message = "Added {$additionalUnits} additional {$item->name}" . ($additionalUnits > 1 ? 's' : '') . ". Total: {$totalUnits} units (1 included + {$additionalUnits} additional).";
             } else {
                 // Existing subscription - increase quantity
                 // Check max quantity limit
-                if ($item->max_quantity && ($subscription->quantity + 1) > ($item->max_quantity - 1)) {
+                if ($item->max_quantity && ($subscription->quantity + $additionalUnits) > ($item->max_quantity - 1)) {
+                    $remaining = ($item->max_quantity - 1) - $subscription->quantity;
                     Notification::make()
                         ->warning()
                         ->title('Maximum Reached')
-                        ->body("You have reached the maximum quantity of {$item->max_quantity} for {$item->name}.")
+                        ->body("You can only add {$remaining} more unit(s). Maximum quantity is {$item->max_quantity} for {$item->name}.")
                         ->send();
                     DB::rollBack();
                     return;
@@ -647,16 +674,16 @@ class Marketplace extends Page
                 if (!$subscription->is_trial) {
                     // Generate prorated invoice for the additional quantity
                     $invoiceService = app(InvoiceService::class);
-                    $invoice = $invoiceService->createInvoiceForQuantityIncrease($tenant, $subscription, $item, 1);
+                    $invoice = $invoiceService->createInvoiceForQuantityIncrease($tenant, $subscription, $item, $additionalUnits);
                 }
 
                 // Update subscription quantity
-                $subscription->quantity += 1;
+                $subscription->quantity += $additionalUnits;
                 $subscription->total_price = $subscription->unit_price * $subscription->quantity;
                 $subscription->save();
 
                 $totalUnits = 1 + $subscription->quantity; // 1 included + additional
-                $message = "Increased quantity of {$item->name}. Total: {$totalUnits} units (1 included + {$subscription->quantity} additional).";
+                $message = "Increased quantity of {$item->name} by {$additionalUnits}. Total: {$totalUnits} units (1 included + {$subscription->quantity} additional).";
             }
 
             if (!$subscription->is_trial && isset($invoice)) {
@@ -687,7 +714,7 @@ class Marketplace extends Page
     public function cancelSubscription(string $itemCode, ?string $reason = null): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
 
             $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
                 ->where('item_code', $itemCode)
@@ -748,7 +775,7 @@ class Marketplace extends Page
     public function revertCancellation(string $itemCode): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
 
             $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
                 ->where('item_code', $itemCode)
@@ -786,7 +813,7 @@ class Marketplace extends Page
     public function superDeleteModuleData(string $moduleCode): void
     {
         try {
-            $tenant = Auth::user()->tenant;
+            $tenant = current_tenant();
             $deletionService = app(TenantDataDeletionService::class);
 
             // Check if deletion is allowed

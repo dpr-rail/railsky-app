@@ -5,13 +5,21 @@ namespace App\Filament\Admin\Pages;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
 use Filament\Pages\Page;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 
-class InformalCorrespondence extends Page
+class InformalCorrespondence extends Page implements HasForms
 {
+    use InteractsWithForms;
+
     protected string $view = 'filament.admin.pages.informal-correspondence';
 
     protected static ?int $navigationSort = 99;
@@ -45,16 +53,16 @@ class InformalCorrespondence extends Page
         $this->form->fill();
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
-                Forms\Components\Section::make('Neue Nachricht')
+                Section::make('Neue Nachricht')
                     ->schema([
-                        Forms\Components\Select::make('employee_id')
+                        Select::make('employee_id')
                             ->label('Mitarbeiter')
                             ->options(function () {
-                                return Employee::where('tenant_id', Auth::user()->tenant_id)
+                                return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
                                         $employee->id => "{$employee->employee_number} - {$employee->full_name}"
@@ -69,9 +77,9 @@ class InformalCorrespondence extends Page
                                 }
                             }),
 
-                        Forms\Components\Select::make('parent_id')
+                        Select::make('parent_id')
                             ->label('Antwort auf')
-                            ->options(function (Forms\Get $get) {
+                            ->options(function (Get $get) {
                                 $employeeId = $get('employee_id');
                                 if (!$employeeId) {
                                     return [];
@@ -87,17 +95,17 @@ class InformalCorrespondence extends Page
                             })
                             ->helperText('Lassen Sie dieses Feld leer, um eine neue Konversation zu starten.'),
 
-                        Forms\Components\TextInput::make('subject')
+                        TextInput::make('subject')
                             ->label('Betreff')
                             ->required()
                             ->maxLength(255),
 
-                        Forms\Components\Textarea::make('body')
+                        Textarea::make('body')
                             ->label('Nachricht')
                             ->required()
                             ->rows(8),
 
-                        Forms\Components\Textarea::make('notes')
+                        Textarea::make('notes')
                             ->label('Interne Notizen')
                             ->rows(3)
                             ->helperText('Diese Notizen sind nur intern sichtbar und werden nicht in der E-Mail mitgesendet.'),
@@ -119,10 +127,9 @@ class InformalCorrespondence extends Page
                 $threadId = $parentReport->thread_id;
             }
 
-            $settings = Auth::user()->tenant->authorityReportSettings;
+            $settings = current_tenant()->authorityReportSettings;
 
             $report = AuthorityReport::create([
-                'tenant_id' => Auth::user()->tenant_id,
                 'employee_id' => $data['employee_id'],
                 'report_type' => AuthorityReport::TYPE_INFORMAL,
                 'status' => AuthorityReport::STATUS_DRAFT,
@@ -172,7 +179,7 @@ class InformalCorrespondence extends Page
     protected function getFormActions(): array
     {
         return [
-            Forms\Components\Actions\Action::make('create')
+            \Filament\Actions\Action::make('create')
                 ->label('Als Entwurf speichern')
                 ->action('create')
                 ->color('primary'),
@@ -182,7 +189,7 @@ class InformalCorrespondence extends Page
     public function getExistingThreads(): \Illuminate\Database\Eloquent\Collection
     {
         if (!$this->data['employee_id'] ?? null) {
-            return collect();
+            return new \Illuminate\Database\Eloquent\Collection();
         }
 
         return AuthorityReport::where('employee_id', $this->data['employee_id'])

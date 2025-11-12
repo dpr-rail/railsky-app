@@ -59,6 +59,50 @@ class OperatingUnitResource extends Resource
             ->schema([
                 Section::make('Betriebsstelle Details')
                     ->schema([
+                        Forms\Components\Select::make('type')
+                            ->label('Typ')
+                            ->required()
+                            ->options(function () {
+                                $tenant = tenancy()->tenant;
+                                $quotaService = app(\App\Services\OperatingUnitQuotaService::class);
+
+                                $options = [];
+
+                                // Check Personnel Module
+                                $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
+                                if ($evuQuota['allowed']) {
+                                    $options['evu'] = "EVU Betriebsteil (Personalmanagement) - {$evuQuota['current']}/{$evuQuota['max']} genutzt";
+                                }
+
+                                // Check Infrastructure Module
+                                $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
+                                if ($eiuQuota['allowed']) {
+                                    $options['eiu'] = "EIU Strecke (Infrastrukturmanagement) - {$eiuQuota['current']}/{$eiuQuota['max']} genutzt";
+                                }
+
+                                return $options;
+                            })
+                            ->helperText(function () {
+                                $tenant = tenancy()->tenant;
+                                $quotaService = app(\App\Services\OperatingUnitQuotaService::class);
+
+                                $messages = [];
+
+                                $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
+                                if (!$evuQuota['allowed']) {
+                                    $messages[] = "EVU: {$evuQuota['message']}";
+                                }
+
+                                $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
+                                if (!$eiuQuota['allowed']) {
+                                    $messages[] = "EIU: {$eiuQuota['message']}";
+                                }
+
+                                return !empty($messages)
+                                    ? implode(' | ', $messages)
+                                    : 'Wählen Sie den Typ basierend auf dem gebuchten Modul';
+                            })
+                            ->disabled(fn ($record) => $record !== null), // Disable on edit
                         Forms\Components\TextInput::make('name')
                             ->label('Name')
                             ->required()
@@ -71,9 +115,18 @@ class OperatingUnitResource extends Resource
                         Forms\Components\Textarea::make('description')
                             ->label('Beschreibung')
                             ->rows(3),
-                        Forms\Components\Toggle::make('is_active')
-                            ->label('Aktiv')
-                            ->default(true),
+                        Forms\Components\Toggle::make('is_primary')
+                            ->label('Primärer Betriebsteil')
+                            ->helperText('Der erste Betriebsteil pro Modul')
+                            ->default(false)
+                            ->disabled(), // Cannot be manually set
+                        Forms\Components\Select::make('status')
+                            ->label('Status')
+                            ->options([
+                                'active' => 'Aktiv',
+                                'inactive' => 'Inaktiv',
+                            ])
+                            ->default('active'),
                     ])->columns(2),
 
                 Section::make('Adresse')
@@ -95,6 +148,21 @@ class OperatingUnitResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('type')
+                    ->label('Typ')
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'evu' => 'EVU',
+                        'eiu' => 'EIU',
+                        default => $state,
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'evu' => 'info',
+                        'eiu' => 'warning',
+                        default => 'gray',
+                    })
+                    ->searchable()
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Name')
                     ->searchable()
@@ -103,11 +171,19 @@ class OperatingUnitResource extends Resource
                     ->label('Code')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('city')
-                    ->label('Stadt')
-                    ->searchable(),
-                Tables\Columns\BooleanColumn::make('is_active')
-                    ->label('Aktiv'),
+                Tables\Columns\IconColumn::make('is_primary')
+                    ->label('Primär')
+                    ->boolean()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'danger',
+                        default => 'gray',
+                    })
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Erstellt am')
                     ->dateTime()
@@ -156,10 +232,11 @@ class OperatingUnitResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
+        // In multi-database tenancy, no tenant_id filter needed
+        // Data is already isolated in separate tenant database
         return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()?->tenant_id)
             ->withoutGlobalScopes([
-                SoftDeletingScope::class,
+                \Illuminate\Database\Eloquent\SoftDeletingScope::class,
             ]);
     }
 }

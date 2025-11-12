@@ -8,13 +8,17 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
+        "darkaonline/l5-swagger": "^9.0",
         "filament/filament": "^4.0",
         "filament/infolists": "*",
         "filament/spatie-laravel-media-library-plugin": "^4.0",
         "laravel/cashier": "^15.7",
         "laravel/framework": "^12.0",
+        "laravel/sanctum": "^4.2",
         "laravel/tinker": "^2.10.1",
         "pragmarx/google2fa-laravel": "^2.3",
+        "setasign/fpdi": "^2.6",
+        "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/browsershot": "^5.0",
         "spatie/laravel-permission": "^6.21",
         "stancl/tenancy": "^3.9",
@@ -36,7 +40,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/Helpers/TenancyHelper.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

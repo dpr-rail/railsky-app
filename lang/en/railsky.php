@@ -9,11 +9,17 @@ return array (
       'label' => 'User',
       'plural_label' => 'Users',
     ),
-    'role' => 
+    'role' =>
     array (
       'navigation_label' => 'Roles',
       'label' => 'Role',
       'plural_label' => 'Roles',
+    ),
+    'permission' =>
+    array (
+      'navigation_label' => 'Permissions',
+      'label' => 'Permission',
+      'plural_label' => 'Permissions',
     ),
     'translation' => 
     array (
@@ -308,6 +314,7 @@ return array (
     'security_settings' => 'Security Settings',
     'additional_information' => 'Additional Information',
     'role_information' => 'Role Information',
+    'permission_information' => 'Permission Information',
     'permissions' => 'Permissions',
     'status_plan' => 'Status & Plan',
     'module_access' => 'Module Access',
@@ -331,6 +338,9 @@ return array (
     'last_login_ip' => 'Last Login IP',
     'users' => 'Users',
     'permissions' => 'Permissions',
+    'permissions_count' => 'Permissions Count',
+    'users_count' => 'Users Count',
+    'roles_count' => 'Roles Count',
     'infrastructure_module' => 'Infrastructure Module',
     'personnel_module' => 'Personnel Module',
     'api_access' => 'API Access',
@@ -408,9 +418,15 @@ return array (
   'help' => 
   array (
     'role_name_example' => 'Role name (e.g., tenant_admin, employee_manager)',
+    'role_name_hint' => 'Unique name for this role (e.g., employee_manager, division_admin)',
+    'permission_name_hint' => 'Unique name for this permission (e.g., view_employees, edit_qualifications)',
+    'select_permissions' => 'Select the permissions to assign to this role',
+    'tenant_name_auto_slug' => 'Subdomain and database name will be generated automatically from the name',
     'subdomain_format' => 'Only lowercase letters, numbers, and hyphens allowed',
-    'custom_domain_optional' => 'Custom domain (optional)',
+    'subdomain_auto_generated' => 'Auto-generated from tenant name (e.g., "EVU Lummerland" → "evu-lummerland")',
+    'custom_domain_optional' => 'Custom domain (optional, e.g., "lummerland.railsky.app" or "your-domain.com")',
     'database_name_format' => 'Database name (lowercase, numbers, underscores only)',
+    'database_auto_generated' => 'Auto-generated (e.g., "railsky_evulummerland")',
     'trial_expiration_date' => 'Trial expiration date',
     'subscription_expiration' => 'When current subscription expires',
     'translation_key_example' => 'Translation key (e.g., users.name, tenants.status.active)',
@@ -452,6 +468,8 @@ return array (
     'examination_base_type' => 'Base type of examination - specific details defined via name/code',
     'primary_division_only' => 'Only one primary division allowed per tenant',
     'key_value_settings' => 'Additional configuration settings in key-value format',
+    'primary_contact_person' => 'Primary contact person for this tenant (e.g., CEO, IT Manager)',
+    'primary_contact_email' => 'Email address for important notifications and support requests',
     'default_validity_duration' => 'Default validity duration for medical examinations',
     'select_required_functions' => 'Select all employee functions that require this examination',
     'interval_examples' => 'Examples: 12 months, 24 months, 36 months',

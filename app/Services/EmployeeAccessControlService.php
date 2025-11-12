@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Cache;
  * - Deployment Location (Einsatzstelle)
  * - Function assignments
  * - Direct employee assignments
+ *
+ * NOTE: Uses multi-database tenancy - no tenant_id checks needed
  */
 class EmployeeAccessControlService
 {
@@ -24,8 +26,8 @@ class EmployeeAccessControlService
      */
     public function applyAccessControl(Builder $query, User $user): Builder
     {
-        // Super-admins (tenant_id = null) can see all employees
-        if ($user->tenant_id === null) {
+        // Super-admins can see all employees
+        if (current_tenant_id() === null) {
             return $query;
         }
 
@@ -47,7 +49,7 @@ class EmployeeAccessControlService
     public function getAccessibleEmployeeIds(User $user): array
     {
         // Super-admins can see all
-        if ($user->tenant_id === null) {
+        if (current_tenant_id() === null) {
             return Employee::pluck('id')->toArray();
         }
 
@@ -78,7 +80,7 @@ class EmployeeAccessControlService
 
         // 6. Custom role-based permissions (e.g., HR manager sees all)
         if ($this->hasHRManagerRole($user)) {
-            $accessibleIds = $accessibleIds->merge($this->getAllTenantEmployeeIds($user));
+            $accessibleIds = $accessibleIds->merge($this->getAllTenantEmployeeIds());
         }
 
         return $accessibleIds->unique()->values()->toArray();
@@ -91,10 +93,8 @@ class EmployeeAccessControlService
     {
         $subordinates = collect();
 
-        // Direct reports
-        $directReports = Employee::where('supervisor_id', $supervisor->id)
-            ->where('tenant_id', $supervisor->tenant_id)
-            ->get();
+        // Direct reports (no tenant_id needed - multi-database tenancy)
+        $directReports = Employee::where('supervisor_id', $supervisor->id)->get();
 
         foreach ($directReports as $subordinate) {
             $subordinates->push($subordinate->id);
@@ -120,11 +120,10 @@ class EmployeeAccessControlService
             return [];
         }
 
-        // Get all employees in these divisions
+        // Get all employees in these divisions (no tenant_id needed)
         return Employee::whereHas('divisionAssignments', function ($query) use ($divisionIds) {
             $query->whereIn('operational_division_id', $divisionIds);
         })
-        ->where('tenant_id', $employee->tenant_id)
         ->pluck('id')
         ->toArray();
     }
@@ -138,8 +137,8 @@ class EmployeeAccessControlService
             return [];
         }
 
+        // No tenant_id needed - multi-database tenancy
         return Employee::where('deployment_location', $employee->deployment_location)
-            ->where('tenant_id', $employee->tenant_id)
             ->pluck('id')
             ->toArray();
     }
@@ -158,11 +157,10 @@ class EmployeeAccessControlService
             return [];
         }
 
-        // Get all employees with these functions
+        // Get all employees with these functions (no tenant_id needed)
         return Employee::whereHas('functionAssignments', function ($query) use ($functionIds) {
             $query->whereIn('employee_function_id', $functionIds);
         })
-        ->where('tenant_id', $employee->tenant_id)
         ->pluck('id')
         ->toArray();
     }
@@ -174,7 +172,7 @@ class EmployeeAccessControlService
     {
         // Check if user is tenant admin (implement based on your role system)
         if ($this->isTenantAdmin($user)) {
-            return $this->getAllTenantEmployeeIds($user);
+            return $this->getAllTenantEmployeeIds();
         }
 
         // No employee record and not tenant admin = no access
@@ -182,34 +180,27 @@ class EmployeeAccessControlService
     }
 
     /**
-     * Get all employee IDs for the tenant
+     * Get all employee IDs for the current tenant
+     * (multi-database tenancy - already scoped to tenant DB)
      */
-    private function getAllTenantEmployeeIds(User $user): array
+    private function getAllTenantEmployeeIds(): array
     {
-        return Employee::where('tenant_id', $user->tenant_id)
-            ->pluck('id')
-            ->toArray();
+        return Employee::pluck('id')->toArray();
     }
 
     /**
      * Check if user has HR Manager role
-     * TODO: Implement based on your role system
      */
     private function hasHRManagerRole(User $user): bool
     {
-        // Placeholder - implement based on your role system
-        // Example: return $user->hasRole('hr_manager');
         return $user->roles()->where('name', 'hr_manager')->exists();
     }
 
     /**
      * Check if user is tenant admin
-     * TODO: Implement based on your role system
      */
     private function isTenantAdmin(User $user): bool
     {
-        // Placeholder - implement based on your role system
-        // Example: return $user->hasRole('tenant_admin');
         return $user->roles()->where('name', 'tenant_admin')->exists();
     }
 
@@ -219,14 +210,12 @@ class EmployeeAccessControlService
     public function canAccessEmployee(User $user, Employee $employee): bool
     {
         // Super-admin can access all
-        if ($user->tenant_id === null) {
+        if (current_tenant_id() === null) {
             return true;
         }
 
-        // Cannot access employees from other tenants
-        if ($employee->tenant_id !== $user->tenant_id) {
-            return false;
-        }
+        // In multi-database tenancy, if we can query the employee, it's in our tenant
+        // No need to check tenant_id as each tenant has separate database
 
         $accessibleIds = $this->getAccessibleEmployeeIds($user);
         return in_array($employee->id, $accessibleIds);
@@ -247,8 +236,9 @@ class EmployeeAccessControlService
      */
     public function clearRelatedUsersCache(Employee $employee): void
     {
-        // Get all potential users who might have access to this employee
-        $relatedUsers = User::where('tenant_id', $employee->tenant_id)->get();
+        // Get all users in the current tenant database
+        // (multi-database tenancy - already scoped to tenant DB)
+        $relatedUsers = User::all();
 
         foreach ($relatedUsers as $user) {
             $this->clearUserCache($user);

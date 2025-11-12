@@ -14,6 +14,7 @@ use App\Models\DeploymentLocation;
 use App\Models\DrivingLicense;
 use App\Models\LanguageSkill;
 use App\Models\AdditionalCertificate;
+use App\Services\EmployeeFieldConfigService;
 use BackedEnum;
 use Filament\Forms;
 use Filament\Schemas\Schema;
@@ -71,7 +72,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     public function mount(): void
     {
         // Get default nationality from tenant
-        $defaultNationality = auth()->user()->tenant->default_nationality_code ?? 'DE';
+        $defaultNationality = current_tenant()->default_nationality_code ?? 'DE';
 
         // Set initial defaults - must include all potential keys
         $defaults = [
@@ -106,25 +107,32 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     protected function getFormSchema(): array
     {
-        return [
-            Wizard::make([
-                Step::make('employee_data')
-                    ->label(__('onboarding.sections.employee_basic_data.title'))
-                    ->description(__('onboarding.sections.employee_basic_data.description'))
-                    ->schema($this->getEmployeeCreationSchema())
-                    ->columns(2),
+        $steps = [
+            Step::make('employee_data')
+                ->label(__('onboarding.sections.employee_basic_data.title'))
+                ->description(__('onboarding.sections.employee_basic_data.description'))
+                ->schema($this->getEmployeeCreationSchema())
+                ->columns(2),
 
-                Step::make('division_assignments')
-                    ->label(__('onboarding.sections.division_assignments.title'))
-                    ->description(__('onboarding.sections.division_assignments.description'))
-                    ->schema($this->getDivisionAssignmentSchema())
-                    ->columns(1),
+            Step::make('division_assignments')
+                ->label(__('onboarding.sections.division_assignments.title'))
+                ->description(__('onboarding.sections.division_assignments.description'))
+                ->schema($this->getDivisionAssignmentSchema())
+                ->columns(1),
 
-                Step::make('function_assignment')
-                    ->label(__('onboarding.sections.function_assignment.title'))
-                    ->description(__('onboarding.sections.function_assignment.description'))
-                    ->schema($this->getFunctionAssignmentSchema())
-                    ->columns(2),
+            Step::make('function_assignment')
+                ->label(__('onboarding.sections.function_assignment.title'))
+                ->description(__('onboarding.sections.function_assignment.description'))
+                ->schema($this->getFunctionAssignmentSchema())
+                ->columns(2),
+
+            // Dynamic step for function-specific fields (inserted after function assignment)
+            Step::make('function_specific_fields')
+                ->label('Funktionsspezifische Felder')
+                ->description('Zusätzliche Felder basierend auf der zugeordneten Funktion')
+                ->schema($this->getFunctionSpecificFieldsSchema())
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->hasFunctionSpecificFields($get('employee_function_id'))),
 
                 Step::make('qualifications')
                     ->label(__('onboarding.sections.qualifications.title'))
@@ -156,79 +164,55 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     ->schema($this->getDriverLicenseSchema())
                     ->columns(2),
 
-                Step::make('additional_certificates')
-                    ->label(__('onboarding.sections.additional_certifications.title') . ' (Optional)')
-                    ->description(__('onboarding.sections.additional_certifications.description') . ' - Only required for driver functions.')
-                    ->schema($this->getAdditionalCertificatesSchema())
-                    ->columns(2),
-            ])
-            ->nextAction(
-                fn (Action $action) => $action->label(__('onboarding.wizard.navigation.next'))
-            )
-            ->previousAction(
-                fn (Action $action) => $action->label(__('onboarding.wizard.navigation.previous'))
-            )
-            ->submitAction(__('onboarding.wizard.navigation.complete'))
-            ->skippable(),
+            Step::make('additional_certificates')
+                ->label(__('onboarding.sections.additional_certifications.title') . ' (Optional)')
+                ->description(__('onboarding.sections.additional_certifications.description') . ' - Only required for driver functions.')
+                ->schema($this->getAdditionalCertificatesSchema())
+                ->columns(2),
+        ];
+
+        return [
+            Wizard::make($steps)
+                ->nextAction(
+                    fn (Action $action) => $action->label(__('onboarding.wizard.navigation.next'))
+                )
+                ->previousAction(
+                    fn (Action $action) => $action->label(__('onboarding.wizard.navigation.previous'))
+                )
+                ->submitAction(__('onboarding.wizard.navigation.complete'))
+                ->skippable(),
         ];
     }
 
     protected function getEmployeeCreationSchema(): array
     {
+        $fieldConfigService = app(EmployeeFieldConfigService::class);
+
+        // Base required fields (always shown - NOT configurable)
+        $baseFields = [
+            Forms\Components\TextInput::make('employee.first_name')
+                ->label(__('onboarding.fields.first_name'))
+                ->required()
+                ->maxLength(255),
+
+            Forms\Components\TextInput::make('employee.last_name')
+                ->label(__('onboarding.fields.last_name'))
+                ->required()
+                ->maxLength(255),
+        ];
+
+        // Get tenant-wide configured fields
+        $configurableFields = $fieldConfigService->getTenantWideFields('employee.');
+
+        // Merge base fields + configurable fields
+        $allFields = array_merge($baseFields, $configurableFields);
+
         return [
             Section::make(__('onboarding.sections.employee_basic_data.title'))
                 ->description(__('onboarding.sections.employee_basic_data.description'))
                 ->schema([
                     Grid::make(2)
-                        ->schema([
-                            Forms\Components\TextInput::make('employee.first_name')
-                                ->label(__('onboarding.fields.first_name'))
-                                ->required()
-                                ->maxLength(255),
-
-                            Forms\Components\TextInput::make('employee.last_name')
-                                ->label(__('onboarding.fields.last_name'))
-                                ->required()
-                                ->maxLength(255),
-
-                            Forms\Components\TextInput::make('employee.employee_number')
-                                ->label(__('onboarding.fields.employee_number'))
-                                ->required()
-                                ->unique(Employee::class, 'employee_number')
-                                ->maxLength(50),
-
-                            Forms\Components\DatePicker::make('employee.birth_date')
-                                ->label(__('onboarding.fields.birth_date'))
-                                ->native(false)
-                                ->displayFormat('d.m.Y')
-                                ->maxDate(now())
-                                ->closeOnDateSelection()
-                                ->rules([
-                                    fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                                        if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
-                                            $fail('**Schritt 1: Stammdaten** - Das Geburtsdatum darf nicht in der Zukunft liegen.');
-                                        }
-                                    },
-                                ])
-                                ->required(),
-
-                            Forms\Components\Select::make('employee.nationality_code')
-                                ->label(__('onboarding.fields.nationality'))
-                                ->options(\App\Models\Nationality::getForSelect())
-                                ->searchable()
-                                ->required(),
-
-                            Forms\Components\TextInput::make('employee.email')
-                                ->label(__('onboarding.fields.email'))
-                                ->email()
-                                ->unique(Employee::class, 'email')
-                                ->maxLength(255),
-
-                            Forms\Components\TextInput::make('employee.phone')
-                                ->label(__('onboarding.fields.phone'))
-                                ->tel()
-                                ->maxLength(50),
-                        ]),
+                        ->schema($allFields),
 
                     Grid::make(2)
                         ->schema([
@@ -244,13 +228,6 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->options(__('onboarding.values.employment_status'))
                                 ->default('active')
                                 ->required(),
-
-                            \App\Filament\Forms\Components\PassportPhotoCrop::make('employee.passport_photo')
-                                ->label(__('onboarding.fields.passport_photo'))
-                                ->directory('passport-photos')
-                                ->maxSize(5120)
-                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
-                                ->columnSpanFull(),
                         ]),
 
                     Forms\Components\Textarea::make('employee.notes')
@@ -1154,14 +1131,14 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         if (!$this->employee) {
             // Add tenant_id if not present
             if (!isset($employeeData['tenant_id'])) {
-                $employeeData['tenant_id'] = auth()->user()->tenant_id ?? 1;
+                $employeeData['tenant_id'] = current_tenant_id() ?? 1;
             }
 
             // Set defaults ONLY for absolutely required database fields that have NOT NULL constraints
             $employeeData['operational_division_id'] = $employeeData['operational_division_id'] ??
                 ($this->data['operational_division_id'] ?? \App\Models\OperationalDivision::first()->id);
             $employeeData['nationality_code'] = $employeeData['nationality_code'] ??
-                (auth()->user()->tenant->default_nationality_code ?? 'DE');
+                (current_tenant()->default_nationality_code ?? 'DE');
             $employeeData['gender'] = $employeeData['gender'] ?? 'other';
             $employeeData['email'] = $employeeData['email'] ?? null;
             $employeeData['phone'] = $employeeData['phone'] ?? null;
@@ -1252,7 +1229,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         // Create function assignment if function is selected
         if (!empty($data['employee_function_id'])) {
             EmployeeFunctionAssignment::create([
-                'tenant_id' => auth()->user()->tenant_id ?? 1,
+                'tenant_id' => current_tenant_id() ?? 1,
                 'employee_id' => $this->employee->id,
                 'employee_function_id' => $data['employee_function_id'],
                 'assigned_at' => $data['function_assigned_at'] ?? now(),
@@ -1399,5 +1376,55 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         if (!$this->employee) {
             $this->createEmployee();
         }
+    }
+
+    /**
+     * Get schema for function-specific employee fields
+     */
+    protected function getFunctionSpecificFieldsSchema(): array
+    {
+        return [
+            Section::make('Funktionsspezifische Mitarbeiterfelder')
+                ->description('Diese Felder sind spezifisch für die zugeordnete Funktion konfiguriert.')
+                ->schema([
+                    Forms\Components\Placeholder::make('function_fields_info')
+                        ->label('')
+                        ->content(function (callable $get) {
+                            $functionId = $get('../../employee_function_id');
+                            if (!$functionId) {
+                                return 'Bitte wählen Sie zuerst eine Funktion im vorherigen Schritt aus.';
+                            }
+
+                            $function = \App\Models\EmployeeFunction::find($functionId);
+                            return 'Zusätzliche Felder für Funktion: ' . ($function ? $function->name : 'Unbekannt');
+                        })
+                        ->columnSpanFull(),
+
+                    Forms\Components\Grid::make(2)
+                        ->schema(function (callable $get) {
+                            $functionId = $get('../../employee_function_id');
+
+                            if (!$functionId) {
+                                return [];
+                            }
+
+                            $fieldConfigService = app(EmployeeFieldConfigService::class);
+                            return $fieldConfigService->getFunctionSpecificFields($functionId, 'employee.');
+                        }),
+                ]),
+        ];
+    }
+
+    /**
+     * Check if function has specific fields configured
+     */
+    protected function hasFunctionSpecificFields(?int $functionId): bool
+    {
+        if (!$functionId) {
+            return false;
+        }
+
+        $fieldConfigService = app(EmployeeFieldConfigService::class);
+        return $fieldConfigService->hasFunctionSpecificFields($functionId);
     }
 }

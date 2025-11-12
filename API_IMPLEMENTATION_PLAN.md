@@ -249,34 +249,308 @@ class AuthenticateApiKey
 }
 ```
 
+## Phase 1.5: QR-Code Onboarding & Device-Binding (2-3 Stunden)
+
+### 1.5.1 QR-Code Token-Exchange Endpoint
+
+**Zweck**: Ermöglicht Flutter App Onboarding über QR-Code statt manueller Eingabe von Credentials.
+
+**Flow**:
+1. User öffnet Web-App → Navigiert zu "Mobile App Setup"
+2. Backend generiert One-Time-Token (5 min TTL)
+3. QR-Code wird generiert mit AES-256 verschlüsseltem Payload
+4. User scannt QR-Code in Flutter App
+5. App sendet One-Time-Token + Device-ID an `/auth/exchange-onboarding-token`
+6. Backend validiert Token → Gibt device-bound Sanctum Token zurück
+
+**Migration in TENANT-DB**: `add_device_binding_to_personal_access_tokens.php`
+```php
+Schema::table('personal_access_tokens', function (Blueprint $table) {
+    $table->string('device_id')->nullable()->index();
+    $table->string('device_name')->nullable();
+    $table->timestamp('device_bound_at')->nullable();
+});
+```
+
+**Model: OnboardingToken** (stored in zentrale DB):
+```php
+// database/migrations/central/create_onboarding_tokens_table.php
+Schema::create('onboarding_tokens', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('user_id')->constrained('users')->cascadeOnDelete(); // User in Tenant-DB
+    $table->string('token')->unique(); // SHA-256 hash
+    $table->timestamp('expires_at');
+    $table->boolean('used')->default(false);
+    $table->timestamp('used_at')->nullable();
+    $table->string('used_by_device_id')->nullable();
+    $table->timestamps();
+
+    $table->index(['token', 'expires_at', 'used']);
+});
+```
+
+**Controller Method**: `AuthController::exchangeOnboardingToken()`
+```php
+// app/Http/Controllers/Api/V1/AuthController.php
+
+/**
+ * Exchange One-Time-Token (from QR-Code) for device-bound Sanctum Token
+ *
+ * @param Request $request
+ * @return JsonResponse
+ */
+public function exchangeOnboardingToken(Request $request): JsonResponse
+{
+    $validated = $request->validate([
+        'one_time_token' => 'required|string',
+        'device_id' => 'required|string|max:255',
+        'device_name' => 'nullable|string|max:255',
+    ]);
+
+    // 1. Validate One-Time-Token in zentrale DB
+    $centralDb = DB::connection('central');
+    $onboardingToken = $centralDb->table('onboarding_tokens')
+        ->where('token', hash('sha256', $validated['one_time_token']))
+        ->where('expires_at', '>', now())
+        ->where('used', false)
+        ->first();
+
+    if (!$onboardingToken) {
+        return response()->json([
+            'error' => 'Invalid or expired onboarding token'
+        ], 401);
+    }
+
+    // 2. Initialize Tenant from token
+    $tenant = Tenant::find($onboardingToken->tenant_id);
+    if (!$tenant) {
+        return response()->json(['error' => 'Tenant not found'], 404);
+    }
+
+    tenancy()->initialize($tenant);
+
+    // 3. Get User from Tenant-DB
+    $user = User::find($onboardingToken->user_id);
+    if (!$user) {
+        return response()->json(['error' => 'User not found'], 404);
+    }
+
+    // 4. Mark token as used (in central DB)
+    $centralDb->table('onboarding_tokens')
+        ->where('id', $onboardingToken->id)
+        ->update([
+            'used' => true,
+            'used_at' => now(),
+            'used_by_device_id' => $validated['device_id'],
+        ]);
+
+    // 5. Create device-bound Sanctum Token (in Tenant-DB)
+    $token = $user->createToken(
+        name: $validated['device_name'] ?? 'Mobile Device',
+        abilities: ['*'],
+        expiresAt: now()->addYear()
+    );
+
+    // 6. Store Device-ID in token metadata
+    $token->accessToken->forceFill([
+        'device_id' => $validated['device_id'],
+        'device_name' => $validated['device_name'],
+        'device_bound_at' => now(),
+    ])->save();
+
+    // 7. Return Token + User Info
+    return response()->json([
+        'token' => $token->plainTextToken,
+        'token_type' => 'Bearer',
+        'expires_at' => $token->accessToken->expires_at,
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'tenant_subdomain' => $tenant->id, // For API base URL
+        ],
+    ]);
+}
+```
+
+**QR-Code Generation (Web-App)**: `app/Filament/Admin/Pages/MobileAppSetup.php`
+```php
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Facades\Crypt;
+
+public function generateQrCode(): string
+{
+    $user = auth()->user();
+    $tenant = tenant();
+
+    // 1. Generate One-Time-Token
+    $oneTimeToken = Str::random(64);
+
+    // 2. Store in zentrale DB
+    DB::connection('central')->table('onboarding_tokens')->insert([
+        'tenant_id' => $tenant->id,
+        'user_id' => $user->id,
+        'token' => hash('sha256', $oneTimeToken),
+        'expires_at' => now()->addMinutes(5),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    // 3. Create QR Payload
+    $payload = [
+        'tenant_subdomain' => $tenant->id,
+        'one_time_token' => $oneTimeToken,
+        'user_id' => $user->id,
+        'expires_at' => now()->addMinutes(5)->toIso8601String(),
+        'api_version' => 'v1',
+    ];
+
+    // 4. Encrypt Payload (AES-256)
+    $encryptedPayload = Crypt::encryptString(json_encode($payload));
+
+    // 5. Generate QR-Code
+    return QrCode::size(300)
+        ->format('svg')
+        ->generate($encryptedPayload);
+}
+```
+
+### 1.5.2 Device-Binding Middleware
+
+**Zweck**: Validiert bei jedem API-Request, dass der Token vom gleichen Gerät verwendet wird.
+
+**Middleware**: `app/Http/Middleware/ValidateDeviceBinding.php`
+```php
+class ValidateDeviceBinding
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $user = $request->user('sanctum');
+
+        if (!$user) {
+            return $next($request); // Kein User → Sanctum wird 401 zurückgeben
+        }
+
+        // Get current token
+        $token = $user->currentAccessToken();
+
+        // Check if token is device-bound
+        if ($token && $token->device_id) {
+            $requestDeviceId = $request->header('X-Device-ID');
+
+            if (!$requestDeviceId || $requestDeviceId !== $token->device_id) {
+                // Device mismatch → Log security event
+                Log::warning('Device-ID mismatch detected', [
+                    'user_id' => $user->id,
+                    'token_id' => $token->id,
+                    'expected_device_id' => $token->device_id,
+                    'provided_device_id' => $requestDeviceId,
+                    'ip' => $request->ip(),
+                ]);
+
+                // Revoke token
+                $token->delete();
+
+                return response()->json([
+                    'error' => 'Device binding validation failed. Token revoked.',
+                    'code' => 'DEVICE_MISMATCH'
+                ], 401);
+            }
+        }
+
+        return $next($request);
+    }
+}
+```
+
+**Registrierung in `bootstrap/app.php`**:
+```php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->api(append: [
+        \App\Http\Middleware\ValidateDeviceBinding::class,
+    ]);
+})
+```
+
+**Route-Definition** (in `routes/api.php`):
+```php
+// Public: QR-Code Token Exchange (no auth required)
+Route::prefix('v1')->group(function () {
+    Route::post('/auth/exchange-onboarding-token', [AuthController::class, 'exchangeOnboardingToken']);
+});
+
+// Protected: All other API routes (Sanctum + Device-Binding)
+Route::prefix('v1')->middleware(['auth:sanctum', 'validate.device.binding'])->group(function () {
+    // ... existing routes
+});
+```
+
+### 1.5.3 Security Considerations
+
+**CSRF Protection**: QR-Code Token-Exchange ist öffentlich zugänglich, aber:
+- One-Time-Token (nur 1x verwendbar)
+- 5 Minuten TTL
+- AES-256 verschlüsselt im QR-Code
+- Device-ID Binding verhindert Token-Diebstahl
+
+**Audit Logging**: Alle QR-Code Generierungen + Token-Exchanges werden geloggt:
+```php
+// In API-Logs (zentrale DB)
+DB::connection('central')->table('api_logs')->insert([
+    'tenant_id' => $tenant->id,
+    'user_id' => $user->id,
+    'method' => 'POST',
+    'endpoint' => '/auth/exchange-onboarding-token',
+    'response_code' => 200,
+    'ip_address' => $request->ip(),
+    'created_at' => now(),
+]);
+```
+
+**Token Revocation**: Bei Device-ID Mismatch wird Token automatisch revoked → User muss neuen QR-Code scannen.
+
+---
+
 ## Phase 2: REST API - Personalmanagement (8-10 Stunden)
 
 ### 2.1 Datensynchronisation für Flutter App
 
+**Berechtigungsbasierte Synchronisation**:
+- User erhält **alle Mitarbeiter mit vollständigen Details**, die er basierend auf seinen Berechtigungen sehen darf
+- Berechtigungsprüfung erfolgt über das bestehende Rollen- und Rechtesystem
+- Respektiert Betriebsteil-Zuordnungen und Sichtbarkeitsregeln
+
 **Zu synchronisierende Tabellen**:
 
-**Mitarbeiter-Stammdaten** (nur Name, Vorname, Geburtsdatum, Foto):
-- `employees` (id, first_name, last_name, date_of_birth, photo_url)
+**Mitarbeiter-Stammdaten** (alle berechtigten Mitarbeiter):
+- `employees` (vollständige Details für alle berechtigten MA)
 
-**Mitarbeiter-Details** (vollständig für vorgeplante Mitarbeiter):
+**Mitarbeiter-Details** (für alle berechtigten Mitarbeiter):
 - `employee_qualifications`
 - `medical_examinations`
+- `psychological_examinations`
 - `driving_licenses`
 - `additional_certificates`
 - `employee_function_assignments`
 - `employee_division_assignments`
 - `employee_suspensions`
+- `employee_blockings`
 - `security_events`
+- `language_skills`
 
-**Überwachungs-Daten** (letzte 12 Monate):
-- `employee_monitoring_event_executions`
+**Überwachungs-Daten** (gefiltert nach Berechtigung):
+- `employee_monitoring_event_executions` (alle des Users + alle sichtbaren)
 - `monitoring_event_criteria_results`
 - `employee_monitorings`
 
-**Lookup-Tabellen** (minimal, nur ID + Name):
+**Lookup-Tabellen** (vollständig, für Offline-Nutzung):
 - `event_types`, `event_statuses`, `severity_levels`
-- `monitoring_event_types`, `employee_functions`
-- `operating_units`, `deployment_locations`
+- `monitoring_event_types`, `monitoring_event_categories`
+- `employee_functions`, `competency_types`
+- `operating_units`, `operational_divisions`, `deployment_locations`
+- `medical_examination_types`, `psychological_examination_types`
+- `blocking_reasons`, `security_event_types`
 
 ### 2.2 Sync-Queue in Tenant-DB
 
@@ -306,19 +580,22 @@ Schema::create('sync_queue_items', function (Blueprint $table) {
 
 **Authentifizierung**:
 ```
-POST   /api/v1/auth/login          - Login (email, password) → Token
-POST   /api/v1/auth/logout         - Logout (Token revoken)
-GET    /api/v1/auth/user           - Aktueller User
-POST   /api/v1/auth/refresh        - Token erneuern
+POST   /api/v1/auth/login                      - Login (email, password) → Token
+POST   /api/v1/auth/exchange-onboarding-token  - QR-Code Token-Exchange (NEW)
+POST   /api/v1/auth/logout                     - Logout (Token revoken)
+POST   /api/v1/auth/logout-all                 - Logout all devices
+GET    /api/v1/auth/me                         - Aktueller User + Tenant Info
+POST   /api/v1/auth/refresh                    - Token erneuern
 ```
 
 **Sync-Endpoints** (für Flutter App):
 ```
-GET    /api/v1/sync/initial        - Initiale Daten für Offline (nur vorgeplante MA)
+GET    /api/v1/sync/initial        - Initiale Daten für Offline (alle berechtigten MA)
 GET    /api/v1/sync/delta?since=   - Änderungen seit Timestamp
 POST   /api/v1/sync/upload         - Batch-Upload von Offline-Änderungen
 GET    /api/v1/sync/status         - Sync-Status (pending, conflicts)
 POST   /api/v1/sync/resolve-conflict/{id} - Konflikt manuell auflösen
+GET    /api/v1/sync/permissions    - Berechtigungen des aktuellen Users
 ```
 
 **Mitarbeiter**:
@@ -358,44 +635,127 @@ class SyncController extends Controller
     {
         $user = $request->user();
 
-        // Nur Mitarbeiter mit vorgeplanten Überwachungen für diesen User
-        $employeeIds = EmployeeMonitoringEventExecution::where('executor_id', $user->id)
-            ->where('status', '!=', 'completed')
-            ->pluck('employee_id')
-            ->unique();
-
-        $employees = Employee::whereIn('id', $employeeIds)
+        // ALLE Mitarbeiter die der User sehen darf basierend auf Berechtigungen
+        $employees = $this->getAuthorizedEmployees($user)
             ->with([
                 'qualifications',
                 'medicalExaminations',
+                'psychologicalExaminations',
                 'drivingLicenses',
                 'additionalCertificates',
-                'functionAssignments',
-                'divisionAssignments',
-                'suspensions',
+                'functionAssignments.employeeFunction',
+                'functionAssignments.operationalDivision',
+                'divisionAssignments.operatingUnit',
+                'divisionAssignments.operationalDivision',
+                'suspensions.blockingReason',
+                'blockings.blockingReason',
+                'languageSkills',
                 'securityEvents' => fn($q) => $q->where('created_at', '>', now()->subYear())
             ])
             ->get();
 
-        $monitoringEvents = EmployeeMonitoringEventExecution::where('executor_id', $user->id)
+        // Monitoring Events: Eigene + alle sichtbaren
+        $monitoringEvents = $this->getAuthorizedMonitoringEvents($user)
             ->where('created_at', '>', now()->subYear())
-            ->with('criteriaResults')
+            ->with(['criteriaResults', 'monitoringEvent.monitoringEventType'])
             ->get();
 
+        // Alle Lookup-Tabellen für Offline-Betrieb
         $lookups = [
-            'event_types' => EventType::select('id', 'name')->get(),
-            'event_statuses' => EventStatus::select('id', 'name')->get(),
-            'severity_levels' => SeverityLevel::select('id', 'name')->get(),
-            'monitoring_event_types' => MonitoringEventType::select('id', 'name')->get(),
-            'employee_functions' => EmployeeFunction::select('id', 'name')->get(),
+            'event_types' => EventType::select('id', 'name_de', 'name', 'code')->get(),
+            'event_statuses' => EventStatus::select('id', 'name_de', 'name', 'code')->get(),
+            'severity_levels' => SeverityLevel::select('id', 'name_de', 'name', 'code')->get(),
+            'monitoring_event_types' => MonitoringEventType::select('id', 'name_de', 'name', 'code')->get(),
+            'monitoring_event_categories' => MonitoringEventCategory::select('id', 'name_de', 'name', 'code')->get(),
+            'employee_functions' => EmployeeFunction::select('id', 'name', 'code', 'is_driver_function')->get(),
+            'competency_types' => CompetencyType::select('id', 'name_de', 'name', 'code')->get(),
+            'operating_units' => OperatingUnit::select('id', 'name', 'code')->get(),
+            'operational_divisions' => OperationalDivision::select('id', 'name', 'code', 'operating_unit_id')->get(),
+            'deployment_locations' => DeploymentLocation::select('id', 'name', 'code')->get(),
+            'medical_examination_types' => MedicalExaminationType::select('id', 'name_de', 'name', 'code')->get(),
+            'psychological_examination_types' => PsychologicalExaminationType::select('id', 'name_de', 'name', 'code')->get(),
+            'blocking_reasons' => BlockingReason::select('id', 'name_de', 'name', 'code')->get(),
+            'security_event_types' => SecurityEventType::select('id', 'name_de', 'name', 'code')->get(),
         ];
 
         return response()->json([
             'employees' => EmployeeCompleteResource::collection($employees),
             'monitoring_events' => MonitoringEventResource::collection($monitoringEvents),
             'lookups' => $lookups,
+            'user_permissions' => $this->getUserPermissions($user),
             'sync_timestamp' => now()->toIso8601String()
         ]);
+    }
+
+    /**
+     * Get all employees the user is authorized to see
+     * Based on roles, permissions, and division assignments
+     */
+    protected function getAuthorizedEmployees(User $user): Builder
+    {
+        $query = Employee::query();
+
+        // SuperAdmin sieht alle
+        if ($user->hasRole('super_admin')) {
+            return $query;
+        }
+
+        // Tenant-Admin sieht alle in seinem Tenant
+        if ($user->hasRole('tenant_admin')) {
+            return $query->where('tenant_id', $user->tenant_id);
+        }
+
+        // Normale User: Filtern nach Betriebsteil-Zuordnungen
+        // User sieht Mitarbeiter aus Betriebsteilen, denen er zugeordnet ist
+        $userDivisionIds = $user->divisionAssignments()->pluck('operational_division_id');
+
+        if ($userDivisionIds->isEmpty()) {
+            // Keine Zuordnung → keine Mitarbeiter
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('divisionAssignments', function ($q) use ($userDivisionIds) {
+            $q->whereIn('operational_division_id', $userDivisionIds);
+        });
+    }
+
+    /**
+     * Get all monitoring events the user is authorized to see
+     */
+    protected function getAuthorizedMonitoringEvents(User $user): Builder
+    {
+        $query = EmployeeMonitoringEventExecution::query();
+
+        // SuperAdmin/TenantAdmin sehen alle
+        if ($user->hasRole(['super_admin', 'tenant_admin'])) {
+            return $query;
+        }
+
+        // Eigene Events + Events von Mitarbeitern die man sehen darf
+        $authorizedEmployeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
+
+        return $query->where(function ($q) use ($user, $authorizedEmployeeIds) {
+            $q->where('executor_employee_id', $user->employee_id) // Eigene
+              ->orWhereHas('employeeMonitoring', function ($subQ) use ($authorizedEmployeeIds) {
+                  $subQ->whereIn('employee_id', $authorizedEmployeeIds); // Von berechtigten MA
+              });
+        });
+    }
+
+    /**
+     * Get user permissions for client-side validation
+     */
+    protected function getUserPermissions(User $user): array
+    {
+        return [
+            'can_create_employees' => $user->can('create', Employee::class),
+            'can_update_employees' => $user->can('update', Employee::class),
+            'can_delete_employees' => $user->can('delete', Employee::class),
+            'can_execute_monitoring_events' => $user->can('execute', EmployeeMonitoringEventExecution::class),
+            'can_view_sensitive_data' => $user->can('viewSensitive', Employee::class),
+            'roles' => $user->roles->pluck('name'),
+            'division_ids' => $user->divisionAssignments()->pluck('operational_division_id'),
+        ];
     }
 
     public function delta(Request $request)
@@ -403,29 +763,55 @@ class SyncController extends Controller
         $since = Carbon::parse($request->query('since'));
         $user = $request->user();
 
-        // Nur Änderungen an vorgeplanten Mitarbeitern
-        $employeeIds = EmployeeMonitoringEventExecution::where('executor_id', $user->id)
-            ->pluck('employee_id')
-            ->unique();
+        // Änderungen an ALLEN berechtigten Mitarbeitern
+        $authorizedEmployeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
 
         return response()->json([
-            'employees' => Employee::whereIn('id', $employeeIds)
+            'employees' => Employee::whereIn('id', $authorizedEmployeeIds)
                 ->where('updated_at', '>', $since)
-                ->with([/* ... */])
+                ->with([
+                    'qualifications',
+                    'medicalExaminations',
+                    'psychologicalExaminations',
+                    'drivingLicenses',
+                    'additionalCertificates',
+                    'functionAssignments.employeeFunction',
+                    'functionAssignments.operationalDivision',
+                    'divisionAssignments.operatingUnit',
+                    'divisionAssignments.operationalDivision',
+                    'suspensions.blockingReason',
+                    'blockings.blockingReason',
+                    'languageSkills',
+                    'securityEvents' => fn($q) => $q->where('created_at', '>', now()->subYear())
+                ])
                 ->get(),
-            'monitoring_events' => EmployeeMonitoringEventExecution::where('executor_id', $user->id)
+            'monitoring_events' => $this->getAuthorizedMonitoringEvents($user)
                 ->where('updated_at', '>', $since)
+                ->with(['criteriaResults', 'monitoringEvent.monitoringEventType'])
                 ->get(),
             'deleted_ids' => [
                 'employees' => Employee::onlyTrashed()
-                    ->whereIn('id', $employeeIds)
+                    ->whereIn('id', $authorizedEmployeeIds)
                     ->where('deleted_at', '>', $since)
                     ->pluck('id'),
-                'monitoring_events' => EmployeeMonitoringEventExecution::onlyTrashed()
-                    ->where('executor_id', $user->id)
+                'monitoring_events' => $this->getAuthorizedMonitoringEvents($user)
+                    ->onlyTrashed()
                     ->where('deleted_at', '>', $since)
                     ->pluck('id')
             ],
+            // Auch neue Mitarbeiter die jetzt sichtbar sind (z.B. neue Zuordnung)
+            'new_employee_ids' => Employee::whereIn('id', $authorizedEmployeeIds)
+                ->where('created_at', '>', $since)
+                ->pluck('id'),
+            'sync_timestamp' => now()->toIso8601String()
+        ]);
+    }
+
+    public function permissions(Request $request)
+    {
+        // Endpoint für Flutter App um Berechtigungen zu prüfen
+        return response()->json([
+            'permissions' => $this->getUserPermissions($request->user()),
             'sync_timestamp' => now()->toIso8601String()
         ]);
     }
@@ -674,13 +1060,16 @@ it('prevents cross-tenant api key usage', function () {
 
 ## Nächste Schritte (bei Umsetzung)
 
-1. Phase 1: Sanctum + API-Keys + Multi-Tenant Auth
-2. Phase 2: Personnel-Endpoints für Flutter App
-3. Phase 3: Swagger-Dokumentation
-4. Phase 4: Infrastructure-Module (später)
-5. Phase 5: GraphQL (optional)
+1. Phase 1: Sanctum + API-Keys + Multi-Tenant Auth (3-4 Std)
+2. **Phase 1.5: QR-Code Onboarding & Device-Binding** (2-3 Std) **← NEU**
+3. Phase 2: Personnel-Endpoints für Flutter App (8-10 Std)
+4. Phase 3: Swagger-Dokumentation (4-6 Std)
+5. Phase 4: Infrastructure-Module (später)
+6. Phase 5: GraphQL (optional)
 
 ---
 
-**Geschätzter Gesamtaufwand**: 25-35 Stunden (nur Personnel-Modul)
-**Zeitpunkt**: Später (nach anderenPrioritäten)
+**Geschätzter Gesamtaufwand**: 28-38 Stunden (nur Personnel-Modul + Mobile Onboarding)
+**Zeitpunkt**: Später (nach anderen Prioritäten)
+
+**Update 2025-10-24**: Phase 1.5 hinzugefügt für Flutter App QR-Code Onboarding mit Device-Binding Security.

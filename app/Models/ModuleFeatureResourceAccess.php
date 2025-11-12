@@ -9,6 +9,12 @@ class ModuleFeatureResourceAccess extends Model
 {
     protected $table = 'module_feature_resource_access';
 
+    /**
+     * This model lives in the CENTRAL database (landlord)
+     * NOT in tenant databases!
+     */
+    protected $connection = 'pgsql';
+
     protected $fillable = [
         'billable_item_code',
         'resource_permission_id',

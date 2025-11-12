@@ -74,7 +74,7 @@ trait HasEmployeeAccessControl
         }
 
         // Super-admin can delete
-        if ($user->tenant_id === null) {
+        if (current_tenant_id() === null) {
             return true;
         }
 

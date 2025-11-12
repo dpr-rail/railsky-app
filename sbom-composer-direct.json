@@ -1,0 +1,202 @@
+{
+    "installed": [
+        {
+            "name": "barryvdh/laravel-dompdf",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/barryvdh/laravel-dompdf/tree/v3.1.1",
+            "version": "v3.1.1",
+            "description": "A DOMPDF Wrapper for Laravel",
+            "abandoned": false
+        },
+        {
+            "name": "fakerphp/faker",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/FakerPHP/Faker/tree/v1.24.1",
+            "version": "v1.24.1",
+            "description": "Faker is a PHP library that generates fake data for you.",
+            "abandoned": false
+        },
+        {
+            "name": "filament/filament",
+            "direct-dependency": true,
+            "homepage": "https://github.com/filamentphp/filament",
+            "source": "https://github.com/filamentphp/filament",
+            "version": "v4.0.17",
+            "description": "A collection of full-stack components for accelerated Laravel app development.",
+            "abandoned": false
+        },
+        {
+            "name": "filament/infolists",
+            "direct-dependency": true,
+            "homepage": "https://github.com/filamentphp/filament",
+            "source": "https://github.com/filamentphp/filament",
+            "version": "v4.0.17",
+            "description": "Easily add beautiful read-only infolists to any Livewire component.",
+            "abandoned": false
+        },
+        {
+            "name": "filament/spatie-laravel-media-library-plugin",
+            "direct-dependency": true,
+            "homepage": "https://github.com/filamentphp/filament",
+            "source": "https://github.com/filamentphp/filament",
+            "version": "v4.0.17",
+            "description": "Filament support for `spatie/laravel-medialibrary`.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/cashier",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/laravel/cashier",
+            "version": "v15.7.1",
+            "description": "Laravel Cashier provides an expressive, fluent interface to Stripe's subscription billing services.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/framework",
+            "direct-dependency": true,
+            "homepage": "https://laravel.com",
+            "source": "https://github.com/laravel/framework",
+            "version": "v12.29.0",
+            "description": "The Laravel Framework.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/pail",
+            "direct-dependency": true,
+            "homepage": "https://github.com/laravel/pail",
+            "source": "https://github.com/laravel/pail",
+            "version": "v1.2.3",
+            "description": "Easily delve into your Laravel application's log files directly from the command line.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/pint",
+            "direct-dependency": true,
+            "homepage": "https://laravel.com",
+            "source": "https://github.com/laravel/pint",
+            "version": "v1.25.0",
+            "description": "An opinionated code formatter for PHP.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/sail",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/laravel/sail",
+            "version": "v1.45.0",
+            "description": "Docker files for running a basic Laravel application.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/sanctum",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/laravel/sanctum",
+            "version": "v4.2.0",
+            "description": "Laravel Sanctum provides a featherweight authentication system for SPAs and simple APIs.",
+            "abandoned": false
+        },
+        {
+            "name": "laravel/tinker",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/laravel/tinker/tree/v2.10.1",
+            "version": "v2.10.1",
+            "description": "Powerful REPL for the Laravel framework.",
+            "abandoned": false
+        },
+        {
+            "name": "mockery/mockery",
+            "direct-dependency": true,
+            "homepage": "https://github.com/mockery/mockery",
+            "source": "https://github.com/mockery/mockery",
+            "version": "1.6.12",
+            "description": "Mockery is a simple yet flexible PHP mock object framework",
+            "abandoned": false
+        },
+        {
+            "name": "nunomaduro/collision",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/nunomaduro/collision",
+            "version": "v8.8.2",
+            "description": "Cli error handling for console/command-line PHP applications.",
+            "abandoned": false
+        },
+        {
+            "name": "pestphp/pest",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/pestphp/pest/tree/v3.8.4",
+            "version": "v3.8.4",
+            "description": "The elegant PHP Testing Framework.",
+            "abandoned": false
+        },
+        {
+            "name": "pestphp/pest-plugin-laravel",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/pestphp/pest-plugin-laravel/tree/v3.2.0",
+            "version": "v3.2.0",
+            "description": "The Pest Laravel Plugin",
+            "abandoned": false
+        },
+        {
+            "name": "phpunit/phpunit",
+            "direct-dependency": true,
+            "homepage": "https://phpunit.de/",
+            "source": "https://github.com/sebastianbergmann/phpunit/tree/11.5.33",
+            "version": "11.5.33",
+            "description": "The PHP Unit Testing framework.",
+            "abandoned": false
+        },
+        {
+            "name": "pragmarx/google2fa-laravel",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/antonioribeiro/google2fa-laravel/tree/v2.3.0",
+            "version": "v2.3.0",
+            "description": "A One Time Password Authentication package, compatible with Google Authenticator.",
+            "abandoned": false
+        },
+        {
+            "name": "spatie/browsershot",
+            "direct-dependency": true,
+            "homepage": "https://github.com/spatie/browsershot",
+            "source": "https://github.com/spatie/browsershot/tree/5.0.10",
+            "version": "5.0.10",
+            "description": "Convert a webpage to an image or pdf using headless Chrome",
+            "abandoned": false
+        },
+        {
+            "name": "spatie/laravel-permission",
+            "direct-dependency": true,
+            "homepage": "https://github.com/spatie/laravel-permission",
+            "source": "https://github.com/spatie/laravel-permission/tree/6.21.0",
+            "version": "6.21.0",
+            "description": "Permission handling for Laravel 8.0 and up",
+            "abandoned": false
+        },
+        {
+            "name": "stancl/tenancy",
+            "direct-dependency": true,
+            "homepage": null,
+            "source": "https://github.com/archtechx/tenancy/tree/v3.9.1",
+            "version": "v3.9.1",
+            "description": "Automatic multi-tenancy for your Laravel application.",
+            "abandoned": false
+        },
+        {
+            "name": "tecnickcom/tcpdf",
+            "direct-dependency": true,
+            "homepage": "http://www.tcpdf.org/",
+            "source": "https://github.com/tecnickcom/TCPDF/tree/6.10.0",
+            "version": "6.10.0",
+            "description": "TCPDF is a PHP class for generating PDF documents and barcodes.",
+            "abandoned": false
+        }
+    ]
+}

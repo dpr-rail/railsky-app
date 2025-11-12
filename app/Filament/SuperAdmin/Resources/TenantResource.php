@@ -70,28 +70,36 @@ class TenantResource extends Resource
                                 ->live(onBlur: true)
                                 ->afterStateUpdated(function (string $operation, $state, callable $set) {
                                     if ($operation === 'create') {
-                                        $set('slug', \Illuminate\Support\Str::slug($state));
+                                        $slug = \Illuminate\Support\Str::slug($state);
+                                        $set('slug', $slug);
+                                        // Automatically generate database name from slug
+                                        $set('database_name', 'railsky_' . str_replace('-', '', $slug));
                                     }
-                                }),
+                                })
+                                ->columnSpanFull()
+                                ->helperText(__('railsky.help.tenant_name_auto_slug')),
 
                             TextInput::make('slug')
-                                ->required()
                                 ->maxLength(255)
                                 ->unique(ignoreRecord: true)
                                 ->rules(['regex:/^[a-z0-9-]+$/'])
-                                ->helperText(__('railsky.help.subdomain_format')),
+                                ->helperText(__('railsky.help.subdomain_auto_generated'))
+                                ->readOnly()
+                                ->placeholder('Wird automatisch generiert...'),
+
+                            TextInput::make('database_name')
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true)
+                                ->rules(['regex:/^[a-z0-9_]+$/'])
+                                ->helperText(__('railsky.help.database_auto_generated'))
+                                ->readOnly()
+                                ->placeholder('Wird automatisch generiert...'),
 
                             TextInput::make('domain')
                                 ->maxLength(255)
                                 ->unique(ignoreRecord: true)
-                                ->helperText(__('railsky.help.custom_domain_optional')),
-
-                            TextInput::make('database_name')
-                                ->required()
-                                ->maxLength(255)
-                                ->unique(ignoreRecord: true)
-                                ->rules(['regex:/^[a-z0-9_]+$/'])
-                                ->helperText(__('railsky.help.database_name_format')),
+                                ->helperText(__('railsky.help.custom_domain_optional'))
+                                ->columnSpanFull(),
                         ]),
                 ]),
 
@@ -172,16 +180,19 @@ class TenantResource extends Resource
                             Toggle::make('has_infrastructure_module')
                                 ->label(__('railsky.labels.infrastructure_module'))
                                 ->disabled()
+                                ->dehydrated()
                                 ->default(false),
 
                             Toggle::make('has_personnel_module')
                                 ->label(__('railsky.labels.personnel_module'))
                                 ->disabled()
+                                ->dehydrated()
                                 ->default(false),
 
                             Toggle::make('has_api_access')
                                 ->label(__('railsky.labels.api_access'))
                                 ->disabled()
+                                ->dehydrated()
                                 ->default(false),
                         ]),
                 ]),
@@ -191,13 +202,44 @@ class TenantResource extends Resource
                     Grid::make(2)
                         ->schema([
                             TextInput::make('contact_name')
+                                ->required()
                                 ->maxLength(255)
-                                ->label(__('railsky.labels.contact_person')),
+                                ->label(__('railsky.labels.contact_person'))
+                                ->helperText(__('railsky.help.primary_contact_person')),
 
                             TextInput::make('contact_email')
+                                ->required()
                                 ->email()
                                 ->maxLength(255)
-                                ->label(__('railsky.labels.contact_email')),
+                                ->label(__('railsky.labels.contact_email'))
+                                ->helperText(__('railsky.help.primary_contact_email')),
+                        ]),
+                ]),
+
+            Section::make('Tenant Administrator')
+                ->description('Create the initial admin user for this tenant. A random password will be generated and sent via email.')
+                ->schema([
+                    Grid::make(2)
+                        ->schema([
+                            TextInput::make('admin_first_name')
+                                ->required()
+                                ->maxLength(255)
+                                ->label('First Name')
+                                ->helperText('First name of the tenant administrator'),
+
+                            TextInput::make('admin_last_name')
+                                ->required()
+                                ->maxLength(255)
+                                ->label('Last Name')
+                                ->helperText('Last name of the tenant administrator'),
+
+                            TextInput::make('admin_email')
+                                ->required()
+                                ->email()
+                                ->maxLength(255)
+                                ->label('Email Address')
+                                ->helperText('Login email for the tenant administrator')
+                                ->columnSpanFull(),
                         ]),
                 ]),
 
@@ -420,7 +462,9 @@ class TenantResource extends Resource
 
     protected static function createTenantDatabase(Tenant $tenant): void
     {
-        DB::statement("CREATE DATABASE {$tenant->database_name}");
+        // Use the LandlordPostgreSQLDatabaseManager to create with proper permissions
+        $manager = app(\Stancl\Tenancy\Contracts\TenantDatabaseManager::class);
+        $manager->createDatabase($tenant);
 
         config(['database.connections.tenant' => [
             'driver' => 'pgsql',
@@ -436,17 +480,18 @@ class TenantResource extends Resource
             'sslmode' => 'prefer',
         ]]);
 
+        // Run all migrations on the tenant database
         Artisan::call('migrate', [
             '--database' => 'tenant',
-            '--path' => 'database/migrations/tenant',
             '--force' => true,
         ]);
 
-        Artisan::call('db:seed', [
-            '--database' => 'tenant',
-            '--class' => 'TenantSeeder',
-            '--force' => true,
-        ]);
+        // Optionally seed the tenant database (if TenantSeeder exists)
+        // Artisan::call('db:seed', [
+        //     '--database' => 'tenant',
+        //     '--class' => 'TenantSeeder',
+        //     '--force' => true,
+        // ]);
     }
 
     protected static function resetTenantDatabase(Tenant $tenant): void
@@ -458,7 +503,9 @@ class TenantResource extends Resource
     protected static function deleteTenantDatabase(Tenant $tenant): void
     {
         if (self::databaseExists($tenant)) {
-            DB::statement("DROP DATABASE {$tenant->database_name}");
+            // Use the LandlordPostgreSQLDatabaseManager to delete with proper permissions
+            $manager = app(\Stancl\Tenancy\Contracts\TenantDatabaseManager::class);
+            $manager->deleteDatabase($tenant);
         }
     }
 }

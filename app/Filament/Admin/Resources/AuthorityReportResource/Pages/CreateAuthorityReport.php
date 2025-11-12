@@ -46,12 +46,12 @@ class CreateAuthorityReport extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = Auth::user()->tenant_id;
+
         $data['created_by_user_id'] = Auth::id();
         $data['status'] = AuthorityReport::STATUS_DRAFT;
 
         // Generate email addresses from settings
-        $settings = Auth::user()->tenant->authorityReportSettings;
+        $settings = current_tenant()->authorityReportSettings;
         if ($settings) {
             $data['email_to'] = $settings->authority_email;
             $data['email_from'] = Auth::user()->email;

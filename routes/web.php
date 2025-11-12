@@ -40,7 +40,56 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/authority-report/{authorityReport}/download-pdf', [AuthorityReportController::class, 'downloadPdf'])
         ->name('authority-report.download-pdf');
+    Route::get('/authority-report/template-preview/{settingId}/{reportType}', [AuthorityReportController::class, 'templatePreview'])
+        ->name('authority-report.template-preview');
+    Route::get('/authority-report/template-pdf/{settingId}/{reportType}', [AuthorityReportController::class, 'templatePdf'])
+        ->name('authority-report.template-pdf');
 });
 
+// Health Check Endpoint (für CI/CD und Monitoring)
+Route::get('/health', function () {
+    $checks = [
+        'database' => 'ok',
+        'redis' => 'ok',
+        'disk_space' => 'ok',
+    ];
 
+    try {
+        \DB::connection()->getPdo();
+    } catch (\Exception $e) {
+        $checks['database'] = 'fail';
+    }
 
+    try {
+        \Cache::put('health-check', true, 5);
+        if (!\Cache::has('health-check')) {
+            $checks['redis'] = 'fail';
+        }
+    } catch (\Exception $e) {
+        $checks['redis'] = 'fail';
+    }
+
+    if (disk_free_space('/') < 1000000000) { // < 1GB
+        $checks['disk_space'] = 'fail';
+    }
+
+    $status = in_array('fail', $checks) ? 'fail' : 'ok';
+
+    return response()->json([
+        'status' => $status,
+        'timestamp' => now()->toIso8601String(),
+        'checks' => $checks,
+    ], $status === 'ok' ? 200 : 500);
+})->name('health-check');
+
+// DEBUG: Test tenancy initialization
+Route::get('/debug-tenancy', function () {
+    return response()->json([
+        'tenant_initialized' => tenancy()->initialized,
+        'tenant_id' => tenancy()->tenant?->id ?? null,
+        'tenant_name' => tenancy()->tenant?->name ?? null,
+        'current_db' => DB::connection()->getDatabaseName(),
+        'users_count' => DB::table('users')->count(),
+        'users' => DB::table('users')->select('email', 'user_type')->get(),
+    ]);
+});
