@@ -35,9 +35,10 @@ class SecureStorageService {
   }
 
   // ============================================
-  // Tenant Subdomain
+  // Tenant Configuration
   // ============================================
 
+  /// Save tenant subdomain (for API base URL construction)
   Future<void> saveTenantSubdomain(String subdomain) async {
     await _storage.write(key: 'tenant_subdomain', value: subdomain);
   }
@@ -48,6 +49,19 @@ class SecureStorageService {
 
   Future<void> clearTenantSubdomain() async {
     await _storage.delete(key: 'tenant_subdomain');
+  }
+
+  /// Save tenant ID (for X-Tenant header)
+  Future<void> saveTenantId(String tenantId) async {
+    await _storage.write(key: 'tenant_id', value: tenantId);
+  }
+
+  Future<String?> getTenantId() async {
+    return await _storage.read(key: 'tenant_id');
+  }
+
+  Future<void> clearTenantId() async {
+    await _storage.delete(key: 'tenant_id');
   }
 
   // ============================================

@@ -219,6 +219,152 @@ class InvoiceService
     }
 
     /**
+     * Create a single invoice for multiple subscription items (one order)
+     */
+    public function createInvoiceForMultipleSubscriptions(
+        Tenant $tenant,
+        array $subscriptions, // Array of ['subscription' => SubscriptionItem, 'item' => BillableItem]
+        ?CombinationDiscount $appliedDiscount = null
+    ): Invoice {
+        DB::beginTransaction();
+
+        try {
+            // Get tax settings
+            $isSmallBusiness = SystemSetting::get('is_small_business', true);
+            $taxRate = $isSmallBusiness ? 0 : SystemSetting::get('tax_rate', 0);
+
+            // Prepare line items and calculate totals
+            $lineItems = [];
+            $subtotal = 0;
+            $isTrial = false;
+
+            foreach ($subscriptions as $sub) {
+                $subscriptionItem = $sub['subscription'];
+                $billableItem = $sub['item'];
+
+                $unitPrice = $subscriptionItem->unit_price;
+                $quantity = $subscriptionItem->quantity;
+                $itemSubtotal = $unitPrice * $quantity;
+                $subtotal += $itemSubtotal;
+
+                // Check if ANY item is a trial
+                if ($subscriptionItem->is_trial) {
+                    $isTrial = true;
+                }
+
+                $billingPeriodText = $subscriptionItem->billing_period === 'monthly' ? 'Monthly' : 'Yearly';
+                $lineItems[] = [
+                    'description' => $billableItem->name . " ({$billingPeriodText})" .
+                                   ($subscriptionItem->is_trial ? ' - Trial' : ''),
+                    'item_type' => $billableItem->item_type,
+                    'item_code' => $billableItem->code,
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $itemSubtotal,
+                    'billing_period' => $subscriptionItem->billing_period,
+                    'period_start' => $subscriptionItem->subscription_start->format('Y-m-d'),
+                    'period_end' => $subscriptionItem->subscription_end->format('Y-m-d'),
+                    'is_trial' => $subscriptionItem->is_trial,
+                ];
+            }
+
+            // Apply combination discount if applicable
+            $discountAmount = 0;
+            if ($appliedDiscount) {
+                $discountAmount = $appliedDiscount->calculateDiscount($subtotal);
+                $subtotal -= $discountAmount;
+
+                $lineItems[] = [
+                    'description' => "Bundle-Rabatt: {$appliedDiscount->name}" .
+                                   ($appliedDiscount->discount_type === 'percentage'
+                                       ? " (-{$appliedDiscount->discount_value}%)"
+                                       : " (-€" . number_format($appliedDiscount->discount_value, 2) . ")"),
+                    'item_type' => 'discount',
+                    'item_code' => 'DISCOUNT_' . $appliedDiscount->id,
+                    'quantity' => 1,
+                    'unit_price' => -$discountAmount,
+                    'subtotal' => -$discountAmount,
+                    'discount_id' => $appliedDiscount->id,
+                    'discount_type' => $appliedDiscount->discount_type,
+                    'discount_value' => $appliedDiscount->discount_value,
+                ];
+            }
+
+            // If trial, the total should be 0
+            if ($isTrial) {
+                $subtotal = 0;
+                $taxAmount = 0;
+                $total = 0;
+            } else {
+                $taxAmount = $isSmallBusiness ? 0 : round($subtotal * ($taxRate / 100), 2);
+                $total = $subtotal + $taxAmount;
+            }
+
+            // Get invoice settings
+            $dueDays = SystemSetting::get('invoice_due_days', 14);
+
+            // Get billing address from tenant
+            $billingAddress = [
+                'name' => $tenant->name,
+                'contact_name' => $tenant->contact_name,
+                'address' => $tenant->address,
+                'postal_code' => $tenant->postal_code,
+                'city' => $tenant->city,
+                'country' => $tenant->country,
+                'email' => $tenant->contact_email,
+                'phone' => $tenant->contact_phone,
+            ];
+
+            // Create invoice
+            $invoice = Invoice::create([
+                'tenant_id' => $tenant->id,
+                'subscription_id' => null,
+                'invoice_number' => Invoice::generateInvoiceNumber(),
+                'status' => $isTrial ? Invoice::STATUS_PAID : Invoice::STATUS_DRAFT,
+                'subtotal' => $subtotal,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $total,
+                'currency' => 'EUR',
+                'invoice_date' => now(),
+                'due_date' => now()->addDays($dueDays),
+                'paid_at' => $isTrial ? now() : null,
+                'payment_method' => $isTrial ? 'trial' : null,
+                'billing_address' => $billingAddress,
+                'line_items' => $lineItems,
+                'notes' => $this->generateMultiItemInvoiceNotes($isSmallBusiness, $isTrial, $subscriptions[0]['subscription'] ?? null),
+            ]);
+
+            DB::commit();
+
+            return $invoice;
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Generate invoice notes for multi-item orders
+     */
+    private function generateMultiItemInvoiceNotes(bool $isSmallBusiness, bool $isTrial, ?SubscriptionItem $firstSubscription): string
+    {
+        $notes = '';
+
+        if ($isTrial && $firstSubscription) {
+            $notes = "Trial Period - No payment required.\n";
+            $notes .= "Trial ends on: " . $firstSubscription->subscription_end->format('d.m.Y') . "\n\n";
+        }
+
+        if ($isSmallBusiness) {
+            $notes .= "Gemäß §19 UStG wird keine Umsatzsteuer ausgewiesen (Kleinunternehmerregelung).\n";
+            $notes .= "According to §19 UStG, no VAT is shown (small business regulation).";
+        }
+
+        return $notes;
+    }
+
+    /**
      * Generate invoice notes based on settings and subscription details
      */
     private function generateInvoiceNotes(bool $isSmallBusiness, SubscriptionItem $subscriptionItem): string

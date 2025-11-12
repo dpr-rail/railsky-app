@@ -5,6 +5,10 @@ import '../storage/secure_storage_service.dart';
 part 'tenant_config.freezed.dart';
 part 'tenant_config.g.dart';
 
+// Read API host from environment variables for development overrides.
+// Can be set via: flutter run --dart-define=DEV_API_HOST=192.168.1.100:8000
+const _devApiHost = String.fromEnvironment('DEV_API_HOST');
+
 /// Tenant configuration for multi-tenancy support
 ///
 /// Stores tenant subdomain and provides API base URL
@@ -22,12 +26,26 @@ class TenantConfig with _$TenantConfig {
 /// Extension methods for TenantConfig
 extension TenantConfigX on TenantConfig {
   String get apiBaseUrl {
-    if (subdomain.contains('localhost')) {
-      return 'http://${subdomain.replaceFirst('localhost', '10.0.2.2')}'; // Dev with localhost
+    // Priority 1: Use environment variable for local development override.
+    // This is perfect for physical device debugging.
+    if (_devApiHost.isNotEmpty) {
+      return 'http://$_devApiHost';
     }
+
+    // Priority 2: Handle 'localhost' in subdomain for emulators.
+    if (subdomain.contains('localhost')) {
+      final uri = Uri.tryParse('http://$subdomain');
+      // Default to port 8000 if not specified
+      final port = (uri != null && uri.hasPort) ? ':${uri.port}' : ':8000';
+      return 'http://10.0.2.2$port';
+    }
+
+    // Priority 3: Handle integer-based subdomains for emulators (legacy).
     if (int.tryParse(subdomain) != null) {
       return 'http://10.0.2.2:8000'; // Dev BaseUrl
     }
+
+    // Fallback to production URL.
     return 'https://$subdomain'; // Prod BaseUrl
   }
 

@@ -17,6 +17,35 @@ class ViewAuthorityReport extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('generate_pdf')
+                ->label('PDF generieren')
+                ->icon('heroicon-o-document-text')
+                ->color('info')
+                ->requiresConfirmation()
+                ->modalHeading('PDF generieren')
+                ->modalDescription('Möchten Sie das PDF mit dem konfigurierten Template und Feld-Mapping generieren?')
+                ->action(function (AuthorityReport $record) {
+                    try {
+                        $pdfService = app(\App\Services\AuthorityReportPdfService::class);
+                        $pdfPath = $pdfService->generatePdf($record, Auth::user());
+
+                        $record->update(['pdf_path' => $pdfPath]);
+
+                        Notification::make()
+                            ->success()
+                            ->title('PDF erfolgreich generiert')
+                            ->body('Das PDF wurde erstellt und kann jetzt heruntergeladen werden.')
+                            ->send();
+                    } catch (\Exception $e) {
+                        Notification::make()
+                            ->danger()
+                            ->title('Fehler bei der PDF-Generierung')
+                            ->body($e->getMessage())
+                            ->send();
+                    }
+                })
+                ->visible(fn (AuthorityReport $record) => $record->is_formal && !$record->is_sent),
+
             Actions\Action::make('send')
                 ->label('Absenden')
                 ->icon('heroicon-o-paper-airplane')

@@ -13,7 +13,6 @@ class MonitoringCycle extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'name',
         'code',
         'description',
@@ -36,11 +35,6 @@ class MonitoringCycle extends Model
     ];
 
     // Cycle Types wurden entfernt - Event Types sind jetzt in MonitoringEventType definiert
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function employeeMonitorings(): HasMany
     {

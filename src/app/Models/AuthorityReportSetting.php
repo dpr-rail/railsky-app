@@ -3,26 +3,35 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuthorityReportSetting extends Model
 {
     protected $fillable = [
-        'tenant_id',
         'authority_email',
         'competence_check_interval_months',
         'retention_period_years',
+        'contact_person_first_name',
+        'contact_person_last_name',
+        'contact_person_phone',
+        'contact_person_mobile',
+        'contact_person_fax',
+        'contact_person_email',
+        'employment_declaration_template',
+        'competence_check_template',
+        'certificate_proof_template',
+        'employment_declaration_field_mapping',
+        'competence_check_field_mapping',
+        'certificate_proof_field_mapping',
     ];
 
     protected $casts = [
         'competence_check_interval_months' => 'integer',
         'retention_period_years' => 'integer',
+        'employment_declaration_field_mapping' => 'array',
+        'competence_check_field_mapping' => 'array',
+        'certificate_proof_field_mapping' => 'array',
     ];
 
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     /**
      * Get formatted interval description

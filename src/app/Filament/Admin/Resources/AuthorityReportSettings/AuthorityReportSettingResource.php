@@ -27,9 +27,7 @@ class AuthorityReportSettingResource extends Resource
     {
         return $schema
             ->components([
-                Select::make('tenant_id')
-                    ->relationship('tenant', 'name')
-                    ->required(),
+
                 TextInput::make('authority_email')
                     ->email()
                     ->required(),
@@ -48,8 +46,7 @@ class AuthorityReportSettingResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('tenant.name')
-                    ->searchable(),
+
                 TextColumn::make('authority_email')
                     ->searchable(),
                 TextColumn::make('competence_check_interval_months')

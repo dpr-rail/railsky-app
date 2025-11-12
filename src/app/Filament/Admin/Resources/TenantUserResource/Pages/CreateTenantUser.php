@@ -12,7 +12,7 @@ class CreateTenantUser extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = auth()->user()->tenant_id;
+        $data['tenant_id'] = current_tenant_id();
         return $data;
     }
 
@@ -22,7 +22,7 @@ class CreateTenantUser extends CreateRecord
 
         // Automatisch einen Employee-Datensatz für jeden neuen User erstellen
         Employee::create([
-            'tenant_id' => $user->tenant_id,
+            'tenant_id' => current_tenant_id(),
             'user_id' => $user->id,
             'employee_number' => 'USR' . str_pad($user->id, 6, '0', STR_PAD_LEFT),
             'first_name' => explode(' ', $user->name)[0] ?? $user->name,

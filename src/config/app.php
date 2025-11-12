@@ -107,6 +107,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | QR-Code Encryption Key
+    |--------------------------------------------------------------------------
+    |
+    | This key is used for QR-Code payload encryption for mobile app onboarding.
+    | Must be exactly 64 hexadecimal characters (32 bytes for AES-256).
+    | Generate with: php -r "echo bin2hex(random_bytes(32));"
+    |
+    */
+
+    'qr_encryption_key' => env('QR_ENCRYPTION_KEY'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------
     |

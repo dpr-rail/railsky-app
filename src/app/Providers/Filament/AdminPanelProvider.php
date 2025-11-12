@@ -7,12 +7,13 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
-use App\Filament\Pages\Auth\Login;
 use App\Filament\Admin\Resources\EmployeeResource;
 use App\Filament\Admin\Resources\QualificationResource;
 use App\Filament\Admin\Resources\QualificationTypeResource;
 use App\Filament\Admin\Resources\MedicalExaminationResource;
 use App\Filament\Admin\Resources\TenantUserResource;
+use App\Filament\Admin\Resources\RoleResource;
+use App\Filament\Admin\Resources\PermissionResource;
 use App\Filament\Admin\Resources\OperationalDivisionResource;
 use App\Filament\Admin\Resources\DeploymentLocationResource;
 use App\Filament\Admin\Resources\SecurityEventResource;
@@ -37,7 +38,10 @@ use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeR
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\EmployeeActionPlanResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
+use App\Filament\Admin\Resources\AuthorityReportResource;
+use App\Filament\Admin\Resources\AuthorityReportSettingResource;
 use App\Filament\Admin\Resources\InvoiceResource;
+use App\Filament\Admin\Resources\EmployeeFieldRequirementResource;
 use App\Filament\Admin\Widgets\PersonnelStatsWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
@@ -80,14 +84,19 @@ class AdminPanelProvider extends PanelProvider
                 DrivingLicenseResource::class,
                 LanguageSkillResource::class,
                 EmployeeHierarchyResource::class,
+                AuthorityReportResource::class,
+                AuthorityReportSettingResource::class,
 
                 // Event/Incident Management (CSM ASLP)
                 SecurityEventResource::class,
 
                 // Administration & Billing
                 TenantUserResource::class,
+                RoleResource::class,
+                PermissionResource::class,
                 DesignThemeResource::class,
                 InvoiceResource::class,
+                EmployeeFieldRequirementResource::class,
 
                 // Master Data (Stammdaten)
                 EmployeeFunctionResource::class,
@@ -118,10 +127,16 @@ class AdminPanelProvider extends PanelProvider
                 // PendingApprovalsWidget::class, // Temporarily disabled due to complexity
             ])
             ->middleware([
+                // CRITICAL: Tenancy MUST initialize BEFORE StartSession
+                \App\Http\Middleware\EnsureTenancyInitialized::class,
+                \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
+                \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
+
+                // Standard middleware stack
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
-                AuthenticateSession::class,
+                // AuthenticateSession::class,  // DISABLED - causes session regeneration issues with Livewire
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
                 SubstituteBindings::class,
@@ -272,8 +287,8 @@ class AdminPanelProvider extends PanelProvider
     {
         // During config phase, auth might not be available yet
         try {
-            if (auth()->check()) {
-                $tenant = auth()->user()->tenant;
+            if (auth()->check() && tenancy()->initialized) {
+                $tenant = tenancy()->tenant;
 
                 if ($tenant && $tenant->design_theme_id) {
                     return $tenant->designTheme;

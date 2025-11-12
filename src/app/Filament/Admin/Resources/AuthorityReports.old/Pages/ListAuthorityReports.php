@@ -28,19 +28,19 @@ class ListAuthorityReports extends ListRecords
 
             'drafts' => Tab::make('Entwürfe')
                 ->modifyQueryUsing(fn (Builder $query) => $query->drafts())
-                ->badge(fn () => AuthorityReport::where('tenant_id', auth()->user()->tenant_id)
+                ->badge(fn () => AuthorityReport::where('tenant_id', current_tenant_id())
                     ->drafts()
                     ->count()),
 
             'sent' => Tab::make('Versendet')
                 ->modifyQueryUsing(fn (Builder $query) => $query->sent())
-                ->badge(fn () => AuthorityReport::where('tenant_id', auth()->user()->tenant_id)
+                ->badge(fn () => AuthorityReport::where('tenant_id', current_tenant_id())
                     ->sent()
                     ->count()),
 
             'failed' => Tab::make('Fehlgeschlagen')
                 ->modifyQueryUsing(fn (Builder $query) => $query->failed())
-                ->badge(fn () => AuthorityReport::where('tenant_id', auth()->user()->tenant_id)
+                ->badge(fn () => AuthorityReport::where('tenant_id', current_tenant_id())
                     ->failed()
                     ->count())
                 ->badgeColor('danger'),

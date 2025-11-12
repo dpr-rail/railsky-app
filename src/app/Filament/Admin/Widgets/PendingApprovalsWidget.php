@@ -20,11 +20,9 @@ class PendingApprovalsWidget extends BaseWidget
 
     public function table(Table $table): Table
     {
-        $tenantId = auth()->user()->tenant_id;
 
         // Combine absences and time trackings that need approval
         $absences = Absence::whereHas('employee', function ($query) use ($tenantId) {
-            $query->where('tenant_id', $tenantId);
         })
         ->where('status', 'requested')
         ->get()
@@ -42,7 +40,6 @@ class PendingApprovalsWidget extends BaseWidget
         });
 
         $timeTrackings = TimeTracking::whereHas('employee', function ($query) use ($tenantId) {
-            $query->where('tenant_id', $tenantId);
         })
         ->where('status', 'completed')
         ->get()
@@ -150,10 +147,8 @@ class PendingApprovalsWidget extends BaseWidget
     // Override the table data method to provide our custom data
     public function getTableRecords(): \Illuminate\Support\Collection
     {
-        $tenantId = auth()->user()->tenant_id;
 
         $absences = Absence::whereHas('employee', function ($query) use ($tenantId) {
-            $query->where('tenant_id', $tenantId);
         })
         ->where('status', 'requested')
         ->get()
@@ -171,7 +166,6 @@ class PendingApprovalsWidget extends BaseWidget
         });
 
         $timeTrackings = TimeTracking::whereHas('employee', function ($query) use ($tenantId) {
-            $query->where('tenant_id', $tenantId);
         })
         ->where('status', 'completed')
         ->get()

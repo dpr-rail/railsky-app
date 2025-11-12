@@ -11,7 +11,6 @@ class EmployeeFunctionAssignment extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'employee_id',
         'employee_function_id',
         'operational_division_id',
@@ -28,11 +27,6 @@ class EmployeeFunctionAssignment extends Model
         'is_primary' => 'boolean',
         'is_active' => 'boolean',
     ];
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function employee(): BelongsTo
     {

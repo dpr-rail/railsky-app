@@ -86,23 +86,53 @@
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         @foreach($availableFeatures as $feature)
-                            <div style="background: white; border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; display: flex; justify-content: space-between; align-items: center;">
-                                <div style="flex: 1;">
-                                    <div style="font-weight: 600; color: #1f2937; font-size: 15px; margin-bottom: 4px;">{{ $feature->name }}</div>
-                                    @if($feature->description)
-                                        <div style="font-size: 12px; color: #6b7280;">{{ $feature->description }}</div>
-                                    @endif
-                                </div>
-                                <div style="text-align: right; margin-left: 16px;">
-                                    <div style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 4px;">
-                                        €{{ number_format($feature->price_monthly, 0) }}<span style="font-size: 12px; font-weight: 400; color: #6b7280;">/mo</span>
+                            <div style="background: white; border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px;"
+                                 x-data="{ isSelected: false }"
+                                 x-init="
+                                    $watch('isSelected', value => {
+                                        try {
+                                            const store = Alpine.store('marketplace');
+                                            if (store) {
+                                                if (!store.subscribedFeatures) {
+                                                    store.subscribedFeatures = {};
+                                                }
+                                                // Set feature with module code
+                                                if (value) {
+                                                    store.subscribedFeatures['{{ $feature->code }}'] = '{{ $item->code }}';
+                                                } else {
+                                                    delete store.subscribedFeatures['{{ $feature->code }}'];
+                                                }
+
+                                                // Trigger reactivity in parent component
+                                                window.dispatchEvent(new CustomEvent('marketplace-update'));
+                                            }
+                                        } catch (error) {
+                                            console.error('Error updating store:', error);
+                                        }
+                                    })
+                                 "
+                                 :style="isSelected ? 'border-color: #3b82f6; background: #eff6ff;' : ''">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; color: #1f2937; font-size: 15px; margin-bottom: 4px;">{{ $feature->name }}</div>
+                                        @if($feature->description)
+                                            <div style="font-size: 12px; color: #6b7280;">{{ $feature->description }}</div>
+                                        @endif
                                     </div>
-                                    <button
-                                        wire:click="bookItem('{{ $feature->code }}', false, 'monthly')"
-                                        style="background: #3b82f6; color: white; padding: 6px 16px; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;"
-                                    >
-                                        Add Feature
-                                    </button>
+                                    <div style="text-align: right; margin-left: 16px;">
+                                        <div style="font-size: 14px; font-weight: 700; color: #1f2937; margin-bottom: 8px;">
+                                            <div style="margin-bottom: 4px;">€{{ number_format($feature->price_monthly, 0) }}<span style="font-size: 11px; font-weight: 400; color: #6b7280;">/mo</span></div>
+                                            <div style="font-size: 12px; color: #6b7280;">€{{ number_format($feature->price_yearly, 0) }}<span style="font-size: 10px; font-weight: 400;">/year</span></div>
+                                        </div>
+                                        <button
+                                            @click="isSelected = !isSelected"
+                                            :style="isSelected ? 'background: #ef4444;' : 'background: #3b82f6;'"
+                                            style="color: white; padding: 8px 16px; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.2s;"
+                                        >
+                                            <span x-show="!isSelected">+ Add to Cart</span>
+                                            <span x-show="isSelected">✓ Added</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -147,24 +177,76 @@
                             </div>
                         </div>
 
-                        @if(!$operatingUnit->max_quantity || $currentOperatingUnits < $operatingUnit->max_quantity)
-                            <button
-                                wire:click="increaseQuantity('{{ $operatingUnit->code }}')"
-                                style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 12px 20px; border: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);"
-                            >
-                                + {{ $unitLabel }} hinzufügen (€{{ number_format($operatingUnit->price_monthly, 0) }}/Monat)
-                            </button>
+                        <div style="background: #fef3c7; border-radius: 8px; padding: 12px; margin-top: 12px;"
+                             x-data="{ localUnits: 0 }"
+                             x-init="$watch('localUnits', value => {
+                                 try {
+                                     const store = Alpine.store('marketplace');
+                                     if (store) {
+                                         if (!store.subscribedOperatingUnits) {
+                                             store.subscribedOperatingUnits = {};
+                                         }
+                                         Alpine.store('marketplace').subscribedOperatingUnits['{{ $item->code }}'] = value;
+                                     }
+                                 } catch (error) {
+                                     console.error('Error updating store:', error);
+                                 }
+                             })">
+
+                            <div style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">
+                                Aktuell: {{ $currentOperatingUnits }} {{ $currentOperatingUnits > 1 ? $unitLabelPlural : $unitLabel }}
+                            </div>
+
+                            {{-- Quantity Selector --}}
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; color: #1f2937; font-size: 13px;">Zusätzlich hinzufügen</div>
+                                    <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">
+                                        <span x-show="localUnits > 0" x-text="localUnits + ' weitere'"></span>
+                                        <span x-show="localUnits === 0">keine Änderung</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <button @click="if(localUnits > 0) localUnits--"
+                                            :disabled="localUnits <= 0"
+                                            style="width: 32px; height: 32px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                                            :style="localUnits <= 0 ? 'opacity: 0.5; cursor: not-allowed;' : ''">
+                                        −
+                                    </button>
+                                    <input type="number"
+                                           x-model.number="localUnits"
+                                           min="0"
+                                           max="50"
+                                           style="width: 60px; height: 32px; text-align: center; border: 2px solid #f59e0b; border-radius: 6px; font-size: 16px; font-weight: 700; color: #1f2937;">
+                                    <button @click="if(localUnits < 50) localUnits++"
+                                            :disabled="localUnits >= 50 || ({{ $operatingUnit->max_quantity ?: 999 }} && ({{ $currentOperatingUnits }} + localUnits >= {{ $operatingUnit->max_quantity ?: 999 }}))"
+                                            style="width: 32px; height: 32px; background: #f59e0b; color: white; border: none; border-radius: 6px; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                                            :style="(localUnits >= 50 || ({{ $operatingUnit->max_quantity ?: 999 }} && ({{ $currentOperatingUnits }} + localUnits >= {{ $operatingUnit->max_quantity ?: 999 }}))) ? 'opacity: 0.5; cursor: not-allowed;' : ''">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Price Info --}}
+                            <div x-show="localUnits > 0" style="border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">
+                                    Preis pro Stück: €{{ number_format($operatingUnit->price_monthly, 0) }}/Mo · €{{ number_format($operatingUnit->price_yearly, 0) }}/Jahr
+                                </div>
+                                <div style="font-size: 13px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">
+                                    Gesamtpreis für <span x-text="localUnits"></span> zusätzliche(n) {{ $unitLabel }}:
+                                </div>
+                                <div style="font-size: 16px; font-weight: 700; color: #92400e;">
+                                    €<span x-text="({{ $operatingUnit->price_monthly }} * localUnits).toFixed(0)"></span>/Mo ·
+                                    €<span x-text="({{ $operatingUnit->price_yearly }} * localUnits).toFixed(0)"></span>/Jahr
+                                </div>
+                            </div>
 
                             @if($operatingUnit->max_quantity)
                                 <div style="text-align: center; margin-top: 8px; font-size: 11px; color: #9ca3af;">
                                     Maximum: {{ $operatingUnit->max_quantity }} {{ $operatingUnit->max_quantity > 1 ? $unitLabelPlural : $unitLabel }}
                                 </div>
                             @endif
-                        @else
-                            <div style="text-align: center; padding: 10px; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 13px; font-weight: 600;">
-                                ⚠️ Maximale Anzahl erreicht ({{ $operatingUnit->max_quantity }} {{ $operatingUnit->max_quantity > 1 ? $unitLabelPlural : $unitLabel }})
-                            </div>
-                        @endif
+                        </div>
                     </div>
                 </div>
             @endif

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:isar/isar.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/config/tenant_config.dart';
 
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/isar_service.dart';
@@ -80,7 +81,14 @@ class SyncState {
 class SyncNotifier extends _$SyncNotifier {
   @override
   SyncState build() {
-    _startPeriodicSync();
+    // Watch the tenant config provider
+    ref.listen<AsyncValue<TenantConfig?>>(tenantConfigNotifierProvider, (previous, next) {
+      final tenantConfig = next.value;
+      if (tenantConfig != null) {
+        // Start periodic sync only when tenant config is available
+        _startPeriodicSync();
+      }
+    });
     return const SyncState();
   }
 
@@ -117,6 +125,17 @@ class SyncNotifier extends _$SyncNotifier {
     int syncedEmployeeCount = 0;
 
     try {
+      // Wait for tenant config to be available
+      final tenantConfig = await ref.read(tenantConfigNotifierProvider.future);
+      if (tenantConfig == null) {
+        _log.warning('Cannot sync, tenant configuration is not available.');
+        state = state.copyWith(
+          isSyncing: false,
+          errorMessage: 'Tenant-Konfiguration nicht gefunden.',
+        );
+        return;
+      }
+
       state = state.copyWith(
         isSyncing: true,
         errorMessage: null,
@@ -126,7 +145,7 @@ class SyncNotifier extends _$SyncNotifier {
       );
 
       final storage = ref.read(secureStorageServiceProvider);
-      final dio = ref.read(dioProvider);
+      final dio = ref.read(dioProvider); // Now this should not throw
       final isar = ref.read(isarServiceProvider).isar;
 
       _log.info('SYNC_STEP: Checking for initial sync...');

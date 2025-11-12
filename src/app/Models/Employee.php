@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -14,7 +15,6 @@ class Employee extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'user_id',
         'operational_division_id',
         'deployment_location_id',
@@ -24,7 +24,7 @@ class Employee extends Model
         'title',
         'birth_date',
         'birth_place',
-        'nationality',
+        //'nationality',
         'nationality_code',
         'gender',
         'email',
@@ -72,10 +72,7 @@ class Employee extends Model
     ];
 
     // Relationships
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
+    // No tenant relationship needed - using multi-database tenancy
 
     public function user(): BelongsTo
     {
@@ -230,21 +227,6 @@ class Employee extends Model
         return $this->birth_date->age;
     }
 
-    public function workAccidents(): HasMany
-    {
-        return $this->hasMany(WorkAccident::class);
-    }
-
-    public function safetyInstructions(): HasMany
-    {
-        return $this->hasMany(EmployeeSafetyInstruction::class);
-    }
-
-    public function dutyRosterEntries(): HasMany
-    {
-        return $this->hasMany(DutyRosterEntry::class);
-    }
-
     public function timeTrackings(): HasMany
     {
         return $this->hasMany(TimeTracking::class);
@@ -290,9 +272,16 @@ class Employee extends Model
         return $this->hasMany(EmployeeActionPlan::class);
     }
 
-    public function actionPlanTasks(): HasMany
+    public function actionPlanTasks(): HasManyThrough
     {
-        return $this->hasManyThrough(EmployeeActionPlanTask::class, EmployeeActionPlan::class);
+        return $this->hasManyThrough(
+            EmployeeActionPlanTask::class,
+            EmployeeActionPlan::class,
+            'employee_id',           // Foreign key on action_plans table
+            'employee_action_plan_id', // Foreign key on action_plan_tasks table
+            'id',                    // Local key on employees table
+            'id'                     // Local key on action_plans table
+        );
     }
 
     public function securityEvents()

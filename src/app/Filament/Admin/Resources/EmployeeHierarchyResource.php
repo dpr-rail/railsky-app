@@ -26,7 +26,7 @@ class EmployeeHierarchyResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = Employee::class;
-    protected static ?string $requiredModule = 'personnel_module';
+    protected static ?string $requiredModule = 'personal_management';
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = "heroicon-o-user-group";
@@ -62,7 +62,7 @@ class EmployeeHierarchyResource extends Resource
                         Forms\Components\Select::make('id')
                             ->label('Mitarbeiter')
                             ->options(function () {
-                                return Employee::where('tenant_id', auth()->user()->tenant_id)
+                                return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
                                         $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
@@ -73,7 +73,7 @@ class EmployeeHierarchyResource extends Resource
                         Forms\Components\Select::make('supervisor_id')
                             ->label('Vorgesetzter')
                             ->options(function () {
-                                return Employee::where('tenant_id', auth()->user()->tenant_id)
+                                return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
                                         $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
@@ -123,7 +123,7 @@ class EmployeeHierarchyResource extends Resource
                 Tables\Filters\SelectFilter::make('department')
                     ->label('Abteilung')
                     ->options(function () {
-                        return Employee::where('tenant_id', auth()->user()->tenant_id)
+                        return Employee::query()
                             ->whereNotNull('department')
                             ->distinct()
                             ->pluck('department', 'department');
@@ -175,7 +175,6 @@ class EmployeeHierarchyResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()?->tenant_id)
             ->with(['supervisor', 'subordinates', 'operatingUnit']);
     }
 }

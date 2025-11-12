@@ -1,0 +1,116 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Railsky API Documentation",
+        "description": "This is the official API documentation for the Railsky application.",
+        "contact": {
+            "email": "development@railsky.app"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Railsky API Server"
+        }
+    ],
+    "paths": {
+        "/api/v1/personnel/{modelName}": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get list of personnel-related records",
+                "description": "Fetches a list of records for a given personnel-related model. This is a generic endpoint used for various data types.",
+                "operationId": "5dae221f06a6c415255ec334aeaa8915",
+                "parameters": [
+                    {
+                        "name": "modelName",
+                        "in": "path",
+                        "description": "The name of the model to retrieve.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "employee-qualifications",
+                                "driving-licenses",
+                                "language-skills",
+                                "additional-certificates",
+                                "medical-examinations",
+                                "function-assignments",
+                                "division-assignments",
+                                "suspensions",
+                                "employee-monitorings",
+                                "monitoring-events",
+                                "action-plans",
+                                "action-plan-tasks",
+                                "security-events",
+                                "security-event-involved-persons"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "updated_since",
+                        "in": "query",
+                        "description": "Fetch records updated since this timestamp (for delta sync). Format: Y-m-d H:i:s",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "description": "The structure of the object depends on the modelName requested.",
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not Found - If the modelName is invalid."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Login with email and password to get the authentication token",
+                "name": "Token based Based",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Personnel",
+            "description": "Personnel"
+        }
+    ]
+}

@@ -29,7 +29,6 @@ class AuthorityReport extends Model
     const DIRECTION_INCOMING = 'incoming';
 
     protected $fillable = [
-        'tenant_id',
         'employee_id',
         'additional_certificate_id',
         'employee_function_assignment_id',
@@ -64,11 +63,6 @@ class AuthorityReport extends Model
     ];
 
     // Relationships
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
@@ -170,7 +164,7 @@ class AuthorityReport extends Model
      */
     public function generateThreadId(): string
     {
-        return 'RAIL-' . $this->tenant_id . '-' . $this->id;
+        return 'RAIL-' . $this->id;
     }
 
     /**

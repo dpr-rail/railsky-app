@@ -11,6 +11,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    print('DashboardScreen: build method called');
     final upcomingMonitoringsAsync = ref.watch(upcomingMonitoringsProvider);
     final syncState = ref.watch(syncNotifierProvider);
 

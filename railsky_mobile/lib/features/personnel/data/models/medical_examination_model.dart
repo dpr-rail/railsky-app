@@ -47,6 +47,9 @@ class MedicalExaminationModel {
 
 /// Extension methods for MedicalExaminationModel
 extension MedicalExaminationModelX on MedicalExaminationModel {
+  /// Alias for nextDueDate (for compatibility)
+  DateTime? get nextExaminationDate => nextDueDate;
+
   /// Check if examination is expired
   bool get isExpired => expiryDate != null && expiryDate!.isBefore(DateTime.now());
 
