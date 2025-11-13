@@ -15,21 +15,21 @@ class QrEncryption
     /**
      * Encrypt payload for QR-Code
      *
-     * @param array $payload
      * @return string JSON with IV and encrypted data (both base64)
+     *
      * @throws Exception
      */
     public static function encrypt(array $payload): string
     {
         $key = config('app.qr_encryption_key');
 
-        if (!$key) {
+        if (! $key) {
             throw new Exception('QR encryption key not set. Set QR_ENCRYPTION_KEY in .env');
         }
 
         // Convert hex string to bytes (64 hex chars = 32 bytes for AES-256)
-        if (strlen($key) !== 64 || !ctype_xdigit($key)) {
-            throw new Exception('QR encryption key must be exactly 64 hexadecimal characters (32 bytes for AES-256). Got: ' . strlen($key) . ' characters');
+        if (strlen($key) !== 64 || ! ctype_xdigit($key)) {
+            throw new Exception('QR encryption key must be exactly 64 hexadecimal characters (32 bytes for AES-256). Got: '.strlen($key).' characters');
         }
 
         $keyBytes = hex2bin($key);
@@ -51,7 +51,7 @@ class QrEncryption
         );
 
         if ($encrypted === false) {
-            throw new Exception('Encryption failed: ' . openssl_error_string());
+            throw new Exception('Encryption failed: '.openssl_error_string());
         }
 
         // Return Flutter-compatible format
@@ -64,20 +64,21 @@ class QrEncryption
     /**
      * Decrypt QR-Code payload (for testing)
      *
-     * @param string $encryptedPayload JSON with IV and data
+     * @param  string  $encryptedPayload  JSON with IV and data
      * @return array Decrypted payload
+     *
      * @throws Exception
      */
     public static function decrypt(string $encryptedPayload): array
     {
         $key = config('app.qr_encryption_key');
 
-        if (!$key) {
+        if (! $key) {
             throw new Exception('QR encryption key not set');
         }
 
         // Convert hex string to bytes
-        if (strlen($key) !== 64 || !ctype_xdigit($key)) {
+        if (strlen($key) !== 64 || ! ctype_xdigit($key)) {
             throw new Exception('QR encryption key must be exactly 64 hexadecimal characters');
         }
 
@@ -85,7 +86,7 @@ class QrEncryption
 
         $payload = json_decode($encryptedPayload, true);
 
-        if (!isset($payload['iv']) || !isset($payload['data'])) {
+        if (! isset($payload['iv']) || ! isset($payload['data'])) {
             throw new Exception('Invalid encrypted payload format. Expected {"iv": "...", "data": "..."}');
         }
 
@@ -101,7 +102,7 @@ class QrEncryption
         );
 
         if ($decrypted === false) {
-            throw new Exception('Decryption failed: ' . openssl_error_string());
+            throw new Exception('Decryption failed: '.openssl_error_string());
         }
 
         $result = json_decode($decrypted, true);
@@ -115,19 +116,16 @@ class QrEncryption
 
     /**
      * Validate encryption key
-     *
-     * @return bool
      */
     public static function isKeyValid(): bool
     {
         $key = config('app.qr_encryption_key');
+
         return $key && strlen($key) === 64 && ctype_xdigit($key);
     }
 
     /**
      * Generate a random 64-character encryption key (32 bytes for AES-256)
-     *
-     * @return string
      */
     public static function generateKey(): string
     {

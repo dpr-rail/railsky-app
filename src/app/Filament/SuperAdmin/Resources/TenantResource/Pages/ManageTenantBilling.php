@@ -5,21 +5,18 @@ namespace App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Filament\SuperAdmin\Resources\TenantResource;
 use App\Models\Tenant;
 use Filament\Actions;
-use Filament\Resources\Pages\Page;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\KeyValue;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Page;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Notifications\Notification;
+use Filament\Tables\Table;
 
 class ManageTenantBilling extends Page implements HasTable
 {
@@ -99,7 +96,7 @@ class ManageTenantBilling extends Page implements HasTable
                 ->action(function () {
                     Notification::make()
                         ->title('Invoice sent successfully')
-                        ->body('Invoice has been generated and sent to ' . $this->record->contact_email)
+                        ->body('Invoice has been generated and sent to '.$this->record->contact_email)
                         ->success()
                         ->send();
                 }),
@@ -220,6 +217,6 @@ class ManageTenantBilling extends Page implements HasTable
 
     public function getTitle(): string
     {
-        return 'Billing Management - ' . $this->record->name;
+        return 'Billing Management - '.$this->record->name;
     }
 }

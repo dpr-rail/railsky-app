@@ -30,7 +30,7 @@ return new class extends Migration
                 'follow_up_actions',
                 'attachments',
                 'is_critical',
-                'requires_immediate_action'
+                'requires_immediate_action',
             ]);
 
             // Add new columns for event definitions

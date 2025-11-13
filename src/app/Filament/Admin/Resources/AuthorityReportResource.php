@@ -2,21 +2,21 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
-use BackedEnum;
+use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 class AuthorityReportResource extends Resource
@@ -24,7 +24,9 @@ class AuthorityReportResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = AuthorityReport::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = 'personal_drivermanagement';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
@@ -201,8 +203,7 @@ class AuthorityReportResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->modalHeading('Meldung absenden')
-                    ->modalDescription(fn (AuthorityReport $record) =>
-                        "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
+                    ->modalDescription(fn (AuthorityReport $record) => "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
                     )
                     ->action(function (AuthorityReport $record, AuthorityReportService $service) {
                         try {
@@ -237,7 +238,7 @@ class AuthorityReportResource extends Resource
                         // Redirect to PDF download
                         return redirect()->route('authority-report.download-pdf', $record);
                     })
-                    ->visible(fn (AuthorityReport $record) => !$record->is_sent && $record->is_formal),
+                    ->visible(fn (AuthorityReport $record) => ! $record->is_sent && $record->is_formal),
 
                 Actions\Action::make('download_pdf')
                     ->label('PDF herunterladen')
@@ -245,13 +246,13 @@ class AuthorityReportResource extends Resource
                     ->color('info')
                     ->url(fn (AuthorityReport $record) => route('authority-report.download-pdf', $record))
                     ->openUrlInNewTab()
-                    ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/' . $record->pdf_path))),
+                    ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/'.$record->pdf_path))),
 
                 Actions\EditAction::make()
-                    ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+                    ->visible(fn (AuthorityReport $record) => ! $record->is_sent),
 
                 Actions\DeleteAction::make()
-                    ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+                    ->visible(fn (AuthorityReport $record) => ! $record->is_sent),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

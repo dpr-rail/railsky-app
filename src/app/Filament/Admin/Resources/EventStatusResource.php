@@ -2,34 +2,34 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\EventStatusResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EventStatus;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Table;
 
 class EventStatusResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = EventStatus::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-check-circle";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-check-circle';
 
     protected static ?string $navigationLabel = null;
 

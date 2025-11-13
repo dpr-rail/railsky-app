@@ -3,16 +3,15 @@
 namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\PriceChangeResource\Pages;
-use App\Models\PriceChange;
 use App\Models\BillableItem;
+use App\Models\PriceChange;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Notifications\Notification;
 
 class PriceChangeResource extends Resource
 {
@@ -49,7 +48,7 @@ class PriceChangeResource extends Resource
                                         $item->name,
                                         number_format($item->price_monthly, 2),
                                         number_format($item->price_yearly, 2)
-                                    )
+                                    ),
                                 ];
                             }))
                             ->live()
@@ -213,9 +212,9 @@ class PriceChangeResource extends Resource
                 Tables\Columns\TextColumn::make('change_value')
                     ->label('Change Value')
                     ->formatStateUsing(fn (string $state, $record): string => match ($record->change_type) {
-                        PriceChange::CHANGE_TYPE_PERCENTAGE => $state . '%',
-                        PriceChange::CHANGE_TYPE_FIXED_INCREASE => '+€' . number_format($state, 2),
-                        PriceChange::CHANGE_TYPE_FIXED_VALUE => '€' . number_format($state, 2),
+                        PriceChange::CHANGE_TYPE_PERCENTAGE => $state.'%',
+                        PriceChange::CHANGE_TYPE_FIXED_INCREASE => '+€'.number_format($state, 2),
+                        PriceChange::CHANGE_TYPE_FIXED_VALUE => '€'.number_format($state, 2),
                         default => $state,
                     }),
 

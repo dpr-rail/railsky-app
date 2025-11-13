@@ -136,7 +136,7 @@ class TenantObserver
 
         try {
             // Run CSMASLPSeeder
-            $seeder = new \Database\Seeders\CSMASLPSeeder();
+            $seeder = new \Database\Seeders\CSMASLPSeeder;
             $seeder->setCommand(new \Illuminate\Console\Command('db:seed'));
             $seeder->run();
 

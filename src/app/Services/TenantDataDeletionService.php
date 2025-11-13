@@ -2,20 +2,18 @@
 
 namespace App\Services;
 
-use App\Models\Tenant;
 use App\Models\SubscriptionItem;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Carbon\Carbon;
 
 class TenantDataDeletionService
 {
     /**
      * Delete all tenant data for a specific module
      *
-     * @param Tenant $tenant
-     * @param string $moduleCode (e.g., 'personnel_module', 'infrastructure_module')
+     * @param  string  $moduleCode  (e.g., 'personnel_module', 'infrastructure_module')
      * @return array Audit log data
      */
     public function deleteModuleData(Tenant $tenant, string $moduleCode): array
@@ -161,8 +159,9 @@ class TenantDataDeletionService
             // Check if table has tenant_id column
             $hasTenatId = DB::getSchemaBuilder()->hasColumn($tableName, 'tenant_id');
 
-            if (!$hasTenatId) {
+            if (! $hasTenatId) {
                 Log::warning("Table {$tableName} does not have tenant_id column, skipping");
+
                 return 0;
             }
 
@@ -215,6 +214,7 @@ class TenantDataDeletionService
                 Log::warning('No tenant admins found to send audit log email', [
                     'tenant_id' => $tenant->id,
                 ]);
+
                 return;
             }
 
@@ -247,7 +247,7 @@ class TenantDataDeletionService
             ->where('item_code', $moduleCode)
             ->first();
 
-        if (!$subscription) {
+        if (! $subscription) {
             return false;
         }
 

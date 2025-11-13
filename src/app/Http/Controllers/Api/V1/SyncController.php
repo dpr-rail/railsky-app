@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\EmployeeCompleteResource;
 use App\Http\Resources\Api\V1\SecurityEventResource;
 use App\Models\Employee;
-use App\Models\EmployeeMonitoringEvent;
 use App\Models\SecurityEvent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,37 +120,245 @@ class SyncController extends Controller
         // Get authorized employees for this user with all relationships
         $employees = $this->getAuthorizedEmployees($user)
             ->with([
-                'divisionAssignments',
-                'functionAssignments',
-                'qualifications',
-                'medicalExaminations',
-                'languageSkills',
+                'operationalDivision',
+                'deploymentLocation',
+                'divisionAssignments.operationalDivision',
+                'functionAssignments.employeeFunction',
+                'qualifications.competencyType',
+                'medicalExaminations.medicalExaminationType',
+                'languageSkills.language',
                 'monitorings',
-                'suspensions',
+                'suspensions.suspensionReason',
                 'drivingLicenses',
                 'additionalCertificates',
                 'actionPlans',
-                'actionPlanTasks',
+                'actionPlans.tasks',
                 'securityEvents',
             ])
             ->get();
 
+        // Extract all related data from employees
+        $qualifications = [];
+        $drivingLicenses = [];
+        $languageSkills = [];
+        $additionalCertificates = [];
+        $medicalExaminations = [];
+        $functionAssignments = [];
+        $divisionAssignments = [];
+        $suspensions = [];
+        $employeeMonitorings = [];
+        $actionPlans = [];
+        $actionPlanTasks = [];
+
+        foreach ($employees as $employee) {
+            if ($employee->qualifications) {
+                foreach ($employee->qualifications as $qual) {
+                    $qualifications[] = [
+                        'id' => $qual->id,
+                        'employee_id' => $qual->employee_id,
+                        'qualification_type_id' => $qual->competency_type_id,
+                        'qualification_type_name' => $qual->competencyType->name ?? null,
+                        'certificate_number' => $qual->certificate_number,
+                        'issue_date' => $qual->issue_date,
+                        'expiry_date' => $qual->expiry_date,
+                        'last_refresher_date' => $qual->last_refresher_date,
+                        'issuing_authority' => $qual->issuing_authority,
+                        'status' => $qual->status,
+                        'notes' => $qual->notes,
+                        'updated_at' => $qual->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->functionAssignments) {
+                foreach ($employee->functionAssignments as $func) {
+                    $functionAssignments[] = [
+                        'id' => $func->id,
+                        'employee_id' => $func->employee_id,
+                        'function_id' => $func->employee_function_id,
+                        'function_name' => $func->employeeFunction->name ?? null,
+                        'start_date' => $func->assigned_at,
+                        'end_date' => $func->valid_until,
+                        'notes' => $func->notes,
+                        'updated_at' => $func->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->medicalExaminations) {
+                foreach ($employee->medicalExaminations as $exam) {
+                    $medicalExaminations[] = [
+                        'id' => $exam->id,
+                        'employee_id' => $exam->employee_id,
+                        'examination_type_id' => $exam->medical_examination_type_id,
+                        'examination_type_name' => $exam->medicalExaminationType->name ?? null,
+                        'examination_date' => $exam->examination_date,
+                        'next_due_date' => $exam->next_due_date,
+                        'result' => $exam->result,
+                        'notes' => $exam->notes,
+                        'updated_at' => $exam->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->languageSkills) {
+                foreach ($employee->languageSkills as $lang) {
+                    $languageSkills[] = [
+                        'id' => $lang->id,
+                        'employee_id' => $lang->employee_id,
+                        'language_id' => $lang->language_id,
+                        'language_name' => $lang->language->name ?? null,
+                        'proficiency_level' => $lang->proficiency_level,
+                        'notes' => $lang->notes,
+                        'updated_at' => $lang->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->drivingLicenses) {
+                foreach ($employee->drivingLicenses as $license) {
+                    $drivingLicenses[] = [
+                        'id' => $license->id,
+                        'employee_id' => $license->employee_id,
+                        'license_number' => $license->license_number,
+                        'issue_date' => $license->issue_date,
+                        'expiry_date' => $license->expiry_date,
+                        'issuing_authority' => $license->issuing_authority,
+                        'categories' => $license->categories,
+                        'notes' => $license->notes,
+                        'updated_at' => $license->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->additionalCertificates) {
+                foreach ($employee->additionalCertificates as $cert) {
+                    $additionalCertificates[] = [
+                        'id' => $cert->id,
+                        'employee_id' => $cert->employee_id,
+                        'certificate_number' => $cert->certificate_number,
+                        'issue_date' => $cert->issue_date,
+                        'expiry_date' => $cert->expiry_date,
+                        'issuing_authority' => $cert->issuing_authority,
+                        'certificate_type' => $cert->certificate_type,
+                        'notes' => $cert->notes,
+                        'updated_at' => $cert->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->suspensions) {
+                foreach ($employee->suspensions as $susp) {
+                    $suspensions[] = [
+                        'id' => $susp->id,
+                        'employee_id' => $susp->employee_id,
+                        'suspension_reason_id' => $susp->suspension_reason_id,
+                        'suspension_reason_name' => $susp->suspensionReason->name ?? null,
+                        'start_date' => $susp->start_date,
+                        'end_date' => $susp->end_date,
+                        'notes' => $susp->notes,
+                        'updated_at' => $susp->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->divisionAssignments) {
+                foreach ($employee->divisionAssignments as $div) {
+                    $divisionAssignments[] = [
+                        'id' => $div->id,
+                        'employee_id' => $div->employee_id,
+                        'division_id' => $div->operational_division_id,
+                        'division_name' => $div->operationalDivision->name ?? null,
+                        'start_date' => $div->start_date,
+                        'end_date' => $div->end_date,
+                        'updated_at' => $div->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->monitorings) {
+                foreach ($employee->monitorings as $mon) {
+                    $employeeMonitorings[] = [
+                        'id' => $mon->id,
+                        'employee_id' => $mon->employee_id,
+                        'monitoring_cycle_id' => $mon->monitoring_cycle_id,
+                        'notes' => $mon->notes,
+                        'updated_at' => $mon->updated_at,
+                    ];
+                }
+            }
+
+            if ($employee->actionPlans) {
+                foreach ($employee->actionPlans as $plan) {
+                    $actionPlans[] = [
+                        'id' => $plan->id,
+                        'employee_id' => $plan->employee_id,
+                        'title' => $plan->title,
+                        'description' => $plan->description,
+                        'status' => $plan->status,
+                        'updated_at' => $plan->updated_at,
+                    ];
+
+                    if ($plan->tasks) {
+                        foreach ($plan->tasks as $task) {
+                            $actionPlanTasks[] = [
+                                'id' => $task->id,
+                                'action_plan_id' => $task->employee_action_plan_id,
+                                'title' => $task->title,
+                                'status' => $task->status,
+                                'updated_at' => $task->updated_at,
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        // Get involved persons for security events
+        $securityEventInvolvedPersons = [];
+        $securityEvents = $this->getAuthorizedSecurityEvents($user);
+        $securityEventIds = collect($securityEvents)->pluck('id')->toArray();
+
+        if (! empty($securityEventIds)) {
+            $involvedPersons = \App\Models\SecurityEventInvolvedPerson::whereIn('security_event_id', $securityEventIds)
+                ->with('employee')
+                ->get();
+
+            foreach ($involvedPersons as $ip) {
+                $securityEventInvolvedPersons[] = [
+                    'id' => $ip->id,
+                    'security_event_id' => $ip->security_event_id,
+                    'employee_id' => $ip->employee_id,
+                    'employee_name' => $ip->employee ? ($ip->employee->first_name.' '.$ip->employee->last_name) : null,
+                    'involvement_type' => $ip->involvement_type,
+                    'responsibility_level' => $ip->responsibility_level,
+                    'role_description' => $ip->role_description,
+                    'actions_taken' => $ip->actions_taken,
+                    'statement' => $ip->statement,
+                    'statement_verified' => $ip->statement_verified,
+                    'statement_date' => $ip->statement_date,
+                    'notes' => $ip->notes,
+                    'updated_at' => $ip->updated_at,
+                ];
+            }
+        }
+
         return response()->json([
             'employees' => EmployeeCompleteResource::collection($employees),
             'monitoring_events' => $this->getAuthorizedMonitoringEvents($user),
-            'qualifications' => [],
-            'driving_licenses' => [],
-            'language_skills' => [],
-            'additional_certificates' => [],
-            'medical_examinations' => [],
-            'function_assignments' => [],
-            'division_assignments' => [],
-            'suspensions' => [],
-            'employee_monitorings' => [],
-            'action_plans' => [],
-            'action_plan_tasks' => [],
-            'security_events' => $this->getAuthorizedSecurityEvents($user),
-            'security_event_involved_persons' => [],
+            'qualifications' => $qualifications,
+            'driving_licenses' => $drivingLicenses,
+            'language_skills' => $languageSkills,
+            'additional_certificates' => $additionalCertificates,
+            'medical_examinations' => $medicalExaminations,
+            'function_assignments' => $functionAssignments,
+            'division_assignments' => $divisionAssignments,
+            'suspensions' => $suspensions,
+            'employee_monitorings' => $employeeMonitorings,
+            'action_plans' => $actionPlans,
+            'action_plan_tasks' => $actionPlanTasks,
+            'security_events' => $securityEvents,
+            'security_event_involved_persons' => $securityEventInvolvedPersons,
             'lookups' => $this->getLookupTables(),
             'user_permissions' => $this->getUserPermissions($user),
             'sync_timestamp' => now()->toIso8601String(),
@@ -184,7 +391,6 @@ class SyncController extends Controller
             'responsibility_levels' => \App\Models\SecurityEventInvolvedPerson::RESPONSIBILITY_LEVELS,
         ];
     }
-
 
     /**
      * Get authorized employees based on user permissions
@@ -291,7 +497,7 @@ class SyncController extends Controller
         ]);
 
         // Filter based on user permissions
-        if (!$user->hasRole('super_admin')) {
+        if (! $user->hasRole('super_admin')) {
             // Get employee IDs user is authorized to see
             $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
 
@@ -301,10 +507,10 @@ class SyncController extends Controller
             // - Any involved person is an employee they can see
             $query->where(function ($q) use ($user, $employeeIds) {
                 $q->where('reported_by_employee_id', $user->employee_id)
-                  ->orWhere('assigned_to_employee_id', $user->employee_id)
-                  ->orWhereHas('involvedPersons', function ($q) use ($employeeIds) {
-                      $q->whereIn('employee_id', $employeeIds);
-                  });
+                    ->orWhere('assigned_to_employee_id', $user->employee_id)
+                    ->orWhereHas('involvedPersons', function ($q) use ($employeeIds) {
+                        $q->whereIn('employee_id', $employeeIds);
+                    });
             });
         }
 
@@ -327,15 +533,15 @@ class SyncController extends Controller
         ])->where('updated_at', '>', $since);
 
         // Apply same filtering as getAuthorizedSecurityEvents
-        if (!$user->hasRole('super_admin')) {
+        if (! $user->hasRole('super_admin')) {
             $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
 
             $query->where(function ($q) use ($user, $employeeIds) {
                 $q->where('reported_by_employee_id', $user->employee_id)
-                  ->orWhere('assigned_to_employee_id', $user->employee_id)
-                  ->orWhereHas('involvedPersons', function ($q) use ($employeeIds) {
-                      $q->whereIn('employee_id', $employeeIds);
-                  });
+                    ->orWhere('assigned_to_employee_id', $user->employee_id)
+                    ->orWhereHas('involvedPersons', function ($q) use ($employeeIds) {
+                        $q->whereIn('employee_id', $employeeIds);
+                    });
             });
         }
 

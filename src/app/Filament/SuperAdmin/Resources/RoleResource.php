@@ -3,22 +3,21 @@
 namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\RoleResource\Pages;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\CheckboxList;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Tables;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Actions;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\CheckboxList;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleResource extends Resource
 {
@@ -75,12 +74,14 @@ class RoleResource extends Resource
                             return Permission::all()
                                 ->groupBy(function ($permission) {
                                     $parts = explode('.', $permission->name);
+
                                     return count($parts) > 1 ? $parts[0] : 'general';
                                 })
                                 ->mapWithKeys(function ($permissions, $group) {
                                     $groupLabel = ucwords(str_replace('_', ' ', $group));
+
                                     return $permissions->mapWithKeys(function ($permission) use ($groupLabel) {
-                                        return [$permission->name => $groupLabel . ': ' . $permission->name];
+                                        return [$permission->name => $groupLabel.': '.$permission->name];
                                     })->toArray();
                                 })
                                 ->toArray();
@@ -149,12 +150,14 @@ class RoleResource extends Resource
                                 return Permission::all()
                                     ->groupBy(function ($permission) {
                                         $parts = explode('.', $permission->name);
+
                                         return count($parts) > 1 ? $parts[0] : 'general';
                                     })
                                     ->mapWithKeys(function ($permissions, $group) {
                                         $groupLabel = ucwords(str_replace('_', ' ', $group));
+
                                         return $permissions->mapWithKeys(function ($permission) use ($groupLabel) {
-                                            return [$permission->name => $groupLabel . ': ' . $permission->name];
+                                            return [$permission->name => $groupLabel.': '.$permission->name];
                                         })->toArray();
                                     })
                                     ->toArray();

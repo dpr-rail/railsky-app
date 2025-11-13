@@ -2,9 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Employee;
 use App\Models\AdditionalCertificate;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Employee;
 use Carbon\Carbon;
 use TCPDF;
 
@@ -18,8 +17,8 @@ class AdditionalCertificateService
         // Get the employee's additional certificate
         $certificate = $employee->additionalCertificates()->latest()->first();
 
-        if (!$certificate) {
-            throw new \Exception('No additional certificate found for employee: ' . $employee->employee_number);
+        if (! $certificate) {
+            throw new \Exception('No additional certificate found for employee: '.$employee->employee_number);
         }
 
         // Generate PDF using HTML template approach
@@ -42,7 +41,7 @@ class AdditionalCertificateService
         // Set document information
         $pdf->SetCreator('RailSky System');
         $pdf->SetAuthor('RailSky System');
-        $pdf->SetTitle('Zusatzbescheinigung - ' . $certificate->employee->employee_number);
+        $pdf->SetTitle('Zusatzbescheinigung - '.$certificate->employee->employee_number);
 
         // Remove default header/footer
         $pdf->setPrintHeader(false);
@@ -64,11 +63,11 @@ class AdditionalCertificateService
         // Generate filename and path
         $timestamp = Carbon::now()->format('Y-m-d_H-i-s');
         $filename = "zusatzbescheinigung_{$certificate->employee->employee_number}_{$timestamp}.pdf";
-        $outputPath = storage_path('app/certificates/' . $filename);
+        $outputPath = storage_path('app/certificates/'.$filename);
 
         // Ensure certificates directory exists
         $certDir = dirname($outputPath);
-        if (!is_dir($certDir)) {
+        if (! is_dir($certDir)) {
             mkdir($certDir, 0755, true);
         }
 
@@ -93,7 +92,7 @@ class AdditionalCertificateService
         $vehicleQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'vehicles');
+                    ->where('additional_certificate_section', 'vehicles');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -102,7 +101,7 @@ class AdditionalCertificateService
         $infrastructureQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'infrastructure');
+                    ->where('additional_certificate_section', 'infrastructure');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -150,48 +149,48 @@ class AdditionalCertificateService
 
             <div class="field-row">
                 <div class="field-label">1. Name / Name:</div>
-                <div class="field-value">' . htmlspecialchars($employee->first_name . ' ' . $employee->last_name) . '</div>
+                <div class="field-value">'.htmlspecialchars($employee->first_name.' '.$employee->last_name).'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">2. Geburtsdatum / Date of birth:</div>
-                <div class="field-value">' . ($employee->birth_date ? $employee->birth_date->format('d.m.Y') : '') . '</div>
+                <div class="field-value">'.($employee->birth_date ? $employee->birth_date->format('d.m.Y') : '').'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">3. Geburtsort / Place of birth:</div>
-                <div class="field-value">' . htmlspecialchars($employee->birth_place ?: '') . '</div>
+                <div class="field-value">'.htmlspecialchars($employee->birth_place ?: '').'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">4. Staatsangehörigkeit / Nationality:</div>
-                <div class="field-value">' . htmlspecialchars($employee->nationality ?: 'DE') . '</div>
+                <div class="field-value">'.htmlspecialchars($employee->nationality ?: 'DE').'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">5. Triebfahrzeugführerschein Nr. / Licence No.:</div>
-                <div class="field-value">' . htmlspecialchars($licenseNumber) . '</div>
+                <div class="field-value">'.htmlspecialchars($licenseNumber).'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">6. Ausstellungsdatum / Date of issue:</div>
-                <div class="field-value">' . $certificate->issue_date->format('d.m.Y') . '</div>
+                <div class="field-value">'.$certificate->issue_date->format('d.m.Y').'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">7. Gültigkeitsdauer / Valid until:</div>
-                <div class="field-value">' . ($certificate->expiry_date ? $certificate->expiry_date->format('d.m.Y') : 'Unbegrenzt') . '</div>
+                <div class="field-value">'.($certificate->expiry_date ? $certificate->expiry_date->format('d.m.Y') : 'Unbegrenzt').'</div>
             </div>
 
             <div class="field-row">
                 <div class="field-label">8. Ausstellende Organisation / Issuing organization:</div>
-                <div class="field-value">' . htmlspecialchars($certificate->issuing_authority ?: 'RailSky System') . '</div>
+                <div class="field-value">'.htmlspecialchars($certificate->issuing_authority ?: 'RailSky System').'</div>
             </div>
 
             <div class="classes-section">
                 <div class="class-header">9. Klassen / Classes:</div>
                 <div class="class-item">
-                    <span class="checkbox' . ($certificate->has_class_a ? ' checked' : '') . '">' . ($certificate->has_class_a ? '✓' : '') . '</span>
+                    <span class="checkbox'.($certificate->has_class_a ? ' checked' : '').'">'.($certificate->has_class_a ? '✓' : '').'</span>
                     A - Rangierfahrten / Shunting operations
                 </div>';
 
@@ -199,7 +198,7 @@ class AdditionalCertificateService
             $classText = AdditionalCertificate::CLASS_B_TYPES[$certificate->class_b_type] ?? $certificate->class_b_type;
             $html .= '<div class="class-item">
                 <span class="checkbox checked">✓</span>
-                ' . htmlspecialchars($classText) . ' - Personen-/Güterverkehr / Passenger/freight operations
+                '.htmlspecialchars($classText).' - Personen-/Güterverkehr / Passenger/freight operations
             </div>';
         } else {
             $html .= '<div class="class-item">
@@ -223,15 +222,15 @@ class AdditionalCertificateService
                 if ($qualification->last_refresher_date && $qualification->competencyType->validity_months) {
                     $expiryDate = $qualification->last_refresher_date->addMonths($qualification->competencyType->validity_months);
                     $expiryText = $expiryDate->format('d.m.Y');
-                } else if ($qualification->expiry_date) {
+                } elseif ($qualification->expiry_date) {
                     $expiryText = $qualification->expiry_date->format('d.m.Y');
                 } else {
                     $expiryText = 'Unbegrenzt';
                 }
 
                 $html .= '<tr>
-                    <td>' . htmlspecialchars($qualification->competencyType->name_de) . '</td>
-                    <td>' . $expiryText . '</td>
+                    <td>'.htmlspecialchars($qualification->competencyType->name_de).'</td>
+                    <td>'.$expiryText.'</td>
                 </tr>';
             }
         } else {
@@ -254,15 +253,15 @@ class AdditionalCertificateService
                 if ($qualification->last_refresher_date && $qualification->competencyType->validity_months) {
                     $expiryDate = $qualification->last_refresher_date->addMonths($qualification->competencyType->validity_months);
                     $expiryText = $expiryDate->format('d.m.Y');
-                } else if ($qualification->expiry_date) {
+                } elseif ($qualification->expiry_date) {
                     $expiryText = $qualification->expiry_date->format('d.m.Y');
                 } else {
                     $expiryText = 'Unbegrenzt';
                 }
 
                 $html .= '<tr>
-                    <td>' . htmlspecialchars($qualification->competencyType->name_de) . '</td>
-                    <td>' . $expiryText . '</td>
+                    <td>'.htmlspecialchars($qualification->competencyType->name_de).'</td>
+                    <td>'.$expiryText.'</td>
                 </tr>';
             }
         } else {
@@ -274,7 +273,7 @@ class AdditionalCertificateService
 
             <div class="field-row">
                 <div class="field-label">12. Beschränkungen / Restrictions:</div>
-                <div class="field-value" style="min-height: 15pt;">' . nl2br(htmlspecialchars($certificate->restrictions ?: 'Keine')) . '</div>
+                <div class="field-value" style="min-height: 15pt;">'.nl2br(htmlspecialchars($certificate->restrictions ?: 'Keine')).'</div>
             </div>
 
             <div style="margin-top: 20pt; border-top: 1px solid #666; padding-top: 10pt;">
@@ -282,7 +281,7 @@ class AdditionalCertificateService
                     <div style="display: table-cell; width: 50%; vertical-align: top;">
                         <div style="font-size: 7pt; font-weight: bold; margin-bottom: 5pt;">Unterschrift / Signature:</div>
                         <div style="border-bottom: 1px solid #000; height: 20pt; margin-bottom: 3pt;"></div>
-                        <div style="font-size: 6pt;">' . htmlspecialchars($certificate->issuing_authority ?: 'RailSky System') . '</div>
+                        <div style="font-size: 6pt;">'.htmlspecialchars($certificate->issuing_authority ?: 'RailSky System').'</div>
                     </div>
                     <div style="display: table-cell; width: 50%; vertical-align: top; padding-left: 10pt;">
                         <div style="font-size: 7pt; font-weight: bold; margin-bottom: 5pt;">Stempel / Stamp:</div>
@@ -293,13 +292,12 @@ class AdditionalCertificateService
             </div>
 
             <div class="footer">
-                ' . htmlspecialchars($certificate->issuing_authority ?: 'RailSky System') . '
+                '.htmlspecialchars($certificate->issuing_authority ?: 'RailSky System').'
             </div>
         </div>';
 
         return $html;
     }
-
 
     /**
      * Get download filename for certificate
@@ -307,6 +305,7 @@ class AdditionalCertificateService
     public function getDownloadFilename(Employee $employee): string
     {
         $timestamp = Carbon::now()->format('Y-m-d');
+
         return "Zusatzbescheinigung_{$employee->employee_number}_{$timestamp}.pdf";
     }
 

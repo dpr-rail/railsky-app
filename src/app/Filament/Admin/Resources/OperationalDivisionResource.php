@@ -2,29 +2,29 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\OperationalDivisionResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\OperationalDivision;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
 
 class OperationalDivisionResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = OperationalDivision::class;
+
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-building-office";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
     protected static ?string $navigationLabel = null;
 
@@ -225,7 +225,7 @@ class OperationalDivisionResource extends Resource
                     ->options([
                         '1' => __('railsky.options.boolean.yes'),
                         '0' => __('railsky.options.boolean.no'),
-                    ])
+                    ]),
             ])
             ->actions([
                 Actions\ViewAction::make(),

@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Tenant;
 use App\Models\BillableItem;
 use App\Models\SubscriptionItem;
+use App\Models\Tenant;
 use App\Services\TenantDataDeletionService;
 use Illuminate\Support\Facades\Mail;
 
@@ -135,7 +135,7 @@ it('can super-delete all module data for cancelled subscription', function () {
     // Create operational division first
     $division = \App\Models\OperationalDivision::create([
         'name' => 'Test Division',
-        'code' => 'TEST-' . time(),
+        'code' => 'TEST-'.time(),
         'type' => 'eiu', // Eisenbahninfrastrukturunternehmen
         'status' => 'active',
         'is_primary' => true,
@@ -201,7 +201,7 @@ it('cannot super-delete data for active subscription', function () {
 it('cancelling module also cancels associated features', function () {
     // Create feature billable item first
     $featureBillable = BillableItem::factory()->create([
-        'code' => 'test_feature_' . time(),
+        'code' => 'test_feature_'.time(),
         'item_type' => BillableItem::TYPE_FEATURE,
     ]);
 

@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Models\BillableItem;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 beforeEach(function () {

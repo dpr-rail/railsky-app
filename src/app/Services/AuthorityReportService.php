@@ -2,15 +2,14 @@
 
 namespace App\Services;
 
-use App\Models\AuthorityReport;
-use App\Models\Employee;
+use App\Jobs\SendAuthorityReportEmail;
 use App\Models\AdditionalCertificate;
+use App\Models\AuthorityReport;
+use App\Models\AuthorityReportSetting;
+use App\Models\Employee;
 use App\Models\EmployeeFunctionAssignment;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\User;
-use App\Models\AuthorityReportSetting;
-use App\Jobs\SendAuthorityReportEmail;
-use Illuminate\Support\Facades\Auth;
 
 class AuthorityReportService
 {
@@ -28,7 +27,7 @@ class AuthorityReportService
         AdditionalCertificate $certificate
     ): AuthorityReport {
         // Validate certificate status
-        if (!in_array($certificate->status, ['valid', 'in_progress'])) {
+        if (! in_array($certificate->status, ['valid', 'in_progress'])) {
             throw new \Exception('Certificate must be valid or in progress to create employment start report');
         }
 
@@ -40,7 +39,7 @@ class AuthorityReportService
             ->where('is_active', true)
             ->first();
 
-        if (!$tfFunction) {
+        if (! $tfFunction) {
             throw new \Exception('Employee must have an active Tf-function to create employment start report');
         }
 
@@ -68,12 +67,12 @@ class AuthorityReportService
         EmployeeFunctionAssignment $assignment
     ): AuthorityReport {
         // Validate it's a Tf-function
-        if (!$assignment->employeeFunction->is_driver_function) {
+        if (! $assignment->employeeFunction->is_driver_function) {
             throw new \Exception('Function assignment must be a Tf-function');
         }
 
         // Validate end date is set
-        if (!$assignment->valid_until || !$assignment->valid_until->isPast()) {
+        if (! $assignment->valid_until || ! $assignment->valid_until->isPast()) {
             throw new \Exception('Function must have ended (valid_until in the past)');
         }
 
@@ -119,7 +118,7 @@ class AuthorityReportService
             ->where('is_active', true)
             ->first();
 
-        if (!$tfFunction) {
+        if (! $tfFunction) {
             throw new \Exception('Employee must have an active Tf-function');
         }
 
@@ -128,7 +127,7 @@ class AuthorityReportService
             ->where('status', 'valid')
             ->first();
 
-        if (!$certificate) {
+        if (! $certificate) {
             throw new \Exception('Employee must have a valid certificate');
         }
 
@@ -185,7 +184,7 @@ class AuthorityReportService
      */
     public function updateDraft(AuthorityReport $report, array $data): void
     {
-        if (!in_array($report->status, [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])) {
+        if (! in_array($report->status, [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])) {
             throw new \Exception('Can only update draft or pending review reports');
         }
 
@@ -197,8 +196,8 @@ class AuthorityReportService
      */
     public function queueReport(AuthorityReport $report, User $user): void
     {
-        if (!$report->canSend()) {
-            throw new \Exception('Report cannot be sent in current status: ' . $report->status);
+        if (! $report->canSend()) {
+            throw new \Exception('Report cannot be sent in current status: '.$report->status);
         }
 
         // Generate PDF for formal reports
@@ -231,7 +230,7 @@ class AuthorityReportService
             ->where('is_active', true)
             ->exists();
 
-        if (!$hasTfFunction) {
+        if (! $hasTfFunction) {
             return false;
         }
 
@@ -241,7 +240,7 @@ class AuthorityReportService
             ->where('status', AuthorityReport::STATUS_SENT)
             ->exists();
 
-        if (!$hasEmploymentStart) {
+        if (! $hasEmploymentStart) {
             return false;
         }
 
@@ -298,7 +297,7 @@ class AuthorityReportService
     {
         $setting = AuthorityReportSetting::first();
 
-        if (!$setting) {
+        if (! $setting) {
             throw new \Exception('Authority report settings not configured for this tenant');
         }
 

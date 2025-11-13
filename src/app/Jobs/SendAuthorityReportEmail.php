@@ -4,13 +4,13 @@ namespace App\Jobs;
 
 use App\Models\AuthorityReport;
 use App\Services\AuthorityEmailService;
+use Filament\Notifications\Notification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Filament\Notifications\Notification;
 
 class SendAuthorityReportEmail implements ShouldQueue
 {
@@ -39,7 +39,7 @@ class SendAuthorityReportEmail implements ShouldQueue
     public function handle(AuthorityEmailService $emailService): void
     {
         try {
-            Log::info("Sending authority report email", [
+            Log::info('Sending authority report email', [
                 'report_id' => $this->report->id,
                 'report_type' => $this->report->report_type,
                 'employee_id' => $this->report->employee_id,
@@ -52,7 +52,7 @@ class SendAuthorityReportEmail implements ShouldQueue
             // Mark as sent
             $this->report->markAsSent();
 
-            Log::info("Authority report email sent successfully", [
+            Log::info('Authority report email sent successfully', [
                 'report_id' => $this->report->id,
                 'sent_at' => $this->report->sent_at,
             ]);
@@ -61,7 +61,7 @@ class SendAuthorityReportEmail implements ShouldQueue
             $this->notifySuccess();
 
         } catch (\Exception $e) {
-            Log::error("Failed to send authority report email", [
+            Log::error('Failed to send authority report email', [
                 'report_id' => $this->report->id,
                 'error' => $e->getMessage(),
                 'attempt' => $this->attempts(),
@@ -82,7 +82,7 @@ class SendAuthorityReportEmail implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        Log::critical("Authority report email failed after all retries", [
+        Log::critical('Authority report email failed after all retries', [
             'report_id' => $this->report->id,
             'error' => $exception->getMessage(),
             'total_attempts' => $this->attempts(),
@@ -91,7 +91,7 @@ class SendAuthorityReportEmail implements ShouldQueue
         // Update final status
         $this->report->update([
             'status' => AuthorityReport::STATUS_FAILED,
-            'error_message' => "Failed after {$this->attempts()} attempts: " . $exception->getMessage(),
+            'error_message' => "Failed after {$this->attempts()} attempts: ".$exception->getMessage(),
         ]);
 
         // Notify tenant admins

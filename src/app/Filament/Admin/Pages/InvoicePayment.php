@@ -4,11 +4,10 @@ namespace App\Filament\Admin\Pages;
 
 use App\Models\Invoice;
 use App\Models\SystemSetting;
-use Filament\Pages\Page;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
-use Stripe\Stripe;
+use Filament\Pages\Page;
 use Stripe\Checkout\Session as StripeSession;
+use Stripe\Stripe;
 
 class InvoicePayment extends Page
 {
@@ -17,7 +16,9 @@ class InvoicePayment extends Page
     protected static bool $shouldRegisterNavigation = false;
 
     public ?Invoice $invoice = null;
+
     public array $paymentMethods = [];
+
     public bool $allowInvoicePayment = false;
 
     public function mount($invoice): void
@@ -35,6 +36,7 @@ class InvoicePayment extends Page
                 ->send();
 
             $this->redirect(route('filament.admin.resources.invoices.view', ['record' => $this->invoice]));
+
             return;
         }
 
@@ -45,7 +47,7 @@ class InvoicePayment extends Page
 
     public function getTitle(): string
     {
-        return 'Pay Invoice ' . ($this->invoice ? $this->invoice->invoice_number : '');
+        return 'Pay Invoice '.($this->invoice ? $this->invoice->invoice_number : '');
     }
 
     public function payWithStripe(string $paymentMethod): void
@@ -62,6 +64,7 @@ class InvoicePayment extends Page
                     ->title('Payment Configuration Error')
                     ->body('Stripe payment is not configured. Please contact support.')
                     ->send();
+
                 return;
             }
 
@@ -104,7 +107,7 @@ class InvoicePayment extends Page
                 'payment_method_types' => [$paymentMethod],
                 'line_items' => $lineItems,
                 'mode' => 'payment',
-                'success_url' => route('filament.admin.pages.invoice-payment-success', ['invoice' => $this->invoice->id]) . '?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => route('filament.admin.pages.invoice-payment-success', ['invoice' => $this->invoice->id]).'?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => route('filament.admin.pages.invoice-payment', ['invoice' => $this->invoice->id]),
                 'client_reference_id' => $this->invoice->id,
                 'customer_email' => $tenant->contact_email,
@@ -125,13 +128,13 @@ class InvoicePayment extends Page
             Notification::make()
                 ->danger()
                 ->title('Payment Error')
-                ->body('Stripe error: ' . $e->getMessage())
+                ->body('Stripe error: '.$e->getMessage())
                 ->send();
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
                 ->title('Payment Error')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }

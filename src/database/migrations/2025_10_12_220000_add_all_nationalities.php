@@ -280,7 +280,7 @@ return new class extends Migration
         foreach ($nationalities as $nationality) {
             // Check if already exists (to avoid duplicates if migration runs twice)
             $exists = DB::table('nationalities')->where('code', $nationality['code'])->exists();
-            if (!$exists) {
+            if (! $exists) {
                 DB::table('nationalities')->insert([
                     'code' => $nationality['code'],
                     'name_en' => $nationality['name_en'],

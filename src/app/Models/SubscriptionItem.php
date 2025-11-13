@@ -8,7 +8,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class SubscriptionItem extends Model
 {
-    use HasFactory, CentralConnection;
+    use CentralConnection, HasFactory;
 
     protected $fillable = [
         'tenant_id',
@@ -43,15 +43,22 @@ class SubscriptionItem extends Model
 
     // Item types
     const TYPE_MODULE = 'module';
+
     const TYPE_OPERATING_UNIT = 'operating_unit';
+
     const TYPE_FEATURE = 'feature';
 
     // Status constants
     const STATUS_ACTIVE = 'active';
+
     const STATUS_INACTIVE = 'inactive';
+
     const STATUS_CANCELLED = 'cancelled';
+
     const STATUS_EXPIRED = 'expired';
+
     const STATUS_READ_ONLY = 'read_only'; // In grace period after expiration (30 days)
+
     const STATUS_DEACTIVATED = 'deactivated'; // After grace period, needs super-admin (90 days total)
 
     public function tenant()
@@ -67,13 +74,13 @@ class SubscriptionItem extends Model
     public function scopeActive($query)
     {
         return $query->where('status', self::STATUS_ACTIVE)
-                    ->where('subscription_end', '>', now());
+            ->where('subscription_end', '>', now());
     }
 
     public function scopeExpiringSoon($query, int $days = 30)
     {
         return $query->where('status', self::STATUS_ACTIVE)
-                    ->whereBetween('subscription_end', [now(), now()->addDays($days)]);
+            ->whereBetween('subscription_end', [now(), now()->addDays($days)]);
     }
 
     public function isActive(): bool
@@ -88,11 +95,12 @@ class SubscriptionItem extends Model
 
     public function isInGracePeriod(): bool
     {
-        if (!$this->isExpired()) {
+        if (! $this->isExpired()) {
             return false;
         }
 
         $gracePeriodEnd = $this->subscription_end->addDays(30);
+
         return $gracePeriodEnd->isFuture();
     }
 
@@ -125,7 +133,7 @@ class SubscriptionItem extends Model
      */
     public function daysUntilCancellation(): ?int
     {
-        if (!$this->cancellation_date) {
+        if (! $this->cancellation_date) {
             return null;
         }
 
@@ -137,7 +145,7 @@ class SubscriptionItem extends Model
      */
     public function cancelCancellation(): void
     {
-        if (!$this->cancellation_requested_at) {
+        if (! $this->cancellation_requested_at) {
             throw new \Exception('No cancellation request to cancel');
         }
 
@@ -165,11 +173,12 @@ class SubscriptionItem extends Model
      */
     public function isInReadOnlyPeriod(): bool
     {
-        if (!$this->subscription_end->isPast()) {
+        if (! $this->subscription_end->isPast()) {
             return false;
         }
 
         $readOnlyEnd = $this->subscription_end->copy()->addDays(30);
+
         return now()->lessThan($readOnlyEnd);
     }
 
@@ -198,11 +207,12 @@ class SubscriptionItem extends Model
      */
     public function canBeReactivatedBySuperAdmin(): bool
     {
-        if (!$this->subscription_end->isPast()) {
+        if (! $this->subscription_end->isPast()) {
             return false;
         }
 
         $daysSinceExpiration = $this->subscription_end->diffInDays(now());
+
         return $daysSinceExpiration > 30 &&
                $daysSinceExpiration <= 120 &&
                $this->status === self::STATUS_DEACTIVATED;
@@ -213,11 +223,12 @@ class SubscriptionItem extends Model
      */
     public function daysRemainingInReadOnlyPeriod(): ?int
     {
-        if (!$this->isInReadOnlyPeriod()) {
+        if (! $this->isInReadOnlyPeriod()) {
             return null;
         }
 
         $readOnlyEnd = $this->subscription_end->copy()->addDays(30);
+
         return now()->diffInDays($readOnlyEnd, false);
     }
 

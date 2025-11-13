@@ -11,7 +11,7 @@ class EmployeeActionPlanTaskModel {
   late int taskId; // Server ID
 
   @Index()
-  late int employeeActionPlanId;
+  int? employeeActionPlanId; // Can be null if task not yet assigned to a plan
 
   late String title;
 
@@ -202,7 +202,7 @@ extension EmployeeActionPlanTaskModelX on EmployeeActionPlanTaskModel {
   static EmployeeActionPlanTaskModel fromJson(Map<String, dynamic> json) {
     return EmployeeActionPlanTaskModel()
       ..taskId = json['id'] as int
-      ..employeeActionPlanId = json['employee_action_plan_id'] as int
+      ..employeeActionPlanId = json['employee_action_plan_id'] as int?
       ..title = json['title'] as String
       ..description = json['description'] as String?
       ..actionPlanTaskTypeId = json['action_plan_task_type_id'] as int?

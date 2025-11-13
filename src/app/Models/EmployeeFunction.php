@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmployeeFunction extends Model
 {
@@ -35,7 +34,7 @@ class EmployeeFunction extends Model
      */
     public function getRequiredMedicalExamTypes()
     {
-        if (!$this->requires_medical_exam || empty($this->required_medical_exam_types)) {
+        if (! $this->requires_medical_exam || empty($this->required_medical_exam_types)) {
             return collect();
         }
 
@@ -88,8 +87,8 @@ class EmployeeFunction extends Model
     public function employees()
     {
         return $this->belongsToMany(Employee::class, 'employee_function_assignments')
-                    ->withPivot(['assigned_at', 'valid_until', 'is_primary', 'is_active', 'notes'])
-                    ->withTimestamps();
+            ->withPivot(['assigned_at', 'valid_until', 'is_primary', 'is_active', 'notes'])
+            ->withTimestamps();
     }
 
     public function competencyTypes()

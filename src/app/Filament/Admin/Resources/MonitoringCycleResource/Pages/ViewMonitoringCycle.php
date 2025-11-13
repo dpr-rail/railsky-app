@@ -25,6 +25,7 @@ class ViewMonitoringCycle extends ViewRecord
     protected function getViewData(): array
     {
         $startDate = now();
+
         return [
             'events' => $this->record->events()->orderBy('due_after_days')->get(),
             'cycle' => $this->record,

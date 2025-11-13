@@ -3,29 +3,28 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EmployeeFunctionAssignment;
-use App\Models\Employee;
-use App\Models\EmployeeFunction;
-use App\Models\FunctionAssignmentDivisionVisibility;
 use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EmployeeFunctionAssignmentResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeFunctionAssignment::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
@@ -165,6 +164,7 @@ class EmployeeFunctionAssignmentResource extends Resource
                     ->limit(3)
                     ->tooltip(function ($record) {
                         $divisions = $record->visibleInDivisions->pluck('name')->toArray();
+
                         return count($divisions) > 3 ? implode(', ', $divisions) : null;
                     }),
 

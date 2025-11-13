@@ -2,13 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use App\Models\EventType;
 use App\Models\EventFactor;
-use App\Models\SeverityLevel;
 use App\Models\EventStatus;
+use App\Models\EventType;
+use App\Models\SeverityLevel;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 
 class CSMASLPSeeder extends Seeder
 {
@@ -30,13 +29,13 @@ class CSMASLPSeeder extends Seeder
         $csvFiles = [
             'category-a-event-types-source.csv',
             'category-b-event-types-source.csv',
-            'category-c-event-types-source.csv'
+            'category-c-event-types-source.csv',
         ];
 
         foreach ($csvFiles as $file) {
             $path = base_path("../CSMASLP/{$file}");
             if (File::exists($path)) {
-                echo "Processing {$file}" . PHP_EOL;
+                echo "Processing {$file}".PHP_EOL;
 
                 // Read file with proper encoding
                 $content = file_get_contents($path);
@@ -48,10 +47,12 @@ class CSMASLPSeeder extends Seeder
 
                 $count = 0;
                 foreach ($lines as $line) {
-                    if (empty(trim($line))) continue; // Skip empty lines
+                    if (empty(trim($line))) {
+                        continue;
+                    } // Skip empty lines
 
                     $row = str_getcsv($line);
-                    if (count($row) >= 4 && !empty(trim($row[0]))) {
+                    if (count($row) >= 4 && ! empty(trim($row[0]))) {
                         // Clean description field
                         $description = $row[3] ?? null;
                         if ($description) {
@@ -66,16 +67,16 @@ class CSMASLPSeeder extends Seeder
                                 'code' => trim($row[1]),
                                 'name' => trim($row[2]),
                                 'description' => $description ?: null,
-                                'broader' => !empty(trim($row[4] ?? '')) ? trim($row[4]) : null,
-                                'is_active' => true
+                                'broader' => ! empty(trim($row[4] ?? '')) ? trim($row[4]) : null,
+                                'is_active' => true,
                             ]);
                             $count++;
                         } catch (\Exception $e) {
-                            echo "Error with row: " . $line . " - " . $e->getMessage() . PHP_EOL;
+                            echo 'Error with row: '.$line.' - '.$e->getMessage().PHP_EOL;
                         }
                     }
                 }
-                echo "Created {$count} event types from {$file}" . PHP_EOL;
+                echo "Created {$count} event types from {$file}".PHP_EOL;
             }
         }
     }
@@ -89,13 +90,13 @@ class CSMASLPSeeder extends Seeder
 
         $csvFiles = [
             ['file' => 'contributing-factors-source.csv', 'type' => 'contributing'],
-            ['file' => 'systemic-factors-source.csv', 'type' => 'systemic']
+            ['file' => 'systemic-factors-source.csv', 'type' => 'systemic'],
         ];
 
         foreach ($csvFiles as $fileInfo) {
             $path = base_path("../CSMASLP/{$fileInfo['file']}");
             if (File::exists($path)) {
-                echo "Processing {$fileInfo['file']} as {$fileInfo['type']}" . PHP_EOL;
+                echo "Processing {$fileInfo['file']} as {$fileInfo['type']}".PHP_EOL;
 
                 // Read file with proper encoding
                 $content = file_get_contents($path);
@@ -107,10 +108,12 @@ class CSMASLPSeeder extends Seeder
 
                 $count = 0;
                 foreach ($lines as $line) {
-                    if (empty(trim($line))) continue; // Skip empty lines
+                    if (empty(trim($line))) {
+                        continue;
+                    } // Skip empty lines
 
                     $row = str_getcsv($line);
-                    if (count($row) >= 3 && !empty(trim($row[0]))) {
+                    if (count($row) >= 3 && ! empty(trim($row[0]))) {
                         // Clean definition field
                         $definition = $row[3] ?? null;
                         if ($definition) {
@@ -125,18 +128,18 @@ class CSMASLPSeeder extends Seeder
                                 'code' => trim($row[1]),
                                 'name' => trim($row[2]),
                                 'definition' => $definition ?: null,
-                                'broader' => !empty(trim($row[4] ?? '')) ? trim($row[4]) : null,
-                                'top_concept_of' => !empty(trim($row[5] ?? '')) ? trim($row[5]) : null,
+                                'broader' => ! empty(trim($row[4] ?? '')) ? trim($row[4]) : null,
+                                'top_concept_of' => ! empty(trim($row[5] ?? '')) ? trim($row[5]) : null,
                                 'type' => $fileInfo['type'],
-                                'is_active' => true
+                                'is_active' => true,
                             ]);
                             $count++;
                         } catch (\Exception $e) {
-                            echo "Error with row: " . $line . " - " . $e->getMessage() . PHP_EOL;
+                            echo 'Error with row: '.$line.' - '.$e->getMessage().PHP_EOL;
                         }
                     }
                 }
-                echo "Created {$count} factors from {$fileInfo['file']}" . PHP_EOL;
+                echo "Created {$count} factors from {$fileInfo['file']}".PHP_EOL;
             }
         }
     }

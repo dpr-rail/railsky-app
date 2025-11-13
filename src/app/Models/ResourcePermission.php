@@ -9,7 +9,9 @@ class ResourcePermission extends Model
 {
     // Resource types
     const TYPE_RESOURCE = 'resource';
+
     const TYPE_PAGE = 'page';
+
     const TYPE_TABLE = 'table';
 
     /**

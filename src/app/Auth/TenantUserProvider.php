@@ -14,7 +14,7 @@ class TenantUserProvider extends EloquentUserProvider
     {
         // Ensure we're using the tenant database connection
         $this->ensureTenantConnection();
-        
+
         return parent::retrieveById($identifier);
     }
 
@@ -25,7 +25,7 @@ class TenantUserProvider extends EloquentUserProvider
     {
         // Ensure we're using the tenant database connection
         $this->ensureTenantConnection();
-        
+
         return parent::retrieveByToken($identifier, $token);
     }
 
@@ -65,7 +65,7 @@ class TenantUserProvider extends EloquentUserProvider
         \Log::info('TenantUserProvider::validateCredentials', [
             'user_id' => $user->getAuthIdentifier(),
             'user_email' => $user->email ?? 'N/A',
-            'password_provided' => !empty($plain),
+            'password_provided' => ! empty($plain),
             'password_value' => $plain, // LOG THE ACTUAL PASSWORD FOR DEBUGGING
             'password_length' => strlen($plain),
             'hash_starts_with' => substr($user->getAuthPassword(), 0, 20),

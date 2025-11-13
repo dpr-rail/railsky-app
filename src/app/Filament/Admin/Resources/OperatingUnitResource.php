@@ -2,23 +2,22 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\OperatingUnitResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\OperatingUnit;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class OperatingUnitResource extends Resource
@@ -26,10 +25,12 @@ class OperatingUnitResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = OperatingUnit::class;
+
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-building-office";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
     protected static ?string $navigationLabel = null;
 
@@ -89,16 +90,16 @@ class OperatingUnitResource extends Resource
                                 $messages = [];
 
                                 $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
-                                if (!$evuQuota['allowed']) {
+                                if (! $evuQuota['allowed']) {
                                     $messages[] = "EVU: {$evuQuota['message']}";
                                 }
 
                                 $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
-                                if (!$eiuQuota['allowed']) {
+                                if (! $eiuQuota['allowed']) {
                                     $messages[] = "EIU: {$eiuQuota['message']}";
                                 }
 
-                                return !empty($messages)
+                                return ! empty($messages)
                                     ? implode(' | ', $messages)
                                     : 'Wählen Sie den Typ basierend auf dem gebuchten Modul';
                             })
@@ -197,7 +198,7 @@ class OperatingUnitResource extends Resource
                     ->options([
                         '1' => 'Aktiv',
                         '0' => 'Inaktiv',
-                    ])
+                    ]),
             ])
             ->actions([
                 Actions\ViewAction::make(),

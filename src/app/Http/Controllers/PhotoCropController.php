@@ -12,7 +12,7 @@ class PhotoCropController extends Controller
     {
         $request->validate([
             'photo' => 'required|image|max:5120', // 5MB max
-            'directory' => 'required|string'
+            'directory' => 'required|string',
         ]);
 
         try {
@@ -20,8 +20,8 @@ class PhotoCropController extends Controller
             $directory = $request->input('directory');
 
             // Generate unique filename
-            $filename = Str::ulid() . '.jpg';
-            $path = $directory . '/' . $filename;
+            $filename = Str::ulid().'.jpg';
+            $path = $directory.'/'.$filename;
 
             // Store the cropped photo
             Storage::disk('public')->put($path, $photo->getContent());
@@ -29,13 +29,13 @@ class PhotoCropController extends Controller
             return response()->json([
                 'success' => true,
                 'filename' => $path,
-                'message' => 'Foto erfolgreich gespeichert'
+                'message' => 'Foto erfolgreich gespeichert',
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Fehler beim Speichern des Fotos: ' . $e->getMessage()
+                'message' => 'Fehler beim Speichern des Fotos: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -43,7 +43,7 @@ class PhotoCropController extends Controller
     public function removePassportPhoto(Request $request)
     {
         $request->validate([
-            'employee_id' => 'required|integer'
+            'employee_id' => 'required|integer',
         ]);
 
         try {
@@ -52,10 +52,10 @@ class PhotoCropController extends Controller
             // Find employee
             $employee = \App\Models\Employee::find($employeeId);
 
-            if (!$employee) {
+            if (! $employee) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Mitarbeiter nicht gefunden'
+                    'message' => 'Mitarbeiter nicht gefunden',
                 ], 404);
             }
 
@@ -63,13 +63,13 @@ class PhotoCropController extends Controller
             if ($employee->tenant_id !== auth()->user()->tenant_id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Zugriff verweigert'
+                    'message' => 'Zugriff verweigert',
                 ], 403);
             }
 
             // Delete old photo file if exists
             if ($employee->passport_photo) {
-                $oldPhotoPath = 'public/' . $employee->passport_photo;
+                $oldPhotoPath = 'public/'.$employee->passport_photo;
                 if (Storage::exists($oldPhotoPath)) {
                     Storage::delete($oldPhotoPath);
                 }
@@ -81,13 +81,13 @@ class PhotoCropController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Passfoto erfolgreich entfernt'
+                'message' => 'Passfoto erfolgreich entfernt',
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Fehler beim Entfernen des Fotos: ' . $e->getMessage()
+                'message' => 'Fehler beim Entfernen des Fotos: '.$e->getMessage(),
             ], 500);
         }
     }

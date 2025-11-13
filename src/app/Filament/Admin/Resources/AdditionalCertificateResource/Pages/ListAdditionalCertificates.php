@@ -3,13 +3,12 @@
 namespace App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
 
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
+use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
-use Filament\Actions;
 
 class ListAdditionalCertificates extends ListRecords
 {
-
     public $employee_id = null;
 
     protected $queryString = [
@@ -24,6 +23,7 @@ class ListAdditionalCertificates extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
     protected function applyFiltersToTableQuery(Builder $query): Builder
     {
         $query = parent::applyFiltersToTableQuery($query);

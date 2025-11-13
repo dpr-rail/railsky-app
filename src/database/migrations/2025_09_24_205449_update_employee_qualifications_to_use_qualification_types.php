@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -45,7 +45,7 @@ return new class extends Migration
 
         // Step 3: Update employee_qualifications to reference qualification_types
         // Map old competency_type_id to new qualification_type_id based on code/name
-        DB::statement("
+        DB::statement('
             UPDATE employee_qualifications eq
             SET qualification_type_id = (
                 SELECT qt.id
@@ -54,7 +54,7 @@ return new class extends Migration
                 WHERE ct.id = eq.competency_type_id
                 LIMIT 1
             )
-        ");
+        ');
 
         // Step 4: Drop old column and rename new one
         Schema::table('employee_qualifications', function (Blueprint $table) {

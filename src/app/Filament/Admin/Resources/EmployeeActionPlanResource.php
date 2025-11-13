@@ -3,33 +3,33 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeActionPlanResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeActionPlanTask;
-use App\Models\Employee;
-use App\Models\EmployeeSuspension;
 use App\Models\Translation;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EmployeeActionPlanResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeActionPlan::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?string $navigationLabel = null;
 
@@ -66,8 +66,7 @@ class EmployeeActionPlanResource extends Resource
                                         Forms\Components\Select::make('employee_id')
                                             ->label(Translation::getTranslation('railsky.labels.employee', 'Employee'))
                                             ->relationship('employee', 'employee_number')
-                                            ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                             )
                                             ->searchable(['employee_number', 'first_name', 'last_name'])
                                             ->required(),
@@ -75,8 +74,7 @@ class EmployeeActionPlanResource extends Resource
                                         Forms\Components\Select::make('employee_suspension_id')
                                             ->label(Translation::getTranslation('railsky.labels.related_suspension', 'Related Suspension'))
                                             ->relationship('suspension', 'id')
-                                            ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                $record->suspensionReason->name . ' (' . $record->start_date->format('d.m.Y') . ')'
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->suspensionReason->name.' ('.$record->start_date->format('d.m.Y').')'
                                             )
                                             ->searchable()
                                             ->nullable()
@@ -121,6 +119,7 @@ class EmployeeActionPlanResource extends Resource
                                         Forms\Components\Repeater::make('tasks')
                                             ->label('')
                                             ->relationship('tasks')
+                                            ->orderColumn('sort_order')
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
                                                     ->label(Translation::getTranslation('railsky.labels.title', 'Title'))
@@ -155,8 +154,7 @@ class EmployeeActionPlanResource extends Resource
                                                 Forms\Components\Select::make('assigned_to_employee_id')
                                                     ->label(Translation::getTranslation('railsky.labels.assigned_to', 'Assigned To'))
                                                     ->relationship('assignedTo', 'employee_number')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                        "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
                                                     ->searchable(['employee_number', 'first_name', 'last_name'])
                                                     ->nullable(),
@@ -164,8 +162,7 @@ class EmployeeActionPlanResource extends Resource
                                                 Forms\Components\Select::make('supervisor_employee_id')
                                                     ->label(Translation::getTranslation('railsky.labels.supervisor', 'Supervisor'))
                                                     ->relationship('supervisor', 'employee_number')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                        "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
                                                     ->searchable(['employee_number', 'first_name', 'last_name'])
                                                     ->nullable(),
@@ -220,8 +217,7 @@ class EmployeeActionPlanResource extends Resource
                                                 Forms\Components\Select::make('approved_by_employee_id')
                                                     ->label(Translation::getTranslation('railsky.labels.approved_by', 'Approved By'))
                                                     ->relationship('approvedBy', 'employee_number')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                        "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
                                                     ->searchable(['employee_number', 'first_name', 'last_name'])
                                                     ->nullable()
@@ -253,8 +249,7 @@ class EmployeeActionPlanResource extends Resource
                                                 Forms\Components\Select::make('verified_by_employee_id')
                                                     ->label(Translation::getTranslation('railsky.labels.verified_by', 'Verified By'))
                                                     ->relationship('verifiedBy', 'employee_number')
-                                                    ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                        "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
                                                     ->searchable(['employee_number', 'first_name', 'last_name'])
                                                     ->nullable()
@@ -265,7 +260,7 @@ class EmployeeActionPlanResource extends Resource
                                             ->collapsible()
                                             ->collapsed()
                                             ->itemLabel(function (array $state): ?string {
-                                                if (!isset($state['title'])) {
+                                                if (! isset($state['title'])) {
                                                     return Translation::getTranslation('railsky.labels.new_task', 'Neue Aufgabe');
                                                 }
 
@@ -296,9 +291,9 @@ class EmployeeActionPlanResource extends Resource
                                                 if (isset($state['due_date']) && $state['due_date']) {
                                                     $dueDate = $state['due_date'];
                                                     if ($dueDate instanceof \Carbon\Carbon) {
-                                                        $label .= " | Fällig: " . $dueDate->format('d.m.Y');
+                                                        $label .= ' | Fällig: '.$dueDate->format('d.m.Y');
                                                     } elseif (is_string($dueDate)) {
-                                                        $label .= " | Fällig: " . \Carbon\Carbon::parse($dueDate)->format('d.m.Y');
+                                                        $label .= ' | Fällig: '.\Carbon\Carbon::parse($dueDate)->format('d.m.Y');
                                                     }
                                                 }
 
@@ -341,7 +336,7 @@ class EmployeeActionPlanResource extends Resource
                 Tables\Columns\IconColumn::make('suspension')
                     ->label(Translation::getTranslation('railsky.labels.type', 'Type'))
                     ->boolean()
-                    ->getStateUsing(fn ($record) => !is_null($record->employee_suspension_id))
+                    ->getStateUsing(fn ($record) => ! is_null($record->employee_suspension_id))
                     ->trueIcon('heroicon-o-exclamation-triangle')
                     ->falseIcon('heroicon-o-clipboard-document-list')
                     ->trueColor('danger')
@@ -355,9 +350,8 @@ class EmployeeActionPlanResource extends Resource
 
                 Tables\Columns\TextColumn::make('progress')
                     ->label(Translation::getTranslation('railsky.labels.progress', 'Progress'))
-                    ->formatStateUsing(fn ($record) =>
-                        $record->total_tasks > 0
-                            ? "{$record->completed_tasks}/{$record->total_tasks} (" . $record->getProgressPercentage() . "%)"
+                    ->formatStateUsing(fn ($record) => $record->total_tasks > 0
+                            ? "{$record->completed_tasks}/{$record->total_tasks} (".$record->getProgressPercentage().'%)'
                             : '0/0'
                     ),
 

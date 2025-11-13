@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Nationality extends Model
 {
     protected $primaryKey = 'code';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -32,7 +34,7 @@ class Nationality extends Model
         $locale = app()->getLocale();
 
         // Always fallback to English
-        return match($locale) {
+        return match ($locale) {
             'de' => $this->name_de ?? $this->name_en,
             default => $this->name_en,
         };

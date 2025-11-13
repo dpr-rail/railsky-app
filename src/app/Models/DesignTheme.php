@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 // use Illuminate\Database\Eloquent\SoftDeletes; // Not used - table has no deleted_at column
 
 class DesignTheme extends Model
@@ -121,7 +121,7 @@ class DesignTheme extends Model
         }
 
         if ($this->custom_css) {
-            $css .= "\n/* Custom CSS */\n" . $this->custom_css . "\n";
+            $css .= "\n/* Custom CSS */\n".$this->custom_css."\n";
         }
 
         return $css;

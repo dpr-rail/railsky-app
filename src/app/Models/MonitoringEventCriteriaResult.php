@@ -49,6 +49,7 @@ class MonitoringEventCriteriaResult extends Model
         if ($this->max_score > 0) {
             return ($this->score / $this->max_score) * 100;
         }
+
         return 0.0;
     }
 }

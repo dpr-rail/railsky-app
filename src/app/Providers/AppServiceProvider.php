@@ -2,19 +2,21 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Tenant;
-use App\Models\SubscriptionItem;
-use App\Models\ModuleFeatureResourceAccess;
-use App\Models\Employee;
-use App\Models\EmployeeMonitoringEventExecution;
-use App\Observers\TenantObserver;
-use App\Observers\SubscriptionItemObserver;
-use App\Observers\ModuleFeatureResourceAccessObserver;
-use App\Observers\EmployeeAccessControlObserver;
-use App\Observers\EmployeeMonitoringEventExecutionObserver;
 use App\Auth\TenantUserProvider;
+use App\Models\Employee;
+use App\Models\EmployeeActionPlanTask;
+use App\Models\EmployeeMonitoringEventExecution;
+use App\Models\ModuleFeatureResourceAccess;
+use App\Models\SubscriptionItem;
+use App\Models\Tenant;
+use App\Observers\EmployeeAccessControlObserver;
+use App\Observers\EmployeeActionPlanTaskObserver;
+use App\Observers\EmployeeMonitoringEventExecutionObserver;
+use App\Observers\ModuleFeatureResourceAccessObserver;
+use App\Observers\SubscriptionItemObserver;
+use App\Observers\TenantObserver;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -76,5 +78,6 @@ class AppServiceProvider extends ServiceProvider
         ModuleFeatureResourceAccess::observe(ModuleFeatureResourceAccessObserver::class);
         Employee::observe(EmployeeAccessControlObserver::class);
         EmployeeMonitoringEventExecution::observe(EmployeeMonitoringEventExecutionObserver::class);
+        EmployeeActionPlanTask::observe(EmployeeActionPlanTaskObserver::class);
     }
 }

@@ -50,9 +50,9 @@ class ProcessSubscriptionStatuses extends Command
 
         // 2. Move expired/cancelled subscriptions to read-only (if they're still in expired/cancelled status)
         $needsReadOnly = SubscriptionItem::whereIn('status', [
-                SubscriptionItem::STATUS_EXPIRED,
-                SubscriptionItem::STATUS_CANCELLED
-            ])
+            SubscriptionItem::STATUS_EXPIRED,
+            SubscriptionItem::STATUS_CANCELLED,
+        ])
             ->where('subscription_end', '<', now())
             ->get();
 
@@ -95,6 +95,7 @@ class ProcessSubscriptionStatuses extends Command
         }
 
         $this->info('Subscription status processing completed!');
+
         return 0;
     }
 }

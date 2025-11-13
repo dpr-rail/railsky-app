@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 
 class User extends Authenticatable implements FilamentUser
 {
-    use HasFactory, Notifiable, HasApiTokens, HasRoles;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         // 'tenant_id', // Removed - users are now per-tenant database
@@ -66,15 +66,15 @@ class User extends Authenticatable implements FilamentUser
     public function operationalDivisions()
     {
         return $this->belongsToMany(OperationalDivision::class, 'user_operational_divisions')
-                   ->withPivot('role', 'is_manager')
-                   ->withTimestamps();
+            ->withPivot('role', 'is_manager')
+            ->withTimestamps();
     }
 
     public function operationalDivisionsWithPermissions()
     {
         return $this->belongsToMany(OperationalDivision::class, 'user_operational_divisions')
-                   ->withPivot('role', 'permissions', 'is_manager')
-                   ->withTimestamps();
+            ->withPivot('role', 'permissions', 'is_manager')
+            ->withTimestamps();
     }
 
     public function isSuperAdmin(): bool
@@ -114,7 +114,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function has2FAEnabled(): bool
     {
-        return $this->google2fa_enabled && !empty($this->google2fa_secret);
+        return $this->google2fa_enabled && ! empty($this->google2fa_secret);
     }
 
     /**
@@ -122,7 +122,7 @@ class User extends Authenticatable implements FilamentUser
      */
     public function getSignatureUrlAttribute(): ?string
     {
-        if (!$this->signature_path) {
+        if (! $this->signature_path) {
             return null;
         }
 
@@ -134,7 +134,7 @@ class User extends Authenticatable implements FilamentUser
      */
     public function hasSignature(): bool
     {
-        return !empty($this->signature_path) &&
+        return ! empty($this->signature_path) &&
                \Illuminate\Support\Facades\Storage::exists($this->signature_path);
     }
 }

@@ -4,8 +4,8 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class CheckSubscriptionAccess
 {
@@ -22,19 +22,19 @@ class CheckSubscriptionAccess
         }
 
         // Check if user is authenticated
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return $next($request);
         }
 
         // In multi-database tenancy, get tenant from tenancy context
-        if (!tenancy()->initialized) {
+        if (! tenancy()->initialized) {
             return $next($request);
         }
 
         $tenant = tenancy()->tenant;
 
         // Check module access
-        if ($requiredModule && !$tenant->hasModule($requiredModule)) {
+        if ($requiredModule && ! $tenant->hasModule($requiredModule)) {
             return redirect()
                 ->route('filament.admin.pages.upgrade-required', [
                     'type' => 'module',
@@ -44,7 +44,7 @@ class CheckSubscriptionAccess
         }
 
         // Check feature access
-        if ($requiredFeature && !$tenant->hasFeature($requiredFeature)) {
+        if ($requiredFeature && ! $tenant->hasFeature($requiredFeature)) {
             return redirect()
                 ->route('filament.admin.pages.upgrade-required', [
                     'type' => 'feature',

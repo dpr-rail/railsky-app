@@ -29,7 +29,7 @@ return new class extends Migration
         // For now, we set them to the same as their parent module
         DB::table('billable_items')
             ->whereIn('code', ['api_access', 'training_management', 'exam_organization',
-                               'personal_drivermanagement', 'personal_incident', 'personal_monitoring'])
+                'personal_drivermanagement', 'personal_incident', 'personal_monitoring'])
             ->update(['resource_group' => 'Personalmanagement']);
 
         DB::table('billable_items')

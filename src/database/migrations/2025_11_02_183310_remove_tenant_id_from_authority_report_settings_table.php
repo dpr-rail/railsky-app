@@ -12,10 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('authority_report_settings', function (Blueprint $table) {
-            // Drop foreign key constraint first if it exists
-            $table->dropForeign(['tenant_id']);
-            // Then drop the column
-            $table->dropColumn('tenant_id');
+            if (Schema::hasColumn('authority_report_settings', 'tenant_id')) {
+                // Drop foreign key constraint first if it exists
+                $table->dropForeign(['tenant_id']);
+                // Then drop the column
+                $table->dropColumn('tenant_id');
+            }
         });
     }
 

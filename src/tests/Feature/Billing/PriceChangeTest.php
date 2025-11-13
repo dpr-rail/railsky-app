@@ -1,11 +1,10 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
 use App\Models\BillableItem;
 use App\Models\PriceChange;
+use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Log;
 
 beforeEach(function () {
     $this->tenant = createTenant();

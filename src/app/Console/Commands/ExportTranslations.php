@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Translation;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 class ExportTranslations extends Command
 {
     protected $signature = 'translations:export';
+
     protected $description = 'Export translations from database to language files';
 
     public function handle()
@@ -31,7 +32,7 @@ class ExportTranslations extends Command
                     $file = $keyParts[0]; // 'railsky'
                     $path = implode('.', array_slice($keyParts, 1)); // 'resources.user.navigation_label'
 
-                    if (!isset($groupedTranslations[$file])) {
+                    if (! isset($groupedTranslations[$file])) {
                         $groupedTranslations[$file] = [];
                     }
 
@@ -47,7 +48,7 @@ class ExportTranslations extends Command
                 // Ensure directory exists
                 File::ensureDirectoryExists(dirname($filePath));
 
-                $content = "<?php\n\nreturn " . var_export($data, true) . ";\n";
+                $content = "<?php\n\nreturn ".var_export($data, true).";\n";
                 File::put($filePath, $content);
 
                 $this->line("Created: {$filePath}");
@@ -55,6 +56,7 @@ class ExportTranslations extends Command
         }
 
         $this->info('Translation export completed!');
+
         return 0;
     }
 
@@ -64,7 +66,7 @@ class ExportTranslations extends Command
         $current = &$array;
 
         foreach ($keys as $k) {
-            if (!isset($current[$k]) || !is_array($current[$k])) {
+            if (! isset($current[$k]) || ! is_array($current[$k])) {
                 $current[$k] = [];
             }
             $current = &$current[$k];

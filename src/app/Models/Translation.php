@@ -29,7 +29,7 @@ class Translation extends Model
         'updated_at' => 'datetime',
     ];
 
-    public static function getTranslation(string $key, string $default = null, string $locale = null): string
+    public static function getTranslation(string $key, ?string $default = null, ?string $locale = null): string
     {
         $locale = $locale ?? app()->getLocale();
 

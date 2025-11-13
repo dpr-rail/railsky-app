@@ -1,13 +1,9 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
+use App\Models\AdditionalCertificate;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
-use App\Models\AdditionalCertificate;
-use App\Models\DrivingLicense;
-use App\Models\CompetencyType;
-use Illuminate\Support\Facades\Storage;
+use App\Models\User;
 
 beforeEach(function () {
     $this->tenant = createTenant();

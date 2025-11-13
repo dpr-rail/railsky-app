@@ -37,8 +37,8 @@ class OperatingUnit extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_operational_divisions', 'operational_division_id')
-                   ->withPivot('role', 'permissions', 'is_manager')
-                   ->withTimestamps();
+            ->withPivot('role', 'permissions', 'is_manager')
+            ->withTimestamps();
     }
 
     public function isInfrastructureUnit(): bool

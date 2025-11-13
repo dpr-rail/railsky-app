@@ -10,6 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     schema="EmployeeCompleteResource",
  *     title="Employee Complete Resource",
  *     description="A complete representation of an employee with all related data.",
+ *
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="tenant_id", type="string", example="tenant1"),
  *     @OA\Property(property="first_name", type="string", example="John"),
@@ -103,11 +104,14 @@ class EmployeeCompleteResource extends JsonResource
             // IDs
             'user_id' => $this->user_id,
             'operational_division_id' => $this->operational_division_id,
+            'operating_unit_name' => $this->operationalDivision?->name,
             'deployment_location_id' => $this->deployment_location_id,
+            'division_name' => $this->deploymentLocation?->name,
             'supervisor_id' => $this->supervisor_id,
 
-            // Photo
+            // Photo (Base64 encoded for offline storage in Flutter app)
             'photo_path' => $this->passport_photo,
+            'photo_base64' => $this->getPhotoBase64(),
 
             // Notes & Metadata
             'notes' => $this->notes,
@@ -131,5 +135,35 @@ class EmployeeCompleteResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Get employee photo as Base64 encoded string
+     */
+    protected function getPhotoBase64(): ?string
+    {
+        if (! $this->passport_photo) {
+            return null;
+        }
+
+        // Build full path to photo file
+        $photoPath = storage_path('app/public/'.$this->passport_photo);
+
+        // Check if file exists
+        if (! file_exists($photoPath)) {
+            return null;
+        }
+
+        // Read file and encode as base64
+        $imageData = file_get_contents($photoPath);
+        if ($imageData === false) {
+            return null;
+        }
+
+        // Get MIME type
+        $mimeType = mime_content_type($photoPath);
+
+        // Return as data URI (e.g., "data:image/jpeg;base64,/9j/4AAQ...")
+        return 'data:'.$mimeType.';base64,'.base64_encode($imageData);
     }
 }

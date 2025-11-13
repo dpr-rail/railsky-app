@@ -17,9 +17,9 @@ return new class extends Migration
 
             // Add foreign key constraint
             $table->foreign('item_code')
-                  ->references('code')
-                  ->on('billable_items')
-                  ->onDelete('restrict'); // Prevent deletion of billable items in use
+                ->references('code')
+                ->on('billable_items')
+                ->onDelete('restrict'); // Prevent deletion of billable items in use
 
             // Add index for faster lookups
             $table->index('item_code');

@@ -9,9 +9,9 @@ use App\Models\EmployeeFunction;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -20,8 +20,11 @@ class EmployeeFieldRequirementResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeFieldRequirement::class;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null; // Core feature
 
     public static function getNavigationLabel(): string
@@ -54,7 +57,7 @@ class EmployeeFieldRequirementResource extends Resource
     {
         $user = auth()->user();
 
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -131,7 +134,7 @@ class EmployeeFieldRequirementResource extends Resource
 
                                 // Filter out already configured fields
                                 return collect($allFields)
-                                    ->reject(fn($label, $fieldName) => in_array($fieldName, $existingFields))
+                                    ->reject(fn ($label, $fieldName) => in_array($fieldName, $existingFields))
                                     ->toArray();
                             })
                             ->required()
@@ -142,7 +145,7 @@ class EmployeeFieldRequirementResource extends Resource
                                 $fieldName = $get('field_name');
                                 $employeeFunctionId = $get('employee_function_id');
 
-                                if (!$fieldName) {
+                                if (! $fieldName) {
                                     return 'Wählen Sie das Mitarbeiterfeld aus';
                                 }
 
@@ -160,7 +163,8 @@ class EmployeeFieldRequirementResource extends Resource
                                     $conflict = $query->whereNotNull('employee_function_id')->with('employeeFunction')->first();
                                     if ($conflict) {
                                         $functionName = $conflict->employeeFunction?->name ?? 'unbekannte Funktion';
-                                        return new \Illuminate\Support\HtmlString('<span class="text-danger-600 font-semibold">⚠️ Dieses Feld ist bereits für die Funktion "' . $functionName . '" spezifisch definiert. Die funktionsspezifische Einstellung hat Vorrang vor der tenantweiten Einstellung.</span>');
+
+                                        return new \Illuminate\Support\HtmlString('<span class="text-danger-600 font-semibold">⚠️ Dieses Feld ist bereits für die Funktion "'.$functionName.'" spezifisch definiert. Die funktionsspezifische Einstellung hat Vorrang vor der tenantweiten Einstellung.</span>');
                                     }
                                 }
 
@@ -228,13 +232,13 @@ class EmployeeFieldRequirementResource extends Resource
                 Tables\Columns\TextColumn::make('requirement_level')
                     ->label('Anforderung')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match($state) {
+                    ->formatStateUsing(fn ($state) => match ($state) {
                         EmployeeFieldRequirement::LEVEL_HIDDEN => 'Versteckt',
                         EmployeeFieldRequirement::LEVEL_OPTIONAL => 'Optional',
                         EmployeeFieldRequirement::LEVEL_REQUIRED => 'Pflicht',
                         default => $state,
                     })
-                    ->color(fn ($state) => match($state) {
+                    ->color(fn ($state) => match ($state) {
                         EmployeeFieldRequirement::LEVEL_HIDDEN => 'danger',
                         EmployeeFieldRequirement::LEVEL_OPTIONAL => 'warning',
                         EmployeeFieldRequirement::LEVEL_REQUIRED => 'success',
@@ -256,12 +260,13 @@ class EmployeeFieldRequirementResource extends Resource
                     ->label('Funktion')
                     ->options(fn () => [
                         'null' => 'Tenantweit',
-                        ...EmployeeFunction::pluck('name', 'id')->toArray()
+                        ...EmployeeFunction::pluck('name', 'id')->toArray(),
                     ])
                     ->query(function ($query, $state) {
                         if ($state['value'] === 'null') {
                             return $query->whereNull('employee_function_id');
                         }
+
                         return $query->where('employee_function_id', $state['value']);
                     }),
 

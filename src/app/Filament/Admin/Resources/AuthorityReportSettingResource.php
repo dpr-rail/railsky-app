@@ -2,27 +2,27 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Filament\Admin\Resources\AuthorityReportSettingResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\AuthorityReportSetting;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
-use Illuminate\Support\Facades\Auth;
-use BackedEnum;
 use UnitEnum;
-use App\Services\PdfFormFieldExtractorService;
 
 class AuthorityReportSettingResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = AuthorityReportSetting::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = 'personal_drivermanagement';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-cog-6-tooth';
@@ -159,7 +159,7 @@ class AuthorityReportSettingResource extends Resource
 
                 Tables\Columns\TextColumn::make('competence_check_interval_months')
                     ->label('Überprüfungsintervall')
-                    ->formatStateUsing(fn ($state) => $state . ' Monate')
+                    ->formatStateUsing(fn ($state) => $state.' Monate')
                     ->badge()
                     ->color('info'),
 
@@ -170,7 +170,7 @@ class AuthorityReportSettingResource extends Resource
 
                 Tables\Columns\TextColumn::make('retention_period_years')
                     ->label('Aufbewahrungsfrist')
-                    ->formatStateUsing(fn ($state) => $state . ' Jahre')
+                    ->formatStateUsing(fn ($state) => $state.' Jahre')
                     ->badge()
                     ->color('warning'),
 
@@ -188,7 +188,7 @@ class AuthorityReportSettingResource extends Resource
                     ->label('📋 Beschäftigungserklärung')
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
-                    ->visible(fn ($record) => !empty($record->employment_declaration_template) && file_exists(storage_path('app/private/' . $record->employment_declaration_template)))
+                    ->visible(fn ($record) => ! empty($record->employment_declaration_template) && file_exists(storage_path('app/private/'.$record->employment_declaration_template)))
                     ->url(fn ($record) => route('filament.admin.resources.authority-report-settings.field-mapping', [
                         'record' => $record->id,
                         'type' => 'employment_declaration',
@@ -197,7 +197,7 @@ class AuthorityReportSettingResource extends Resource
                     ->label('📋 Fachkenntnisüberprüfung')
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
-                    ->visible(fn ($record) => !empty($record->competence_check_template) && file_exists(storage_path('app/private/' . $record->competence_check_template)))
+                    ->visible(fn ($record) => ! empty($record->competence_check_template) && file_exists(storage_path('app/private/'.$record->competence_check_template)))
                     ->url(fn ($record) => route('filament.admin.resources.authority-report-settings.field-mapping', [
                         'record' => $record->id,
                         'type' => 'competence_check',
@@ -206,7 +206,7 @@ class AuthorityReportSettingResource extends Resource
                     ->label('📋 Zusatzbescheinigung')
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
-                    ->visible(fn ($record) => !empty($record->certificate_proof_template) && file_exists(storage_path('app/private/' . $record->certificate_proof_template)))
+                    ->visible(fn ($record) => ! empty($record->certificate_proof_template) && file_exists(storage_path('app/private/'.$record->certificate_proof_template)))
                     ->url(fn ($record) => route('filament.admin.resources.authority-report-settings.field-mapping', [
                         'record' => $record->id,
                         'type' => 'certificate_proof',
@@ -239,15 +239,15 @@ class AuthorityReportSettingResource extends Resource
     public static function canCreate(): bool
     {
         // Nur erlauben, wenn keine Settings existieren (global, ohne Tenant)
-        return !AuthorityReportSetting::exists();
+        return ! AuthorityReportSetting::exists();
     }
 
     public static function getNavigationBadge(): ?string
     {
         $hasSettings = AuthorityReportSetting::exists();
+
         return $hasSettings ? null : '!';
     }
-
 
     public static function getNavigationBadgeColor(): ?string
     {

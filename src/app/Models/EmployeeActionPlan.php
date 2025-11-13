@@ -35,9 +35,13 @@ class EmployeeActionPlan extends Model
 
     // Status Constants
     const STATUS_PENDING = 'pending';
+
     const STATUS_IN_PROGRESS = 'in_progress';
+
     const STATUS_COMPLETED = 'completed';
+
     const STATUS_FAILED = 'failed';
+
     const STATUS_CANCELLED = 'cancelled';
 
     // Relationships
@@ -64,19 +68,19 @@ class EmployeeActionPlan extends Model
     // Helper Methods
     public function isFromSuspension(): bool
     {
-        return !is_null($this->employee_suspension_id);
+        return ! is_null($this->employee_suspension_id);
     }
 
     public function hasDeadline(): bool
     {
-        return !is_null($this->deadline);
+        return ! is_null($this->deadline);
     }
 
     public function isOverdue(): bool
     {
         return $this->deadline &&
                $this->deadline->isPast() &&
-               !in_array($this->status, [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
+               ! in_array($this->status, [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
     }
 
     public function getProgressPercentage(): int
@@ -123,7 +127,7 @@ class EmployeeActionPlan extends Model
     public function scopeOverdue($query)
     {
         return $query->where('deadline', '<', now())
-                    ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
+            ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
     }
 
     public function scopeFromSuspension($query)

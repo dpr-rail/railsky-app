@@ -9,11 +9,11 @@ use App\Filament\Admin\Resources\EmployeeFunctions\Schemas\EmployeeFunctionForm;
 use App\Filament\Admin\Resources\EmployeeFunctions\Tables\EmployeeFunctionsTable;
 use App\Models\EmployeeFunction;
 use BackedEnum;
-use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class EmployeeFunctionResource extends Resource
 {

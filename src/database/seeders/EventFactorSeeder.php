@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\EventFactor;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class EventFactorSeeder extends Seeder
@@ -355,8 +354,9 @@ class EventFactorSeeder extends Seeder
 
     private function processCSVFile($filePath, $type, $translations): void
     {
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             $this->command->warn("CSV file not found: {$filePath}");
+
             return;
         }
 
@@ -364,7 +364,9 @@ class EventFactorSeeder extends Seeder
         $header = fgetcsv($handle); // Skip header row
 
         while (($row = fgetcsv($handle)) !== false) {
-            if (count($row) < 6) continue; // Skip incomplete rows
+            if (count($row) < 6) {
+                continue;
+            } // Skip incomplete rows
 
             $csvId = $row[0];
             $code = $row[1];
@@ -390,8 +392,8 @@ class EventFactorSeeder extends Seeder
                 'definition' => $definition,
                 'definition_de' => $definitionDE,
                 'type' => $type,
-                'broader' => !empty($broader) ? $broader : null,
-                'top_concept_of' => !empty($topConceptOf) ? $topConceptOf : null,
+                'broader' => ! empty($broader) ? $broader : null,
+                'top_concept_of' => ! empty($topConceptOf) ? $topConceptOf : null,
                 'color' => $this->getTypeColor($type),
                 'is_active' => true,
                 'sort_order' => 0,
@@ -570,7 +572,7 @@ class EventFactorSeeder extends Seeder
 
     private function getTypeColor($type): string
     {
-        return match($type) {
+        return match ($type) {
             'contributing' => '#10B981', // Green for contributing factors
             'systemic' => '#8B5CF6',     // Purple for systemic factors
             default => '#6B7280',       // Gray default

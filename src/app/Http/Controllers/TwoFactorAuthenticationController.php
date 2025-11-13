@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use PragmaRX\Google2FA\Google2FA;
-use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\Image\ImagickImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Http\Request;
+use PragmaRX\Google2FA\Google2FA;
 
 class TwoFactorAuthenticationController extends Controller
 {
@@ -19,10 +19,10 @@ class TwoFactorAuthenticationController extends Controller
             return view('auth.two-factor.enabled', compact('user'));
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         // Generate secret key if not exists
-        if (!$user->google2fa_secret) {
+        if (! $user->google2fa_secret) {
             $user->google2fa_secret = $google2fa->generateSecretKey();
             $user->save();
         }
@@ -37,7 +37,7 @@ class TwoFactorAuthenticationController extends Controller
         $writer = new Writer(
             new ImageRenderer(
                 new RendererStyle(400),
-                new ImagickImageBackEnd()
+                new ImagickImageBackEnd
             )
         );
 
@@ -53,7 +53,7 @@ class TwoFactorAuthenticationController extends Controller
         ]);
 
         $user = $request->user();
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         $valid = $google2fa->verifyKey($user->google2fa_secret, $request->code);
 

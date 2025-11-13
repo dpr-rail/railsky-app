@@ -3,10 +3,9 @@
 namespace App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
 
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
-use App\Models\AdditionalCertificate;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Resources\Pages\ViewRecord;
 
 class ViewAdditionalCertificate extends ViewRecord
 {
@@ -27,7 +26,7 @@ class ViewAdditionalCertificate extends ViewRecord
             ->openUrlInNewTab();
 
         // Status-based actions
-        if ($this->record->status === 'in_progress' || !$this->record->status) {
+        if ($this->record->status === 'in_progress' || ! $this->record->status) {
             // Issue action for in_progress
             $actions[] = Actions\Action::make('generate_certificate')
                 ->label('Ausgabe')
@@ -53,13 +52,13 @@ class ViewAdditionalCertificate extends ViewRecord
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
-                    $reason = "[{$timestamp}] AUSGESETZT: " . $data['suspension_reason'];
+                    $reason = "[{$timestamp}] AUSGESETZT: ".$data['suspension_reason'];
 
-                    $existingNotes = $this->record->notes ? $this->record->notes . "\n\n" : '';
+                    $existingNotes = $this->record->notes ? $this->record->notes."\n\n" : '';
 
                     $this->record->update([
                         'status' => 'suspended',
-                        'notes' => $existingNotes . $reason,
+                        'notes' => $existingNotes.$reason,
                     ]);
 
                     \Filament\Notifications\Notification::make()
@@ -81,13 +80,13 @@ class ViewAdditionalCertificate extends ViewRecord
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
-                    $reason = "[{$timestamp}] WIDERRUFEN: " . $data['revocation_reason'];
+                    $reason = "[{$timestamp}] WIDERRUFEN: ".$data['revocation_reason'];
 
-                    $existingNotes = $this->record->notes ? $this->record->notes . "\n\n" : '';
+                    $existingNotes = $this->record->notes ? $this->record->notes."\n\n" : '';
 
                     $this->record->update([
                         'status' => 'revoked',
-                        'notes' => $existingNotes . $reason,
+                        'notes' => $existingNotes.$reason,
                     ]);
 
                     \Filament\Notifications\Notification::make()

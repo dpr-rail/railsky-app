@@ -3,16 +3,16 @@
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\EmployeeQualification;
+use Filament\Actions\Action;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
 use Filament\Widgets\TableWidget as BaseWidget;
 
 class ExpiringQualificationsWidget extends BaseWidget
 {
     protected static ?string $heading = null;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 2;
 
@@ -56,7 +56,7 @@ class ExpiringQualificationsWidget extends BaseWidget
                     ->weight('bold'),
                 Tables\Columns\TextColumn::make('expiry_date')
                     ->label(__('railsky.widgets.expiring_qualifications.days_remaining'))
-                    ->formatStateUsing(fn ($record) => $record->expiry_date->diffInDays(now(), false) . ' ' . __('railsky.widgets.expiring_qualifications.days'))
+                    ->formatStateUsing(fn ($record) => $record->expiry_date->diffInDays(now(), false).' '.__('railsky.widgets.expiring_qualifications.days'))
                     ->color(fn ($record) => match (true) {
                         $record->expiry_date->isPast() => 'danger',
                         $record->expiry_date->diffInDays() <= 14 => 'danger',

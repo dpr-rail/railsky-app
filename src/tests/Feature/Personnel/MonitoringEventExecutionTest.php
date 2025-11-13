@@ -1,15 +1,13 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
 use App\Models\Employee;
-use App\Models\OperationalDivision;
 use App\Models\EmployeeMonitoring;
+use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringCycle;
 use App\Models\MonitoringEvent;
-use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEventCriteriaResult;
 use App\Models\MonitoringEventType;
+use App\Models\OperationalDivision;
 
 beforeEach(function () {
     $this->tenant = createTenant();
@@ -127,7 +125,7 @@ it('event execution can be executed with details', function () {
         ->and($execution->executor->id)->toBe($this->executor->id)
         ->and($execution->location)->toBe('Main Office')
         ->and($execution->observations)->toContain('excellent')
-        ->and((float)$execution->overall_score)->toBe(9.5);
+        ->and((float) $execution->overall_score)->toBe(9.5);
 });
 
 it('event execution can have evaluation criteria results', function () {
@@ -146,8 +144,8 @@ it('event execution can have evaluation criteria results', function () {
     ]);
 
     expect($criteriaResult)->toBeInstanceOf(MonitoringEventCriteriaResult::class)
-        ->and((float)$criteriaResult->score)->toBe(9.0)
-        ->and((float)$criteriaResult->max_score)->toBe(10.0)
+        ->and((float) $criteriaResult->score)->toBe(9.0)
+        ->and((float) $criteriaResult->max_score)->toBe(10.0)
         ->and($criteriaResult->getPercentageScore())->toBe(90.0);
 
     $execution->load('criteriaResults');
@@ -248,7 +246,7 @@ it('event execution shows all criteria types correctly', function () {
     $execution->load('criteriaResults');
 
     expect($execution->criteriaResults)->toHaveCount(4)
-        ->and((float)$execution->criteriaResults->where('criteria_type', 'score')->first()->score)->toBe(8.5)
+        ->and((float) $execution->criteriaResults->where('criteria_type', 'score')->first()->score)->toBe(8.5)
         ->and($execution->criteriaResults->where('criteria_type', 'text')->first()->text_value)->toContain('strong skills')
         ->and($execution->criteriaResults->where('criteria_type', 'checkbox')->first()->boolean_value)->toBeTrue()
         ->and($execution->criteriaResults->where('criteria_type', 'timestamp')->first()->timestamp_value)->not->toBeNull();

@@ -5,13 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class CombinationDiscount extends Model
 {
     use HasFactory, SoftDeletes;
 
     const DISCOUNT_TYPE_PERCENTAGE = 'percentage';
+
     const DISCOUNT_TYPE_FIXED = 'fixed';
 
     protected $fillable = [
@@ -53,7 +53,7 @@ class CombinationDiscount extends Model
      */
     public function isCurrentlyValid(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -75,7 +75,7 @@ class CombinationDiscount extends Model
      */
     public function appliesTo(array $moduleCodes): bool
     {
-        if (!$this->isCurrentlyValid()) {
+        if (! $this->isCurrentlyValid()) {
             return false;
         }
 
@@ -83,7 +83,7 @@ class CombinationDiscount extends Model
 
         // Check if all required modules are in the provided module codes
         foreach ($requiredModuleCodes as $requiredCode) {
-            if (!in_array($requiredCode, $moduleCodes)) {
+            if (! in_array($requiredCode, $moduleCodes)) {
                 return false;
             }
         }
@@ -140,6 +140,7 @@ class CombinationDiscount extends Model
     public function scopeCurrentlyValid($query)
     {
         $now = now();
+
         return $query->where('is_active', true)
             ->where(function ($q) use ($now) {
                 $q->whereNull('valid_from')
