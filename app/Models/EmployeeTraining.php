@@ -56,7 +56,7 @@ class EmployeeTraining extends Model
 
     public function isExpiring($days = 30): bool
     {
-        if (!$this->expiry_date) {
+        if (! $this->expiry_date) {
             return false;
         }
 

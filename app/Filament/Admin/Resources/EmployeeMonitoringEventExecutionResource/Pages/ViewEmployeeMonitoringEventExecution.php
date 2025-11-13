@@ -3,8 +3,8 @@
 namespace App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Actions;
+use Filament\Resources\Pages\ViewRecord;
 
 class ViewEmployeeMonitoringEventExecution extends ViewRecord
 {
@@ -16,7 +16,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
             Actions\Action::make('back')
                 ->label(__('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
-                ->url(fn() => static::getResource()::getUrl('index'))
+                ->url(fn () => static::getResource()::getUrl('index'))
                 ->color('gray'),
         ];
     }

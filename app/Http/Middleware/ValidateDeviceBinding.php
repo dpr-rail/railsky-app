@@ -20,7 +20,7 @@ class ValidateDeviceBinding
     {
         $user = $request->user('sanctum');
 
-        if (!$user) {
+        if (! $user) {
             return $next($request); // No user → Sanctum will return 401
         }
 
@@ -31,7 +31,7 @@ class ValidateDeviceBinding
         if ($token && $token->device_id) {
             $requestDeviceId = $request->header('X-Device-ID');
 
-            if (!$requestDeviceId || $requestDeviceId !== $token->device_id) {
+            if (! $requestDeviceId || $requestDeviceId !== $token->device_id) {
                 // Device mismatch → Log security event
                 Log::warning('Device-ID mismatch detected', [
                     'user_id' => $user->id,
@@ -48,7 +48,7 @@ class ValidateDeviceBinding
                 return response()->json([
                     'error' => 'Device binding validation failed. Token revoked.',
                     'code' => 'DEVICE_MISMATCH',
-                    'message' => 'This token can only be used from the device it was created on.'
+                    'message' => 'This token can only be used from the device it was created on.',
                 ], 401);
             }
         }

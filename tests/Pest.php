@@ -1,7 +1,7 @@
 <?php
 
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,7 +57,7 @@ function createUser(array $attributes = []): \App\Models\User
     return \App\Models\User::factory()->create($attributes);
 }
 
-function actingAsTenantAdmin(\App\Models\Tenant $tenant = null): \App\Models\User
+function actingAsTenantAdmin(?\App\Models\Tenant $tenant = null): \App\Models\User
 {
     $tenant = $tenant ?? createTenant();
     $user = createUser(['tenant_id' => $tenant->id]);
@@ -66,6 +66,7 @@ function actingAsTenantAdmin(\App\Models\Tenant $tenant = null): \App\Models\Use
     // $user->assignRole('tenant_admin');
 
     test()->actingAs($user);
+
     return $user;
 }
 
@@ -77,6 +78,7 @@ function actingAsSuperAdmin(): \App\Models\User
     // $user->assignRole('super_admin');
 
     test()->actingAs($user);
+
     return $user;
 }
 

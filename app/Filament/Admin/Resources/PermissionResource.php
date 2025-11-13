@@ -2,20 +2,19 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Filament\Admin\Resources\PermissionResource\Pages;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Forms\Components\TextInput;
-use Filament\Tables;
+use App\Filament\Concerns\HasSubscriptionAccess;
+use BackedEnum;
 use Filament\Actions;
-use Filament\Tables\Table;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\Permission\Models\Permission;
-use BackedEnum;
 
 class PermissionResource extends Resource
 {
@@ -25,9 +24,10 @@ class PermissionResource extends Resource
 
     // System resource - always accessible
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-key";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-key';
 
     protected static ?string $navigationLabel = null;
 

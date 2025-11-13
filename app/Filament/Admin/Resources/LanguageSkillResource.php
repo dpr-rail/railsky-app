@@ -2,24 +2,22 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\LanguageSkillResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\LanguageSkill;
-use App\Models\Employee;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class LanguageSkillResource extends Resource
@@ -27,10 +25,12 @@ class LanguageSkillResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = LanguageSkill::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-language";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-language';
 
     protected static ?string $navigationLabel = null;
 
@@ -119,7 +119,7 @@ class LanguageSkillResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label('Name')
-                    ->getStateUsing(fn ($record) => $record->employee->first_name . ' ' . $record->employee->last_name)
+                    ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\SelectColumn::make('language')
                     ->label('Sprache')
@@ -213,7 +213,6 @@ class LanguageSkillResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereHas('employee', function ($query) {
-            });
+            ->whereHas('employee', function ($query) {});
     }
 }

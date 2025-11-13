@@ -3,8 +3,8 @@
 namespace App\Filament\SuperAdmin\Resources\SubscriptionItemResource\Pages;
 
 use App\Filament\SuperAdmin\Resources\SubscriptionItemResource;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Actions;
+use Filament\Resources\Pages\ViewRecord;
 
 class ViewSubscriptionItem extends ViewRecord
 {

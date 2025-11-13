@@ -2,17 +2,18 @@
 
 namespace App\Filament\Admin\Pages;
 
-use Filament\Pages\Page;
-use Filament\Actions\Action;
 use App\Models\BillableItem;
-use Illuminate\Support\Facades\Auth;
+use Filament\Actions\Action;
+use Filament\Pages\Page;
 
 class UpgradeRequired extends Page
 {
     protected string $view = 'filament.admin.pages.upgrade-required';
 
     public ?string $type = null;
+
     public ?string $code = null;
+
     public ?BillableItem $item = null;
 
     public function mount(): void

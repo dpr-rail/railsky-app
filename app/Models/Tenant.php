@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Cashier\Billable;
-use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
+use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
-use Stancl\Tenancy\Contracts\TenantWithDatabase;
+use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 
 class Tenant extends BaseTenant implements TenantWithDatabase
 {
-    use HasFactory, SoftDeletes, Billable;
+    use Billable, HasFactory, SoftDeletes;
     use HasDatabase, HasDomains;
 
     // Disable VirtualColumn/HasDataColumn functionality - we use real columns
@@ -178,6 +178,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         // Map Stancl's internal key 'tenancy_db_name' to our 'database_name' column
         if ($key === 'tenancy_db_name' || $key === 'db_name') {
             $this->database_name = $value;
+
             return $this;
         }
 

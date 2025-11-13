@@ -34,10 +34,11 @@ class AssignResourceSubscriptions extends Command
 
         if (empty($config)) {
             $this->error('No resource subscriptions configured in config/resource_subscriptions.php');
+
             return 1;
         }
 
-        $this->info('Processing ' . count($config) . ' resources...');
+        $this->info('Processing '.count($config).' resources...');
         $this->newLine();
 
         $updated = 0;
@@ -75,16 +76,18 @@ class AssignResourceSubscriptions extends Command
         // Find the resource file
         $resourcePath = $this->findResourceFile($resourceName);
 
-        if (!$resourcePath) {
+        if (! $resourcePath) {
             $this->error("❌ Resource not found: {$resourceName}");
+
             return 'error';
         }
 
         $content = File::get($resourcePath);
 
         // Check if already has subscription requirements
-        if (!$force && $this->hasSubscriptionRequirements($content)) {
+        if (! $force && $this->hasSubscriptionRequirements($content)) {
             $this->line("⏭️  Already configured: {$resourceName}");
+
             return 'skipped';
         }
 
@@ -96,8 +99,8 @@ class AssignResourceSubscriptions extends Command
 
         if ($dryRun) {
             $this->info("✓ Would update: {$resourceName}");
-            $this->line("  Module: " . ($requirements['module'] ?? 'null'));
-            $this->line("  Feature: " . ($requirements['feature'] ?? 'null'));
+            $this->line('  Module: '.($requirements['module'] ?? 'null'));
+            $this->line('  Feature: '.($requirements['feature'] ?? 'null'));
         } else {
             File::put($resourcePath, $updatedContent);
             $this->info("✓ Updated: {$resourceName}");
@@ -114,7 +117,7 @@ class AssignResourceSubscriptions extends Command
         ];
 
         // Search in subdirectories
-        $files = File::glob(app_path('Filament/Admin/Resources/**/' . $resourceName . '.php'));
+        $files = File::glob(app_path('Filament/Admin/Resources/**/'.$resourceName.'.php'));
         $possiblePaths = array_merge($possiblePaths, $files);
 
         foreach ($possiblePaths as $path) {
@@ -146,6 +149,7 @@ class AssignResourceSubscriptions extends Command
                     1
                 );
             }
+
             return $content;
         }
 

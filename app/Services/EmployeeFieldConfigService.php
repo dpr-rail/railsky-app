@@ -10,8 +10,8 @@ class EmployeeFieldConfigService
     /**
      * Generate form components for configured employee fields
      *
-     * @param int|null $employeeFunctionId If null, returns tenant-wide fields only
-     * @param string $prefix Prefix for field names (e.g., 'employee.')
+     * @param  int|null  $employeeFunctionId  If null, returns tenant-wide fields only
+     * @param  string  $prefix  Prefix for field names (e.g., 'employee.')
      * @return array Array of Filament form components
      */
     public function generateFormComponents(?int $employeeFunctionId = null, string $prefix = 'employee.'): array
@@ -37,7 +37,7 @@ class EmployeeFieldConfigService
         }
 
         // Sort by display_order
-        usort($components, function($a, $b) use ($fields) {
+        usort($components, function ($a, $b) use ($fields) {
             $aName = str_replace($prefix, '', $a->getName());
             $bName = str_replace($prefix, '', $b->getName());
 
@@ -109,10 +109,10 @@ class EmployeeFieldConfigService
      */
     private function createComponentForField(string $fieldName, string $prefix, bool $isRequired): ?Forms\Components\Component
     {
-        $fullName = $prefix . $fieldName;
+        $fullName = $prefix.$fieldName;
         $label = $this->getFieldLabel($fieldName);
 
-        return match($fieldName) {
+        return match ($fieldName) {
             // Configurable basic fields (first_name and last_name are always shown and required)
             'employee_number' => Forms\Components\TextInput::make($fullName)
                 ->label($label)
@@ -347,6 +347,7 @@ class EmployeeFieldConfigService
     private function getFieldLabel(string $fieldName): string
     {
         $labels = EmployeeFieldRequirement::getAvailableFields();
+
         return $labels[$fieldName] ?? $fieldName;
     }
 

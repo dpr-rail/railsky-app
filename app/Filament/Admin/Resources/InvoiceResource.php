@@ -2,27 +2,27 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\InvoiceResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Invoice;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 
 class InvoiceResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = Invoice::class;
+
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
@@ -117,7 +117,7 @@ class InvoiceResource extends Resource
                         Forms\Components\Placeholder::make('line_items_display')
                             ->label('')
                             ->content(function ($record) {
-                                if (!$record || !$record->line_items) {
+                                if (! $record || ! $record->line_items) {
                                     return 'No line items';
                                 }
 
@@ -131,16 +131,17 @@ class InvoiceResource extends Resource
 
                                 foreach ($record->line_items as $item) {
                                     $html .= '<tr class="border-b">';
-                                    $html .= '<td class="p-2">' . htmlspecialchars($item['description']) . '</td>';
-                                    $html .= '<td class="text-center p-2">' . $item['quantity'] . '</td>';
-                                    $html .= '<td class="text-right p-2">€' . number_format($item['unit_price'], 2) . '</td>';
-                                    $html .= '<td class="text-right p-2">€' . number_format($item['subtotal'], 2) . '</td>';
+                                    $html .= '<td class="p-2">'.htmlspecialchars($item['description']).'</td>';
+                                    $html .= '<td class="text-center p-2">'.$item['quantity'].'</td>';
+                                    $html .= '<td class="text-right p-2">€'.number_format($item['unit_price'], 2).'</td>';
+                                    $html .= '<td class="text-right p-2">€'.number_format($item['subtotal'], 2).'</td>';
                                     $html .= '</tr>';
                                 }
 
                                 $html .= '</tbody></table>';
+
                                 return new \Illuminate\Support\HtmlString($html);
-                            })
+                            }),
                     ]),
 
                 Section::make('Additional Information')
@@ -206,7 +207,7 @@ class InvoiceResource extends Resource
                     ->query(fn ($query) => $query->whereIn('status', [
                         Invoice::STATUS_DRAFT,
                         Invoice::STATUS_SENT,
-                        Invoice::STATUS_OVERDUE
+                        Invoice::STATUS_OVERDUE,
                     ])),
             ])
             ->actions([
@@ -217,7 +218,7 @@ class InvoiceResource extends Resource
                     ->icon('heroicon-o-credit-card')
                     ->color('success')
                     ->url(fn (Invoice $record) => route('filament.admin.pages.invoice-payment', ['invoice' => $record->id]))
-                    ->visible(fn (Invoice $record) => !$record->isPaid() && $record->status !== Invoice::STATUS_CANCELLED),
+                    ->visible(fn (Invoice $record) => ! $record->isPaid() && $record->status !== Invoice::STATUS_CANCELLED),
             ])
             ->defaultSort('invoice_date', 'desc');
     }

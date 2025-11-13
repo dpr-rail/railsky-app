@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListLanguageSkills extends ListRecords
 {
-
     public $employee_id = null;
 
     protected $queryString = [
@@ -24,6 +23,7 @@ class ListLanguageSkills extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
     protected function applyFiltersToTableQuery(Builder $query): Builder
     {
         $query = parent::applyFiltersToTableQuery($query);

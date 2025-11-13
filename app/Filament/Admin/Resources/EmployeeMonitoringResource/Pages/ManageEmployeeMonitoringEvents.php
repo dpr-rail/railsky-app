@@ -3,21 +3,18 @@
 namespace App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
-use App\Models\EmployeeMonitoring;
-use App\Models\MonitoringEvent;
-use App\Models\MonitoringEventType;
-use App\Models\MonitoringEventCriteriaResult;
 use App\Models\Employee;
+use App\Models\MonitoringEvent;
+use App\Models\MonitoringEventCriteriaResult;
 use App\Models\Translation;
+use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
 use Filament\Resources\Pages\ManageRelatedRecords;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use BackedEnum;
 
 class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 {
@@ -152,6 +149,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                     ])
                     ->mutateFormDataUsing(function (array $data): array {
                         $data['employee_monitoring_id'] = $this->getOwnerRecord()->id;
+
                         return $data;
                     }),
             ])
@@ -209,10 +207,11 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         $evaluationCriteria = $monitoringEvent->evaluation_criteria ?? [];
 
                         // Sort criteria by order field
-                        if (!empty($evaluationCriteria)) {
-                            usort($evaluationCriteria, function($a, $b) {
+                        if (! empty($evaluationCriteria)) {
+                            usort($evaluationCriteria, function ($a, $b) {
                                 $orderA = $a['order'] ?? 999;
                                 $orderB = $b['order'] ?? 999;
+
                                 return $orderA <=> $orderB;
                             });
                         }
@@ -251,7 +250,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         ];
 
                         // Add evaluation criteria fields if available
-                        if (!empty($evaluationCriteria)) {
+                        if (! empty($evaluationCriteria)) {
                             $criteriaFields = [];
                             foreach ($evaluationCriteria as $index => $criterion) {
                                 $type = $criterion['type'] ?? 'score';
@@ -274,7 +273,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                             ->maxValue($criterion['max_score'] ?? 10)
                                             ->default(0)
                                             ->required($isRequired)
-                                            ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max') . ': ' . ($criterion['max_score'] ?? 10));
+                                            ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max').': '.($criterion['max_score'] ?? 10));
                                         break;
 
                                     case 'likert':
@@ -367,10 +366,10 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                         // Observation templates
                         $observationTemplates = $monitoringEvent->observation_templates ?? [];
-                        if (!empty($observationTemplates)) {
+                        if (! empty($observationTemplates)) {
                             $templateOptions = [];
                             foreach ($observationTemplates as $index => $template) {
-                                $templateOptions[$index] = $template['label'] ?? "Template " . ($index + 1);
+                                $templateOptions[$index] = $template['label'] ?? 'Template '.($index + 1);
                             }
 
                             $observationSchema[] = Forms\Components\Select::make('observation_template_select')
@@ -385,7 +384,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                                         // Append template text with separator if there's existing content
                                         $newText = $currentText
-                                            ? $currentText . "\n\n" . $templateText
+                                            ? $currentText."\n\n".$templateText
                                             : $templateText;
 
                                         $set('observations', $newText);
@@ -400,10 +399,10 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                         // Recommendation templates
                         $recommendationTemplates = $monitoringEvent->recommendation_templates ?? [];
-                        if (!empty($recommendationTemplates)) {
+                        if (! empty($recommendationTemplates)) {
                             $templateOptions = [];
                             foreach ($recommendationTemplates as $index => $template) {
-                                $templateOptions[$index] = $template['label'] ?? "Template " . ($index + 1);
+                                $templateOptions[$index] = $template['label'] ?? 'Template '.($index + 1);
                             }
 
                             $recommendationSchema[] = Forms\Components\Select::make('recommendation_template_select')
@@ -418,7 +417,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                                         // Append template text with separator if there's existing content
                                         $newText = $currentText
-                                            ? $currentText . "\n\n" . $templateText
+                                            ? $currentText."\n\n".$templateText
                                             : $templateText;
 
                                         $set('recommendations', $newText);
@@ -459,7 +458,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         MonitoringEventCriteriaResult::where('employee_monitoring_event_execution_id', $record->id)->delete();
 
                         // Save new criteria results
-                        if (!empty($criteriaData) && $data['status'] !== 'cancelled') {
+                        if (! empty($criteriaData) && $data['status'] !== 'cancelled') {
                             foreach ($criteriaData as $criterionData) {
                                 $type = $criterionData['type'] ?? 'score';
                                 $resultData = [
@@ -494,7 +493,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                                     case 'checkbox_group':
                                         $resultData['additional_data'] = [
-                                            'selected_options' => $criterionData['checkbox_group_value'] ?? []
+                                            'selected_options' => $criterionData['checkbox_group_value'] ?? [],
                                         ];
                                         break;
 
@@ -507,7 +506,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                                     case 'select_with_note':
                                         $resultData['additional_data'] = [
-                                            'selected_options' => $criterionData['checkbox_group_value'] ?? []
+                                            'selected_options' => $criterionData['checkbox_group_value'] ?? [],
                                         ];
                                         $resultData['note_value'] = $criterionData['note_value'] ?? null;
                                         break;
@@ -530,7 +529,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             'status' => $data['status'],
                             'observations' => $data['observations'] ?? null,
                             'recommendations' => $data['recommendations'] ?? null,
-                            'notes' => ($record->notes ?? '') . ($data['status'] === 'cancelled' ? "\n\n--- Storniert ---\nGrund: " . $data['cancellation_reason'] : ''),
+                            'notes' => ($record->notes ?? '').($data['status'] === 'cancelled' ? "\n\n--- Storniert ---\nGrund: ".$data['cancellation_reason'] : ''),
                             'overall_score' => $overallScore,
                         ];
 
@@ -569,12 +568,12 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             'monitoring_event_id' => $newEvent->id,
                             'event_type' => $newEvent->eventType->name ?? '',
                             'name' => $newEvent->name,
-                            'notes' => ($record->notes ?? '') . "\n\n--- Event Substituted ---\n" .
-                                      "Reason: " . $data['substitution_reason'] . "\n" .
-                                      "Date: " . now()->format('Y-m-d H:i:s')
+                            'notes' => ($record->notes ?? '')."\n\n--- Event Substituted ---\n".
+                                      'Reason: '.$data['substitution_reason']."\n".
+                                      'Date: '.now()->format('Y-m-d H:i:s'),
                         ]);
                     })
-                    ->visible(fn ($record) => !in_array($record->status, ['completed', 'in_progress'])),
+                    ->visible(fn ($record) => ! in_array($record->status, ['completed', 'in_progress'])),
                 Actions\DeleteAction::make(),
             ])
             ->bulkActions([

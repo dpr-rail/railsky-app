@@ -24,13 +24,14 @@ trait HasEmployeeAccessControl
         // Get current user
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             // No user = no access
             return $query->whereRaw('1 = 0');
         }
 
         // Apply employee access control
         $accessControlService = app(EmployeeAccessControlService::class);
+
         return $accessControlService->applyAccessControl($query, $user);
     }
 
@@ -41,12 +42,13 @@ trait HasEmployeeAccessControl
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         // Use service to check access
         $accessControlService = app(EmployeeAccessControlService::class);
+
         return $accessControlService->canAccessEmployee($user, $record);
     }
 
@@ -69,7 +71,7 @@ trait HasEmployeeAccessControl
         // By default, only tenant admins can delete
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 

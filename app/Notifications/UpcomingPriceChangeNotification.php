@@ -13,6 +13,7 @@ class UpcomingPriceChangeNotification extends Notification implements ShouldQueu
     use Queueable;
 
     protected PriceChange $priceChange;
+
     protected int $daysUntil;
 
     public function __construct(PriceChange $priceChange, int $daysUntil)
@@ -47,12 +48,12 @@ class UpcomingPriceChangeNotification extends Notification implements ShouldQueu
             ->line("**Effective Date:** {$effectiveDate} (in {$this->daysUntil} days)")
             ->line('')
             ->line('**Current Prices:**')
-            ->line("- Monthly: €" . number_format($item->price_monthly, 2))
-            ->line("- Yearly: €" . number_format($item->price_yearly, 2))
+            ->line('- Monthly: €'.number_format($item->price_monthly, 2))
+            ->line('- Yearly: €'.number_format($item->price_yearly, 2))
             ->line('')
             ->line('**New Prices (starting {effectiveDate}):**')
-            ->line("- Monthly: €" . number_format($this->priceChange->new_price_monthly, 2))
-            ->line("- Yearly: €" . number_format($this->priceChange->new_price_yearly, 2));
+            ->line('- Monthly: €'.number_format($this->priceChange->new_price_monthly, 2))
+            ->line('- Yearly: €'.number_format($this->priceChange->new_price_yearly, 2));
 
         if ($this->priceChange->reason) {
             $mail->line('')

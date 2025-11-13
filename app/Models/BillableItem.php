@@ -6,14 +6,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Cashier\Cashier;
-use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class BillableItem extends Model
 {
     use HasFactory, SoftDeletes;
 
     const TYPE_MODULE = 'module';
+
     const TYPE_OPERATING_UNIT = 'operating_unit';
+
     const TYPE_FEATURE = 'feature';
 
     protected $fillable = [
@@ -84,7 +85,7 @@ class BillableItem extends Model
 
         // Get Stripe API key from system settings
         $stripeSecret = SystemSetting::get('stripe_secret_key');
-        if (!$stripeSecret) {
+        if (! $stripeSecret) {
             throw new \Exception('Stripe API key not configured in system settings');
         }
 

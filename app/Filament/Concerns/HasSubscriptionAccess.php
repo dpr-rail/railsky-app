@@ -2,8 +2,8 @@
 
 namespace App\Filament\Concerns;
 
-use Illuminate\Support\Facades\Auth;
 use App\Services\SubscriptionAccessService;
+use Illuminate\Support\Facades\Auth;
 
 trait HasSubscriptionAccess
 {
@@ -26,14 +26,14 @@ trait HasSubscriptionAccess
         }
 
         // Check if user is authenticated
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return false;
         }
 
         $tenant = current_tenant();
 
         // If no tenant, deny access
-        if (!$tenant) {
+        if (! $tenant) {
             return false;
         }
 
@@ -44,7 +44,7 @@ trait HasSubscriptionAccess
         $hasSubscriptionAccess = $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
 
         // If subscription access is denied, return false immediately
-        if (!$hasSubscriptionAccess) {
+        if (! $hasSubscriptionAccess) {
             return false;
         }
 
@@ -70,14 +70,14 @@ trait HasSubscriptionAccess
         }
 
         // Check if user is authenticated
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return false;
         }
 
         $tenant = current_tenant();
 
         // If no tenant, don't show in navigation
-        if (!$tenant) {
+        if (! $tenant) {
             return false;
         }
 
@@ -88,7 +88,7 @@ trait HasSubscriptionAccess
         $hasSubscriptionAccess = $subscriptionService->canAccessResourceByClass($tenant, $resourceClass);
 
         // If subscription access is denied, return false immediately
-        if (!$hasSubscriptionAccess) {
+        if (! $hasSubscriptionAccess) {
             return false;
         }
 

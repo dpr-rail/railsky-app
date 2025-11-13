@@ -3,13 +3,12 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Models\BillableItem;
-use App\Models\SubscriptionItem;
 use App\Models\CombinationDiscount;
+use App\Models\SubscriptionItem;
 use App\Services\InvoiceService;
 use App\Services\TenantDataDeletionService;
-use Filament\Pages\Page;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
+use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 
 class Marketplace extends Page
@@ -136,7 +135,7 @@ class Marketplace extends Page
                 SubscriptionItem::STATUS_EXPIRED,
                 SubscriptionItem::STATUS_CANCELLED,
                 SubscriptionItem::STATUS_READ_ONLY,
-                SubscriptionItem::STATUS_DEACTIVATED
+                SubscriptionItem::STATUS_DEACTIVATED,
             ])
             ->orderBy('updated_at', 'desc')
             ->first();
@@ -162,6 +161,7 @@ class Marketplace extends Page
                     ->title('No modules selected')
                     ->body('Please select at least one module.')
                     ->send();
+
                 return;
             }
 
@@ -172,13 +172,14 @@ class Marketplace extends Page
                 ->pluck('item_code')
                 ->toArray();
 
-            if (!empty($alreadySubscribed)) {
+            if (! empty($alreadySubscribed)) {
                 $subscribedModules = BillableItem::whereIn('code', $alreadySubscribed)->pluck('name')->toArray();
                 Notification::make()
                     ->warning()
                     ->title('Already Subscribed')
-                    ->body('You are already subscribed to: ' . implode(', ', $subscribedModules))
+                    ->body('You are already subscribed to: '.implode(', ', $subscribedModules))
                     ->send();
+
                 return;
             }
 
@@ -212,7 +213,7 @@ class Marketplace extends Page
 
                 $createdSubscriptions[] = [
                     'subscription' => $moduleSubscription,
-                    'item' => $module
+                    'item' => $module,
                 ];
 
                 $totalPrice += $unitPrice;
@@ -237,14 +238,14 @@ class Marketplace extends Page
 
             DB::commit();
 
-            $moduleNames = array_map(fn($s) => $s['item']->name, $createdSubscriptions);
-            $message = "Successfully subscribed to " . implode(', ', $moduleNames);
+            $moduleNames = array_map(fn ($s) => $s['item']->name, $createdSubscriptions);
+            $message = 'Successfully subscribed to '.implode(', ', $moduleNames);
 
             if ($appliedDiscount) {
                 if ($appliedDiscount->discount_type === 'percentage') {
                     $message .= " 🎉 Bundle-Rabatt: -{$appliedDiscount->discount_value}% ({$appliedDiscount->name})";
                 } else {
-                    $message .= " 🎉 Bundle-Rabatt: -€" . number_format($appliedDiscount->discount_value, 2) . " ({$appliedDiscount->name})";
+                    $message .= ' 🎉 Bundle-Rabatt: -€'.number_format($appliedDiscount->discount_value, 2)." ({$appliedDiscount->name})";
                 }
             }
 
@@ -268,7 +269,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Booking Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }
@@ -288,8 +289,9 @@ class Marketplace extends Page
                 Notification::make()
                     ->warning()
                     ->title('Already Subscribed')
-                    ->body("You already have an active subscription for this module.")
+                    ->body('You already have an active subscription for this module.')
                     ->send();
+
                 return;
             }
 
@@ -300,7 +302,7 @@ class Marketplace extends Page
                     SubscriptionItem::STATUS_EXPIRED,
                     SubscriptionItem::STATUS_CANCELLED,
                     SubscriptionItem::STATUS_READ_ONLY,
-                    SubscriptionItem::STATUS_DEACTIVATED
+                    SubscriptionItem::STATUS_DEACTIVATED,
                 ])
                 ->first();
 
@@ -324,6 +326,7 @@ class Marketplace extends Page
                     ->send();
 
                 $this->redirect(static::getUrl());
+
                 return;
             }
 
@@ -371,7 +374,7 @@ class Marketplace extends Page
 
             // Collect all created subscriptions for ONE invoice
             $createdSubscriptions = [
-                ['subscription' => $moduleSubscription, 'item' => $module]
+                ['subscription' => $moduleSubscription, 'item' => $module],
             ];
 
             // Subscribe to selected features
@@ -453,13 +456,13 @@ class Marketplace extends Page
                 $message .= " with {$operatingUnits} operating units";
             }
             if (count($subscribedFeatures) > 0) {
-                $message .= " and features: " . implode(', ', $subscribedFeatures);
+                $message .= ' and features: '.implode(', ', $subscribedFeatures);
             }
             if ($appliedDiscount) {
                 if ($appliedDiscount->discount_type === 'percentage') {
                     $message .= " 🎉 Bundle-Rabatt: -{$appliedDiscount->discount_value}% ({$appliedDiscount->name})";
                 } else {
-                    $message .= " 🎉 Bundle-Rabatt: -€" . number_format($appliedDiscount->discount_value, 2) . " ({$appliedDiscount->name})";
+                    $message .= ' 🎉 Bundle-Rabatt: -€'.number_format($appliedDiscount->discount_value, 2)." ({$appliedDiscount->name})";
                 }
             }
             if ($isTrial) {
@@ -482,7 +485,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Booking Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }
@@ -505,6 +508,7 @@ class Marketplace extends Page
                     ->title('Already Subscribed')
                     ->body("You already have an active subscription for {$item->name}.")
                     ->send();
+
                 return;
             }
 
@@ -516,13 +520,14 @@ class Marketplace extends Page
                     ->where('status', SubscriptionItem::STATUS_ACTIVE)
                     ->first();
 
-                if (!$moduleSubscription) {
+                if (! $moduleSubscription) {
                     $requiredModule = BillableItem::where('code', $item->requires_module)->first();
                     Notification::make()
                         ->danger()
                         ->title('Module Required')
                         ->body("You need to subscribe to {$requiredModule->name} before adding this feature.")
                         ->send();
+
                     return;
                 }
             }
@@ -591,7 +596,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Booking Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }
@@ -609,6 +614,7 @@ class Marketplace extends Page
                     ->title('Invalid Quantity')
                     ->body('Please select at least 1 additional unit.')
                     ->send();
+
                 return;
             }
 
@@ -620,7 +626,7 @@ class Marketplace extends Page
 
             DB::beginTransaction();
 
-            if (!$subscription) {
+            if (! $subscription) {
                 // No existing subscription - create a new one for the additional operating units
                 // Get the module subscription to check trial status and end date
                 $moduleSubscription = SubscriptionItem::where('tenant_id', $tenant->id)
@@ -649,13 +655,13 @@ class Marketplace extends Page
                 ]);
 
                 // Generate invoice for the additional units
-                if (!$subscription->is_trial) {
+                if (! $subscription->is_trial) {
                     $invoiceService = app(InvoiceService::class);
                     $invoice = $invoiceService->createInvoiceForSubscription($tenant, $subscription, $item);
                 }
 
                 $totalUnits = 1 + $additionalUnits;
-                $message = "Added {$additionalUnits} additional {$item->name}" . ($additionalUnits > 1 ? 's' : '') . ". Total: {$totalUnits} units (1 included + {$additionalUnits} additional).";
+                $message = "Added {$additionalUnits} additional {$item->name}".($additionalUnits > 1 ? 's' : '').". Total: {$totalUnits} units (1 included + {$additionalUnits} additional).";
             } else {
                 // Existing subscription - increase quantity
                 // Check max quantity limit
@@ -667,11 +673,12 @@ class Marketplace extends Page
                         ->body("You can only add {$remaining} more unit(s). Maximum quantity is {$item->max_quantity} for {$item->name}.")
                         ->send();
                     DB::rollBack();
+
                     return;
                 }
 
                 // Don't create invoice for trial subscriptions
-                if (!$subscription->is_trial) {
+                if (! $subscription->is_trial) {
                     // Generate prorated invoice for the additional quantity
                     $invoiceService = app(InvoiceService::class);
                     $invoice = $invoiceService->createInvoiceForQuantityIncrease($tenant, $subscription, $item, $additionalUnits);
@@ -686,7 +693,7 @@ class Marketplace extends Page
                 $message = "Increased quantity of {$item->name} by {$additionalUnits}. Total: {$totalUnits} units (1 included + {$subscription->quantity} additional).";
             }
 
-            if (!$subscription->is_trial && isset($invoice)) {
+            if (! $subscription->is_trial && isset($invoice)) {
                 $message .= " Invoice {$invoice->invoice_number} has been created.";
             }
 
@@ -706,7 +713,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }
@@ -750,7 +757,7 @@ class Marketplace extends Page
             $message = "Kündigung erfolgreich. Die Subscription läuft bis zum Ende der bezahlten Laufzeit ({$cancellationDate}) und wird dann nicht automatisch verlängert.";
 
             if ($item && $item->item_type === BillableItem::TYPE_MODULE && isset($dependentSubscriptions) && $dependentSubscriptions->count() > 0) {
-                $message .= " Alle zugehörigen Features und Betriebsteile wurden ebenfalls gekündigt.";
+                $message .= ' Alle zugehörigen Features und Betriebsteile wurden ebenfalls gekündigt.';
             }
 
             Notification::make()
@@ -767,7 +774,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Kündigung fehlgeschlagen')
-                ->body('Fehler: ' . $e->getMessage())
+                ->body('Fehler: '.$e->getMessage())
                 ->send();
         }
     }
@@ -782,7 +789,7 @@ class Marketplace extends Page
                 ->where('status', SubscriptionItem::STATUS_ACTIVE)
                 ->firstOrFail();
 
-            if (!$subscription->isCancellationPending()) {
+            if (! $subscription->isCancellationPending()) {
                 throw new \Exception('Keine ausstehende Kündigung gefunden.');
             }
 
@@ -800,7 +807,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Fehler')
-                ->body('Fehler: ' . $e->getMessage())
+                ->body('Fehler: '.$e->getMessage())
                 ->send();
         }
     }
@@ -817,12 +824,13 @@ class Marketplace extends Page
             $deletionService = app(TenantDataDeletionService::class);
 
             // Check if deletion is allowed
-            if (!$deletionService->canDeleteModuleData($tenant, $moduleCode)) {
+            if (! $deletionService->canDeleteModuleData($tenant, $moduleCode)) {
                 Notification::make()
                     ->danger()
                     ->title('Löschung nicht möglich')
                     ->body('Daten können nur für gekündigte oder abgelaufene Subscriptions gelöscht werden.')
                     ->send();
+
                 return;
             }
 
@@ -842,7 +850,7 @@ class Marketplace extends Page
             Notification::make()
                 ->danger()
                 ->title('Löschung fehlgeschlagen')
-                ->body('Fehler: ' . $e->getMessage())
+                ->body('Fehler: '.$e->getMessage())
                 ->send();
         }
     }

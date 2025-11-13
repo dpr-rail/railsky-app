@@ -3,9 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\EventType;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class EventTypeSeeder extends Seeder
 {
@@ -36,8 +34,9 @@ class EventTypeSeeder extends Seeder
 
     private function processCSVFile($filePath, $category, $translations): void
     {
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             $this->command->warn("CSV file not found: {$filePath}");
+
             return;
         }
 
@@ -45,7 +44,9 @@ class EventTypeSeeder extends Seeder
         $header = fgetcsv($handle); // Skip header row
 
         while (($row = fgetcsv($handle)) !== false) {
-            if (count($row) < 5) continue; // Skip incomplete rows
+            if (count($row) < 5) {
+                continue;
+            } // Skip incomplete rows
 
             $csvId = $row[0];
             $code = $row[1];
@@ -434,7 +435,7 @@ class EventTypeSeeder extends Seeder
 
     private function getCategoryColor($category): string
     {
-        return match($category) {
+        return match ($category) {
             'A' => '#EF4444', // Red for accidents
             'B' => '#F59E0B', // Amber for operational failures
             'C' => '#3B82F6', // Blue for system performance

@@ -22,6 +22,7 @@ class EnsureTenancyInitialized
         // If tenancy is already initialized, continue
         if (tenancy()->initialized) {
             \Log::info('Tenancy already initialized, skipping further initialization attempts.');
+
             return $next($request);
         }
 

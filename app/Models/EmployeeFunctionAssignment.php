@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmployeeFunctionAssignment extends Model
 {
@@ -62,9 +62,9 @@ class EmployeeFunctionAssignment extends Model
     public function visibleInDivisions()
     {
         return $this->belongsToMany(OperationalDivision::class, 'function_assignment_division_visibility')
-                   ->withPivot(['is_active', 'notes'])
-                   ->withTimestamps()
-                   ->wherePivot('is_active', true);
+            ->withPivot(['is_active', 'notes'])
+            ->withTimestamps()
+            ->wherePivot('is_active', true);
     }
 
     public function isVisibleInDivision($divisionId): bool

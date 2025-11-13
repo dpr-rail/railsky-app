@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MedicalExaminationType extends Model
 {
@@ -40,7 +39,7 @@ class MedicalExaminationType extends Model
     /**
      * Get the examination interval in months based on employee age
      *
-     * @param int $age Employee age
+     * @param  int  $age  Employee age
      * @return int Interval in months
      */
     public function getExaminationIntervalForAge(int $age): int
@@ -53,7 +52,7 @@ class MedicalExaminationType extends Model
         }
 
         // Sort by age ascending to find the correct bracket
-        usort($requirements, fn($a, $b) => $a['min_age'] <=> $b['min_age']);
+        usort($requirements, fn ($a, $b) => $a['min_age'] <=> $b['min_age']);
 
         foreach ($requirements as $requirement) {
             $minAge = $requirement['min_age'] ?? 0;
@@ -71,10 +70,9 @@ class MedicalExaminationType extends Model
      * Get next examination date based on employee age and last examination
      * Takes into account that age groups might change during validity period
      *
-     * @param int $age Employee age at time of examination
-     * @param \Carbon\Carbon|null $lastExamination Last examination date
-     * @param \Carbon\Carbon|null $birthDate Employee birth date for accurate age transition calculation
-     * @return \Carbon\Carbon
+     * @param  int  $age  Employee age at time of examination
+     * @param  \Carbon\Carbon|null  $lastExamination  Last examination date
+     * @param  \Carbon\Carbon|null  $birthDate  Employee birth date for accurate age transition calculation
      */
     public function getNextExaminationDate(int $age, $lastExamination = null, $birthDate = null): \Carbon\Carbon
     {
@@ -87,7 +85,7 @@ class MedicalExaminationType extends Model
         }
 
         // Sort requirements by age
-        usort($requirements, fn($a, $b) => $a['min_age'] <=> $b['min_age']);
+        usort($requirements, fn ($a, $b) => $a['min_age'] <=> $b['min_age']);
 
         // Start with current interval
         $currentInterval = $this->getExaminationIntervalForAge($age);

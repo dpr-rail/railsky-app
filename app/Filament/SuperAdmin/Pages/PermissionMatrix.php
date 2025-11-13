@@ -2,13 +2,13 @@
 
 namespace App\Filament\SuperAdmin\Pages;
 
-use Filament\Pages\Page;
-use App\Models\ResourcePermission;
 use App\Models\BillableItem;
 use App\Models\ModuleFeatureResourceAccess;
-use Filament\Notifications\Notification;
-use UnitEnum;
+use App\Models\ResourcePermission;
 use BackedEnum;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use UnitEnum;
 
 class PermissionMatrix extends Page
 {
@@ -23,7 +23,9 @@ class PermissionMatrix extends Page
     protected string $view = 'filament.super-admin.pages.permission-matrix';
 
     public array $permissions = [];
+
     public array $resources = [];
+
     public array $billableItems = [];
 
     public function mount(): void
@@ -42,9 +44,9 @@ class PermissionMatrix extends Page
 
         // Load all modules and features, grouped by module with their features
         $allItems = BillableItem::whereIn('item_type', [
-                BillableItem::TYPE_MODULE,
-                BillableItem::TYPE_FEATURE
-            ])
+            BillableItem::TYPE_MODULE,
+            BillableItem::TYPE_FEATURE,
+        ])
             ->where('is_active', true)
             ->orderBy('item_type') // modules first
             ->orderBy('name')
@@ -56,7 +58,7 @@ class PermissionMatrix extends Page
             if ($item->item_type === BillableItem::TYPE_MODULE) {
                 $grouped[$item->code] = [
                     'module' => $item->toArray(),
-                    'features' => []
+                    'features' => [],
                 ];
             }
         }
@@ -74,7 +76,7 @@ class PermissionMatrix extends Page
                     // If no module match, add as standalone
                     $grouped[$item->code] = [
                         'module' => $item->toArray(),
-                        'features' => []
+                        'features' => [],
                     ];
                 }
             }
@@ -89,7 +91,7 @@ class PermissionMatrix extends Page
 
         $this->permissions = [];
         foreach ($existingPermissions as $permission) {
-            $key = $permission->billable_item_code . '_' . $permission->resource_permission_id;
+            $key = $permission->billable_item_code.'_'.$permission->resource_permission_id;
             $this->permissions[$key] = true;
         }
     }
@@ -108,7 +110,7 @@ class PermissionMatrix extends Page
 
     public function togglePermission(string $itemCode, int $resourceId): void
     {
-        $key = $itemCode . '_' . $resourceId;
+        $key = $itemCode.'_'.$resourceId;
 
         if (isset($this->permissions[$key]) && $this->permissions[$key]) {
             // Revoke permission
@@ -118,7 +120,7 @@ class PermissionMatrix extends Page
             Notification::make()
                 ->warning()
                 ->title('Permission revoked')
-                ->body("Access revoked for this resource.")
+                ->body('Access revoked for this resource.')
                 ->send();
         } else {
             // Grant permission
@@ -128,7 +130,7 @@ class PermissionMatrix extends Page
             Notification::make()
                 ->success()
                 ->title('Permission granted')
-                ->body("Access granted for this resource.")
+                ->body('Access granted for this resource.')
                 ->send();
         }
 
@@ -139,7 +141,7 @@ class PermissionMatrix extends Page
     {
         $module = BillableItem::where('code', $moduleCode)->first();
 
-        if (!$module) {
+        if (! $module) {
             return;
         }
 
@@ -164,7 +166,7 @@ class PermissionMatrix extends Page
     {
         $module = BillableItem::where('code', $moduleCode)->first();
 
-        if (!$module) {
+        if (! $module) {
             return;
         }
 

@@ -2,20 +2,19 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\DeploymentLocationResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\DeploymentLocation;
-use App\Models\OperationalDivision;
 use App\Models\Employee;
+use App\Models\OperationalDivision;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
@@ -24,10 +23,12 @@ class DeploymentLocationResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = DeploymentLocation::class;
+
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-map-pin";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map-pin';
 
     protected static ?string $navigationLabel = null;
 
@@ -82,7 +83,7 @@ class DeploymentLocationResource extends Resource
                         Forms\Components\Select::make('supervisor_id')
                             ->label('Vorgesetzter')
                             ->options(Employee::get()
-                                ->mapWithKeys(fn($employee) => [$employee->id => $employee->employee_number . ' - ' . $employee->first_name . ' ' . $employee->last_name])
+                                ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                 ->toArray())
                             ->searchable()
                             ->nullable()
@@ -166,7 +167,7 @@ class DeploymentLocationResource extends Resource
                 Tables\Columns\TextColumn::make('supervisor.first_name')
                     ->label('Vorgesetzter')
                     ->formatStateUsing(fn ($record) => $record->supervisor ?
-                        $record->supervisor->employee_number . ' - ' . $record->supervisor->first_name . ' ' . $record->supervisor->last_name :
+                        $record->supervisor->employee_number.' - '.$record->supervisor->first_name.' '.$record->supervisor->last_name :
                         '-')
                     ->searchable(),
 
@@ -205,7 +206,7 @@ class DeploymentLocationResource extends Resource
                     ->options([
                         '1' => 'Aktiv',
                         '0' => 'Inaktiv',
-                    ])
+                    ]),
             ])
             ->actions([
                 Actions\ViewAction::make(),
@@ -220,7 +221,7 @@ class DeploymentLocationResource extends Resource
                         Forms\Components\Select::make('new_supervisor_id')
                             ->label('Neuer Vorgesetzter')
                             ->options(Employee::get()
-                                ->mapWithKeys(fn($employee) => [$employee->id => $employee->employee_number . ' - ' . $employee->first_name . ' ' . $employee->last_name])
+                                ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                 ->toArray())
                             ->searchable()
                             ->required(),
@@ -244,7 +245,7 @@ class DeploymentLocationResource extends Resource
                             Forms\Components\Select::make('new_supervisor_id')
                                 ->label('Neuer Vorgesetzter')
                                 ->options(Employee::get()
-                                    ->mapWithKeys(fn($employee) => [$employee->id => $employee->employee_number . ' - ' . $employee->first_name . ' ' . $employee->last_name])
+                                    ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                     ->toArray())
                                 ->searchable()
                                 ->required(),

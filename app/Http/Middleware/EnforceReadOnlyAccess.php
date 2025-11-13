@@ -4,10 +4,10 @@ namespace App\Http\Middleware;
 
 use App\Models\SubscriptionItem;
 use Closure;
+use Filament\Notifications\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
-use Filament\Notifications\Notification;
 
 class EnforceReadOnlyAccess
 {
@@ -24,12 +24,12 @@ class EnforceReadOnlyAccess
         }
 
         // Skip for guests
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return $next($request);
         }
 
         // In multi-database tenancy, get tenant from tenancy context
-        if (!tenancy()->initialized) {
+        if (! tenancy()->initialized) {
             return $next($request);
         }
 

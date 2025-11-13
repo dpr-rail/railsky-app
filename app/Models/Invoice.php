@@ -9,7 +9,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class Invoice extends Model
 {
-    use HasFactory, SoftDeletes, CentralConnection;
+    use CentralConnection, HasFactory, SoftDeletes;
 
     protected $fillable = [
         'tenant_id',
@@ -42,9 +42,13 @@ class Invoice extends Model
 
     // Status constants
     const STATUS_DRAFT = 'draft';
+
     const STATUS_SENT = 'sent';
+
     const STATUS_PAID = 'paid';
+
     const STATUS_OVERDUE = 'overdue';
+
     const STATUS_CANCELLED = 'cancelled';
 
     public function tenant()
@@ -73,7 +77,7 @@ class Invoice extends Model
         return $this->status === self::STATUS_DRAFT;
     }
 
-    public function markAsPaid(string $paymentMethod = null): void
+    public function markAsPaid(?string $paymentMethod = null): void
     {
         $this->update([
             'status' => self::STATUS_PAID,
@@ -84,7 +88,7 @@ class Invoice extends Model
 
     public function markAsOverdue(): void
     {
-        if (!$this->isPaid() && $this->due_date < now()) {
+        if (! $this->isPaid() && $this->due_date < now()) {
             $this->update(['status' => self::STATUS_OVERDUE]);
         }
     }

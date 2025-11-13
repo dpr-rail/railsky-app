@@ -3,40 +3,37 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Filament\Concerns\HasEmployeeAccessControl;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Employee;
-use App\Models\OperationalDivision;
-use App\Models\DeploymentLocation;
 use App\Models\Translation;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
 // Infolists temporarily disabled
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeResource extends Resource
 {
-    use HasSubscriptionAccess;
     use HasEmployeeAccessControl;
+    use HasSubscriptionAccess;
 
     protected static ?string $model = Employee::class;
+
     protected static ?string $requiredModule = 'personal_management';
 
-
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-users";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
     protected static ?string $navigationLabel = null;
 
@@ -368,32 +365,32 @@ class EmployeeResource extends Resource
             // Debug: Log the filters being applied
             \Log::info('Employee search filters applied:', $filters);
 
-            if (!empty($filters['last_name'])) {
-                $query->where('last_name', 'ILIKE', '%' . $filters['last_name'] . '%');
-                \Log::info('Applied last_name filter: ' . $filters['last_name']);
+            if (! empty($filters['last_name'])) {
+                $query->where('last_name', 'ILIKE', '%'.$filters['last_name'].'%');
+                \Log::info('Applied last_name filter: '.$filters['last_name']);
             }
 
-            if (!empty($filters['operational_division_id'])) {
+            if (! empty($filters['operational_division_id'])) {
                 $query->where('operational_division_id', $filters['operational_division_id']);
-                \Log::info('Applied operational_division_id filter: ' . $filters['operational_division_id']);
+                \Log::info('Applied operational_division_id filter: '.$filters['operational_division_id']);
             }
 
-            if (!empty($filters['deployment_location_id'])) {
+            if (! empty($filters['deployment_location_id'])) {
                 $query->where('deployment_location_id', $filters['deployment_location_id']);
-                \Log::info('Applied deployment_location_id filter: ' . $filters['deployment_location_id']);
+                \Log::info('Applied deployment_location_id filter: '.$filters['deployment_location_id']);
             }
 
-            if (!empty($filters['employee_function_id'])) {
+            if (! empty($filters['employee_function_id'])) {
                 $query->whereHas('employeeFunctionAssignments', function ($subQuery) use ($filters) {
                     $subQuery->where('employee_function_id', $filters['employee_function_id'])
-                             ->where('is_active', true);
+                        ->where('is_active', true);
                 });
-                \Log::info('Applied employee_function_id filter: ' . $filters['employee_function_id']);
+                \Log::info('Applied employee_function_id filter: '.$filters['employee_function_id']);
             }
 
-            if (!empty($filters['status'])) {
+            if (! empty($filters['status'])) {
                 $query->where('status', $filters['status']);
-                \Log::info('Applied status filter: ' . $filters['status']);
+                \Log::info('Applied status filter: '.$filters['status']);
             }
         } else {
             \Log::info('No employee search filters found in session');

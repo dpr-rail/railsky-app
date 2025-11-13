@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tenancy;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Stancl\Tenancy\Contracts\TenantDatabaseManager;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 
@@ -54,6 +54,7 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
     protected function database()
     {
         $this->ensureLandlordConnection();
+
         return DB::connection($this->connection);
     }
 
@@ -145,6 +146,7 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
     public function makeConnectionConfig(array $baseConfig, string $databaseName): array
     {
         $baseConfig['database'] = $databaseName;
+
         return $baseConfig;
     }
 }

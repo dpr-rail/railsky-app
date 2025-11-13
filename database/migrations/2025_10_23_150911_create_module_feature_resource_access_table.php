@@ -23,9 +23,9 @@ return new class extends Migration
 
             // Foreign key to billable_items
             $table->foreign('billable_item_code')
-                  ->references('code')
-                  ->on('billable_items')
-                  ->onDelete('cascade');
+                ->references('code')
+                ->on('billable_items')
+                ->onDelete('cascade');
 
             $table->index(['billable_item_code', 'can_access']);
         });

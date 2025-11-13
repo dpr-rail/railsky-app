@@ -50,7 +50,7 @@ class ApiRequestLoggerMiddleware
             ]);
         } catch (\Exception $e) {
             // Don't fail the request if logging fails
-            \Log::error('Failed to log API request: ' . $e->getMessage());
+            \Log::error('Failed to log API request: '.$e->getMessage());
         }
     }
 
@@ -84,7 +84,7 @@ class ApiRequestLoggerMiddleware
 
         // Only log first 5000 characters to avoid huge logs
         if (strlen($content) > 5000) {
-            $content = substr($content, 0, 5000) . '... (truncated)';
+            $content = substr($content, 0, 5000).'... (truncated)';
         }
 
         return $content;
@@ -99,6 +99,7 @@ class ApiRequestLoggerMiddleware
 
         try {
             $data = json_decode($content, true);
+
             return $data['message'] ?? $data['error'] ?? null;
         } catch (\Exception $e) {
             return null;

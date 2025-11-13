@@ -2,11 +2,11 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Helpers\QrEncryption;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use App\Helpers\QrEncryption;
 
 class MobileAppSetup extends Page
 {
@@ -43,8 +43,9 @@ class MobileAppSetup extends Page
         $user = auth()->user();
         $tenant = tenant();
 
-        if (!$user || !$tenant) {
+        if (! $user || ! $tenant) {
             $this->notify('danger', 'User or tenant not found');
+
             return;
         }
 
@@ -67,10 +68,11 @@ class MobileAppSetup extends Page
             // Table might not exist yet → show friendly error
             \Log::error('Failed to create onboarding token', [
                 'error' => $e->getMessage(),
-                'hint' => 'Run migration: create_onboarding_tokens_table.php'
+                'hint' => 'Run migration: create_onboarding_tokens_table.php',
             ]);
 
             $this->notify('danger', 'QR-Code generation failed. Database table missing. Check logs.');
+
             return;
         }
 
@@ -89,10 +91,11 @@ class MobileAppSetup extends Page
         } catch (\Exception $e) {
             \Log::error('QR encryption failed', [
                 'error' => $e->getMessage(),
-                'hint' => 'Check QR_ENCRYPTION_KEY in .env (must be 32 characters)'
+                'hint' => 'Check QR_ENCRYPTION_KEY in .env (must be 32 characters)',
             ]);
 
-            $this->notify('danger', 'Encryption failed: ' . $e->getMessage());
+            $this->notify('danger', 'Encryption failed: '.$e->getMessage());
+
             return;
         }
 

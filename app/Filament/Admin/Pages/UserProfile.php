@@ -2,17 +2,17 @@
 
 namespace App\Filament\Admin\Pages;
 
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Schemas\Schema;
-use Filament\Pages\Page;
-use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -119,6 +119,7 @@ class UserProfile extends Page implements HasForms
                                 if ($user->hasSignature()) {
                                     return '✅ Unterschrift vorhanden';
                                 }
+
                                 return '⚠️ Keine Unterschrift hochgeladen';
                             })
                             ->extraAttributes(['class' => 'text-sm']),
@@ -160,17 +161,18 @@ class UserProfile extends Page implements HasForms
         $user = Auth::user();
 
         // Validate current password if changing password
-        if (!empty($data['current_password'])) {
-            if (!Hash::check($data['current_password'], $user->password)) {
+        if (! empty($data['current_password'])) {
+            if (! Hash::check($data['current_password'], $user->password)) {
                 Notification::make()
                     ->danger()
                     ->title('Fehler')
                     ->body('Das aktuelle Passwort ist falsch.')
                     ->send();
+
                 return;
             }
 
-            if (!empty($data['new_password'])) {
+            if (! empty($data['new_password'])) {
                 $user->password = Hash::make($data['new_password']);
             }
         }

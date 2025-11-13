@@ -6,8 +6,6 @@ use App\Models\AuthorityReport;
 use App\Models\AuthorityReportSetting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\Process;
 
@@ -16,7 +14,6 @@ class AuthorityReportController extends Controller
     /**
      * Download the PDF for an authority report.
      *
-     * @param AuthorityReport $authorityReport
      * @return Response|StreamedResponse
      */
     public function downloadPdf(AuthorityReport $authorityReport)
@@ -25,16 +22,16 @@ class AuthorityReportController extends Controller
         // so no need to check tenant_id - it's automatically scoped by tenancy
 
         // Check if PDF exists
-        if (!$authorityReport->pdf_path) {
+        if (! $authorityReport->pdf_path) {
             abort(404, 'PDF not found. The PDF may not have been generated yet.');
         }
 
         // Get the full path to the PDF file
-        $pdfPath = storage_path('app/' . $authorityReport->pdf_path);
+        $pdfPath = storage_path('app/'.$authorityReport->pdf_path);
 
         // Check if file actually exists on disk
-        if (!file_exists($pdfPath)) {
-            abort(404, 'PDF file not found on disk: ' . $authorityReport->pdf_path);
+        if (! file_exists($pdfPath)) {
+            abort(404, 'PDF file not found on disk: '.$authorityReport->pdf_path);
         }
 
         // Generate a user-friendly filename
@@ -46,7 +43,7 @@ class AuthorityReportController extends Controller
             $filename,
             [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
             ]
         );
     }
@@ -54,9 +51,6 @@ class AuthorityReportController extends Controller
     /**
      * Generate a preview image of the PDF template.
      *
-     * @param int $settingId
-     * @param string $reportType
-     * @param Request $request
      * @return Response
      */
     public function templatePreview(int $settingId, string $reportType, Request $request)
@@ -64,16 +58,16 @@ class AuthorityReportController extends Controller
         $setting = AuthorityReportSetting::findOrFail($settingId);
 
         // Get template path based on report type
-        $templateField = $reportType . '_template';
+        $templateField = $reportType.'_template';
         $templatePath = $setting->$templateField;
 
-        if (!$templatePath) {
+        if (! $templatePath) {
             abort(404, 'Template not found');
         }
 
-        $fullPath = storage_path('app/private/' . $templatePath);
+        $fullPath = storage_path('app/private/'.$templatePath);
 
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             abort(404, 'Template file not found');
         }
 
@@ -92,7 +86,7 @@ class AuthorityReportController extends Controller
         $pageCountProcess = new Process(['pdfinfo', $fullPath]);
         $pageCountProcess->run();
 
-        if (!$pageCountProcess->isSuccessful()) {
+        if (! $pageCountProcess->isSuccessful()) {
             abort(500, 'Failed to read PDF info');
         }
 
@@ -106,14 +100,14 @@ class AuthorityReportController extends Controller
 
         // Generate cache key for this specific page (include overlays in key)
         $cacheKeySuffix = $withOverlays ? '_overlays' : '';
-        $cacheKey = 'pdf_preview_' . md5($fullPath . filemtime($fullPath)) . '_page_' . $page . $cacheKeySuffix;
+        $cacheKey = 'pdf_preview_'.md5($fullPath.filemtime($fullPath)).'_page_'.$page.$cacheKeySuffix;
         $cacheDir = storage_path('app/cache/pdf-previews');
-        $cachedImagePath = $cacheDir . '/' . $cacheKey . '.png';
+        $cachedImagePath = $cacheDir.'/'.$cacheKey.'.png';
 
         // Check if cached version exists
-        if (!file_exists($cachedImagePath)) {
+        if (! file_exists($cachedImagePath)) {
             // Create cache directory if it doesn't exist
-            if (!is_dir($cacheDir)) {
+            if (! is_dir($cacheDir)) {
                 mkdir($cacheDir, 0755, true);
             }
 
@@ -128,12 +122,12 @@ class AuthorityReportController extends Controller
                         $scriptPath,
                         $fullPath,
                         (string) $page,
-                        $cachedImagePath
+                        $cachedImagePath,
                     ]);
 
                     $process->run();
 
-                    if (!$process->isSuccessful()) {
+                    if (! $process->isSuccessful()) {
                         \Log::warning('Failed to generate preview with overlays, falling back to plain preview');
                         $withOverlays = false; // Fallback to plain preview
                     }
@@ -141,8 +135,8 @@ class AuthorityReportController extends Controller
             }
 
             // If overlays failed or not requested, use pdftoppm
-            if (!$withOverlays) {
-                $outputPrefix = $cacheDir . '/' . $cacheKey;
+            if (! $withOverlays) {
+                $outputPrefix = $cacheDir.'/'.$cacheKey;
 
                 $process = new Process([
                     'pdftoppm',
@@ -152,17 +146,17 @@ class AuthorityReportController extends Controller
                     '-scale-to-x', '1600',
                     '-scale-to-y', '-1',
                     $fullPath,
-                    $outputPrefix
+                    $outputPrefix,
                 ]);
 
                 $process->run();
 
-                if (!$process->isSuccessful()) {
-                    abort(500, 'Failed to generate PDF preview: ' . $process->getErrorOutput());
+                if (! $process->isSuccessful()) {
+                    abort(500, 'Failed to generate PDF preview: '.$process->getErrorOutput());
                 }
 
                 // pdftoppm adds page number suffix
-                $generatedFile = $outputPrefix . '-' . $page . '.png';
+                $generatedFile = $outputPrefix.'-'.$page.'.png';
 
                 if (file_exists($generatedFile)) {
                     rename($generatedFile, $cachedImagePath);
@@ -182,9 +176,6 @@ class AuthorityReportController extends Controller
     /**
      * Get metadata about the PDF template (page count and field positions).
      *
-     * @param string $fullPath
-     * @param int $settingId
-     * @param string $reportType
      * @return \Illuminate\Http\JsonResponse
      */
     private function getTemplateMetadata(string $fullPath, int $settingId, string $reportType)
@@ -193,7 +184,7 @@ class AuthorityReportController extends Controller
         $pageCountProcess = new Process(['pdfinfo', $fullPath]);
         $pageCountProcess->run();
 
-        if (!$pageCountProcess->isSuccessful()) {
+        if (! $pageCountProcess->isSuccessful()) {
             return response()->json(['error' => 'Failed to read PDF info'], 500);
         }
 
@@ -220,8 +211,6 @@ class AuthorityReportController extends Controller
     /**
      * Serve the raw PDF template for PDF.js rendering.
      *
-     * @param int $settingId
-     * @param string $reportType
      * @return Response
      */
     public function templatePdf(int $settingId, string $reportType)
@@ -229,16 +218,16 @@ class AuthorityReportController extends Controller
         $setting = AuthorityReportSetting::findOrFail($settingId);
 
         // Get template path based on report type
-        $templateField = $reportType . '_template';
+        $templateField = $reportType.'_template';
         $templatePath = $setting->$templateField;
 
-        if (!$templatePath) {
+        if (! $templatePath) {
             abort(404, 'Template not found');
         }
 
-        $fullPath = storage_path('app/private/' . $templatePath);
+        $fullPath = storage_path('app/private/'.$templatePath);
 
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             abort(404, 'Template file not found');
         }
 
@@ -251,9 +240,6 @@ class AuthorityReportController extends Controller
 
     /**
      * Generate a user-friendly filename for the PDF.
-     *
-     * @param AuthorityReport $report
-     * @return string
      */
     private function generateFilename(AuthorityReport $report): string
     {

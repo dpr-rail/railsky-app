@@ -2,15 +2,16 @@
 
 namespace App\Console\Commands;
 
+use App\Models\ResourcePermission;
+use Filament\Pages\Page;
+use Filament\Resources\Resource;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use App\Models\ResourcePermission;
-use Filament\Resources\Resource;
-use Filament\Pages\Page;
 
 class DiscoverResources extends Command
 {
     protected $signature = 'resources:discover {--fresh : Delete existing resources and rediscover}';
+
     protected $description = 'Discover all Filament Resources and Pages and register them in the permission system';
 
     public function handle()
@@ -38,7 +39,7 @@ class DiscoverResources extends Command
 
                 $relativePath = str_replace(app_path(), '', $file->getPathname());
                 $relativePath = str_replace(['/', '.php'], ['\\', ''], $relativePath);
-                $className = 'App' . $relativePath;
+                $className = 'App'.$relativePath;
 
                 // Skip if it's in a subfolder (Pages, RelationManagers, etc.)
                 if (str_contains($className, 'Resources\\Pages\\') ||
@@ -46,7 +47,7 @@ class DiscoverResources extends Command
                     continue;
                 }
 
-                if (!class_exists($className)) {
+                if (! class_exists($className)) {
                     continue;
                 }
 
@@ -54,7 +55,7 @@ class DiscoverResources extends Command
                     $reflection = new \ReflectionClass($className);
 
                     // Only process Resource classes
-                    if (!$reflection->isSubclassOf(Resource::class) || $reflection->isAbstract()) {
+                    if (! $reflection->isSubclassOf(Resource::class) || $reflection->isAbstract()) {
                         continue;
                     }
 
@@ -66,7 +67,7 @@ class DiscoverResources extends Command
                     }
 
                 } catch (\Exception $e) {
-                    $this->warn("Failed to process $className: " . $e->getMessage());
+                    $this->warn("Failed to process $className: ".$e->getMessage());
                 }
             }
         }
@@ -83,9 +84,9 @@ class DiscoverResources extends Command
 
                 $relativePath = str_replace(app_path(), '', $file->getPathname());
                 $relativePath = str_replace(['/', '.php'], ['\\', ''], $relativePath);
-                $className = 'App' . $relativePath;
+                $className = 'App'.$relativePath;
 
-                if (!class_exists($className)) {
+                if (! class_exists($className)) {
                     continue;
                 }
 
@@ -93,7 +94,7 @@ class DiscoverResources extends Command
                     $reflection = new \ReflectionClass($className);
 
                     // Only process Page classes
-                    if (!$reflection->isSubclassOf(Page::class) || $reflection->isAbstract()) {
+                    if (! $reflection->isSubclassOf(Page::class) || $reflection->isAbstract()) {
                         continue;
                     }
 
@@ -105,15 +106,15 @@ class DiscoverResources extends Command
                     }
 
                 } catch (\Exception $e) {
-                    $this->warn("Failed to process $className: " . $e->getMessage());
+                    $this->warn("Failed to process $className: ".$e->getMessage());
                 }
             }
         }
 
-        $this->info("✅ Discovery complete!");
+        $this->info('✅ Discovery complete!');
         $this->info("📊 New resources: $discovered");
         $this->info("🔄 Updated resources: $updated");
-        $this->info("📝 Total in database: " . ResourcePermission::count());
+        $this->info('📝 Total in database: '.ResourcePermission::count());
 
         return Command::SUCCESS;
     }
@@ -127,12 +128,12 @@ class DiscoverResources extends Command
         try {
             if (method_exists($className, 'getLabel')) {
                 $labelResult = $className::getLabel();
-                if (!empty($labelResult)) {
+                if (! empty($labelResult)) {
                     $label = $labelResult;
                 }
             } elseif (method_exists($className, 'getModelLabel')) {
                 $labelResult = $className::getModelLabel();
-                if (!empty($labelResult)) {
+                if (! empty($labelResult)) {
                     $label = $labelResult;
                 }
             }
@@ -167,6 +168,7 @@ class DiscoverResources extends Command
                 'is_system_resource' => $isSystemResource,
             ]);
             $this->line("  🔄 Updated: $label ($shortName)");
+
             return 'updated';
         } else {
             ResourcePermission::create([
@@ -177,6 +179,7 @@ class DiscoverResources extends Command
                 'is_system_resource' => $isSystemResource,
             ]);
             $this->line("  ✅ Discovered: $label ($shortName)");
+
             return 'created';
         }
     }
@@ -190,10 +193,10 @@ class DiscoverResources extends Command
 
         // Try to instantiate page to get title (not static)
         try {
-            $instance = new $className();
+            $instance = new $className;
             if (method_exists($instance, 'getTitle')) {
                 $titleResult = $instance->getTitle();
-                if (!empty($titleResult)) {
+                if (! empty($titleResult)) {
                     $title = $titleResult;
                 }
             }
@@ -209,7 +212,7 @@ class DiscoverResources extends Command
         // Try to get navigation group from instance
         $group = null;
         try {
-            $instance = new $className();
+            $instance = new $className;
             if (method_exists($instance, 'getNavigationGroup')) {
                 $group = $instance->getNavigationGroup();
             }
@@ -229,6 +232,7 @@ class DiscoverResources extends Command
                 'is_system_resource' => $isSystemResource,
             ]);
             $this->line("  🔄 Updated: $title (Page)");
+
             return 'updated';
         } else {
             ResourcePermission::create([
@@ -239,6 +243,7 @@ class DiscoverResources extends Command
                 'is_system_resource' => $isSystemResource,
             ]);
             $this->line("  ✅ Discovered: $title (Page)");
+
             return 'created';
         }
     }

@@ -4,7 +4,6 @@ namespace App\Livewire\Admin;
 
 use App\Models\AuthorityReportSetting;
 use App\Services\PdfFormFieldExtractorService;
-use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
@@ -17,10 +16,15 @@ class AuthorityReportFieldMapping extends Component implements HasForms
     use WithFileUploads;
 
     public string $reportType = 'employment_declaration';
+
     public ?string $templatePath = null;
+
     public array $extractedFields = [];
+
     public array $fieldMapping = [];
+
     public array $availablePlaceholders = [];
+
     public ?int $settingId = null;
 
     public function mount(?int $settingId = null, string $reportType = 'employment_declaration')
@@ -45,15 +49,15 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
     private function loadExistingMapping(AuthorityReportSetting $setting)
     {
-        $templateField = $this->reportType . '_template';
-        $mappingField = $this->reportType . '_field_mapping';
+        $templateField = $this->reportType.'_template';
+        $mappingField = $this->reportType.'_field_mapping';
 
         $this->templatePath = $setting->$templateField;
         $this->fieldMapping = $setting->$mappingField ?? [];
 
         // Extract fields from template if it exists
         if ($this->templatePath) {
-            $fullPath = storage_path('app/private/' . $this->templatePath);
+            $fullPath = storage_path('app/private/'.$this->templatePath);
             if (file_exists($fullPath)) {
                 $this->extractFieldsFromTemplate($fullPath);
             }
@@ -63,7 +67,7 @@ class AuthorityReportFieldMapping extends Component implements HasForms
     public function extractFieldsFromUpload($filePath)
     {
         if ($filePath) {
-            $fullPath = storage_path('app/private/' . $filePath);
+            $fullPath = storage_path('app/private/'.$filePath);
             $this->extractFieldsFromTemplate($fullPath);
             $this->templatePath = $filePath;
         }
@@ -93,7 +97,7 @@ class AuthorityReportFieldMapping extends Component implements HasForms
                 Notification::make()
                     ->success()
                     ->title('Formularfelder extrahiert')
-                    ->body(count($this->extractedFields) . ' Felder wurden gefunden.')
+                    ->body(count($this->extractedFields).' Felder wurden gefunden.')
                     ->send();
             }
 
@@ -119,7 +123,7 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         }
 
         // Add new placeholder if not already present
-        if (!in_array($placeholder, $currentMapping)) {
+        if (! in_array($placeholder, $currentMapping)) {
             $currentMapping[] = $placeholder;
         }
 
@@ -160,12 +164,12 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         }
 
         // Remove the placeholder
-        $currentMapping = array_values(array_filter($currentMapping, fn($p) => $p !== $placeholder));
+        $currentMapping = array_values(array_filter($currentMapping, fn ($p) => $p !== $placeholder));
 
         // Update mapping
         foreach ($this->extractedFields as &$field) {
             if ($field['name'] === $fieldName) {
-                $field['mapped_to'] = !empty($currentMapping) ? $currentMapping : null;
+                $field['mapped_to'] = ! empty($currentMapping) ? $currentMapping : null;
                 break;
             }
         }
@@ -226,27 +230,29 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
     public function saveMapping()
     {
-        if (!$this->settingId) {
+        if (! $this->settingId) {
             Notification::make()
                 ->danger()
                 ->title('Fehler')
                 ->body('Keine Einstellungs-ID gefunden.')
                 ->send();
+
             return;
         }
 
         $setting = AuthorityReportSetting::find($this->settingId);
-        if (!$setting) {
+        if (! $setting) {
             Notification::make()
                 ->danger()
                 ->title('Fehler')
                 ->body('Einstellungen nicht gefunden.')
                 ->send();
+
             return;
         }
 
         // Save mapping
-        $mappingField = $this->reportType . '_field_mapping';
+        $mappingField = $this->reportType.'_field_mapping';
         $setting->$mappingField = $this->fieldMapping;
         $setting->save();
 
@@ -282,7 +288,7 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         $allFieldNames = [];
 
         if ($this->templatePath) {
-            $fullPath = storage_path('app/private/' . $this->templatePath);
+            $fullPath = storage_path('app/private/'.$this->templatePath);
             if (file_exists($fullPath)) {
                 $extractor = app(\App\Services\PdfFormFieldExtractorService::class);
                 $fieldNamesByPage = $extractor->extractFieldNamesByPage($fullPath);

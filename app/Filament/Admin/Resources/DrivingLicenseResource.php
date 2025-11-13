@@ -2,24 +2,22 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\DrivingLicenseResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\DrivingLicense;
-use App\Models\Employee;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class DrivingLicenseResource extends Resource
@@ -27,7 +25,9 @@ class DrivingLicenseResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = DrivingLicense::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-identification';
@@ -97,7 +97,6 @@ class DrivingLicenseResource extends Resource
                             ->maxLength(255),
                     ])->columns(3),
 
-
                 Section::make('Dokumente')
                     ->schema([
                         Forms\Components\FileUpload::make('document_path')
@@ -117,7 +116,7 @@ class DrivingLicenseResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label('Name')
-                    ->getStateUsing(fn ($record) => $record->employee->first_name . ' ' . $record->employee->last_name)
+                    ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('license_number')
                     ->label('Führerscheinnummer')
@@ -181,7 +180,6 @@ class DrivingLicenseResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereHas('employee', function ($query) {
-            });
+            ->whereHas('employee', function ($query) {});
     }
 }

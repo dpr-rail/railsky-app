@@ -2,11 +2,9 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Models\SubscriptionItem;
 use App\Models\CombinationDiscount;
+use App\Models\SubscriptionItem;
 use Filament\Pages\Page;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
 
 class SubscriptionOverview extends Page
 {
@@ -68,7 +66,7 @@ class SubscriptionOverview extends Page
         $applicableDiscount = CombinationDiscount::with('modules')
             ->where('is_active', true)
             ->get()
-            ->first(function($discount) use ($subscribedModuleCodes) {
+            ->first(function ($discount) use ($subscribedModuleCodes) {
                 $requiredCodes = $discount->modules->pluck('code')->toArray();
                 sort($requiredCodes);
                 sort($subscribedModuleCodes);
@@ -82,7 +80,9 @@ class SubscriptionOverview extends Page
 
         foreach ($moduleSubscriptions as $moduleSub) {
             $module = $moduleSub->billableItem;
-            if (!$module) continue;
+            if (! $module) {
+                continue;
+            }
 
             // Calculate module price
             $moduleCurrentPrice = $moduleSub->billing_period === 'monthly'
@@ -110,7 +110,7 @@ class SubscriptionOverview extends Page
 
             // Get features for this module
             $features = [];
-            $featureSubscriptions = $subscriptions->filter(function($sub) use ($module) {
+            $featureSubscriptions = $subscriptions->filter(function ($sub) use ($module) {
                 return $sub->billableItem &&
                        $sub->billableItem->item_type === 'feature' &&
                        $sub->billableItem->requires_module === $module->code;
@@ -154,7 +154,7 @@ class SubscriptionOverview extends Page
 
             // Get operating units for this module
             $operatingUnits = [];
-            $ouSubscriptions = $subscriptions->filter(function($sub) use ($module) {
+            $ouSubscriptions = $subscriptions->filter(function ($sub) use ($module) {
                 return $sub->billableItem &&
                        $sub->billableItem->item_type === 'operating_unit' &&
                        $sub->billableItem->requires_module === $module->code;

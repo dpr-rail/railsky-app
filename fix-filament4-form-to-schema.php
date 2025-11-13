@@ -9,7 +9,6 @@
  * - Changes: form(Form $form): Form → form(Schema $schema): Schema
  * - Changes: return $form → return $schema
  */
-
 $basePath = __DIR__;
 $directories = [
     'app/Filament/Admin/Resources',
@@ -25,10 +24,11 @@ $stats = [
 echo "🔍 Scanning for Form → Schema migration...\n\n";
 
 foreach ($directories as $directory) {
-    $fullPath = $basePath . '/' . $directory;
+    $fullPath = $basePath.'/'.$directory;
 
-    if (!is_dir($fullPath)) {
+    if (! is_dir($fullPath)) {
         echo "⚠️  Directory not found: $directory\n";
+
         continue;
     }
 
@@ -51,11 +51,11 @@ foreach ($directories as $directory) {
         $updated = false;
 
         // Check if file uses old Form class
-        if (!preg_match('/use Filament\\\\Forms\\\\Form;/', $content)) {
+        if (! preg_match('/use Filament\\\\Forms\\\\Form;/', $content)) {
             continue;
         }
 
-        echo "  ⚡ Migrating: " . basename($filePath) . "\n";
+        echo '  ⚡ Migrating: '.basename($filePath)."\n";
 
         // 1. Replace use statement
         if (preg_match('/use Filament\\\\Forms\\\\Form;/', $content)) {

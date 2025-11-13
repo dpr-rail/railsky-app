@@ -3,17 +3,17 @@
 namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\SubscriptionItemResource\Pages;
-use App\Models\SubscriptionItem;
 use App\Models\BillableItem;
-use Filament\Forms;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
+use App\Models\SubscriptionItem;
 use BackedEnum;
+use Filament\Actions;
+use Filament\Forms;
 use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Table;
 
 class SubscriptionItemResource extends Resource
 {
@@ -209,7 +209,7 @@ class SubscriptionItemResource extends Resource
                     ->boolean()
                     ->getStateUsing(fn (SubscriptionItem $record) => $record->isCancellationPending())
                     ->tooltip(fn (SubscriptionItem $record) => $record->isCancellationPending()
-                        ? 'Gekündigt am: ' . $record->cancellation_requested_at->format('d.m.Y H:i')
+                        ? 'Gekündigt am: '.$record->cancellation_requested_at->format('d.m.Y H:i')
                         : 'Nicht gekündigt'),
                 Tables\Columns\TextColumn::make('cancellation_date')
                     ->label('Endet am')
@@ -307,7 +307,7 @@ class SubscriptionItemResource extends Resource
                             Notification::make()
                                 ->success()
                                 ->title('Subscriptions Cancelled')
-                                ->body(count($records) . ' subscriptions have been cancelled.')
+                                ->body(count($records).' subscriptions have been cancelled.')
                                 ->send();
                         }),
                 ]),

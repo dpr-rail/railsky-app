@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Models\Invoice;
-use App\Models\SystemSetting;
-use App\Models\Tenant;
-use App\Models\SubscriptionItem;
 use App\Models\BillableItem;
 use App\Models\CombinationDiscount;
-use Illuminate\Support\Facades\DB;
+use App\Models\Invoice;
+use App\Models\SubscriptionItem;
+use App\Models\SystemSetting;
+use App\Models\Tenant;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceService
 {
@@ -52,7 +52,7 @@ class InvoiceService
             $billingPeriodText = $subscriptionItem->billing_period === 'monthly' ? 'Monthly' : 'Yearly';
             $lineItems = [
                 [
-                    'description' => $billableItem->name . " ({$billingPeriodText})",
+                    'description' => $billableItem->name." ({$billingPeriodText})",
                     'item_type' => $billableItem->item_type,
                     'item_code' => $billableItem->code,
                     'quantity' => $quantity,
@@ -62,26 +62,25 @@ class InvoiceService
                     'period_start' => $subscriptionItem->subscription_start->format('Y-m-d'),
                     'period_end' => $subscriptionItem->subscription_end->format('Y-m-d'),
                     'is_trial' => $subscriptionItem->is_trial,
-                ]
+                ],
             ];
 
             // Add discount line item if applicable
             if ($appliedDiscount) {
                 $lineItems[] = [
-                    'description' => "Bundle-Rabatt: {$appliedDiscount->name}" .
+                    'description' => "Bundle-Rabatt: {$appliedDiscount->name}".
                                    ($appliedDiscount->discount_type === 'percentage'
                                        ? " (-{$appliedDiscount->discount_value}%)"
-                                       : " (-€" . number_format($appliedDiscount->discount_value, 2) . ")"),
+                                       : ' (-€'.number_format($appliedDiscount->discount_value, 2).')'),
                     'item_type' => 'discount',
-                    'item_code' => 'DISCOUNT_' . $appliedDiscount->id,
+                    'item_code' => 'DISCOUNT_'.$appliedDiscount->id,
                     'quantity' => 1,
                     'unit_price' => -$discountAmount,
                     'subtotal' => -$discountAmount,
                     'discount_id' => $appliedDiscount->id,
                     'discount_type' => $appliedDiscount->discount_type,
                     'discount_value' => $appliedDiscount->discount_value,
-                ]
-;
+                ];
             }
 
             // If trial, the total should be 0
@@ -166,7 +165,7 @@ class InvoiceService
             // Prepare line items
             $lineItems = [
                 [
-                    'description' => $billableItem->name . ' (Additional Quantity - Prorated)',
+                    'description' => $billableItem->name.' (Additional Quantity - Prorated)',
                     'item_type' => $billableItem->item_type,
                     'item_code' => $billableItem->code,
                     'quantity' => $additionalQuantity,
@@ -176,7 +175,7 @@ class InvoiceService
                     'period_end' => $subscriptionItem->subscription_end->format('Y-m-d'),
                     'is_prorated' => true,
                     'original_unit_price' => $unitPrice,
-                ]
+                ],
             ];
 
             // Get billing address from tenant
@@ -254,7 +253,7 @@ class InvoiceService
 
                 $billingPeriodText = $subscriptionItem->billing_period === 'monthly' ? 'Monthly' : 'Yearly';
                 $lineItems[] = [
-                    'description' => $billableItem->name . " ({$billingPeriodText})" .
+                    'description' => $billableItem->name." ({$billingPeriodText})".
                                    ($subscriptionItem->is_trial ? ' - Trial' : ''),
                     'item_type' => $billableItem->item_type,
                     'item_code' => $billableItem->code,
@@ -275,12 +274,12 @@ class InvoiceService
                 $subtotal -= $discountAmount;
 
                 $lineItems[] = [
-                    'description' => "Bundle-Rabatt: {$appliedDiscount->name}" .
+                    'description' => "Bundle-Rabatt: {$appliedDiscount->name}".
                                    ($appliedDiscount->discount_type === 'percentage'
                                        ? " (-{$appliedDiscount->discount_value}%)"
-                                       : " (-€" . number_format($appliedDiscount->discount_value, 2) . ")"),
+                                       : ' (-€'.number_format($appliedDiscount->discount_value, 2).')'),
                     'item_type' => 'discount',
-                    'item_code' => 'DISCOUNT_' . $appliedDiscount->id,
+                    'item_code' => 'DISCOUNT_'.$appliedDiscount->id,
                     'quantity' => 1,
                     'unit_price' => -$discountAmount,
                     'subtotal' => -$discountAmount,
@@ -353,12 +352,12 @@ class InvoiceService
 
         if ($isTrial && $firstSubscription) {
             $notes = "Trial Period - No payment required.\n";
-            $notes .= "Trial ends on: " . $firstSubscription->subscription_end->format('d.m.Y') . "\n\n";
+            $notes .= 'Trial ends on: '.$firstSubscription->subscription_end->format('d.m.Y')."\n\n";
         }
 
         if ($isSmallBusiness) {
             $notes .= "Gemäß §19 UStG wird keine Umsatzsteuer ausgewiesen (Kleinunternehmerregelung).\n";
-            $notes .= "According to §19 UStG, no VAT is shown (small business regulation).";
+            $notes .= 'According to §19 UStG, no VAT is shown (small business regulation).';
         }
 
         return $notes;
@@ -377,7 +376,7 @@ class InvoiceService
 
         if ($isSmallBusiness) {
             $notes .= "Gemäß §19 UStG wird keine Umsatzsteuer ausgewiesen (Kleinunternehmerregelung).\n";
-            $notes .= "According to §19 UStG, no VAT is shown (small business regulation).";
+            $notes .= 'According to §19 UStG, no VAT is shown (small business regulation).';
         }
 
         return $notes;
@@ -391,7 +390,7 @@ class InvoiceService
         $invoice->markAsPaid($paymentMethod);
 
         if ($transactionId) {
-            $invoice->update(['notes' => ($invoice->notes ?? '') . "\n\nTransaction ID: {$transactionId}"]);
+            $invoice->update(['notes' => ($invoice->notes ?? '')."\n\nTransaction ID: {$transactionId}"]);
         }
 
         return $invoice->fresh();

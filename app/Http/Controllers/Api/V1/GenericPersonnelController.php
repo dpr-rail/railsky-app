@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class GenericPersonnelController extends Controller
@@ -15,11 +14,13 @@ class GenericPersonnelController extends Controller
      *     summary="Get list of personnel-related records",
      *     description="Fetches a list of records for a given personnel-related model. This is a generic endpoint used for various data types.",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="modelName",
      *         in="path",
      *         required=true,
      *         description="The name of the model to retrieve.",
+     *
      *         @OA\Schema(
      *             type="string",
      *             enum={
@@ -40,25 +41,32 @@ class GenericPersonnelController extends Controller
      *             }
      *         )
      *     ),
+     *
      *     @OA\Parameter(
      *         name="updated_since",
      *         in="query",
      *         required=false,
      *         description="Fetch records updated since this timestamp (for delta sync). Format: Y-m-d H:i:s",
+     *
      *         @OA\Schema(type="string", format="date-time")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
+     *
      *         @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(type="object", description="The structure of the object depends on the modelName requested.")
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Unauthenticated"

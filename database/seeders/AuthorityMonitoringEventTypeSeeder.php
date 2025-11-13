@@ -21,6 +21,7 @@ class AuthorityMonitoringEventTypeSeeder extends Seeder
 
         if ($tenants->isEmpty()) {
             $this->command->warn('No tenants found. Please create a tenant first.');
+
             return;
         }
 

@@ -10,13 +10,14 @@ class PdfFormFieldExtractorService
     /**
      * Extract form field names from a PDF with AcroForms
      *
-     * @param string $pdfPath Absolute path to PDF file
+     * @param  string  $pdfPath  Absolute path to PDF file
      * @return array Array of field names, or empty array if no fields found
      */
     public function extractFieldNames(string $pdfPath): array
     {
-        if (!file_exists($pdfPath)) {
+        if (! file_exists($pdfPath)) {
             Log::warning("PDF file not found: {$pdfPath}");
+
             return [];
         }
 
@@ -34,12 +35,13 @@ class PdfFormFieldExtractorService
                 $fieldNames = $this->extractWithPdfParser($pdfPath);
             }
 
-            Log::info("Extracted " . count($fieldNames) . " form fields from PDF: {$pdfPath}");
+            Log::info('Extracted '.count($fieldNames)." form fields from PDF: {$pdfPath}");
 
             return array_unique($fieldNames);
 
         } catch (\Exception $e) {
-            Log::error("Error extracting form fields from PDF: " . $e->getMessage());
+            Log::error('Error extracting form fields from PDF: '.$e->getMessage());
+
             return [];
         }
     }
@@ -53,7 +55,8 @@ class PdfFormFieldExtractorService
             // Check if pdftk is installed
             exec('which pdftk', $output, $returnCode);
             if ($returnCode !== 0) {
-                Log::debug("pdftk not installed");
+                Log::debug('pdftk not installed');
+
                 return [];
             }
 
@@ -62,7 +65,8 @@ class PdfFormFieldExtractorService
             exec($command, $output, $returnCode);
 
             if ($returnCode !== 0) {
-                Log::warning("pdftk command failed: " . implode("\n", $output));
+                Log::warning('pdftk command failed: '.implode("\n", $output));
+
                 return [];
             }
 
@@ -71,17 +75,19 @@ class PdfFormFieldExtractorService
             foreach ($output as $line) {
                 if (preg_match('/^FieldName:\s*(.+)$/', $line, $matches)) {
                     $fieldName = trim($matches[1]);
-                    if (!empty($fieldName)) {
+                    if (! empty($fieldName)) {
                         $fieldNames[] = $fieldName;
                     }
                 }
             }
 
-            Log::info("Extracted " . count($fieldNames) . " fields using pdftk");
+            Log::info('Extracted '.count($fieldNames).' fields using pdftk');
+
             return $fieldNames;
 
         } catch (\Exception $e) {
-            Log::debug("pdftk extraction failed: " . $e->getMessage());
+            Log::debug('pdftk extraction failed: '.$e->getMessage());
+
             return [];
         }
     }
@@ -92,7 +98,7 @@ class PdfFormFieldExtractorService
     private function extractWithTcpdf(string $pdfPath): array
     {
         try {
-            $pdf = new Fpdi();
+            $pdf = new Fpdi;
             $pageCount = $pdf->setSourceFile($pdfPath);
 
             // TCPDF/FPDI doesn't directly expose form fields
@@ -100,7 +106,8 @@ class PdfFormFieldExtractorService
             return [];
 
         } catch (\Exception $e) {
-            Log::debug("TCPDF extraction failed: " . $e->getMessage());
+            Log::debug('TCPDF extraction failed: '.$e->getMessage());
+
             return [];
         }
     }
@@ -120,11 +127,11 @@ class PdfFormFieldExtractorService
             // Pattern: /T (FieldName) - the /T tag indicates a field name
             preg_match_all('/\/T\s*\(([^)]+)\)/', $content, $matches);
 
-            if (!empty($matches[1])) {
+            if (! empty($matches[1])) {
                 foreach ($matches[1] as $fieldName) {
                     // Clean up field name (remove PDF escape sequences)
                     $cleanName = $this->cleanFieldName($fieldName);
-                    if (!empty($cleanName)) {
+                    if (! empty($cleanName)) {
                         $fieldNames[] = $cleanName;
                     }
                 }
@@ -133,17 +140,17 @@ class PdfFormFieldExtractorService
             // Alternative pattern: /T<hex-encoded-name>
             preg_match_all('/\/T<([0-9A-Fa-f]+)>/', $content, $hexMatches);
 
-            if (!empty($hexMatches[1])) {
+            if (! empty($hexMatches[1])) {
                 foreach ($hexMatches[1] as $hexName) {
                     $cleanName = $this->hexToString($hexName);
-                    if (!empty($cleanName)) {
+                    if (! empty($cleanName)) {
                         $fieldNames[] = $cleanName;
                     }
                 }
             }
 
         } catch (\Exception $e) {
-            Log::debug("PDF parser extraction failed: " . $e->getMessage());
+            Log::debug('PDF parser extraction failed: '.$e->getMessage());
         }
 
         return $fieldNames;
@@ -207,6 +214,7 @@ class PdfFormFieldExtractorService
             if (preg_match('/last|nach|family/', $fieldLower)) {
                 return '{{employee.last_name}}';
             }
+
             return '{{employee.full_name}}';
         }
 
@@ -256,7 +264,6 @@ class PdfFormFieldExtractorService
     /**
      * Extract field positions from PDF (coordinates on each page)
      *
-     * @param string $pdfPath
      * @return array Array with field positions: ['fieldName' => ['page' => 1, 'x' => 100, 'y' => 200, 'width' => 150, 'height' => 20]]
      */
     public function extractFieldPositions(string $pdfPath): array
@@ -265,7 +272,8 @@ class PdfFormFieldExtractorService
             // Check if pdftk is installed
             exec('which pdftk', $output, $returnCode);
             if ($returnCode !== 0) {
-                Log::debug("pdftk not installed - cannot extract field positions");
+                Log::debug('pdftk not installed - cannot extract field positions');
+
                 return [];
             }
 
@@ -274,7 +282,8 @@ class PdfFormFieldExtractorService
             exec($command, $output, $returnCode);
 
             if ($returnCode !== 0) {
-                Log::warning("pdftk command failed: " . implode("\n", $output));
+                Log::warning('pdftk command failed: '.implode("\n", $output));
+
                 return [];
             }
 
@@ -285,12 +294,13 @@ class PdfFormFieldExtractorService
             foreach ($output as $line) {
                 $line = trim($line);
 
-                if (empty($line) && !empty($currentField)) {
+                if (empty($line) && ! empty($currentField)) {
                     // End of current field definition
                     if (isset($currentField['name'])) {
                         $fields[] = $currentField;
                     }
                     $currentField = [];
+
                     continue;
                 }
 
@@ -304,7 +314,7 @@ class PdfFormFieldExtractorService
             }
 
             // Add last field if exists
-            if (!empty($currentField) && isset($currentField['name'])) {
+            if (! empty($currentField) && isset($currentField['name'])) {
                 $fields[] = $currentField;
             }
 
@@ -320,11 +330,13 @@ class PdfFormFieldExtractorService
                 ];
             }
 
-            Log::info("Extracted positions for " . count($result) . " fields");
+            Log::info('Extracted positions for '.count($result).' fields');
+
             return $result;
 
         } catch (\Exception $e) {
-            Log::error("Error extracting field positions: " . $e->getMessage());
+            Log::error('Error extracting field positions: '.$e->getMessage());
+
             return [];
         }
     }
@@ -332,7 +344,7 @@ class PdfFormFieldExtractorService
     /**
      * Extract field names grouped by page number using PyMuPDF
      *
-     * @param string $pdfPath Absolute path to PDF file
+     * @param  string  $pdfPath  Absolute path to PDF file
      * @return array Array grouped by page: [1 => ['field1', 'field2'], 2 => ['field3']]
      */
     public function extractFieldNamesByPage(string $pdfPath): array
@@ -340,8 +352,9 @@ class PdfFormFieldExtractorService
         try {
             // Check if Python script exists
             $scriptPath = base_path('scripts/extract_pdf_fields.py');
-            if (!file_exists($scriptPath)) {
+            if (! file_exists($scriptPath)) {
                 Log::warning("PyMuPDF script not found at: {$scriptPath}");
+
                 // Fallback to pdftk
                 return $this->extractFieldNamesByPagePdftk($pdfPath);
             }
@@ -349,10 +362,11 @@ class PdfFormFieldExtractorService
             // Check if Python virtual environment exists
             // Try project venv first, then fallback to /tmp
             $pythonBin = base_path('venv_pdf/bin/python3');
-            if (!file_exists($pythonBin)) {
+            if (! file_exists($pythonBin)) {
                 $pythonBin = '/tmp/pdf_env/bin/python3';
-                if (!file_exists($pythonBin)) {
-                    Log::warning("Python virtual environment not found");
+                if (! file_exists($pythonBin)) {
+                    Log::warning('Python virtual environment not found');
+
                     return $this->extractFieldNamesByPagePdftk($pdfPath);
                 }
             }
@@ -367,7 +381,8 @@ class PdfFormFieldExtractorService
             exec($command, $output, $returnCode);
 
             if ($returnCode !== 0) {
-                Log::warning("PyMuPDF script failed: " . implode("\n", $output));
+                Log::warning('PyMuPDF script failed: '.implode("\n", $output));
+
                 return $this->extractFieldNamesByPagePdftk($pdfPath);
             }
 
@@ -375,23 +390,25 @@ class PdfFormFieldExtractorService
             $json = implode("\n", $output);
             $result = json_decode($json, true);
 
-            if (!$result || !isset($result['success']) || !$result['success']) {
-                Log::warning("PyMuPDF script returned error: " . ($result['error'] ?? 'unknown'));
+            if (! $result || ! isset($result['success']) || ! $result['success']) {
+                Log::warning('PyMuPDF script returned error: '.($result['error'] ?? 'unknown'));
+
                 return $this->extractFieldNamesByPagePdftk($pdfPath);
             }
 
             // Convert string keys to integers
             $fieldsByPage = [];
             foreach ($result['fields_by_page'] as $page => $fields) {
-                $fieldsByPage[(int)$page] = $fields;
+                $fieldsByPage[(int) $page] = $fields;
             }
 
-            Log::info("Extracted fields by page using PyMuPDF: " . json_encode(array_map('count', $fieldsByPage)));
+            Log::info('Extracted fields by page using PyMuPDF: '.json_encode(array_map('count', $fieldsByPage)));
 
             return $fieldsByPage;
 
         } catch (\Exception $e) {
-            Log::error("Error extracting fields by page: " . $e->getMessage());
+            Log::error('Error extracting fields by page: '.$e->getMessage());
+
             // Fallback to pdftk
             return $this->extractFieldNamesByPagePdftk($pdfPath);
         }
@@ -403,6 +420,7 @@ class PdfFormFieldExtractorService
     private function extractFieldNamesByPagePdftk(string $pdfPath): array
     {
         $allFields = $this->extractFieldNames($pdfPath);
+
         return [1 => $allFields];
     }
 
@@ -416,7 +434,7 @@ class PdfFormFieldExtractorService
 
         // Filter to only show fields that are not hidden and sort by display_order
         $availableFields = collect($configuredFields)
-            ->filter(fn($field) => $field['requirement_level'] !== \App\Models\EmployeeFieldRequirement::LEVEL_HIDDEN)
+            ->filter(fn ($field) => $field['requirement_level'] !== \App\Models\EmployeeFieldRequirement::LEVEL_HIDDEN)
             ->sortBy('display_order')
             ->keyBy('field_name');
 
@@ -451,7 +469,7 @@ class PdfFormFieldExtractorService
 
             // Special case for passport_photo - map to photo_path placeholder
             if ($fieldName === 'passport_photo') {
-                $employeePersonalData['photo_path'] = $label . ' (Pfad)';
+                $employeePersonalData['photo_path'] = $label.' (Pfad)';
             } elseif (in_array($fieldName, $personalDataFields)) {
                 $employeePersonalData[$fieldName] = $label;
             } elseif (in_array($fieldName, $contactFields)) {
@@ -469,12 +487,12 @@ class PdfFormFieldExtractorService
 
         $basePlaceholders = array_filter([
             'employee_basic' => $employeeBasic,
-            'employee_personal' => !empty($employeePersonalData) ? $employeePersonalData : null,
-            'employee_contact' => !empty($employeeContact) ? $employeeContact : null,
-            'employee_address' => !empty($employeeAddress) ? $employeeAddress : null,
-            'employee_employment' => !empty($employeeEmployment) ? $employeeEmployment : null,
-            'employee_financial' => !empty($employeeFinancial) ? $employeeFinancial : null,
-            'employee_other' => !empty($employeeOther) ? $employeeOther : null,
+            'employee_personal' => ! empty($employeePersonalData) ? $employeePersonalData : null,
+            'employee_contact' => ! empty($employeeContact) ? $employeeContact : null,
+            'employee_address' => ! empty($employeeAddress) ? $employeeAddress : null,
+            'employee_employment' => ! empty($employeeEmployment) ? $employeeEmployment : null,
+            'employee_financial' => ! empty($employeeFinancial) ? $employeeFinancial : null,
+            'employee_other' => ! empty($employeeOther) ? $employeeOther : null,
         ]);
 
         return array_merge($basePlaceholders, [
@@ -606,7 +624,7 @@ class PdfFormFieldExtractorService
 
             // Special case for passport_photo - map to photo_path placeholder
             if ($fieldName === 'passport_photo') {
-                $employeePersonalData['photo_path'] = $label . ' (Pfad)';
+                $employeePersonalData['photo_path'] = $label.' (Pfad)';
             } elseif (in_array($fieldName, $personalDataFields)) {
                 $employeePersonalData[$fieldName] = $label;
             } elseif (in_array($fieldName, $contactFields)) {
@@ -624,12 +642,12 @@ class PdfFormFieldExtractorService
 
         $basePlaceholders = array_filter([
             'employee_basic' => $employeeBasic,
-            'employee_personal' => !empty($employeePersonalData) ? $employeePersonalData : null,
-            'employee_contact' => !empty($employeeContact) ? $employeeContact : null,
-            'employee_address' => !empty($employeeAddress) ? $employeeAddress : null,
-            'employee_employment' => !empty($employeeEmployment) ? $employeeEmployment : null,
-            'employee_financial' => !empty($employeeFinancial) ? $employeeFinancial : null,
-            'employee_other' => !empty($employeeOther) ? $employeeOther : null,
+            'employee_personal' => ! empty($employeePersonalData) ? $employeePersonalData : null,
+            'employee_contact' => ! empty($employeeContact) ? $employeeContact : null,
+            'employee_address' => ! empty($employeeAddress) ? $employeeAddress : null,
+            'employee_employment' => ! empty($employeeEmployment) ? $employeeEmployment : null,
+            'employee_financial' => ! empty($employeeFinancial) ? $employeeFinancial : null,
+            'employee_other' => ! empty($employeeOther) ? $employeeOther : null,
         ]);
 
         return array_merge($basePlaceholders, [

@@ -4,9 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 
 class DebugTenancy
 {
@@ -30,7 +30,7 @@ class DebugTenancy
         if ($isLoginAttempt) {
             Log::info('LOGIN ATTEMPT', [
                 'email' => $request->input('email'),
-                'has_password' => !empty($request->input('password')),
+                'has_password' => ! empty($request->input('password')),
             ]);
         }
 

@@ -24,7 +24,7 @@ class TenantFactory extends Factory
         return [
             'name' => fake()->company(),
             'slug' => $slug,
-            'database_name' => 'tenant_' . $slug,
+            'database_name' => 'tenant_'.$slug,
             'status' => 'active',
             'plan' => 'trial',
             'max_users' => 10,

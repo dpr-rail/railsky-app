@@ -7,7 +7,6 @@ use App\Models\AuthorityReportSetting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
-use setasign\Fpdi\Tcpdf\Fpdi;
 
 class AuthorityReportPdfService
 {
@@ -16,20 +15,20 @@ class AuthorityReportPdfService
      */
     public function generatePdf(AuthorityReport $report, User $user): string
     {
-        Log::info('generatePdf called for report type: ' . $report->report_type);
+        Log::info('generatePdf called for report type: '.$report->report_type);
 
         // Get settings with template configuration
         $settings = AuthorityReportSetting::first();
 
-        if (!$settings) {
+        if (! $settings) {
             throw new \Exception('Authority report settings not configured');
         }
 
         // Get template path and field mapping based on report type
         $templateInfo = $this->getTemplateInfo($report->report_type, $settings);
 
-        if (!$templateInfo) {
-            throw new \Exception('No template configured for report type: ' . $report->report_type);
+        if (! $templateInfo) {
+            throw new \Exception('No template configured for report type: '.$report->report_type);
         }
 
         // Generate PDF using AcroForms template
@@ -73,8 +72,9 @@ class AuthorityReportPdfService
         AuthorityReport $report,
         User $user
     ): string {
-        if (!$templatePath || !file_exists(storage_path('app/private/' . $templatePath))) {
+        if (! $templatePath || ! file_exists(storage_path('app/private/'.$templatePath))) {
             Log::warning('Template not found, falling back to HTML generation');
+
             return $this->fallbackToHtmlGeneration($report, $user);
         }
 
@@ -87,6 +87,7 @@ class AuthorityReportPdfService
 
         // Fallback to HTML generation if pdftk not available
         Log::warning('pdftk not installed, falling back to HTML generation');
+
         return $this->fallbackToHtmlGeneration($report, $user);
     }
 
@@ -109,24 +110,24 @@ class AuthorityReportPdfService
             $outputPath = $this->generateOutputPath($report);
 
             // Fill PDF form
-            $fullTemplatePath = storage_path('app/private/' . $templatePath);
+            $fullTemplatePath = storage_path('app/private/'.$templatePath);
             $success = $pdftk->fillPdfForm($fullTemplatePath, $fieldMapping, $context, $outputPath);
 
             if ($success && file_exists($outputPath)) {
-                Log::info('PDF generated successfully with pdftk: ' . $outputPath);
+                Log::info('PDF generated successfully with pdftk: '.$outputPath);
+
                 return str_replace(storage_path('app/'), '', $outputPath);
             } else {
                 throw new \Exception('pdftk failed to generate PDF');
             }
 
         } catch (\Exception $e) {
-            Log::error('Error filling PDF with pdftk: ' . $e->getMessage());
-            Log::error('Stack trace: ' . $e->getTraceAsString());
+            Log::error('Error filling PDF with pdftk: '.$e->getMessage());
+            Log::error('Stack trace: '.$e->getTraceAsString());
             // Don't fallback - throw the error so user can see what's wrong
-            throw new \Exception('Fehler beim Ausfüllen des PDF-Formulars: ' . $e->getMessage());
+            throw new \Exception('Fehler beim Ausfüllen des PDF-Formulars: '.$e->getMessage());
         }
     }
-
 
     /**
      * Prepare data context for placeholder resolution
@@ -143,8 +144,8 @@ class AuthorityReportPdfService
             ->active()
             ->whereHas('employeeFunction', function ($query) {
                 $query->where('name', 'LIKE', '%Triebfahrzeugführer%')
-                      ->orWhere('name', 'LIKE', '%locomotive driver%')
-                      ->orWhere('name', 'LIKE', '%driver%');
+                    ->orWhere('name', 'LIKE', '%locomotive driver%')
+                    ->orWhere('name', 'LIKE', '%driver%');
             })
             ->latest()
             ->first();
@@ -174,18 +175,21 @@ class AuthorityReportPdfService
 
         $vehicleQualsWithLastCheck = $vehicleQualifications->map(function ($q) {
             $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' (Letzte: ' . $lastCheck . ')';
+
+            return $q->competenceType?->name.' (Letzte: '.$lastCheck.')';
         })->filter()->implode("\n");
 
         $vehicleQualsWithNextCheck = $vehicleQualifications->map(function ($q) {
             $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' (Nächste: ' . $nextCheck . ')';
+
+            return $q->competenceType?->name.' (Nächste: '.$nextCheck.')';
         })->filter()->implode("\n");
 
         $vehicleQualsFull = $vehicleQualifications->map(function ($q) {
             $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
             $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' | ' . $lastCheck . ' | ' . $nextCheck;
+
+            return $q->competenceType?->name.' | '.$lastCheck.' | '.$nextCheck;
         })->filter()->implode("\n");
 
         // Format infrastructure qualifications with line breaks
@@ -195,18 +199,21 @@ class AuthorityReportPdfService
 
         $infraQualsWithLastCheck = $infrastructureQualifications->map(function ($q) {
             $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' (Letzte: ' . $lastCheck . ')';
+
+            return $q->competenceType?->name.' (Letzte: '.$lastCheck.')';
         })->filter()->implode("\n");
 
         $infraQualsWithNextCheck = $infrastructureQualifications->map(function ($q) {
             $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' (Nächste: ' . $nextCheck . ')';
+
+            return $q->competenceType?->name.' (Nächste: '.$nextCheck.')';
         })->filter()->implode("\n");
 
         $infraQualsFull = $infrastructureQualifications->map(function ($q) {
             $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
             $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
-            return $q->competenceType?->name . ' | ' . $lastCheck . ' | ' . $nextCheck;
+
+            return $q->competenceType?->name.' | '.$lastCheck.' | '.$nextCheck;
         })->filter()->implode("\n");
 
         // Determine company type (EVU/EIU)
@@ -218,18 +225,18 @@ class AuthorityReportPdfService
         return [
             // Legacy 'employee' category for backward compatibility
             'employee' => [
-                'full_name' => $employee->first_name . ' ' . $employee->last_name,
+                'full_name' => $employee->first_name.' '.$employee->last_name,
                 'first_name' => $employee->first_name,
                 'last_name' => $employee->last_name,
                 'employee_number' => $employee->employee_number,
                 'birth_date' => $employee->birth_date?->format('d.m.Y'),
                 'birth_place' => $employee->birth_place,
                 'nationality_code' => $employee->nationality_code,
-                'photo_path' => $employee->passport_photo ? storage_path('app/' . $employee->passport_photo) : null,
+                'photo_path' => $employee->passport_photo ? storage_path('app/'.$employee->passport_photo) : null,
             ],
             // New granular employee categories matching field configuration
             'employee_basic' => [
-                'full_name' => $employee->first_name . ' ' . $employee->last_name,
+                'full_name' => $employee->first_name.' '.$employee->last_name,
                 'first_name' => $employee->first_name,
                 'last_name' => $employee->last_name,
                 'employee_number' => $employee->employee_number,
@@ -303,7 +310,7 @@ class AuthorityReportPdfService
             'submitter' => [
                 'name' => $user->name,
                 'email' => $user->email,
-                'signature_path' => $user->signature_path ? storage_path('app/' . $user->signature_path) : null,
+                'signature_path' => $user->signature_path ? storage_path('app/'.$user->signature_path) : null,
             ],
             'contact_person' => [
                 'name' => $contactPerson->name,
@@ -344,7 +351,7 @@ class AuthorityReportPdfService
             }
         }
 
-        return is_scalar($value) ? (string)$value : null;
+        return is_scalar($value) ? (string) $value : null;
     }
 
     /**
@@ -360,7 +367,7 @@ class AuthorityReportPdfService
         $tenantId = $tenant ? $tenant->id : 'default';
         $directory = storage_path("app/authority-reports/{$tenantId}");
 
-        if (!is_dir($directory)) {
+        if (! is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
 
@@ -372,17 +379,17 @@ class AuthorityReportPdfService
      */
     private function fallbackToHtmlGeneration(AuthorityReport $report, User $user): string
     {
-        Log::info('Using fallback HTML generation for report type: ' . $report->report_type);
+        Log::info('Using fallback HTML generation for report type: '.$report->report_type);
 
         try {
             $html = match ($report->report_type) {
                 AuthorityReport::TYPE_EMPLOYMENT_START,
                 AuthorityReport::TYPE_EMPLOYMENT_END => $this->generateEmploymentDeclarationHtml($report, $user),
                 AuthorityReport::TYPE_COMPETENCE_CHECK => $this->generateCompetenceCheckDeclarationHtml($report, $user),
-                default => throw new \Exception('PDF generation not supported for report type: ' . $report->report_type),
+                default => throw new \Exception('PDF generation not supported for report type: '.$report->report_type),
             };
         } catch (\Exception $e) {
-            Log::error('Error generating HTML: ' . $e->getMessage());
+            Log::error('Error generating HTML: '.$e->getMessage());
             throw $e;
         }
 
@@ -420,8 +427,8 @@ class AuthorityReportPdfService
             ->active()
             ->whereHas('employeeFunction', function ($query) {
                 $query->where('name', 'LIKE', '%Triebfahrzeugführer%')
-                      ->orWhere('name', 'LIKE', '%locomotive driver%')
-                      ->orWhere('name', 'LIKE', '%driver%');
+                    ->orWhere('name', 'LIKE', '%locomotive driver%')
+                    ->orWhere('name', 'LIKE', '%driver%');
             })
             ->latest()
             ->first();

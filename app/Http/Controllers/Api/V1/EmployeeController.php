@@ -16,25 +16,32 @@ class EmployeeController extends Controller
      *     summary="Get a list of all active employees",
      *     description="Returns a complete list of all active employees with their related data, such as contacts, qualifications, and medical examinations.",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="updated_since",
      *         in="query",
      *         required=false,
      *         description="Fetch records updated since this timestamp (for delta sync). Format: Y-m-d H:i:s",
+     *
      *         @OA\Schema(type="string", format="date-time")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
+     *
      *         @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(
      *                 property="data",
      *                 type="array",
+     *
      *                 @OA\Items(ref="#/components/schemas/EmployeeCompleteResource")
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Unauthenticated"
@@ -72,7 +79,7 @@ class EmployeeController extends Controller
             'securityEvents',
         ])->get();
 
-        \Log::info('EmployeeController: Returned ' . $employees->count() . ' employees' . ($since ? ' updated since ' . $since : ''));
+        \Log::info('EmployeeController: Returned '.$employees->count().' employees'.($since ? ' updated since '.$since : ''));
 
         return response()->json(['data' => EmployeeCompleteResource::collection($employees)]);
     }

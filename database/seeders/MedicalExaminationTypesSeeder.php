@@ -2,14 +2,29 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\MedicalExaminationType;
+use Illuminate\Database\Seeder;
 
 class MedicalExaminationTypesSeeder extends Seeder
 {
     public function run(): void
     {
         $types = [
+            [
+                'code' => 'TfV',
+                'name' => 'TfV',
+                'description' => 'Tauglichkeitsuntersuchung für Triebfahrzeugführer nach TfV (Triebfahrzeugführerscheinverordnung)',
+                'type' => 'medical',
+                'validity_months' => 36,
+                'age_requirements' => [
+                    ['min_age' => 18, 'max_age' => 55, 'interval_months' => 36], // 3 Jahre bis 55
+                    ['min_age' => 55, 'max_age' => 99, 'interval_months' => 12], // 1 Jahr ab 55
+                ],
+                'renewal_reminder_days' => 60,
+                'is_mandatory' => true,
+                'is_active' => true,
+                'sort_order' => 5,
+            ],
             [
                 'code' => 'G25',
                 'name' => 'G25 - Fahr-, Steuer- und Überwachungstätigkeiten',

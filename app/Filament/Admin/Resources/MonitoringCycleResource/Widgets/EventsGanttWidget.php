@@ -14,7 +14,7 @@ class EventsGanttWidget extends Widget
 
     protected function getViewData(): array
     {
-        if (!$this->record instanceof MonitoringCycle) {
+        if (! $this->record instanceof MonitoringCycle) {
             return [
                 'events' => collect(),
                 'timelineEvents' => collect(),
@@ -36,7 +36,9 @@ class EventsGanttWidget extends Widget
         foreach ($record->events()->orderBy('due_after_days')->get() as $event) {
             // Calculate due dates for this event
             $dueDate = $event->calculateDueDate($startDate, $endDate);
-            if (!$dueDate) continue;
+            if (! $dueDate) {
+                continue;
+            }
 
             $dayFromStart = $startDate->diffInDays($dueDate);
             $percentageFromStart = ($dayFromStart / $totalDays) * 100;

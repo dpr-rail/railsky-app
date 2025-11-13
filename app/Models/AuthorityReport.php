@@ -13,19 +13,27 @@ class AuthorityReport extends Model
 
     // Report types
     const TYPE_EMPLOYMENT_START = 'employment_start';
+
     const TYPE_EMPLOYMENT_END = 'employment_end';
+
     const TYPE_COMPETENCE_CHECK = 'competence_check';
+
     const TYPE_INFORMAL = 'informal_correspondence';
 
     // Status types
     const STATUS_DRAFT = 'draft';
+
     const STATUS_PENDING_REVIEW = 'pending_review';
+
     const STATUS_QUEUED = 'queued';
+
     const STATUS_SENT = 'sent';
+
     const STATUS_FAILED = 'failed';
 
     // Direction types
     const DIRECTION_OUTGOING = 'outgoing';
+
     const DIRECTION_INCOMING = 'incoming';
 
     protected $fillable = [
@@ -164,7 +172,7 @@ class AuthorityReport extends Model
      */
     public function generateThreadId(): string
     {
-        return 'RAIL-' . $this->id;
+        return 'RAIL-'.$this->id;
     }
 
     /**
@@ -172,7 +180,7 @@ class AuthorityReport extends Model
      */
     public function getThreadRoot(): ?self
     {
-        if (!$this->parent_id) {
+        if (! $this->parent_id) {
             return $this;
         }
 
@@ -185,7 +193,7 @@ class AuthorityReport extends Model
     public function getThreadMessages(): \Illuminate\Database\Eloquent\Collection
     {
         $root = $this->getThreadRoot();
-        if (!$root) {
+        if (! $root) {
             return collect([$this]);
         }
 
@@ -321,7 +329,7 @@ class AuthorityReport extends Model
 
         // Auto-generate thread_id when created
         static::created(function ($report) {
-            if (!$report->thread_id && $report->direction === self::DIRECTION_OUTGOING) {
+            if (! $report->thread_id && $report->direction === self::DIRECTION_OUTGOING) {
                 $report->update(['thread_id' => $report->generateThreadId()]);
             }
         });

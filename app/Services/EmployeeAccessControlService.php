@@ -57,7 +57,7 @@ class EmployeeAccessControlService
         $userEmployee = $user->employee;
 
         // If user has no employee record, check if they're tenant admin
-        if (!$userEmployee) {
+        if (! $userEmployee) {
             return $this->getTenantAdminAccessibleEmployees($user);
         }
 
@@ -124,8 +124,8 @@ class EmployeeAccessControlService
         return Employee::whereHas('divisionAssignments', function ($query) use ($divisionIds) {
             $query->whereIn('operational_division_id', $divisionIds);
         })
-        ->pluck('id')
-        ->toArray();
+            ->pluck('id')
+            ->toArray();
     }
 
     /**
@@ -133,7 +133,7 @@ class EmployeeAccessControlService
      */
     private function getDeploymentLocationEmployeeIds(Employee $employee): array
     {
-        if (!$employee->deployment_location) {
+        if (! $employee->deployment_location) {
             return [];
         }
 
@@ -161,8 +161,8 @@ class EmployeeAccessControlService
         return Employee::whereHas('functionAssignments', function ($query) use ($functionIds) {
             $query->whereIn('employee_function_id', $functionIds);
         })
-        ->pluck('id')
-        ->toArray();
+            ->pluck('id')
+            ->toArray();
     }
 
     /**
@@ -218,6 +218,7 @@ class EmployeeAccessControlService
         // No need to check tenant_id as each tenant has separate database
 
         $accessibleIds = $this->getAccessibleEmployeeIds($user);
+
         return in_array($employee->id, $accessibleIds);
     }
 

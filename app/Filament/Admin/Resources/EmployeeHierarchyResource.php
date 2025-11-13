@@ -2,23 +2,22 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\EmployeeHierarchyResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Employee;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeHierarchyResource extends Resource
@@ -26,10 +25,12 @@ class EmployeeHierarchyResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = Employee::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-user-group";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
     protected static ?string $navigationLabel = null;
 
@@ -65,7 +66,7 @@ class EmployeeHierarchyResource extends Resource
                                 return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
-                                        $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                        $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
                                     ]);
                             })
                             ->required()
@@ -76,7 +77,7 @@ class EmployeeHierarchyResource extends Resource
                                 return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
-                                        $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                        $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
                                     ]);
                             })
                             ->searchable(),
@@ -100,7 +101,7 @@ class EmployeeHierarchyResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Name')
-                    ->getStateUsing(fn ($record) => $record->first_name . ' ' . $record->last_name)
+                    ->getStateUsing(fn ($record) => $record->first_name.' '.$record->last_name)
                     ->searchable(['first_name', 'last_name']),
                 Tables\Columns\TextColumn::make('position')
                     ->label('Position')
@@ -110,7 +111,7 @@ class EmployeeHierarchyResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('supervisor.full_name')
                     ->label('Vorgesetzter')
-                    ->getStateUsing(fn ($record) => $record->supervisor ? $record->supervisor->first_name . ' ' . $record->supervisor->last_name : 'Kein Vorgesetzter')
+                    ->getStateUsing(fn ($record) => $record->supervisor ? $record->supervisor->first_name.' '.$record->supervisor->last_name : 'Kein Vorgesetzter')
                     ->searchable(['supervisor.first_name', 'supervisor.last_name']),
                 Tables\Columns\TextColumn::make('subordinates_count')
                     ->label('Untergebene')

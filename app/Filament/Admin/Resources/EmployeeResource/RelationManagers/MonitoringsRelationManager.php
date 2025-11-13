@@ -4,9 +4,9 @@ namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
 use App\Models\Translation;
 use Filament\Actions;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Resources\RelationManagers\RelationManager;
 
 class MonitoringsRelationManager extends RelationManager
 {
@@ -63,7 +63,7 @@ class MonitoringsRelationManager extends RelationManager
                 Actions\Action::make('gantt_chart')
                     ->label('Gantt Chart')
                     ->icon('heroicon-o-chart-bar')
-                    ->modalHeading(fn ($record) => 'Gantt Chart: ' . $record->monitoringCycle?->name)
+                    ->modalHeading(fn ($record) => 'Gantt Chart: '.$record->monitoringCycle?->name)
                     ->modalContent(function ($record) {
                         $executions = $record->eventExecutions()
                             ->orderBy('due_date')

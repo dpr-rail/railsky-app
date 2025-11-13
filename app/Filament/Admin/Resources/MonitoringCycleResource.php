@@ -2,34 +2,34 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\MonitoringCycleResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\MonitoringCycle;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Table;
 
 class MonitoringCycleResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = MonitoringCycle::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clock";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
     protected static ?string $navigationLabel = null;
 
@@ -80,7 +80,6 @@ class MonitoringCycleResource extends Resource
                             ->maxValue(60)
                             ->default(12),
                     ])->columns(2),
-
 
                 Section::make('Konfiguration')
                     ->schema([
@@ -146,7 +145,7 @@ class MonitoringCycleResource extends Resource
                     ->options([
                         '1' => 'Aktiv',
                         '0' => 'Inaktiv',
-                    ])
+                    ]),
             ])
             ->actions([
                 Actions\ViewAction::make(),
@@ -178,5 +177,4 @@ class MonitoringCycleResource extends Resource
             'events' => Pages\ManageMonitoringCycleEvents::route('/{record}/events'),
         ];
     }
-
 }

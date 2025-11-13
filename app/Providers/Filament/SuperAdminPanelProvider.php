@@ -2,23 +2,23 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\SuperAdmin\Pages\BulkPriceChange;
+use App\Filament\SuperAdmin\Pages\PermissionMatrix;
+use App\Filament\SuperAdmin\Pages\SystemSettings;
+use App\Filament\SuperAdmin\Resources\BillableItemResource;
+use App\Filament\SuperAdmin\Resources\CombinationDiscountResource;
+use App\Filament\SuperAdmin\Resources\InvoiceResource;
+use App\Filament\SuperAdmin\Resources\PriceChangeResource;
+use App\Filament\SuperAdmin\Resources\RoleResource;
+use App\Filament\SuperAdmin\Resources\SubscriptionItemResource;
+use App\Filament\SuperAdmin\Resources\TenantResource;
+use App\Filament\SuperAdmin\Resources\TranslationResource;
+use App\Filament\SuperAdmin\Resources\UserResource;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
-use App\Filament\SuperAdmin\Resources\TenantResource;
-use App\Filament\SuperAdmin\Resources\UserResource;
-use App\Filament\SuperAdmin\Resources\RoleResource;
-use App\Filament\SuperAdmin\Resources\TranslationResource;
-use App\Filament\SuperAdmin\Resources\SubscriptionItemResource;
-use App\Filament\SuperAdmin\Resources\InvoiceResource;
-use App\Filament\SuperAdmin\Resources\BillableItemResource;
-use App\Filament\SuperAdmin\Resources\CombinationDiscountResource;
-use App\Filament\SuperAdmin\Resources\PriceChangeResource;
-use App\Filament\SuperAdmin\Pages\SystemSettings;
-use App\Filament\SuperAdmin\Pages\BulkPriceChange;
-use App\Filament\SuperAdmin\Pages\PermissionMatrix;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;

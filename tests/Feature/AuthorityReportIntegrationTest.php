@@ -2,26 +2,28 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
 use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
-use App\Models\AdditionalCertificate;
+use App\Models\EmployeeMonitoring;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEvent;
 use App\Models\MonitoringEventType;
-use App\Models\EmployeeMonitoring;
 use App\Models\Tenant;
 use App\Models\User;
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AuthorityReportIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
     protected Tenant $tenant;
+
     protected User $user;
+
     protected Employee $employee;
 
     protected function setUp(): void
@@ -117,7 +119,7 @@ class AuthorityReportIntegrationTest extends TestCase
 
         \Storage::shouldReceive('path')
             ->with($report->pdf_path)
-            ->andReturn(storage_path('app/' . $report->pdf_path));
+            ->andReturn(storage_path('app/'.$report->pdf_path));
 
         $response = $this->get(route('authority-report.download-pdf', $report));
 

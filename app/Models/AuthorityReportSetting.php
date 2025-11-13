@@ -32,7 +32,6 @@ class AuthorityReportSetting extends Model
         'certificate_proof_field_mapping' => 'array',
     ];
 
-
     /**
      * Get formatted interval description
      */
@@ -42,9 +41,9 @@ class AuthorityReportSetting extends Model
         if ($months === 12) {
             return '1 Jahr';
         } elseif ($months % 12 === 0) {
-            return ($months / 12) . ' Jahre';
+            return ($months / 12).' Jahre';
         } else {
-            return $months . ' Monate';
+            return $months.' Monate';
         }
     }
 
@@ -57,7 +56,7 @@ class AuthorityReportSetting extends Model
 
         // Validation rules
         static::creating(function ($setting) {
-            if (empty($setting->authority_email) || !filter_var($setting->authority_email, FILTER_VALIDATE_EMAIL)) {
+            if (empty($setting->authority_email) || ! filter_var($setting->authority_email, FILTER_VALIDATE_EMAIL)) {
                 throw new \InvalidArgumentException('Valid authority email is required');
             }
 
@@ -67,7 +66,7 @@ class AuthorityReportSetting extends Model
         });
 
         static::updating(function ($setting) {
-            if (empty($setting->authority_email) || !filter_var($setting->authority_email, FILTER_VALIDATE_EMAIL)) {
+            if (empty($setting->authority_email) || ! filter_var($setting->authority_email, FILTER_VALIDATE_EMAIL)) {
                 throw new \InvalidArgumentException('Valid authority email is required');
             }
 

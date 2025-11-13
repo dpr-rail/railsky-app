@@ -54,6 +54,7 @@ class SubscriptionPlan extends Model
         if ($this->price_monthly == 0) {
             return 0;
         }
+
         return (($this->price_monthly * 12 - $this->price_yearly) / ($this->price_monthly * 12)) * 100;
     }
 }

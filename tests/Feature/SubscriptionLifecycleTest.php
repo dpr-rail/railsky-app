@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Tenant;
 use App\Models\BillableItem;
 use App\Models\SubscriptionItem;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Log;
 
 beforeEach(function () {

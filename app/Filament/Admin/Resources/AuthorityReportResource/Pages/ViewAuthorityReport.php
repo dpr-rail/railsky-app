@@ -6,8 +6,8 @@ use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
 use Filament\Actions;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Support\Facades\Auth;
 
 class ViewAuthorityReport extends ViewRecord
@@ -44,7 +44,7 @@ class ViewAuthorityReport extends ViewRecord
                             ->send();
                     }
                 })
-                ->visible(fn (AuthorityReport $record) => $record->is_formal && !$record->is_sent),
+                ->visible(fn (AuthorityReport $record) => $record->is_formal && ! $record->is_sent),
 
             Actions\Action::make('send')
                 ->label('Absenden')
@@ -52,8 +52,7 @@ class ViewAuthorityReport extends ViewRecord
                 ->color('success')
                 ->requiresConfirmation()
                 ->modalHeading('Meldung absenden')
-                ->modalDescription(fn (AuthorityReport $record) =>
-                    "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
+                ->modalDescription(fn (AuthorityReport $record) => "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
                 )
                 ->action(function (AuthorityReport $record, AuthorityReportService $service) {
                     try {
@@ -82,7 +81,7 @@ class ViewAuthorityReport extends ViewRecord
                 ->color('info')
                 ->url(fn (AuthorityReport $record) => route('authority-report.download-pdf', $record))
                 ->openUrlInNewTab()
-                ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/' . $record->pdf_path))),
+                ->visible(fn (AuthorityReport $record) => $record->pdf_path && file_exists(storage_path('app/'.$record->pdf_path))),
 
             Actions\Action::make('view_thread')
                 ->label('Konversation anzeigen')
@@ -91,6 +90,7 @@ class ViewAuthorityReport extends ViewRecord
                 ->modalHeading('E-Mail Konversation')
                 ->modalContent(function (AuthorityReport $record) {
                     $messages = $record->getThreadMessages();
+
                     return view('filament.admin.modals.authority-report-thread', [
                         'messages' => $messages,
                     ]);
@@ -98,10 +98,10 @@ class ViewAuthorityReport extends ViewRecord
                 ->visible(fn (AuthorityReport $record) => $record->thread_id !== null),
 
             Actions\EditAction::make()
-                ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+                ->visible(fn (AuthorityReport $record) => ! $record->is_sent),
 
             Actions\DeleteAction::make()
-                ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+                ->visible(fn (AuthorityReport $record) => ! $record->is_sent),
         ];
     }
 }

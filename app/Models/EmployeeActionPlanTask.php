@@ -39,7 +39,7 @@ class EmployeeActionPlanTask extends Model
         'is_verified',
         'verified_by_employee_id',
         'verified_at',
-        'sort_order',
+        'sort_order', // Managed by mutator to convert UUIDs to integers
         'dependencies',
     ];
 
@@ -62,28 +62,42 @@ class EmployeeActionPlanTask extends Model
 
     // Task Type Constants
     const TASK_TYPE_TRAINING = 'training';
+
     const TASK_TYPE_MEDICAL_CHECKUP = 'medical_checkup';
+
     const TASK_TYPE_COMPETENCY_VERIFICATION = 'competency_verification';
+
     const TASK_TYPE_DOCUMENTATION = 'documentation';
+
     const TASK_TYPE_CUSTOM = 'custom';
 
     // Priority Level Constants
     const PRIORITY_LOW = 'low';
+
     const PRIORITY_MEDIUM = 'medium';
+
     const PRIORITY_HIGH = 'high';
+
     const PRIORITY_CRITICAL = 'critical';
 
     // Status Constants
     const STATUS_PENDING = 'pending';
+
     const STATUS_IN_PROGRESS = 'in_progress';
+
     const STATUS_COMPLETED = 'completed';
+
     const STATUS_CANCELLED = 'cancelled';
+
     const STATUS_OVERDUE = 'overdue';
 
     // Approval Status Constants
     const APPROVAL_NOT_REQUIRED = 'not_required';
+
     const APPROVAL_PENDING = 'pending';
+
     const APPROVAL_APPROVED = 'approved';
+
     const APPROVAL_REJECTED = 'rejected';
 
     // Array constants for Filament forms
@@ -145,7 +159,7 @@ class EmployeeActionPlanTask extends Model
     {
         return $this->due_date &&
                $this->due_date->isPast() &&
-               !in_array($this->status, [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
+               ! in_array($this->status, [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
     }
 
     public function canBeStarted(): bool
@@ -156,7 +170,7 @@ class EmployeeActionPlanTask extends Model
 
         foreach ($this->dependencies as $dependencyId) {
             $dependency = self::find($dependencyId);
-            if (!$dependency || $dependency->status !== self::STATUS_COMPLETED) {
+            if (! $dependency || $dependency->status !== self::STATUS_COMPLETED) {
                 return false;
             }
         }
@@ -212,11 +226,26 @@ class EmployeeActionPlanTask extends Model
         ];
     }
 
+    // Mutators to handle Filament v4 Repeater UUID issue
+    public function setSortOrderAttribute($value)
+    {
+        // If the value is a UUID (contains hyphens), convert to integer
+        if (is_string($value) && str_contains($value, '-')) {
+            // Get the max sort_order for this action plan
+            $maxSortOrder = static::where('employee_action_plan_id', $this->employee_action_plan_id)
+                ->max('sort_order');
+
+            $this->attributes['sort_order'] = $maxSortOrder !== null ? $maxSortOrder + 1 : 0;
+        } else {
+            $this->attributes['sort_order'] = (int) $value;
+        }
+    }
+
     // Scopes
     public function scopeOverdue($query)
     {
         return $query->where('due_date', '<', now())
-                    ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
+            ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_CANCELLED]);
     }
 
     public function scopePending($query)

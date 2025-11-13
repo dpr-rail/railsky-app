@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
  *      version="1.0.0",
  *      title="Railsky API Documentation",
  *      description="This is the official API documentation for the Railsky application.",
+ *
  *      @OA\Contact(
  *          email="development@railsky.app"
  *      )

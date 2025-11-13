@@ -2,28 +2,23 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\QualificationResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EmployeeQualification;
-use App\Models\QualificationType;
-use App\Models\Employee;
-use Filament\Forms;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Tabs;
-use Filament\Tables;
+use BackedEnum;
 use Filament\Actions;
-use Filament\Tables\Table;
+use Filament\Forms;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use Filament\Notifications\Notification;
-use BackedEnum;
+use Filament\Tables;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class QualificationResource extends Resource
@@ -31,12 +26,12 @@ class QualificationResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeQualification::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";
-
-
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?string $navigationLabel = null;
 
@@ -142,7 +137,7 @@ class QualificationResource extends Resource
                     ->date()
                     ->sortable()
                     ->color(fn ($record) => match (true) {
-                        !$record->expiry_date => null,
+                        ! $record->expiry_date => null,
                         $record->expiry_date->isPast() => 'danger',
                         $record->expiry_date->diffInDays() <= 30 => 'warning',
                         default => 'success'
@@ -243,8 +238,7 @@ class QualificationResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereHas('employee', function (Builder $query) {
-            });
+            ->whereHas('employee', function (Builder $query) {});
     }
 
     public static function getNavigationBadge(): ?string
