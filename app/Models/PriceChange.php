@@ -9,12 +9,17 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
 class PriceChange extends Model
 {
     use CentralConnection;
+
     const CHANGE_TYPE_PERCENTAGE = 'percentage';
+
     const CHANGE_TYPE_FIXED_INCREASE = 'fixed_increase';
+
     const CHANGE_TYPE_FIXED_VALUE = 'fixed_value';
 
     const STATUS_SCHEDULED = 'scheduled';
+
     const STATUS_ACTIVE = 'active';
+
     const STATUS_SUPERSEDED = 'superseded';
 
     protected $fillable = [

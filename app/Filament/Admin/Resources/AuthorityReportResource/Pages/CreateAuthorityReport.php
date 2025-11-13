@@ -4,9 +4,8 @@ namespace App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
-use App\Services\AuthorityReportService;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Auth;
 
 class CreateAuthorityReport extends CreateRecord
@@ -39,7 +38,7 @@ class CreateAuthorityReport extends CreateRecord
             $formData['report_type'] = $reportType;
         }
 
-        if (!empty($formData)) {
+        if (! empty($formData)) {
             $this->form->fill($formData);
         }
     }

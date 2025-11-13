@@ -21,7 +21,7 @@ class ApiKeyAuthMiddleware
         // Extract API key from header or query parameter
         $apiKeyValue = $this->extractApiKey($request);
 
-        if (!$apiKeyValue) {
+        if (! $apiKeyValue) {
             return response()->json([
                 'message' => 'API key is required. Provide it via Authorization header or api_key query parameter.',
             ], 401);
@@ -30,22 +30,22 @@ class ApiKeyAuthMiddleware
         // Validate API key
         $apiKey = ApiKey::findByPlainTextKey($apiKeyValue);
 
-        if (!$apiKey) {
+        if (! $apiKey) {
             return response()->json([
                 'message' => 'Invalid API key.',
             ], 401);
         }
 
-        if (!$apiKey->isValid()) {
+        if (! $apiKey->isValid()) {
             return response()->json([
                 'message' => 'API key is expired or inactive.',
             ], 401);
         }
 
         // Check scope if specified
-        if ($scope && !$apiKey->hasScope($scope)) {
+        if ($scope && ! $apiKey->hasScope($scope)) {
             return response()->json([
-                'message' => 'API key does not have the required scope: ' . $scope,
+                'message' => 'API key does not have the required scope: '.$scope,
             ], 403);
         }
 

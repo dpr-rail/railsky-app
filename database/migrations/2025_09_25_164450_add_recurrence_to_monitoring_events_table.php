@@ -33,15 +33,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 
@@ -50,7 +46,7 @@ return new class extends Migration
                 'is_recurring',
                 'recurrence_pattern',
                 'recurrence_interval',
-                'max_occurrences'
+                'max_occurrences',
             ]);
         });
     }

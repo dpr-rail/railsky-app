@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\Employee;
 use App\Models\AdditionalCertificate;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Employee;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Browsershot\Browsershot;
 
 class AdditionalCertificateServiceNew
@@ -18,8 +18,8 @@ class AdditionalCertificateServiceNew
         // Get the employee's additional certificate
         $certificate = $employee->additionalCertificates()->latest()->first();
 
-        if (!$certificate) {
-            throw new \Exception('No additional certificate found for employee: ' . $employee->employee_number);
+        if (! $certificate) {
+            throw new \Exception('No additional certificate found for employee: '.$employee->employee_number);
         }
 
         // Generate PDF using HTML template approach
@@ -36,8 +36,8 @@ class AdditionalCertificateServiceNew
         // Load the HTML template
         $templatePath = base_path('../Pdf templates/zb vorderseite.html');
 
-        if (!file_exists($templatePath)) {
-            throw new \Exception('HTML template not found: ' . $templatePath);
+        if (! file_exists($templatePath)) {
+            throw new \Exception('HTML template not found: '.$templatePath);
         }
 
         $htmlContent = file_get_contents($templatePath);
@@ -53,11 +53,11 @@ class AdditionalCertificateServiceNew
         $timestamp = Carbon::now()->format('Y-m-d_H-i-s');
         $prefix = $isPreview ? 'preview_' : '';
         $filename = "{$prefix}zusatzbescheinigung_{$certificate->employee->employee_number}_{$timestamp}.pdf";
-        $outputPath = storage_path('app/certificates/' . $filename);
+        $outputPath = storage_path('app/certificates/'.$filename);
 
         // Ensure certificates directory exists
         $certDir = dirname($outputPath);
-        if (!is_dir($certDir)) {
+        if (! is_dir($certDir)) {
             mkdir($certDir, 0755, true);
         }
 
@@ -73,7 +73,7 @@ class AdditionalCertificateServiceNew
                 '--disable-web-security',
                 '--disable-features=VizDisplayCompositor',
                 '--print-to-pdf-no-header',
-                '--run-all-compositor-stages-before-draw'
+                '--run-all-compositor-stages-before-draw',
             ])
             ->scale(0.95) // Scale down to fit content on 2 pages
             ->save($outputPath);
@@ -92,7 +92,7 @@ class AdditionalCertificateServiceNew
         $vehicleQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'vehicles');
+                    ->where('additional_certificate_section', 'vehicles');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -101,7 +101,7 @@ class AdditionalCertificateServiceNew
         $infrastructureQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'infrastructure');
+                    ->where('additional_certificate_section', 'infrastructure');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -152,8 +152,8 @@ class AdditionalCertificateServiceNew
             '{{ $ist_verkehrsunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'evu') ? 'X' : '',
             '{{ $ist_infrastrukturunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'eiu') ? 'X' : '',
             '{{ $unternehmen_name }}' => $employee->operationalDivision->name ?? '',  // Label below: "Arbeitsort"
-            '{{ $arbeitsort }}' => trim(($employee->operationalDivision->street ?? '') . ' ' . ($employee->operationalDivision->house_number ?? '')),  // Label below: "Postanschrift"
-            '{{ $arbeitgeber_postanschrift }}' => trim(($employee->operationalDivision->postal_code ? $employee->operationalDivision->postal_code . ' ' : '') . ($employee->operationalDivision->city ?? '') . ($employee->operationalDivision->country ? ', ' . $employee->operationalDivision->country : '')),  // Label below: "Ort/Land"
+            '{{ $arbeitsort }}' => trim(($employee->operationalDivision->street ?? '').' '.($employee->operationalDivision->house_number ?? '')),  // Label below: "Postanschrift"
+            '{{ $arbeitgeber_postanschrift }}' => trim(($employee->operationalDivision->postal_code ? $employee->operationalDivision->postal_code.' ' : '').($employee->operationalDivision->city ?? '').($employee->operationalDivision->country ? ', '.$employee->operationalDivision->country : '')),  // Label below: "Ort/Land"
             '{{ $arbeitgeber_ort_land }}' => '',  // Not used in current template structure
 
             // Employee information
@@ -189,7 +189,7 @@ class AdditionalCertificateServiceNew
             'certificate' => $certificate,
             'languages' => $languages,
             'vehicleQualifications' => $vehicleQualifications,
-            'infrastructureQualifications' => $infrastructureQualifications
+            'infrastructureQualifications' => $infrastructureQualifications,
         ];
     }
 
@@ -198,22 +198,22 @@ class AdditionalCertificateServiceNew
      */
     private function getPassportPhotoDataUrl(Employee $employee): string
     {
-        if (!$employee->passport_photo) {
+        if (! $employee->passport_photo) {
             return '';
         }
 
-        $photoPath = storage_path('app/public/' . $employee->passport_photo);
+        $photoPath = storage_path('app/public/'.$employee->passport_photo);
 
         // Try different storage paths
-        if (!file_exists($photoPath)) {
-            $photoPath = storage_path('app/' . $employee->passport_photo);
+        if (! file_exists($photoPath)) {
+            $photoPath = storage_path('app/'.$employee->passport_photo);
         }
 
-        if (!file_exists($photoPath)) {
-            $photoPath = storage_path('app/private/' . $employee->passport_photo);
+        if (! file_exists($photoPath)) {
+            $photoPath = storage_path('app/private/'.$employee->passport_photo);
         }
 
-        if (!file_exists($photoPath)) {
+        if (! file_exists($photoPath)) {
             return '';
         }
 
@@ -222,7 +222,8 @@ class AdditionalCertificateServiceNew
         if (in_array($extension, ['jpg', 'jpeg', 'png'])) {
             $imageData = file_get_contents($photoPath);
             $mimeType = $extension === 'png' ? 'image/png' : 'image/jpeg';
-            return 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
+
+            return 'data:'.$mimeType.';base64,'.base64_encode($imageData);
         }
 
         return '';
@@ -235,13 +236,13 @@ class AdditionalCertificateServiceNew
     {
         $tenant = $employee->tenant;
 
-        if (!$tenant || !$tenant->logo) {
+        if (! $tenant || ! $tenant->logo) {
             return '';
         }
 
-        $logoPath = storage_path('app/public/' . $tenant->logo);
+        $logoPath = storage_path('app/public/'.$tenant->logo);
 
-        if (!file_exists($logoPath)) {
+        if (! file_exists($logoPath)) {
             return '';
         }
 
@@ -261,7 +262,7 @@ class AdditionalCertificateServiceNew
 
             $mimeType = $mimeTypes[$extension] ?? 'image/jpeg';
 
-            return 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
+            return 'data:'.$mimeType.';base64,'.base64_encode($imageData);
         }
 
         return '';
@@ -274,7 +275,7 @@ class AdditionalCertificateServiceNew
     {
         $tenant = $employee->tenant;
 
-        if (!$tenant) {
+        if (! $tenant) {
             return '';
         }
 
@@ -297,7 +298,7 @@ class AdditionalCertificateServiceNew
             $locationParts[] = $tenant->country;
         }
 
-        if (!empty($locationParts)) {
+        if (! empty($locationParts)) {
             $addressParts[] = implode(' ', $locationParts);
         }
 
@@ -315,7 +316,7 @@ class AdditionalCertificateServiceNew
         $vehicleQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'vehicles');
+                    ->where('additional_certificate_section', 'vehicles');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -325,7 +326,7 @@ class AdditionalCertificateServiceNew
         $infrastructureQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'infrastructure');
+                    ->where('additional_certificate_section', 'infrastructure');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -435,14 +436,14 @@ class AdditionalCertificateServiceNew
             if ($vehicle) {
                 if ($vehicle->last_refresher_date) {
                     $acquisitionDate = $vehicle->last_refresher_date->format('Y-m-d');
-                } else if ($vehicle->issue_date) {
+                } elseif ($vehicle->issue_date) {
                     $acquisitionDate = $vehicle->issue_date->format('Y-m-d');
                 }
             }
 
             $html .= '<tr>
-                <td>' . $acquisitionDate . '</td>
-                <td>' . ($vehicle ? $vehicle->competencyType->name_de : '') . '</td>
+                <td>'.$acquisitionDate.'</td>
+                <td>'.($vehicle ? $vehicle->competencyType->name_de : '').'</td>
                 <td></td>
             </tr>';
         }
@@ -473,14 +474,14 @@ class AdditionalCertificateServiceNew
             if ($infrastructure) {
                 if ($infrastructure->last_refresher_date) {
                     $acquisitionDate = $infrastructure->last_refresher_date->format('Y-m-d');
-                } else if ($infrastructure->issue_date) {
+                } elseif ($infrastructure->issue_date) {
                     $acquisitionDate = $infrastructure->issue_date->format('Y-m-d');
                 }
             }
 
             $html .= '<tr>
-                <td>' . $acquisitionDate . '</td>
-                <td>' . ($infrastructure ? $infrastructure->competencyType->name_de : '') . '</td>
+                <td>'.$acquisitionDate.'</td>
+                <td>'.($infrastructure ? $infrastructure->competencyType->name_de : '').'</td>
                 <td></td>
             </tr>';
         }
@@ -512,14 +513,14 @@ class AdditionalCertificateServiceNew
             if ($infrastructure) {
                 if ($infrastructure->last_refresher_date) {
                     $acquisitionDate = $infrastructure->last_refresher_date->format('Y-m-d');
-                } else if ($infrastructure->issue_date) {
+                } elseif ($infrastructure->issue_date) {
                     $acquisitionDate = $infrastructure->issue_date->format('Y-m-d');
                 }
             }
 
             $html .= '<tr>
-                <td>' . $acquisitionDate . '</td>
-                <td>' . ($infrastructure ? $infrastructure->competencyType->name_de : '') . '</td>
+                <td>'.$acquisitionDate.'</td>
+                <td>'.($infrastructure ? $infrastructure->competencyType->name_de : '').'</td>
                 <td></td>
             </tr>';
         }
@@ -535,16 +536,13 @@ class AdditionalCertificateServiceNew
         return $html;
     }
 
-
-
-
-
     /**
      * Get download filename for certificate
      */
     public function getDownloadFilename(Employee $employee): string
     {
         $timestamp = Carbon::now()->format('Y-m-d');
+
         return "Zusatzbescheinigung_{$employee->employee_number}_{$timestamp}.pdf";
     }
 
@@ -587,25 +585,25 @@ class AdditionalCertificateServiceNew
         </div>
 
         <div class="checkbox-row">
-            <div class="checkbox">' . $replacements['{{ $klasse_a1 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_a2 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_a3 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_a4 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_a5 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_a6 }}'] . '</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a1 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a2 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a3 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a4 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a5 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_a6 }}'].'</div>
         </div>
 
         <div class="checkbox-row">
-            <div class="checkbox">' . $replacements['{{ $klasse_b1 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_b2 }}'] . '</div>
-            <div class="checkbox">' . $replacements['{{ $klasse_b3 }}'] . '</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_b1 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_b2 }}'].'</div>
+            <div class="checkbox">'.$replacements['{{ $klasse_b3 }}'].'</div>
         </div>
 
-        <div class="hinweise-box">' . $replacements['{{ $klasse_hinweise }}'] . '</div>
+        <div class="hinweise-box">'.$replacements['{{ $klasse_hinweise }}'].'</div>
 
         <div class="section-title">4. Zusätzliche Angaben</div>
-        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">' . $replacements['{{ $zusaetzliche_angaben_1 }}'] . '</div>
-        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">' . $replacements['{{ $zusaetzliche_angaben_2 }}'] . '</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">'.$replacements['{{ $zusaetzliche_angaben_1 }}'].'</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">'.$replacements['{{ $zusaetzliche_angaben_2 }}'].'</div>
 
         <div class="section-title">5. Sprachkenntnisse</div>
         <div style="font-size: 4.5pt; margin-bottom: 2px; line-height: 1.1;">
@@ -620,20 +618,20 @@ class AdditionalCertificateServiceNew
                 <td style="width: 30%;">Hinweise</td>
             </tr>
             <tr>
-                <td>' . $replacements['{{ $sprache_1_datum }}'] . '</td>
-                <td>' . $replacements['{{ $sprache_1_name }}'] . '</td>
-                <td>' . $replacements['{{ $sprache_1_hinweise }}'] . '</td>
+                <td>'.$replacements['{{ $sprache_1_datum }}'].'</td>
+                <td>'.$replacements['{{ $sprache_1_name }}'].'</td>
+                <td>'.$replacements['{{ $sprache_1_hinweise }}'].'</td>
             </tr>
             <tr>
-                <td>' . $replacements['{{ $sprache_2_datum }}'] . '</td>
-                <td>' . $replacements['{{ $sprache_2_name }}'] . '</td>
-                <td>' . $replacements['{{ $sprache_2_hinweise }}'] . '</td>
+                <td>'.$replacements['{{ $sprache_2_datum }}'].'</td>
+                <td>'.$replacements['{{ $sprache_2_name }}'].'</td>
+                <td>'.$replacements['{{ $sprache_2_hinweise }}'].'</td>
             </tr>
         </table>
 
         <div class="section-title">6. Einschränkungen</div>
-        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">' . $replacements['{{ $einschraenkungen_1 }}'] . '</div>
-        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">' . $replacements['{{ $einschraenkungen_2 }}'] . '</div>';
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">'.$replacements['{{ $einschraenkungen_1 }}'].'</div>
+        <div class="input-line" style="min-height: 15px; margin-bottom: 5px;">'.$replacements['{{ $einschraenkungen_2 }}'].'</div>';
 
         return $html;
     }
@@ -667,27 +665,27 @@ class AdditionalCertificateServiceNew
 
         <div class="section-title">1. Angaben zum<br>Arbeitgeber/Auftraggeber I</div>
 
-        <div class="input-line">' . $replacements['{{ $arbeitgeber_name }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $arbeitgeber_name }}'].'</div>
         <div class="field-label">Name des Unternehmens</div>
 
         <div class="checkbox-group">
             <span>Verkehrsunternehmen/Halter</span>
-            <span class="checkbox">' . $replacements['{{ $ist_verkehrsunternehmen }}'] . '</span>
+            <span class="checkbox">'.$replacements['{{ $ist_verkehrsunternehmen }}'].'</span>
             <span>Infrastrukturunternehmen</span>
-            <span class="checkbox">' . $replacements['{{ $ist_infrastrukturunternehmen }}'] . '</span>
+            <span class="checkbox">'.$replacements['{{ $ist_infrastrukturunternehmen }}'].'</span>
         </div>
 
-        <div class="input-line">' . $replacements['{{ $unternehmen_name }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $unternehmen_name }}'].'</div>
         <div class="field-label">Arbeitsort</div>
-        <div class="input-line">' . $replacements['{{ $arbeitsort }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $arbeitsort }}'].'</div>
         <div class="field-label">Postanschrift</div>
-        <div class="input-line">' . $replacements['{{ $arbeitgeber_postanschrift }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $arbeitgeber_postanschrift }}'].'</div>
         <div class="field-label">Ort/Land</div>
-        <div class="input-line">' . $replacements['{{ $arbeitgeber_ort_land }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $arbeitgeber_ort_land }}'].'</div>
 
         <div class="section-title">2. Angaben zum Inhaber</div>
 
-        <div class="input-line">' . $replacements['{{ $geburtsort }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $geburtsort }}'].'</div>
         <div class="field-label">Geburtsort</div>
 
         <div style="margin-bottom: 2px;">
@@ -698,24 +696,24 @@ class AdditionalCertificateServiceNew
         $birthDate = $replacements['{{ $geburtsdatum }}'];
         $birthDigits = str_split(str_pad($birthDate, 8, ' '));
         for ($i = 0; $i < 2; $i++) {
-            $html .= '<span class="date-box">' . ($birthDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($birthDigits[$i] ?? ' ').'</span>';
         }
         for ($i = 2; $i < 4; $i++) {
-            $html .= '<span class="date-box">' . ($birthDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($birthDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 4; $i < 6; $i++) {
-            $html .= '<span class="date-box">' . ($birthDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($birthDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 6; $i < 8; $i++) {
-            $html .= '<span class="date-box">' . ($birthDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($birthDigits[$i] ?? ' ').'</span>';
         }
 
         $html .= '</div>
         </div>
 
-        <div class="input-line">' . $replacements['{{ $staatsangehoerigkeit }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $staatsangehoerigkeit }}'].'</div>
         <div class="field-label">Staatsangehörigkeit</div>
 
         <div class="photo-signature-area">
@@ -766,7 +764,7 @@ class AdditionalCertificateServiceNew
         $licenseNumber = $replacements['{{ $fuehrerschein_nummer }}'];
         $licenseDigits = str_split(str_pad($licenseNumber, 12, ' '));
         for ($i = 0; $i < 12; $i++) {
-            $html .= '<span class="license-box">' . ($licenseDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="license-box">'.($licenseDigits[$i] ?? ' ').'</span>';
         }
 
         $html .= '</div>
@@ -780,10 +778,10 @@ class AdditionalCertificateServiceNew
             </div>
         </div>
 
-        <div class="input-line" style="margin-top: 6px;">' . $replacements['{{ $name }}'] . '</div>
+        <div class="input-line" style="margin-top: 6px;">'.$replacements['{{ $name }}'].'</div>
         <div class="field-label">Name</div>
 
-        <div class="input-line">' . $replacements['{{ $vorname }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $vorname }}'].'</div>
         <div class="field-label">Vorname</div>
 
         <div style="margin: 3px 0;">
@@ -794,18 +792,18 @@ class AdditionalCertificateServiceNew
         $issueDate = $replacements['{{ $ausstellungsdatum }}'];
         $issueDateDigits = str_split(str_pad($issueDate, 8, ' '));
         for ($i = 0; $i < 2; $i++) {
-            $html .= '<span class="date-box">' . ($issueDateDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($issueDateDigits[$i] ?? ' ').'</span>';
         }
         for ($i = 2; $i < 4; $i++) {
-            $html .= '<span class="date-box">' . ($issueDateDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($issueDateDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 4; $i < 6; $i++) {
-            $html .= '<span class="date-box">' . ($issueDateDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($issueDateDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 6; $i < 8; $i++) {
-            $html .= '<span class="date-box">' . ($issueDateDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($issueDateDigits[$i] ?? ' ').'</span>';
         }
 
         $html .= '</div>
@@ -819,27 +817,27 @@ class AdditionalCertificateServiceNew
         $expiryDate = $replacements['{{ $ablauf_gueltigkeit }}'];
         $expiryDigits = str_split(str_pad($expiryDate, 8, ' '));
         for ($i = 0; $i < 2; $i++) {
-            $html .= '<span class="date-box">' . ($expiryDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($expiryDigits[$i] ?? ' ').'</span>';
         }
         for ($i = 2; $i < 4; $i++) {
-            $html .= '<span class="date-box">' . ($expiryDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($expiryDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 4; $i < 6; $i++) {
-            $html .= '<span class="date-box">' . ($expiryDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($expiryDigits[$i] ?? ' ').'</span>';
         }
         $html .= '<span style="margin: 0 1px;">-</span>';
         for ($i = 6; $i < 8; $i++) {
-            $html .= '<span class="date-box">' . ($expiryDigits[$i] ?? ' ') . '</span>';
+            $html .= '<span class="date-box">'.($expiryDigits[$i] ?? ' ').'</span>';
         }
 
         $html .= '</div>
         </div>
 
-        <div class="input-line">' . $replacements['{{ $ausstellende_org }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $ausstellende_org }}'].'</div>
         <div class="field-label">Ausstellende Organisationseinheit</div>
 
-        <div class="input-line">' . $replacements['{{ $org_postanschrift }}'] . '</div>
+        <div class="input-line">'.$replacements['{{ $org_postanschrift }}'].'</div>
         <div class="field-label">Postanschrift</div>
 
         <div class="stamp-signature-area">
@@ -857,7 +855,7 @@ class AdditionalCertificateServiceNew
     {
         // Replace all placeholder variables
         foreach ($replacements as $placeholder => $value) {
-            $htmlContent = str_replace($placeholder, (string)$value, $htmlContent);
+            $htmlContent = str_replace($placeholder, (string) $value, $htmlContent);
         }
 
         // Process PHP-like functions (substr, etc.)
@@ -876,11 +874,11 @@ class AdditionalCertificateServiceNew
             '/\{\{\s*substr\(\$([^,]+),\s*(\d+),\s*(\d+)\)\s*\}\}/',
             function ($matches) use ($replacements) {
                 $varName = $matches[1];
-                $start = (int)$matches[2];
-                $length = (int)$matches[3];
+                $start = (int) $matches[2];
+                $length = (int) $matches[3];
 
                 // Find the variable value in replacements
-                $placeholder = '{{ $' . $varName . ' }}';
+                $placeholder = '{{ $'.$varName.' }}';
                 $value = $replacements[$placeholder] ?? '';
 
                 // Apply substr
@@ -930,13 +928,13 @@ class AdditionalCertificateServiceNew
                     transform: translate(-50%, -50%) rotate(-45deg);
                     font-size: 48pt;
                     font-weight: bold;
-                    color: ' . $watermarkColor . ';
+                    color: '.$watermarkColor.';
                     z-index: 9999;
                     pointer-events: none;
                     white-space: nowrap;
                 }
             ';
-            $watermarkHtml = '<div class="watermark">' . $watermarkText . '</div>';
+            $watermarkHtml = '<div class="watermark">'.$watermarkText.'</div>';
         }
 
         return '
@@ -969,17 +967,17 @@ class AdditionalCertificateServiceNew
                 * {
                     page-break-inside: avoid !important;
                 }
-                ' . $watermarkStyles . '
+                '.$watermarkStyles.'
             </style>
         </head>
         <body>
             <div class="page">
-                ' . $watermarkHtml . '
-                ' . $frontPageHtml . '
+                '.$watermarkHtml.'
+                '.$frontPageHtml.'
             </div>
             <div class="page">
-                ' . $watermarkHtml . '
-                ' . $backPageHtml . '
+                '.$watermarkHtml.'
+                '.$backPageHtml.'
             </div>
         </body>
         </html>';

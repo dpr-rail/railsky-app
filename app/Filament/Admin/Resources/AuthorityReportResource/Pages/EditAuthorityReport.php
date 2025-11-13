@@ -5,8 +5,8 @@ namespace App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
 use Filament\Actions;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\EditRecord;
 
 class EditAuthorityReport extends EditRecord
 {
@@ -18,7 +18,7 @@ class EditAuthorityReport extends EditRecord
             Actions\ViewAction::make(),
 
             Actions\DeleteAction::make()
-                ->visible(fn (AuthorityReport $record) => !$record->is_sent),
+                ->visible(fn (AuthorityReport $record) => ! $record->is_sent),
         ];
     }
 

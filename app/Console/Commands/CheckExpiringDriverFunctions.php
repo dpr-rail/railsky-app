@@ -2,14 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Models\EmployeeFunctionAssignment;
+use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
-use App\Models\Employee;
+use App\Models\EmployeeFunctionAssignment;
 use App\Models\Tenant;
 use App\Models\User;
-use Filament\Notifications\Notification;
 use Filament\Notifications\Actions\Action as NotificationAction;
-use App\Filament\Admin\Resources\AuthorityReportResource;
+use Filament\Notifications\Notification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -46,12 +45,13 @@ class CheckExpiringDriverFunctions extends Command
             ->whereNotNull('valid_until')
             ->whereBetween('valid_until', [
                 now(),
-                now()->addDays($days)
+                now()->addDays($days),
             ])
             ->get();
 
         if ($expiringFunctions->isEmpty()) {
             $this->info('No expiring driver functions found.');
+
             return Command::SUCCESS;
         }
 
@@ -62,6 +62,7 @@ class CheckExpiringDriverFunctions extends Command
         }
 
         $this->info('Finished processing expiring driver functions.');
+
         return Command::SUCCESS;
     }
 
@@ -73,11 +74,12 @@ class CheckExpiringDriverFunctions extends Command
         $employee = $assignment->employee;
         $tenant = $employee->tenant;
 
-        if (!$tenant) {
+        if (! $tenant) {
             Log::warning('Cannot process expiring function: Tenant not found', [
                 'assignment_id' => $assignment->id,
                 'employee_id' => $employee->id,
             ]);
+
             return;
         }
 
@@ -94,6 +96,7 @@ class CheckExpiringDriverFunctions extends Command
 
         if ($existingReport) {
             $this->line("  → Report already exists for {$employee->full_name}");
+
             return;
         }
 

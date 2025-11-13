@@ -8,6 +8,7 @@ use Spatie\Permission\Models\Permission;
 class CreatePermissions extends Command
 {
     protected $signature = 'permissions:create';
+
     protected $description = 'Create comprehensive CRUD permissions system';
 
     public function handle()
@@ -78,7 +79,7 @@ class CreatePermissions extends Command
             'create' => 'Create new records',
             'edit' => 'Edit existing records',
             'delete' => 'Delete records',
-            'manage' => 'Full management access'
+            'manage' => 'Full management access',
         ];
 
         $created = 0;
@@ -88,11 +89,11 @@ class CreatePermissions extends Command
             foreach ($operations as $operation => $operationDesc) {
                 $permissionName = "{$resource}.{$operation}";
 
-                if (!Permission::where('name', $permissionName)->exists()) {
+                if (! Permission::where('name', $permissionName)->exists()) {
                     Permission::create([
                         'name' => $permissionName,
                         'guard_name' => 'web',
-                        'description' => "{$operationDesc} for {$description}"
+                        'description' => "{$operationDesc} for {$description}",
                     ]);
                     $created++;
                     $this->line("Created: {$permissionName}");
@@ -111,11 +112,11 @@ class CreatePermissions extends Command
         ];
 
         foreach ($superAdminPermissions as $permission => $description) {
-            if (!Permission::where('name', $permission)->exists()) {
+            if (! Permission::where('name', $permission)->exists()) {
                 Permission::create([
                     'name' => $permission,
                     'guard_name' => 'web',
-                    'description' => $description
+                    'description' => $description,
                 ]);
                 $created++;
                 $this->line("Created: {$permission}");
@@ -124,10 +125,10 @@ class CreatePermissions extends Command
             }
         }
 
-        $this->info("Permission creation completed!");
+        $this->info('Permission creation completed!');
         $this->info("Created: {$created} permissions");
         $this->info("Already existing: {$existing} permissions");
-        $this->info("Total permissions in system: " . Permission::count());
+        $this->info('Total permissions in system: '.Permission::count());
 
         return 0;
     }

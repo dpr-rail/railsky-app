@@ -40,6 +40,7 @@ return new class extends Migration
 
         // Step 3: Remove jru_number from employees table
         Schema::table('employees', function (Blueprint $table) {
+            $table->dropIndex('employees_jru_number_index');
             $table->dropColumn('jru_number');
         });
     }
@@ -50,15 +51,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

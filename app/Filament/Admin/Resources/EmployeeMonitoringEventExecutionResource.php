@@ -3,28 +3,29 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
-use App\Models\EmployeeMonitoringEventExecution;
-use App\Models\MonitoringEventType;
-use App\Models\Translation;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Forms\Components\SignaturePad;
-use Filament\Resources\Resource;
-use Filament\Tables;
-use Filament\Tables\Table;
+use App\Models\EmployeeMonitoringEventExecution;
+use App\Models\Translation;
+use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Components\Section;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Tables;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
-use BackedEnum;
-use App\Filament\Concerns\HasSubscriptionAccess;
 
 class EmployeeMonitoringEventExecutionResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeMonitoringEventExecution::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
@@ -62,14 +63,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             ->columns([
                 Tables\Columns\IconColumn::make('executed_at')
                     ->label('Status')
-                    ->icon(fn (EmployeeMonitoringEventExecution $record): string =>
-                        $record->executed_at ? 'heroicon-o-check-circle' : 'heroicon-o-clock'
+                    ->icon(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'heroicon-o-check-circle' : 'heroicon-o-clock'
                     )
-                    ->color(fn (EmployeeMonitoringEventExecution $record): string =>
-                        $record->executed_at ? 'success' : 'gray'
+                    ->color(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'success' : 'gray'
                     )
-                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string =>
-                        $record->executed_at ? 'Durchgeführt' : 'Ausstehend'
+                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'Durchgeführt' : 'Ausstehend'
                     )
                     ->alignCenter()
                     ->width('50px'),
@@ -104,8 +102,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->label('Bis')
                     ->date('d.m.Y')
                     ->sortable()
-                    ->color(fn (EmployeeMonitoringEventExecution $record): string =>
-                        self::getWindowEndColor($record)
+                    ->color(fn (EmployeeMonitoringEventExecution $record): string => self::getWindowEndColor($record)
                     )
                     ->extraAttributes(fn (EmployeeMonitoringEventExecution $record): array => [
                         'style' => self::getWindowEndStyle($record),
@@ -124,7 +121,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->placeholder('-')
                     ->action(
                         Actions\Action::make('edit_planned_date')
-                            ->visible(fn (EmployeeMonitoringEventExecution $record): bool => !$record->executed_at)
+                            ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\DatePicker::make('planned_date')
                                     ->label(Translation::getTranslation('railsky.fields.planned_date', 'Geplantes Datum'))
@@ -138,8 +135,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->modalHeading(Translation::getTranslation('railsky.actions.set_planned_date', 'Geplantes Datum festlegen'))
                             ->modalSubmitActionLabel(Translation::getTranslation('railsky.actions.save', 'Speichern'))
                     )
-                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string =>
-                        !$record->executed_at
+                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
                             ? Translation::getTranslation('railsky.tooltips.click_to_edit', 'Klicken zum Bearbeiten')
                             : ''
                     )
@@ -151,7 +147,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->placeholder('-')
                     ->action(
                         Actions\Action::make('assign_to_user')
-                            ->visible(fn (EmployeeMonitoringEventExecution $record): bool => !$record->executed_at)
+                            ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\Select::make('executor_employee_id')
                                     ->label(Translation::getTranslation('railsky.fields.assigned_to', 'Zugeordnet zu'))
@@ -168,8 +164,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->modalHeading(Translation::getTranslation('railsky.actions.assign_event', 'Event zuordnen'))
                             ->modalSubmitActionLabel(Translation::getTranslation('railsky.actions.save', 'Speichern'))
                     )
-                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string =>
-                        !$record->executed_at
+                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
                             ? Translation::getTranslation('railsky.tooltips.click_to_assign', 'Klicken zum Zuordnen')
                             : ''
                     )
@@ -213,6 +208,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                                 $q->where('deployment_location_id', $data['value']);
                             });
                         }
+
                         return $query;
                     })
                     ->options(\App\Models\DeploymentLocation::pluck('name', 'id'))
@@ -230,7 +226,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->label(Translation::getTranslation('railsky.actions.execute', 'Durchführen'))
                     ->icon('heroicon-o-play')
                     ->color('success')
-                    ->visible(fn (EmployeeMonitoringEventExecution $record): bool => !$record->executed_at)
+                    ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                     ->modalHeading(Translation::getTranslation('railsky.actions.execute_event', 'Event durchführen'))
                     ->form(fn (EmployeeMonitoringEventExecution $record) => self::getExecuteEventFormSchema($record))
                     ->action(fn (array $data, EmployeeMonitoringEventExecution $record) => self::executeEvent($data, $record))
@@ -309,10 +305,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         $evaluationCriteria = $monitoringEvent->evaluation_criteria ?? [];
 
         // Sort criteria by order field
-        if (!empty($evaluationCriteria)) {
-            usort($evaluationCriteria, function($a, $b) {
+        if (! empty($evaluationCriteria)) {
+            usort($evaluationCriteria, function ($a, $b) {
                 $orderA = $a['order'] ?? 999;
                 $orderB = $b['order'] ?? 999;
+
                 return $orderA <=> $orderB;
             });
         }
@@ -329,8 +326,10 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             $user = auth()->user();
                             if ($user) {
                                 $employee = \App\Models\Employee::where('user_id', $user->id)->first();
+
                                 return $employee ? $employee->id : null;
                             }
+
                             return null;
                         }),
                     Forms\Components\TextInput::make('location')
@@ -358,7 +357,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         ];
 
         // Add evaluation criteria fields if available
-        if (!empty($evaluationCriteria)) {
+        if (! empty($evaluationCriteria)) {
             $criteriaFields = [];
             foreach ($evaluationCriteria as $index => $criterion) {
                 $type = $criterion['type'] ?? 'score';
@@ -381,7 +380,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->maxValue($criterion['max_score'] ?? 10)
                             ->default(0)
                             ->required($isRequired)
-                            ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max') . ': ' . ($criterion['max_score'] ?? 10));
+                            ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max').': '.($criterion['max_score'] ?? 10));
                         break;
 
                     case 'likert':
@@ -483,10 +482,10 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
         // Observation templates
         $observationTemplates = $monitoringEvent->observation_templates ?? [];
-        if (!empty($observationTemplates)) {
+        if (! empty($observationTemplates)) {
             $templateOptions = [];
             foreach ($observationTemplates as $index => $template) {
-                $templateOptions[$index] = $template['label'] ?? "Template " . ($index + 1);
+                $templateOptions[$index] = $template['label'] ?? 'Template '.($index + 1);
             }
 
             $observationSchema[] = Forms\Components\Select::make('observation_template_select')
@@ -501,7 +500,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                         // Append template text with separator if there's existing content
                         $newText = $currentText
-                            ? $currentText . "\n\n" . $templateText
+                            ? $currentText."\n\n".$templateText
                             : $templateText;
 
                         $set('observations', $newText);
@@ -516,10 +515,10 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
         // Recommendation templates
         $recommendationTemplates = $monitoringEvent->recommendation_templates ?? [];
-        if (!empty($recommendationTemplates)) {
+        if (! empty($recommendationTemplates)) {
             $templateOptions = [];
             foreach ($recommendationTemplates as $index => $template) {
-                $templateOptions[$index] = $template['label'] ?? "Template " . ($index + 1);
+                $templateOptions[$index] = $template['label'] ?? 'Template '.($index + 1);
             }
 
             $recommendationSchema[] = Forms\Components\Select::make('recommendation_template_select')
@@ -534,7 +533,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                         // Append template text with separator if there's existing content
                         $newText = $currentText
-                            ? $currentText . "\n\n" . $templateText
+                            ? $currentText."\n\n".$templateText
                             : $templateText;
 
                         $set('recommendations', $newText);
@@ -580,7 +579,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         \App\Models\MonitoringEventCriteriaResult::where('employee_monitoring_event_execution_id', $record->id)->delete();
 
         // Save new criteria results
-        if (!empty($criteriaData) && $data['status'] !== 'cancelled') {
+        if (! empty($criteriaData) && $data['status'] !== 'cancelled') {
             foreach ($criteriaData as $criterionData) {
                 $type = $criterionData['type'] ?? 'score';
                 $resultData = [
@@ -615,7 +614,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                     case 'checkbox_group':
                         $resultData['additional_data'] = [
-                            'selected_options' => $criterionData['checkbox_group_value'] ?? []
+                            'selected_options' => $criterionData['checkbox_group_value'] ?? [],
                         ];
                         break;
 
@@ -628,14 +627,14 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                     case 'select_with_note':
                         $resultData['additional_data'] = [
-                            'selected_options' => $criterionData['checkbox_group_value'] ?? []
+                            'selected_options' => $criterionData['checkbox_group_value'] ?? [],
                         ];
                         $resultData['note_value'] = $criterionData['note_value'] ?? null;
                         break;
 
                     case 'signature':
                         // Convert base64 signature to image and store
-                        if (isset($criterionData['signature_data']) && !empty($criterionData['signature_data'])) {
+                        if (isset($criterionData['signature_data']) && ! empty($criterionData['signature_data'])) {
                             $signatureData = $criterionData['signature_data'];
 
                             // Extract base64 data
@@ -645,7 +644,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                                 $signatureData = base64_decode($signatureData);
 
                                 // Generate unique filename
-                                $filename = 'monitoring-signatures/' . uniqid('signature_', true) . '.' . $imageType;
+                                $filename = 'monitoring-signatures/'.uniqid('signature_', true).'.'.$imageType;
 
                                 // Store the file
                                 Storage::disk('local')->put($filename, $signatureData);
@@ -673,7 +672,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             'status' => $data['status'],
             'observations' => $data['observations'] ?? null,
             'recommendations' => $data['recommendations'] ?? null,
-            'notes' => ($record->notes ?? '') . ($data['status'] === 'cancelled' ? "\n\n--- Storniert ---\nGrund: " . $data['cancellation_reason'] : ''),
+            'notes' => ($record->notes ?? '').($data['status'] === 'cancelled' ? "\n\n--- Storniert ---\nGrund: ".$data['cancellation_reason'] : ''),
             'overall_score' => $overallScore,
         ];
 

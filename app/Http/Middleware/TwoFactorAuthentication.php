@@ -13,7 +13,7 @@ class TwoFactorAuthentication
         $user = $request->user();
 
         // Skip if 2FA is not enabled for the user
-        if (!$user || !$user->google2fa_enabled) {
+        if (! $user || ! $user->google2fa_enabled) {
             return $next($request);
         }
 
@@ -24,11 +24,12 @@ class TwoFactorAuthentication
 
         // If verification code is provided, validate it
         if ($request->has('2fa_code')) {
-            $google2fa = new Google2FA();
+            $google2fa = new Google2FA;
             $valid = $google2fa->verifyKey($user->google2fa_secret, $request->input('2fa_code'));
 
             if ($valid) {
                 $request->session()->put('2fa_verified', true);
+
                 return $next($request);
             }
 

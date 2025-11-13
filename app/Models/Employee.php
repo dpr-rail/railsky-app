@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
@@ -24,7 +23,7 @@ class Employee extends Model
         'title',
         'birth_date',
         'birth_place',
-        //'nationality',
+        // 'nationality',
         'nationality_code',
         'gender',
         'email',
@@ -123,38 +122,38 @@ class Employee extends Model
     public function activeDivisionAssignments(): HasMany
     {
         return $this->hasMany(EmployeeDivisionAssignment::class)
-                   ->active()
-                   ->current();
+            ->active()
+            ->current();
     }
 
     public function primaryDivisionAssignment()
     {
         return $this->hasOne(EmployeeDivisionAssignment::class)
-                   ->active()
-                   ->current()
-                   ->primary();
+            ->active()
+            ->current()
+            ->primary();
     }
 
     public function operationalDivisions()
     {
         return $this->belongsToMany(OperationalDivision::class, 'employee_division_assignments')
-                   ->withPivot(['deployment_location_id', 'supervisor_id', 'role', 'fte', 'start_date', 'end_date', 'is_primary', 'is_active'])
-                   ->wherePivot('is_active', true)
-                   ->wherePivot('start_date', '<=', now())
-                   ->where(function ($query) {
-                       $query->wherePivotNull('end_date')
-                             ->orWherePivot('end_date', '>=', now());
-                   });
+            ->withPivot(['deployment_location_id', 'supervisor_id', 'role', 'fte', 'start_date', 'end_date', 'is_primary', 'is_active'])
+            ->wherePivot('is_active', true)
+            ->wherePivot('start_date', '<=', now())
+            ->where(function ($query) {
+                $query->wherePivotNull('end_date')
+                    ->orWherePivot('end_date', '>=', now());
+            });
     }
 
     // Function visibility methods
     public function getFunctionAssignmentsVisibleInDivision($divisionId)
     {
         return $this->functionAssignments()
-                   ->whereHas('visibleInDivisions', function ($query) use ($divisionId) {
-                       $query->where('operational_divisions.id', $divisionId);
-                   })
-                   ->active();
+            ->whereHas('visibleInDivisions', function ($query) use ($divisionId) {
+                $query->where('operational_divisions.id', $divisionId);
+            })
+            ->active();
     }
 
     public function addFunctionVisibilityToDivision($functionAssignmentId, $divisionId, $notes = null)
@@ -220,7 +219,7 @@ class Employee extends Model
      */
     public function getAgeAttribute(): int
     {
-        if (!$this->birth_date) {
+        if (! $this->birth_date) {
             return 30; // Default fallback age
         }
 
@@ -287,8 +286,8 @@ class Employee extends Model
     public function securityEvents()
     {
         return $this->belongsToMany(SecurityEvent::class, 'security_event_involved_persons')
-                   ->withPivot(['involvement_type', 'responsibility_level', 'role_description', 'actions_taken', 'statement'])
-                   ->withTimestamps();
+            ->withPivot(['involvement_type', 'responsibility_level', 'role_description', 'actions_taken', 'statement'])
+            ->withTimestamps();
     }
 
     // Helper methods
@@ -362,7 +361,7 @@ class Employee extends Model
 
         // Automatically assign supervisor when deployment location is set
         static::creating(function ($employee) {
-            if ($employee->deployment_location_id && !$employee->supervisor_id) {
+            if ($employee->deployment_location_id && ! $employee->supervisor_id) {
                 $deploymentLocation = DeploymentLocation::find($employee->deployment_location_id);
                 if ($deploymentLocation && $deploymentLocation->supervisor_id) {
                     $employee->supervisor_id = $deploymentLocation->supervisor_id;

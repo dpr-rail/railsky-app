@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\BillableItem;
 use App\Models\SubscriptionItem;
 use App\Models\Tenant;
-use App\Models\BillableItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

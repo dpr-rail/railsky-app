@@ -13,21 +13,23 @@ class PdftkFormFillerService
     /**
      * Fill a PDF form with data using pdftk
      *
-     * @param string $templatePath Absolute path to PDF template
-     * @param array $fieldMapping Field name => placeholder mapping
-     * @param array $context Data context for placeholders
-     * @param string $outputPath Absolute path for output PDF
+     * @param  string  $templatePath  Absolute path to PDF template
+     * @param  array  $fieldMapping  Field name => placeholder mapping
+     * @param  array  $context  Data context for placeholders
+     * @param  string  $outputPath  Absolute path for output PDF
      * @return bool Success status
      */
     public function fillPdfForm(string $templatePath, array $fieldMapping, array $context, string $outputPath): bool
     {
-        if (!$this->isPdftkInstalled()) {
+        if (! $this->isPdftkInstalled()) {
             Log::warning('pdftk is not installed on this system');
+
             return false;
         }
 
-        if (!file_exists($templatePath)) {
+        if (! file_exists($templatePath)) {
             Log::error("Template file not found: {$templatePath}");
+
             return false;
         }
 
@@ -35,7 +37,7 @@ class PdftkFormFillerService
             // Create FDF file with form data
             $fdfPath = $this->createFdfFile($fieldMapping, $context);
 
-            if (!$fdfPath) {
+            if (! $fdfPath) {
                 return false;
             }
 
@@ -50,7 +52,8 @@ class PdftkFormFillerService
             return $success;
 
         } catch (\Exception $e) {
-            Log::error('Error filling PDF form with pdftk: ' . $e->getMessage());
+            Log::error('Error filling PDF form with pdftk: '.$e->getMessage());
+
             return false;
         }
     }
@@ -61,14 +64,15 @@ class PdftkFormFillerService
     public function isPdftkInstalled(): bool
     {
         $result = Process::run('which pdftk');
+
         return $result->successful();
     }
 
     /**
      * Create FDF (Forms Data Format) file with form data
      *
-     * @param array $fieldMapping Field name => placeholder mapping
-     * @param array $context Data context
+     * @param  array  $fieldMapping  Field name => placeholder mapping
+     * @param  array  $context  Data context
      * @return string|null Path to created FDF file, or null on error
      */
     private function createFdfFile(array $fieldMapping, array $context): ?string
@@ -91,7 +95,7 @@ class PdftkFormFillerService
                             $unresolvedPlaceholders[] = $singlePlaceholder;
                         }
                     }
-                    $value = !empty($values) ? implode(' ', $values) : null;
+                    $value = ! empty($values) ? implode(' ', $values) : null;
                 } else {
                     // Single placeholder (backward compatibility)
                     $value = $this->resolvePlaceholder($placeholder, $context);
@@ -105,14 +109,15 @@ class PdftkFormFillerService
                 }
             }
 
-            if (!empty($unresolvedPlaceholders)) {
+            if (! empty($unresolvedPlaceholders)) {
                 Log::warning('Some placeholders could not be resolved:', $unresolvedPlaceholders);
             }
 
             if (empty($formData)) {
                 Log::warning('No form data to fill - field mapping or context might be empty');
-                Log::warning('Field mapping count: ' . count($fieldMapping));
-                Log::warning('Context keys: ' . implode(', ', array_keys($context)));
+                Log::warning('Field mapping count: '.count($fieldMapping));
+                Log::warning('Context keys: '.implode(', ', array_keys($context)));
+
                 return null;
             }
 
@@ -120,16 +125,17 @@ class PdftkFormFillerService
             $fdfContent = $this->generateFdfContent($formData);
 
             // Save to temporary file
-            $fdfPath = sys_get_temp_dir() . '/form_data_' . uniqid() . '.fdf';
+            $fdfPath = sys_get_temp_dir().'/form_data_'.uniqid().'.fdf';
             file_put_contents($fdfPath, $fdfContent);
 
-            Log::info("Created FDF file: {$fdfPath} with " . count($formData) . " fields");
-            Log::info("Form data fields: " . implode(', ', array_keys($formData)));
+            Log::info("Created FDF file: {$fdfPath} with ".count($formData).' fields');
+            Log::info('Form data fields: '.implode(', ', array_keys($formData)));
 
             return $fdfPath;
 
         } catch (\Exception $e) {
-            Log::error('Error creating FDF file: ' . $e->getMessage());
+            Log::error('Error creating FDF file: '.$e->getMessage());
+
             return null;
         }
     }
@@ -137,7 +143,7 @@ class PdftkFormFillerService
     /**
      * Generate FDF file content
      *
-     * @param array $formData Field name => value array
+     * @param  array  $formData  Field name => value array
      * @return string FDF content
      */
     private function generateFdfContent(array $formData): string
@@ -151,7 +157,7 @@ class PdftkFormFillerService
         foreach ($formData as $fieldName => $value) {
             // Escape special characters
             $escapedName = $this->escapeFdfString($fieldName);
-            $escapedValue = $this->escapeFdfString((string)$value);
+            $escapedValue = $this->escapeFdfString((string) $value);
 
             $fdf .= "<< /T ({$escapedName}) /V ({$escapedValue}) >>\n";
         }
@@ -178,6 +184,7 @@ class PdftkFormFillerService
         $str = str_replace(')', '\\)', $str);
         $str = str_replace("\r", '\\r', $str);
         $str = str_replace("\n", '\\n', $str);
+
         return $str;
     }
 
@@ -188,7 +195,7 @@ class PdftkFormFillerService
     {
         // Ensure output directory exists
         $outputDir = dirname($outputPath);
-        if (!is_dir($outputDir)) {
+        if (! is_dir($outputDir)) {
             mkdir($outputDir, 0755, true);
         }
 
@@ -207,9 +214,11 @@ class PdftkFormFillerService
 
         if ($result->successful()) {
             Log::info("PDF form filled successfully: {$outputPath}");
+
             return true;
         } else {
-            Log::error("pdftk command failed: " . $result->errorOutput());
+            Log::error('pdftk command failed: '.$result->errorOutput());
+
             return false;
         }
     }
@@ -236,25 +245,25 @@ class PdftkFormFillerService
             }
         }
 
-        return is_scalar($value) ? (string)$value : null;
+        return is_scalar($value) ? (string) $value : null;
     }
 
     /**
      * Dump form fields from a PDF (for debugging)
      *
-     * @param string $pdfPath Path to PDF file
+     * @param  string  $pdfPath  Path to PDF file
      * @return array List of form fields
      */
     public function dumpFormFields(string $pdfPath): array
     {
-        if (!$this->isPdftkInstalled()) {
+        if (! $this->isPdftkInstalled()) {
             return [];
         }
 
         $command = sprintf('pdftk %s dump_data_fields', escapeshellarg($pdfPath));
         $result = Process::run($command);
 
-        if (!$result->successful()) {
+        if (! $result->successful()) {
             return [];
         }
 
@@ -264,7 +273,7 @@ class PdftkFormFillerService
 
         foreach ($lines as $line) {
             if (str_starts_with($line, 'FieldName:')) {
-                if (!empty($currentField)) {
+                if (! empty($currentField)) {
                     $fields[] = $currentField;
                 }
                 $currentField = ['name' => trim(substr($line, 10))];
@@ -275,7 +284,7 @@ class PdftkFormFillerService
             }
         }
 
-        if (!empty($currentField)) {
+        if (! empty($currentField)) {
             $fields[] = $currentField;
         }
 

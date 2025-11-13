@@ -29,10 +29,10 @@ class SecurityEventController extends Controller
         ]);
 
         // Apply authorization filters
-        if (!$user->hasRole('super_admin')) {
+        if (! $user->hasRole('super_admin')) {
             $query->where(function ($q) use ($user) {
                 $q->where('reported_by_employee_id', $user->employee_id)
-                  ->orWhere('assigned_to_employee_id', $user->employee_id);
+                    ->orWhere('assigned_to_employee_id', $user->employee_id);
             });
         }
 
@@ -70,7 +70,7 @@ class SecurityEventController extends Controller
         $user = $request->user();
 
         // Check authorization
-        if (!$user->hasRole('super_admin')) {
+        if (! $user->hasRole('super_admin')) {
             if ($securityEvent->reported_by_employee_id !== $user->employee_id &&
                 $securityEvent->assigned_to_employee_id !== $user->employee_id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
@@ -106,7 +106,7 @@ class SecurityEventController extends Controller
             'occurrence_time' => 'nullable|date_format:H:i:s',
             'location' => 'required|string|max:255',
             'immediate_actions_taken' => 'nullable|string',
-            'csm_classification' => 'nullable|in:' . implode(',', array_keys(SecurityEvent::CSM_CLASSIFICATIONS)),
+            'csm_classification' => 'nullable|in:'.implode(',', array_keys(SecurityEvent::CSM_CLASSIFICATIONS)),
             'involved_persons' => 'nullable|array',
             'involved_persons.*.employee_id' => 'required|exists:employees,id',
             'involved_persons.*.involvement_type' => 'required|string',
@@ -167,7 +167,7 @@ class SecurityEventController extends Controller
         $user = $request->user();
 
         // Check authorization
-        if (!$user->hasRole('super_admin')) {
+        if (! $user->hasRole('super_admin')) {
             if ($securityEvent->assigned_to_employee_id !== $user->employee_id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
             }

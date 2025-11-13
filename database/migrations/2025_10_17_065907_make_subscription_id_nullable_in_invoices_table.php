@@ -20,9 +20,9 @@ return new class extends Migration
 
             // Re-add the foreign key constraint with nullable
             $table->foreign('subscription_id')
-                  ->references('id')
-                  ->on('subscriptions')
-                  ->onDelete('restrict');
+                ->references('id')
+                ->on('subscriptions')
+                ->onDelete('restrict');
         });
     }
 
@@ -40,9 +40,9 @@ return new class extends Migration
 
             // Re-add the foreign key constraint
             $table->foreign('subscription_id')
-                  ->references('id')
-                  ->on('subscriptions')
-                  ->onDelete('restrict');
+                ->references('id')
+                ->on('subscriptions')
+                ->onDelete('restrict');
         });
     }
 };

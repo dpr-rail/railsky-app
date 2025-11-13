@@ -4,16 +4,16 @@ namespace App\Filament\Admin\Pages;
 
 use App\Models\AuthorityReport;
 use App\Models\Employee;
-use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 
 class InformalCorrespondence extends Page implements HasForms
@@ -65,7 +65,7 @@ class InformalCorrespondence extends Page implements HasForms
                                 return Employee::query()
                                     ->get()
                                     ->mapWithKeys(fn ($employee) => [
-                                        $employee->id => "{$employee->employee_number} - {$employee->full_name}"
+                                        $employee->id => "{$employee->employee_number} - {$employee->full_name}",
                                     ]);
                             })
                             ->searchable()
@@ -81,7 +81,7 @@ class InformalCorrespondence extends Page implements HasForms
                             ->label('Antwort auf')
                             ->options(function (Get $get) {
                                 $employeeId = $get('employee_id');
-                                if (!$employeeId) {
+                                if (! $employeeId) {
                                     return [];
                                 }
 
@@ -90,7 +90,7 @@ class InformalCorrespondence extends Page implements HasForms
                                     ->whereNotNull('thread_id')
                                     ->get()
                                     ->mapWithKeys(fn ($report) => [
-                                        $report->id => "[{$report->thread_id}] {$report->subject} ({$report->created_at->format('d.m.Y')})"
+                                        $report->id => "[{$report->thread_id}] {$report->subject} ({$report->created_at->format('d.m.Y')})",
                                     ]);
                             })
                             ->helperText('Lassen Sie dieses Feld leer, um eine neue Konversation zu starten.'),
@@ -144,7 +144,7 @@ class InformalCorrespondence extends Page implements HasForms
             ]);
 
             // Generate thread_id if this is a new conversation
-            if (!$threadId) {
+            if (! $threadId) {
                 $report->thread_id = $report->generateThreadId();
                 $report->save();
             }
@@ -188,8 +188,8 @@ class InformalCorrespondence extends Page implements HasForms
 
     public function getExistingThreads(): \Illuminate\Database\Eloquent\Collection
     {
-        if (!$this->data['employee_id'] ?? null) {
-            return new \Illuminate\Database\Eloquent\Collection();
+        if (! $this->data['employee_id'] ?? null) {
+            return new \Illuminate\Database\Eloquent\Collection;
         }
 
         return AuthorityReport::where('employee_id', $this->data['employee_id'])

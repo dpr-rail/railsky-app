@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use App\Models\Tenant;
 use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {
@@ -9,7 +8,7 @@ beforeEach(function () {
     $this->user = User::factory()->create([
         'tenant_id' => $this->tenant->id,
     ]);
-    $this->google2fa = new Google2FA();
+    $this->google2fa = new Google2FA;
 });
 
 it('user can enable 2FA', function () {
@@ -117,7 +116,7 @@ it('user can use recovery code when 2FA device is lost', function () {
     expect($currentCodes)->toContain($usedCode);
 
     // Remove used code
-    $remainingCodes = array_filter($currentCodes, fn($code) => $code !== $usedCode);
+    $remainingCodes = array_filter($currentCodes, fn ($code) => $code !== $usedCode);
     $this->user->two_factor_recovery_codes = encrypt(json_encode(array_values($remainingCodes)));
     $this->user->save();
 

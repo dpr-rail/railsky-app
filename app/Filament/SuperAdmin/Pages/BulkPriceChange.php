@@ -8,10 +8,10 @@ use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -66,7 +66,7 @@ class BulkPriceChange extends Page implements HasForms
                                     $item->name,
                                     number_format($item->price_monthly, 2),
                                     number_format($item->price_yearly, 2)
-                                )
+                                ),
                             ];
                         }))
                         ->columns(2)
@@ -128,12 +128,12 @@ class BulkPriceChange extends Page implements HasForms
                             $changeType = $get('change_type');
                             $changeValue = $get('change_value');
 
-                            if (empty($codes) || !$changeType || !$changeValue) {
+                            if (empty($codes) || ! $changeType || ! $changeValue) {
                                 return 'Fill in the form to see preview';
                             }
 
                             $items = BillableItem::whereIn('code', $codes)->get();
-                            $preview = "Price changes for " . count($items) . " item(s):\n\n";
+                            $preview = 'Price changes for '.count($items)." item(s):\n\n";
 
                             foreach ($items as $item) {
                                 $newMonthly = 0;
@@ -156,14 +156,14 @@ class BulkPriceChange extends Page implements HasForms
                                 }
 
                                 $preview .= "• {$item->name}: ";
-                                $preview .= "€" . number_format($item->price_monthly, 2) . " → €" . number_format($newMonthly, 2) . " (monthly), ";
-                                $preview .= "€" . number_format($item->price_yearly, 2) . " → €" . number_format($newYearly, 2) . " (yearly)\n";
+                                $preview .= '€'.number_format($item->price_monthly, 2).' → €'.number_format($newMonthly, 2).' (monthly), ';
+                                $preview .= '€'.number_format($item->price_yearly, 2).' → €'.number_format($newYearly, 2)." (yearly)\n";
                             }
 
-                            return new \Illuminate\Support\HtmlString('<pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">' . $preview . '</pre>');
+                            return new \Illuminate\Support\HtmlString('<pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">'.$preview.'</pre>');
                         }),
                 ])
-                ->hidden(fn ($get) => empty($get('billable_item_codes')) || !$get('change_type') || !$get('change_value')),
+                ->hidden(fn ($get) => empty($get('billable_item_codes')) || ! $get('change_type') || ! $get('change_value')),
         ];
     }
 
@@ -198,15 +198,17 @@ class BulkPriceChange extends Page implements HasForms
                 ->title('No Items Selected')
                 ->body('Please select at least one billable item.')
                 ->send();
+
             return;
         }
 
-        if (!$effectiveDate || !$changeType || $changeValue === null) {
+        if (! $effectiveDate || ! $changeType || $changeValue === null) {
             Notification::make()
                 ->warning()
                 ->title('Missing Required Fields')
                 ->body('Please fill in all required fields: Effective Date, Change Type, and Change Value.')
                 ->send();
+
             return;
         }
 
@@ -273,7 +275,7 @@ class BulkPriceChange extends Page implements HasForms
             Notification::make()
                 ->danger()
                 ->title('Error Creating Price Changes')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->send();
         }
     }

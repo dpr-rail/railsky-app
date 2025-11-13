@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\AuthorityReport;
-use App\Models\Tenant;
 use App\Models\Employee;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

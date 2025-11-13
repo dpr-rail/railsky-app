@@ -5,15 +5,15 @@ namespace App\Filament\SuperAdmin\Resources;
 use App\Filament\SuperAdmin\Resources\BillableItemResource\Pages;
 use App\Filament\SuperAdmin\Resources\BillableItemResource\RelationManagers;
 use App\Models\BillableItem;
-use Filament\Forms;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
-use Filament\Notifications\Notification;
 use BackedEnum;
+use Filament\Actions;
+use Filament\Forms;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Table;
 
 class BillableItemResource extends Resource
 {
@@ -80,7 +80,7 @@ class BillableItemResource extends Resource
                         Forms\Components\Placeholder::make('price_info')
                             ->label('')
                             ->content(function ($record) {
-                                if (!$record) {
+                                if (! $record) {
                                     return '';
                                 }
 
@@ -134,7 +134,7 @@ class BillableItemResource extends Resource
                             ->nullable()
                             ->native(false)
                             ->searchable()
-                            ->helperText(fn ($get) => match($get('item_type')) {
+                            ->helperText(fn ($get) => match ($get('item_type')) {
                                 BillableItem::TYPE_FEATURE => 'Which module does this feature require?',
                                 BillableItem::TYPE_OPERATING_UNIT => 'REQUIRED: Which module does this operating unit belong to?',
                                 default => 'Leave empty for modules'
@@ -216,8 +216,11 @@ class BillableItemResource extends Resource
                     ->badge()
                     ->color('info')
                     ->formatStateUsing(function ($state) {
-                        if (!$state) return '-';
+                        if (! $state) {
+                            return '-';
+                        }
                         $module = BillableItem::where('code', $state)->first();
+
                         return $module ? $module->name : $state;
                     })
                     ->visible(fn () => true),
@@ -283,7 +286,7 @@ class BillableItemResource extends Resource
                             Notification::make()
                                 ->danger()
                                 ->title('Sync failed')
-                                ->body('Error: ' . $e->getMessage())
+                                ->body('Error: '.$e->getMessage())
                                 ->send();
                         }
                     }),

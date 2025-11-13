@@ -4,19 +4,19 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Models\Tenant;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Tables;
+use BackedEnum;
 use Filament\Actions;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\BooleanColumn;
 // use Filament\Actions\EditAction;
@@ -24,11 +24,10 @@ use Filament\Tables\Columns\BooleanColumn;
 // use Filament\Actions\Action;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use Filament\Notifications\Notification;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Artisan;
-use BackedEnum;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 class TenantResource extends Resource
@@ -73,7 +72,7 @@ class TenantResource extends Resource
                                         $slug = \Illuminate\Support\Str::slug($state);
                                         $set('slug', $slug);
                                         // Automatically generate database name from slug
-                                        $set('database_name', 'railsky_' . str_replace('-', '', $slug));
+                                        $set('database_name', 'railsky_'.str_replace('-', '', $slug));
                                     }
                                 })
                                 ->columnSpanFull()
@@ -379,7 +378,7 @@ class TenantResource extends Resource
                                 ->send();
                         }
                     })
-                    ->visible(fn (Tenant $record) => !self::databaseExists($record)),
+                    ->visible(fn (Tenant $record) => ! self::databaseExists($record)),
 
                 Actions\Action::make('reset_database')
                     ->label(__('railsky.actions.reset_database'))
@@ -453,7 +452,8 @@ class TenantResource extends Resource
     protected static function databaseExists(Tenant $tenant): bool
     {
         try {
-            $databases = DB::select("SELECT datname FROM pg_catalog.pg_database WHERE datname = ?", [$tenant->database_name]);
+            $databases = DB::select('SELECT datname FROM pg_catalog.pg_database WHERE datname = ?', [$tenant->database_name]);
+
             return count($databases) > 0;
         } catch (\Exception $e) {
             return false;

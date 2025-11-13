@@ -16,7 +16,7 @@ class ListEmployees extends ListRecords
 
         // Clear search filters if not coming from search widget
         // Check if there's a specific session flag indicating we just searched
-        if (!session()->has('from_employee_search')) {
+        if (! session()->has('from_employee_search')) {
             session()->forget('employee_search_filters');
         } else {
             // Remove the flag after one page load

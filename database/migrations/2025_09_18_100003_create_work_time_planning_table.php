@@ -107,7 +107,7 @@ return new class extends Migration
                 'paternity',
                 'training',
                 'business_trip',
-                'home_office'
+                'home_office',
             ]);
             $table->date('start_date');
             $table->date('end_date');

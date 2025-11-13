@@ -2,15 +2,17 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Tenant;
-use App\Models\EventType;
-use App\Models\EventFactor;
-use App\Models\SeverityLevel;
-use App\Models\EventStatus;
-use App\Models\SuspensionReason;
-use App\Models\MonitoringEventType;
 use App\Models\ActionPlanTaskType;
+use App\Models\EventFactor;
+use App\Models\EventStatus;
+use App\Models\EventType;
+use App\Models\MedicalExaminationType;
+use App\Models\MonitoringEventType;
+use App\Models\SeverityLevel;
+use App\Models\SuspensionReason;
+use App\Models\Tenant;
 use Database\Seeders\CSMASLPSeeder;
+use Database\Seeders\MedicalExaminationTypesSeeder;
 use Illuminate\Console\Command;
 
 class SeedTenantData extends Command
@@ -49,14 +51,15 @@ class SeedTenantData extends Command
 
         $tenantId = $this->argument('tenant_id');
 
-        if (!$tenantId) {
+        if (! $tenantId) {
             $tenantId = $this->ask('Enter tenant ID to seed');
         }
 
         $tenant = Tenant::find($tenantId);
 
-        if (!$tenant) {
+        if (! $tenant) {
             $this->error("Tenant with ID {$tenantId} not found!");
+
             return Command::FAILURE;
         }
 
@@ -75,15 +78,16 @@ class SeedTenantData extends Command
             // Check if data already exists
             $hasData = EventType::count() > 0 || EventFactor::count() > 0;
 
-            if ($hasData && !$this->option('force')) {
-                $this->warn("  Tenant already has seeded data. Use --force to re-seed.");
+            if ($hasData && ! $this->option('force')) {
+                $this->warn('  Tenant already has seeded data. Use --force to re-seed.');
                 tenancy()->end();
+
                 return;
             }
 
             // Run CSMASLPSeeder
             $this->info('  Running CSMASLPSeeder...');
-            $seeder = new CSMASLPSeeder();
+            $seeder = new CSMASLPSeeder;
             $seeder->setCommand($this);
             $seeder->run();
 
@@ -99,6 +103,10 @@ class SeedTenantData extends Command
             $this->info('  Adding action plan task types...');
             $this->seedActionPlanTaskTypes();
 
+            // Add medical examination types
+            $this->info('  Adding medical examination types...');
+            $this->seedMedicalExaminationTypes();
+
             // Display summary
             $this->newLine();
             $this->table(
@@ -111,6 +119,7 @@ class SeedTenantData extends Command
                     ['Suspension Reasons', SuspensionReason::count()],
                     ['Monitoring Event Types', MonitoringEventType::count()],
                     ['Action Plan Task Types', ActionPlanTaskType::count()],
+                    ['Medical Examination Types', MedicalExaminationType::count()],
                 ]
             );
 
@@ -130,7 +139,7 @@ class SeedTenantData extends Command
 
     private function seedSuspensionReasons(): void
     {
-        if (SuspensionReason::count() > 0 && !$this->option('force')) {
+        if (SuspensionReason::count() > 0 && ! $this->option('force')) {
             return;
         }
 
@@ -201,7 +210,7 @@ class SeedTenantData extends Command
 
     private function seedMonitoringEventTypes(): void
     {
-        if (MonitoringEventType::count() > 0 && !$this->option('force')) {
+        if (MonitoringEventType::count() > 0 && ! $this->option('force')) {
             return;
         }
 
@@ -236,7 +245,7 @@ class SeedTenantData extends Command
 
     private function seedActionPlanTaskTypes(): void
     {
-        if (ActionPlanTaskType::count() > 0 && !$this->option('force')) {
+        if (ActionPlanTaskType::count() > 0 && ! $this->option('force')) {
             return;
         }
 
@@ -273,5 +282,15 @@ class SeedTenantData extends Command
                 $type
             );
         }
+    }
+
+    private function seedMedicalExaminationTypes(): void
+    {
+        if (MedicalExaminationType::count() > 0 && ! $this->option('force')) {
+            return;
+        }
+
+        $seeder = new MedicalExaminationTypesSeeder;
+        $seeder->run();
     }
 }

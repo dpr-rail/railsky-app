@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use App\Models\EventType;
 use App\Models\EventFactor;
-use App\Models\SeverityLevel;
 use App\Models\EventStatus;
+use App\Models\SeverityLevel;
+use Illuminate\Database\Seeder;
 
 class EventManagementSeeder extends Seeder
 {

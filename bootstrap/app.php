@@ -48,7 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'Unauthenticated.',
-                    'error' => 'Authentication required'
+                    'error' => 'Authentication required',
                 ], 401);
             }
         });

@@ -56,7 +56,7 @@ class TimeTracking extends Model
 
     public function calculateWorkedHours(): float
     {
-        if (!$this->check_in || !$this->check_out) {
+        if (! $this->check_in || ! $this->check_out) {
             return 0;
         }
 
@@ -68,7 +68,7 @@ class TimeTracking extends Model
 
     public function isInProgress(): bool
     {
-        return $this->status === 'in_progress' && $this->check_in && !$this->check_out;
+        return $this->status === 'in_progress' && $this->check_in && ! $this->check_out;
     }
 
     public function isApproved(): bool

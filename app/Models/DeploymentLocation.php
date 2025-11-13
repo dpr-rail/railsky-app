@@ -63,8 +63,8 @@ class DeploymentLocation extends Model
     {
         $parts = array_filter([
             $this->address,
-            $this->postal_code ? $this->postal_code . ' ' . $this->city : $this->city,
-            $this->country !== 'DE' ? $this->country : null
+            $this->postal_code ? $this->postal_code.' '.$this->city : $this->city,
+            $this->country !== 'DE' ? $this->country : null,
         ]);
 
         return implode(', ', $parts);

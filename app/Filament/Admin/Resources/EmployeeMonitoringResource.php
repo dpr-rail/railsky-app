@@ -5,22 +5,19 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
 use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EmployeeMonitoring;
-use App\Models\Employee;
-use App\Models\MonitoringCycle;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeMonitoringResource extends Resource
@@ -28,10 +25,12 @@ class EmployeeMonitoringResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeMonitoring::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-eye";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-eye';
 
     protected static ?string $navigationLabel = null;
 
@@ -136,7 +135,7 @@ class EmployeeMonitoringResource extends Resource
                         $monitoringCycleId = $get('monitoring_cycle_id');
                         $startDate = $get('start_date');
 
-                        if (!$monitoringCycleId || !$startDate) {
+                        if (! $monitoringCycleId || ! $startDate) {
                             return new \Illuminate\Support\HtmlString('
                                 <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
                                     <p class="text-blue-800 dark:text-blue-200 text-sm">
@@ -148,7 +147,7 @@ class EmployeeMonitoringResource extends Resource
 
                         // Load monitoring cycle and generate simplified preview
                         $monitoringCycle = \App\Models\MonitoringCycle::with('events.eventType')->find($monitoringCycleId);
-                        if (!$monitoringCycle) {
+                        if (! $monitoringCycle) {
                             return new \Illuminate\Support\HtmlString('<p class="text-gray-500">Überwachungszyklus nicht gefunden.</p>');
                         }
 
@@ -199,7 +198,7 @@ class EmployeeMonitoringResource extends Resource
 
                         $html = '
                             <div class="space-y-4">
-                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Geplante Events (' . count($timelineEvents) . ')</h3>
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Geplante Events ('.count($timelineEvents).')</h3>
 
                                 <div class="overflow-hidden border-2 border-gray-400 dark:border-gray-500 rounded-lg shadow-lg">
                                     <table class="min-w-full divide-y-2 divide-gray-400 dark:divide-gray-500">
@@ -216,19 +215,19 @@ class EmployeeMonitoringResource extends Resource
 
                         foreach ($timelineEvents as $timelineEvent) {
                             $event = $timelineEvent['event'];
-                            $eventName = $event->name . ($timelineEvent['occurrence'] > 1 ? ' (' . $timelineEvent['occurrence'] . '.)' : '');
+                            $eventName = $event->name.($timelineEvent['occurrence'] > 1 ? ' ('.$timelineEvent['occurrence'].'.)' : '');
                             $eventType = $event->eventType->name ?? 'Unbekannt';
                             $dueDate = \Carbon\Carbon::parse($timelineEvent['dueDate'])->format('d.m.Y');
                             $windowStart = \Carbon\Carbon::parse($timelineEvent['windowStart'])->format('d.m.Y');
                             $windowEnd = \Carbon\Carbon::parse($timelineEvent['windowEnd'])->format('d.m.Y');
-                            $windowText = $windowStart . ' - ' . $windowEnd;
+                            $windowText = $windowStart.' - '.$windowEnd;
 
                             $html .= '
                                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100 border-r border-gray-200 dark:border-gray-700">' . htmlspecialchars($eventName) . '</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . htmlspecialchars($eventType) . '</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . $dueDate . '</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">' . $windowText . '</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100 border-r border-gray-200 dark:border-gray-700">'.htmlspecialchars($eventName).'</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">'.htmlspecialchars($eventType).'</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">'.$dueDate.'</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">'.$windowText.'</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100">
                                             Geplant
@@ -259,7 +258,7 @@ class EmployeeMonitoringResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label('Name')
-                    ->getStateUsing(fn ($record) => $record->employee->first_name . ' ' . $record->employee->last_name)
+                    ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('monitoringCycle.name')
                     ->label('Zyklus')
@@ -304,10 +303,11 @@ class EmployeeMonitoringResource extends Resource
                     ->searchable(['first_name', 'last_name', 'employee_number'])
                     ->preload()
                     ->indicateUsing(function (array $data): ?string {
-                        if (!$data['value']) {
+                        if (! $data['value']) {
                             return null;
                         }
                         $employee = \App\Models\Employee::find($data['value']);
+
                         return $employee ? "Mitarbeiter: {$employee->full_name}" : null;
                     }),
                 Tables\Filters\SelectFilter::make('monitoring_type')
@@ -346,8 +346,7 @@ class EmployeeMonitoringResource extends Resource
                     ->label('Events verwalten')
                     ->icon('heroicon-o-calendar-days')
                     ->color('info')
-                    ->url(fn (EmployeeMonitoring $record): string =>
-                        static::getUrl('events', ['record' => $record->id])
+                    ->url(fn (EmployeeMonitoring $record): string => static::getUrl('events', ['record' => $record->id])
                     ),
                 Actions\DeleteAction::make(),
             ])
@@ -381,8 +380,7 @@ class EmployeeMonitoringResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereHas('employee', function ($query) {
-            });
+            ->whereHas('employee', function ($query) {});
     }
 
     // Copied EXACTLY from ManageMonitoringCycleEvents - working methods
@@ -390,7 +388,7 @@ class EmployeeMonitoringResource extends Resource
     {
         $occurrences = collect();
 
-        if (!$event->is_recurring) {
+        if (! $event->is_recurring) {
             // Single occurrence
             $dueDate = $event->calculateDueDate($startDate, $endDate);
             if ($dueDate) {
@@ -439,7 +437,7 @@ class EmployeeMonitoringResource extends Resource
             // Calculate date for this calendar year
             $dueDate = $event->calculateAbsoluteDateForYear($calendarYear);
 
-            if (!$dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
+            if (! $dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
                 continue;
             }
 
@@ -450,7 +448,7 @@ class EmployeeMonitoringResource extends Resource
             }
 
             // If no specific window start configured, use cycle start as fallback
-            if (!$windowStartDate || $windowStartDate->lt($startDate)) {
+            if (! $windowStartDate || $windowStartDate->lt($startDate)) {
                 $windowStartDate = $startDate;
             }
 
@@ -478,7 +476,9 @@ class EmployeeMonitoringResource extends Resource
             $monthEndDate = $startDate->copy()->addMonths($month + 1);
 
             // Don't exceed cycle end date
-            if ($monthStartDate->gt($endDate)) break;
+            if ($monthStartDate->gt($endDate)) {
+                break;
+            }
             if ($monthEndDate->gt($endDate)) {
                 $monthEndDate = $endDate;
             }
@@ -528,7 +528,7 @@ class EmployeeMonitoringResource extends Resource
                 } elseif ($event->due_after_days) {
                     $description .= "Zeitfenster ab Tag {$event->due_after_days}";
                 } else {
-                    $description .= "Zeitfenster sofort";
+                    $description .= 'Zeitfenster sofort';
                 }
             }
 
@@ -539,7 +539,7 @@ class EmployeeMonitoringResource extends Resource
                 if ($event->due_before_days) {
                     $description .= " - bis {$event->due_before_days} Tage vor Ende";
                 } else {
-                    $description .= " - bis Ende";
+                    $description .= ' - bis Ende';
                 }
             }
 
@@ -622,6 +622,7 @@ class EmployeeMonitoringResource extends Resource
         // For absolute scheduling (specific dates), the window ends at the due date
         if ($event->scheduling_type === 'absolute') {
             $dueDate = $event->calculateDueDate($startDate, $endDate);
+
             return $dueDate ? $dueDate : $endDate;
         }
 
@@ -669,7 +670,7 @@ class EmployeeMonitoringResource extends Resource
 
     protected static function calculateAbsoluteWindowStartForYear($event, $year)
     {
-        if (!$event->window_start_absolute_month) {
+        if (! $event->window_start_absolute_month) {
             return null;
         }
 
@@ -699,6 +700,7 @@ class EmployeeMonitoringResource extends Resource
                             return $firstOccurrence->addWeeks($occurrence - 1);
                         } else { // -1 means last occurrence
                             $lastDay = $firstDay->copy()->endOfMonth();
+
                             return $lastDay->previous($targetWeekday);
                         }
                     }

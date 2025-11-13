@@ -32,7 +32,7 @@ class ApiKey extends Model
      */
     public static function generate(string $name, ?array $scopes = null, ?\DateTime $expiresAt = null): array
     {
-        $plainTextKey = 'rsk_' . Str::random(40); // rsk = railsky
+        $plainTextKey = 'rsk_'.Str::random(40); // rsk = railsky
         $hashedKey = hash('sha256', $plainTextKey);
 
         $apiKey = self::create([
@@ -90,7 +90,7 @@ class ApiKey extends Model
      */
     public function isValid(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -108,5 +108,4 @@ class ApiKey extends Model
     {
         $this->update(['is_active' => false]);
     }
-
 }

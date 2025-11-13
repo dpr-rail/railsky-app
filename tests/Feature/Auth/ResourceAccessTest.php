@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
-use App\Models\SubscriptionItem;
 use App\Models\BillableItem;
+use App\Models\SubscriptionItem;
+use App\Models\Tenant;
+use App\Models\User;
 
 beforeEach(function () {
     $this->tenant = createTenant();

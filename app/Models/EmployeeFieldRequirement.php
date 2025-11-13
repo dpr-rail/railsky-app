@@ -23,7 +23,9 @@ class EmployeeFieldRequirement extends Model
 
     // Requirement levels
     const LEVEL_HIDDEN = 'hidden';
+
     const LEVEL_OPTIONAL = 'optional';
+
     const LEVEL_REQUIRED = 'required';
 
     // Available employee fields (from employees table)
@@ -107,7 +109,7 @@ class EmployeeFieldRequirement extends Model
         $fields = self::getFieldsForContext($employeeFunctionId);
 
         return collect($fields)
-            ->filter(fn($field) => $field['requirement_level'] === self::LEVEL_REQUIRED)
+            ->filter(fn ($field) => $field['requirement_level'] === self::LEVEL_REQUIRED)
             ->pluck('field_name')
             ->toArray();
     }
@@ -118,7 +120,7 @@ class EmployeeFieldRequirement extends Model
         $fields = self::getFieldsForContext($employeeFunctionId);
 
         return collect($fields)
-            ->filter(fn($field) => $field['requirement_level'] === self::LEVEL_OPTIONAL)
+            ->filter(fn ($field) => $field['requirement_level'] === self::LEVEL_OPTIONAL)
             ->pluck('field_name')
             ->toArray();
     }
@@ -129,7 +131,7 @@ class EmployeeFieldRequirement extends Model
         $fields = self::getFieldsForContext($employeeFunctionId);
 
         return collect($fields)
-            ->filter(fn($field) => $field['requirement_level'] === self::LEVEL_HIDDEN)
+            ->filter(fn ($field) => $field['requirement_level'] === self::LEVEL_HIDDEN)
             ->pluck('field_name')
             ->toArray();
     }
@@ -139,7 +141,7 @@ class EmployeeFieldRequirement extends Model
     {
         $fields = self::getFieldsForContext($employeeFunctionId);
 
-        if (!isset($fields[$fieldName])) {
+        if (! isset($fields[$fieldName])) {
             // Default to optional if not configured
             return true;
         }
@@ -152,7 +154,7 @@ class EmployeeFieldRequirement extends Model
     {
         $fields = self::getFieldsForContext($employeeFunctionId);
 
-        if (!isset($fields[$fieldName])) {
+        if (! isset($fields[$fieldName])) {
             // Default to not required if not configured
             return false;
         }
@@ -200,7 +202,7 @@ class EmployeeFieldRequirement extends Model
 
     public function isFunctionSpecific(): bool
     {
-        return !is_null($this->employee_function_id);
+        return ! is_null($this->employee_function_id);
     }
 
     public function isRequired(): bool
@@ -221,6 +223,7 @@ class EmployeeFieldRequirement extends Model
     public function getFieldLabelAttribute(): string
     {
         $availableFields = self::getAvailableFields();
+
         return $availableFields[$this->field_name] ?? $this->field_name;
     }
 

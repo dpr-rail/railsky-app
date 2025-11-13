@@ -27,7 +27,7 @@ class SystemSetting extends Model
     {
         $setting = self::where('key', $key)->first();
 
-        if (!$setting) {
+        if (! $setting) {
             return $default;
         }
 
@@ -37,7 +37,7 @@ class SystemSetting extends Model
     /**
      * Set a setting value
      */
-    public static function set(string $key, $value, string $type = 'string', bool $encrypt = false, string $group = null, string $description = null): self
+    public static function set(string $key, $value, string $type = 'string', bool $encrypt = false, ?string $group = null, ?string $description = null): self
     {
         $setting = self::updateOrCreate(
             ['key' => $key],
@@ -69,7 +69,7 @@ class SystemSetting extends Model
         }
 
         // Cast to appropriate type
-        return match($this->type) {
+        return match ($this->type) {
             'boolean' => filter_var($decrypted, FILTER_VALIDATE_BOOLEAN),
             'integer' => (int) $decrypted,
             'json' => json_decode($decrypted, true),

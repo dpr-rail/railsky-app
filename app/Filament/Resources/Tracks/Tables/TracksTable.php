@@ -46,7 +46,7 @@ class TracksTable
                     ->sortable(),
                 Tables\Columns\TextColumn::make('gauge')
                     ->label('Gauge')
-                    ->formatStateUsing(fn (string $state): string => $state . 'mm'),
+                    ->formatStateUsing(fn (string $state): string => $state.'mm'),
                 Tables\Columns\TextColumn::make('electrification_type')
                     ->label('Electrification')
                     ->badge()

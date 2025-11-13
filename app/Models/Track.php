@@ -24,7 +24,7 @@ class Track extends Model
         'operational_point_from',
         'operational_point_to',
         'geometry',
-        'metadata'
+        'metadata',
     ];
 
     protected $casts = [

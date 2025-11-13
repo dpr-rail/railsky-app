@@ -2,52 +2,52 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+use App\Filament\Admin\Pages\Marketplace;
+use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
+use App\Filament\Admin\Resources\AdditionalCertificateResource;
+use App\Filament\Admin\Resources\AuthorityReportResource;
+use App\Filament\Admin\Resources\AuthorityReportSettingResource;
+use App\Filament\Admin\Resources\DeploymentLocationResource;
+use App\Filament\Admin\Resources\DesignThemeResource;
+use App\Filament\Admin\Resources\DrivingLicenseResource;
+use App\Filament\Admin\Resources\EmployeeActionPlanResource;
+use App\Filament\Admin\Resources\EmployeeFieldRequirementResource;
+use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
+use App\Filament\Admin\Resources\EmployeeFunctionResource;
+use App\Filament\Admin\Resources\EmployeeHierarchyResource;
+use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
+use App\Filament\Admin\Resources\EmployeeMonitoringResource;
+use App\Filament\Admin\Resources\EmployeeResource;
+use App\Filament\Admin\Resources\EmployeeSuspensionResource;
+use App\Filament\Admin\Resources\EventFactorResource;
+use App\Filament\Admin\Resources\EventStatusResource;
+use App\Filament\Admin\Resources\EventTypeResource;
+use App\Filament\Admin\Resources\InvoiceResource;
+use App\Filament\Admin\Resources\LanguageSkillResource;
+use App\Filament\Admin\Resources\MedicalExaminationResource;
+use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
+use App\Filament\Admin\Resources\MonitoringCycleResource;
+use App\Filament\Admin\Resources\MonitoringEventResource;
+use App\Filament\Admin\Resources\MonitoringEventTypeResource;
+use App\Filament\Admin\Resources\OperationalDivisionResource;
+use App\Filament\Admin\Resources\PermissionResource;
+use App\Filament\Admin\Resources\QualificationResource;
+use App\Filament\Admin\Resources\QualificationTypeResource;
+use App\Filament\Admin\Resources\RoleResource;
+use App\Filament\Admin\Resources\SecurityEventResource;
+use App\Filament\Admin\Resources\SeverityLevelResource;
+use App\Filament\Admin\Resources\SuspensionReasonResource;
+use App\Filament\Admin\Resources\TenantUserResource;
+use App\Filament\Admin\Widgets\EmployeeSearchWidget;
+use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
+use App\Filament\Admin\Widgets\PendingApprovalsWidget;
+use App\Filament\Admin\Widgets\PersonnelStatsWidget;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
-use App\Filament\Admin\Resources\EmployeeResource;
-use App\Filament\Admin\Resources\QualificationResource;
-use App\Filament\Admin\Resources\QualificationTypeResource;
-use App\Filament\Admin\Resources\MedicalExaminationResource;
-use App\Filament\Admin\Resources\TenantUserResource;
-use App\Filament\Admin\Resources\RoleResource;
-use App\Filament\Admin\Resources\PermissionResource;
-use App\Filament\Admin\Resources\OperationalDivisionResource;
-use App\Filament\Admin\Resources\DeploymentLocationResource;
-use App\Filament\Admin\Resources\SecurityEventResource;
-use App\Filament\Admin\Resources\EventTypeResource;
-use App\Filament\Admin\Resources\EventFactorResource;
-use App\Filament\Admin\Resources\SeverityLevelResource;
-use App\Filament\Admin\Resources\EventStatusResource;
-use App\Filament\Admin\Resources\MonitoringCycleResource;
-use App\Filament\Admin\Resources\EmployeeSuspensionResource;
-use App\Filament\Admin\Resources\SuspensionReasonResource;
-use App\Filament\Admin\Resources\DrivingLicenseResource;
-use App\Filament\Admin\Resources\LanguageSkillResource;
-use App\Filament\Admin\Resources\EmployeeHierarchyResource;
-use App\Filament\Admin\Resources\DesignThemeResource;
-use App\Filament\Admin\Resources\EmployeeFunctionResource;
-use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
-use App\Filament\Admin\Resources\MonitoringEventTypeResource;
-use App\Filament\Admin\Resources\MonitoringEventResource;
-use App\Filament\Admin\Resources\EmployeeMonitoringResource;
-use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
-use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
-use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
-use App\Filament\Admin\Resources\EmployeeActionPlanResource;
-use App\Filament\Admin\Resources\AdditionalCertificateResource;
-use App\Filament\Admin\Resources\AuthorityReportResource;
-use App\Filament\Admin\Resources\AuthorityReportSettingResource;
-use App\Filament\Admin\Resources\InvoiceResource;
-use App\Filament\Admin\Resources\EmployeeFieldRequirementResource;
-use App\Filament\Admin\Widgets\PersonnelStatsWidget;
-use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
-use App\Filament\Admin\Widgets\PendingApprovalsWidget;
-use App\Filament\Admin\Widgets\EmployeeSearchWidget;
-use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
-use App\Filament\Admin\Pages\Marketplace;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -259,7 +259,7 @@ class AdminPanelProvider extends PanelProvider
         // Get the current tenant's theme
         $theme = $this->getCurrentTheme();
 
-        if (!$theme || !$theme->primary_color) {
+        if (! $theme || ! $theme->primary_color) {
             // Default Filament colors
             return [
                 'primary' => Color::Blue,
@@ -359,7 +359,7 @@ class AdminPanelProvider extends PanelProvider
         // Get additional CSS customizations from theme
         $theme = $this->getCurrentTheme();
 
-        if (!$theme) {
+        if (! $theme) {
             return '';
         }
 
@@ -369,19 +369,19 @@ class AdminPanelProvider extends PanelProvider
         $css .= ':root {';
 
         if ($theme->background_color) {
-            $css .= '--theme-background: ' . $theme->background_color . ';';
+            $css .= '--theme-background: '.$theme->background_color.';';
         }
 
         if ($theme->text_color) {
-            $css .= '--theme-text: ' . $theme->text_color . ';';
+            $css .= '--theme-text: '.$theme->text_color.';';
         }
 
         if ($theme->sidebar_color) {
-            $css .= '--theme-sidebar: ' . $theme->sidebar_color . ';';
+            $css .= '--theme-sidebar: '.$theme->sidebar_color.';';
         }
 
         if ($theme->header_color) {
-            $css .= '--theme-header: ' . $theme->header_color . ';';
+            $css .= '--theme-header: '.$theme->header_color.';';
         }
 
         $css .= '}';

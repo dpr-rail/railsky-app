@@ -54,7 +54,7 @@ class MonitoringEventType extends Model
     // Helper methods for visibility
     public function isVisibleToRole($roleId): bool
     {
-        if (!$this->visible_to_roles) {
+        if (! $this->visible_to_roles) {
             return true; // Wenn nicht spezifiziert, für alle sichtbar
         }
 
@@ -63,7 +63,7 @@ class MonitoringEventType extends Model
 
     public function getVisibleRoles()
     {
-        if (!$this->visible_to_roles) {
+        if (! $this->visible_to_roles) {
             return collect();
         }
 
@@ -79,7 +79,7 @@ class MonitoringEventType extends Model
     {
         return $query->where(function ($q) use ($roleId) {
             $q->whereNull('visible_to_roles')
-              ->orWhereJsonContains('visible_to_roles', $roleId);
+                ->orWhereJsonContains('visible_to_roles', $roleId);
         });
     }
 }

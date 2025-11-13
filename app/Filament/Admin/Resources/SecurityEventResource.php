@@ -2,26 +2,23 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\SecurityEventResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\SecurityEvent;
-use App\Models\Employee;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class SecurityEventResource extends Resource
@@ -29,10 +26,12 @@ class SecurityEventResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = SecurityEvent::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-exclamation-triangle";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
 
     protected static ?string $navigationLabel = null;
 
@@ -293,7 +292,7 @@ class SecurityEventResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('assignedToEmployee.full_name')
                     ->label('Zugewiesen an')
-                    ->getStateUsing(fn ($record) => $record->assignedToEmployee ? $record->assignedToEmployee->first_name . ' ' . $record->assignedToEmployee->last_name : '-'),
+                    ->getStateUsing(fn ($record) => $record->assignedToEmployee ? $record->assignedToEmployee->first_name.' '.$record->assignedToEmployee->last_name : '-'),
                 Tables\Columns\IconColumn::make('follow_up_required')
                     ->label('Nachverfolgung')
                     ->boolean(),

@@ -2,9 +2,8 @@
 
 namespace App\Observers;
 
-use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\AuthorityReport;
-use App\Models\MonitoringEventType;
+use App\Models\EmployeeMonitoringEventExecution;
 use App\Services\AuthorityReportService;
 use Illuminate\Support\Facades\Log;
 
@@ -25,25 +24,25 @@ class EmployeeMonitoringEventExecutionObserver
     public function updated(EmployeeMonitoringEventExecution $execution): void
     {
         // Only proceed if status just changed to completed
-        if (!$execution->isDirty('status') || $execution->status !== 'completed') {
+        if (! $execution->isDirty('status') || $execution->status !== 'completed') {
             return;
         }
 
         // Load the monitoring event to check if it should trigger an authority email
         $monitoringEvent = $execution->monitoringEvent;
-        if (!$monitoringEvent) {
+        if (! $monitoringEvent) {
             return;
         }
 
         $eventType = $monitoringEvent->monitoringEventType;
-        if (!$eventType) {
+        if (! $eventType) {
             return;
         }
 
         // Check if this event type should send authority email
         $shouldSendEmail = $eventType->send_authority_email ?? false;
 
-        if (!$shouldSendEmail) {
+        if (! $shouldSendEmail) {
             return;
         }
 
@@ -56,15 +55,17 @@ class EmployeeMonitoringEventExecutionObserver
                 'execution_id' => $execution->id,
                 'employee_id' => $execution->employeeMonitoring->employee_id ?? null,
             ]);
+
             return;
         }
 
         // Get the employee
         $employee = $execution->employeeMonitoring->employee ?? null;
-        if (!$employee) {
+        if (! $employee) {
             Log::warning('Cannot create authority report: Employee not found', [
                 'execution_id' => $execution->id,
             ]);
+
             return;
         }
 

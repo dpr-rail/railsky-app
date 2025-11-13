@@ -24,7 +24,7 @@ class OperationalPoint extends Model
         'status',
         'operational_type',
         'infrastructure_manager',
-        'metadata'
+        'metadata',
     ];
 
     protected $casts = [

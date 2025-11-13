@@ -21,13 +21,13 @@ return new class extends Migration
                 'affected',             // Betroffen
                 'responsible',          // Verantwortlich
                 'supervisor',           // Aufsichtsperson
-                'other'                 // Sonstige
+                'other',                 // Sonstige
             ]);
             $table->enum('responsibility_level', [
                 'not_responsible',      // Nicht verantwortlich
                 'partially_responsible', // Teils verantwortlich
                 'fully_responsible',    // Voll verantwortlich
-                'unknown'               // Unbekannt/Wird ermittelt
+                'unknown',               // Unbekannt/Wird ermittelt
             ])->default('unknown');
             $table->text('role_description')->nullable(); // Beschreibung der Rolle bei dem Ereignis
             $table->text('actions_taken')->nullable();    // Maßnahmen der Person während/nach dem Ereignis

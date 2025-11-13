@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\AuthorityReport;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Mail\Message;
+use Illuminate\Support\Facades\Mail;
 
 class AuthorityEmailService
 {
@@ -53,7 +53,7 @@ class AuthorityEmailService
 
             // Attach PDF
             if ($report->pdf_path) {
-                $pdfPath = storage_path('app/' . $report->pdf_path);
+                $pdfPath = storage_path('app/'.$report->pdf_path);
                 if (file_exists($pdfPath)) {
                     $message->attach($pdfPath, [
                         'as' => basename($report->pdf_path),
@@ -89,7 +89,7 @@ class AuthorityEmailService
             // Attach files if present
             if ($report->attachments) {
                 foreach ($report->attachments as $attachment) {
-                    $filePath = storage_path('app/' . $attachment['path']);
+                    $filePath = storage_path('app/'.$attachment['path']);
                     if (file_exists($filePath)) {
                         $message->attach($filePath, [
                             'as' => $attachment['filename'],
@@ -140,7 +140,7 @@ class AuthorityEmailService
             $html .= "<strong>Zusatzbescheinigung Nr.:</strong> {$report->additionalCertificate->certificate_number}<br>";
         }
 
-        $html .= <<<HTML
+        $html .= <<<'HTML'
             </div>
 
             <p>Die vollständigen Unterlagen entnehmen Sie bitte dem beigefügten PDF-Dokument.</p>
@@ -201,7 +201,7 @@ class AuthorityEmailService
             $html .= "<br><strong>Zusatzbescheinigung Nr.:</strong> {$report->additionalCertificate->certificate_number}";
         }
 
-        $html .= "</div>";
+        $html .= '</div>';
 
         // Add timeline if present
         if ($report->timeline_data && count($report->timeline_data) > 0) {
@@ -230,7 +230,7 @@ class AuthorityEmailService
      */
     private function buildTimelineHtml(array $timelineData): string
     {
-        $html = <<<HTML
+        $html = <<<'HTML'
         <div style="margin: 30px 0;">
             <h3 style="color: #004085; border-bottom: 1px solid #004085; padding-bottom: 5px;">
                 Chronologie der Ereignisse
@@ -263,7 +263,7 @@ class AuthorityEmailService
             HTML;
         }
 
-        $html .= <<<HTML
+        $html .= <<<'HTML'
             </div>
         </div>
         HTML;

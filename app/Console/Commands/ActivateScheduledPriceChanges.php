@@ -36,6 +36,7 @@ class ActivateScheduledPriceChanges extends Command
 
         if ($priceChanges->isEmpty()) {
             $this->info('No price changes to activate.');
+
             return 0;
         }
 
@@ -47,7 +48,7 @@ class ActivateScheduledPriceChanges extends Command
 
                 $priceChange->activate();
 
-                Log::info("Price change activated", [
+                Log::info('Price change activated', [
                     'price_change_id' => $priceChange->id,
                     'billable_item_code' => $priceChange->billable_item_code,
                     'effective_date' => $priceChange->effective_date->toDateString(),
@@ -59,7 +60,7 @@ class ActivateScheduledPriceChanges extends Command
                 $this->line("    New prices: €{$priceChange->new_price_monthly}/month, €{$priceChange->new_price_yearly}/year");
 
             } catch (\Exception $e) {
-                Log::error("Failed to activate price change", [
+                Log::error('Failed to activate price change', [
                     'price_change_id' => $priceChange->id,
                     'error' => $e->getMessage(),
                 ]);
@@ -69,6 +70,7 @@ class ActivateScheduledPriceChanges extends Command
         }
 
         $this->info('Price change activation completed!');
+
         return 0;
     }
 }

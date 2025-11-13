@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
 use App\Models\Employee;
-use App\Models\OperationalDivision;
-use App\Models\EmployeeFunction;
 use App\Models\EmployeeDivisionAssignment;
+use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
+use App\Models\OperationalDivision;
+use App\Models\Tenant;
+use App\Models\User;
 use App\Services\EmployeeAccessControlService;
 use Illuminate\Support\Facades\Cache;
 

@@ -19,9 +19,9 @@ return new class extends Migration
         Schema::table('tenants', function (Blueprint $table) {
             $table->string('default_nationality_code', 10)->nullable()->after('logo');
             $table->foreign('default_nationality_code')
-                  ->references('code')
-                  ->on('nationalities')
-                  ->onDelete('set null');
+                ->references('code')
+                ->on('nationalities')
+                ->onDelete('set null');
         });
 
         // Set default to 'DE' (German) for existing tenants

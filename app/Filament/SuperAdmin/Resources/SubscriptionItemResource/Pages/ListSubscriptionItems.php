@@ -3,8 +3,8 @@
 namespace App\Filament\SuperAdmin\Resources\SubscriptionItemResource\Pages;
 
 use App\Filament\SuperAdmin\Resources\SubscriptionItemResource;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Actions;
+use Filament\Resources\Pages\ListRecords;
 
 class ListSubscriptionItems extends ListRecords
 {

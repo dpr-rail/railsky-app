@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::table('qualification_types', function (Blueprint $table) {
             $table->enum('additional_certificate_section', ['vehicles', 'infrastructure'])
-                  ->nullable()
-                  ->after('category')
-                  ->comment('Section for additional certificates: vehicles or infrastructure');
+                ->nullable()
+                ->after('category')
+                ->comment('Section for additional certificates: vehicles or infrastructure');
         });
     }
 
@@ -25,15 +25,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -53,7 +53,7 @@ return new class extends Migration
                 'requires_external_assessor',
                 'min_score_threshold',
                 'max_score_threshold',
-                'template_file'
+                'template_file',
             ]);
             $table->integer('warning_days_before')->default(30);
         });

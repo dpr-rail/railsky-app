@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Tenant;
-use App\Models\SubscriptionItem;
 use App\Models\BillableItem;
+use App\Models\SubscriptionItem;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Cache;
 
 class SubscriptionAccessService
@@ -45,7 +45,7 @@ class SubscriptionAccessService
                     ->where('subscription_end', '>', now())
                     ->exists();
 
-                if (!$hasFeature) {
+                if (! $hasFeature) {
                     return false;
                 }
 
@@ -225,11 +225,11 @@ class SubscriptionAccessService
      */
     public function canAccessResource(Tenant $tenant, ?string $requiredModule = null, ?string $requiredFeature = null): bool
     {
-        if ($requiredModule && !$this->hasModule($tenant, $requiredModule)) {
+        if ($requiredModule && ! $this->hasModule($tenant, $requiredModule)) {
             return false;
         }
 
-        if ($requiredFeature && !$this->hasFeature($tenant, $requiredFeature)) {
+        if ($requiredFeature && ! $this->hasFeature($tenant, $requiredFeature)) {
             return false;
         }
 
@@ -249,7 +249,7 @@ class SubscriptionAccessService
                 // Get the resource permission record
                 $resourcePermission = \App\Models\ResourcePermission::where('resource_class', $resourceClass)->first();
 
-                if (!$resourcePermission) {
+                if (! $resourcePermission) {
                     // Resource not registered - deny access by default
                     return false;
                 }
@@ -263,7 +263,7 @@ class SubscriptionAccessService
                 $activeItems = \App\Models\SubscriptionItem::where('tenant_id', $tenant->id)
                     ->whereIn('item_type', [
                         \App\Models\BillableItem::TYPE_MODULE,
-                        \App\Models\BillableItem::TYPE_FEATURE
+                        \App\Models\BillableItem::TYPE_FEATURE,
                     ])
                     ->where('status', \App\Models\SubscriptionItem::STATUS_ACTIVE)
                     ->where('subscription_end', '>', now())
@@ -298,7 +298,7 @@ class SubscriptionAccessService
                 $activeItems = \App\Models\SubscriptionItem::where('tenant_id', $tenant->id)
                     ->whereIn('item_type', [
                         \App\Models\BillableItem::TYPE_MODULE,
-                        \App\Models\BillableItem::TYPE_FEATURE
+                        \App\Models\BillableItem::TYPE_FEATURE,
                     ])
                     ->where('status', \App\Models\SubscriptionItem::STATUS_ACTIVE)
                     ->where('subscription_end', '>', now())

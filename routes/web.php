@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdditionalCertificateController;
-use App\Http\Controllers\PhotoCropController;
 use App\Http\Controllers\Admin\EmployeeHierarchyController;
 use App\Http\Controllers\AuthorityReportController;
+use App\Http\Controllers\PhotoCropController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -62,7 +62,7 @@ Route::get('/health', function () {
 
     try {
         \Cache::put('health-check', true, 5);
-        if (!\Cache::has('health-check')) {
+        if (! \Cache::has('health-check')) {
             $checks['redis'] = 'fail';
         }
     } catch (\Exception $e) {

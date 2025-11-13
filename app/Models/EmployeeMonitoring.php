@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class EmployeeMonitoring extends Model
 {
@@ -104,7 +104,7 @@ class EmployeeMonitoring extends Model
 
     public function generateEventExecutions(): void
     {
-        if (!$this->monitoringCycle || !$this->start_date || !$this->end_date) {
+        if (! $this->monitoringCycle || ! $this->start_date || ! $this->end_date) {
             return;
         }
 
@@ -140,7 +140,7 @@ class EmployeeMonitoring extends Model
     {
         $occurrences = collect();
 
-        if (!$event->is_recurring) {
+        if (! $event->is_recurring) {
             // Single occurrence
             $dueDate = $event->calculateDueDate($startDate, $endDate);
             if ($dueDate) {
@@ -177,7 +177,7 @@ class EmployeeMonitoring extends Model
         return $occurrences;
     }
 
-    private function createEventExecution(MonitoringEvent $event, Carbon $dueDate, Carbon $monitoringStart, Carbon $monitoringEnd, int $occurrence = 1, Carbon $windowStart = null, Carbon $windowEnd = null): void
+    private function createEventExecution(MonitoringEvent $event, Carbon $dueDate, Carbon $monitoringStart, Carbon $monitoringEnd, int $occurrence = 1, ?Carbon $windowStart = null, ?Carbon $windowEnd = null): void
     {
         $eventName = $event->name;
         if ($occurrence > 1) {
@@ -185,7 +185,7 @@ class EmployeeMonitoring extends Model
         }
 
         // Use provided window dates if available, otherwise calculate
-        if (!$windowStart || !$windowEnd) {
+        if (! $windowStart || ! $windowEnd) {
             // Fallback calculation if window dates not provided
             if ($event->window_start_type === 'relative_days' && $event->window_start_days !== null) {
                 $windowStart = $monitoringStart->copy()->addDays($event->window_start_days);
@@ -227,7 +227,7 @@ class EmployeeMonitoring extends Model
             // Calculate date for this calendar year
             $dueDate = $event->calculateAbsoluteDateForYear($calendarYear);
 
-            if (!$dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
+            if (! $dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
                 continue;
             }
 
@@ -238,7 +238,7 @@ class EmployeeMonitoring extends Model
             }
 
             // If no specific window start configured, use cycle start as fallback
-            if (!$windowStartDate || $windowStartDate->lt($startDate)) {
+            if (! $windowStartDate || $windowStartDate->lt($startDate)) {
                 $windowStartDate = $startDate;
             }
 
@@ -266,7 +266,9 @@ class EmployeeMonitoring extends Model
             $monthEndDate = $startDate->copy()->addMonths($month + 1);
 
             // Don't exceed cycle end date
-            if ($monthStartDate->gt($endDate)) break;
+            if ($monthStartDate->gt($endDate)) {
+                break;
+            }
             if ($monthEndDate->gt($endDate)) {
                 $monthEndDate = $endDate;
             }
@@ -350,6 +352,7 @@ class EmployeeMonitoring extends Model
         // For absolute scheduling (specific dates), the window ends at the due date
         if ($event->scheduling_type === 'absolute') {
             $dueDate = $event->calculateDueDate($startDate, $endDate);
+
             return $dueDate ? $dueDate : $endDate;
         }
 
@@ -397,7 +400,7 @@ class EmployeeMonitoring extends Model
 
     private function calculateAbsoluteWindowStartForYear($event, $year)
     {
-        if (!$event->window_start_absolute_month) {
+        if (! $event->window_start_absolute_month) {
             return null;
         }
 
@@ -427,6 +430,7 @@ class EmployeeMonitoring extends Model
                             return $firstOccurrence->addWeeks($occurrence - 1);
                         } else { // -1 means last occurrence
                             $lastDay = $firstDay->copy()->endOfMonth();
+
                             return $lastDay->previous($targetWeekday);
                         }
                     }

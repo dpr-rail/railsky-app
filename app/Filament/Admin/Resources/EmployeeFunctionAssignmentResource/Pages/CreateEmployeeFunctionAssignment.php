@@ -2,15 +2,15 @@
 
 namespace App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource\Pages;
 
-use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
 use App\Filament\Admin\Resources\AuthorityReportResource;
-use App\Models\Employee;
-use App\Models\EmployeeFunction;
+use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
 use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
-use Filament\Resources\Pages\CreateRecord;
-use Filament\Notifications\Notification;
+use App\Models\Employee;
+use App\Models\EmployeeFunction;
 use Filament\Notifications\Actions\Action as NotificationAction;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 
 class CreateEmployeeFunctionAssignment extends CreateRecord
 {
@@ -19,6 +19,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['tenant_id'] = current_tenant_id();
+
         return $data;
     }
 
@@ -39,7 +40,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
     {
         $employee = Employee::find($this->record->employee_id);
 
-        if (!$employee) {
+        if (! $employee) {
             return;
         }
 
@@ -49,7 +50,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
             ->orderBy('created_at', 'desc')
             ->first();
 
-        if (!$certificate) {
+        if (! $certificate) {
             // No certificate - warn user
             Notification::make()
                 ->warning()
@@ -57,6 +58,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
                 ->body("Der Mitarbeiter {$employee->full_name} benötigt eine gültige Zusatzbescheinigung, bevor eine Behördenmeldung erstellt werden kann.")
                 ->persistent()
                 ->send();
+
             return;
         }
 
@@ -73,6 +75,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
                 ->title('Behördenmeldung bereits vorhanden')
                 ->body("Für {$employee->full_name} existiert bereits eine Beschäftigungsaufnahme-Meldung.")
                 ->send();
+
             return;
         }
 

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         // Step 1: Drop foreign key constraint from employee_action_plan_tasks
         Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
-            $table->dropForeign('suspension_action_plan_tasks_action_plan_task_type_id_foreign');
+            $table->dropForeign(['action_plan_task_type_id']);
         });
 
         // Step 2: Rename the table
@@ -22,9 +22,9 @@ return new class extends Migration
         // Step 3: Re-create foreign key constraint with new table name
         Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
             $table->foreign('action_plan_task_type_id')
-                  ->references('id')
-                  ->on('employee_action_plan_task_types')
-                  ->nullOnDelete();
+                ->references('id')
+                ->on('employee_action_plan_task_types')
+                ->nullOnDelete();
         });
     }
 
@@ -35,7 +35,7 @@ return new class extends Migration
     {
         // Step 1: Drop foreign key constraint
         Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
-            $table->dropForeign('employee_action_plan_tasks_action_plan_task_type_id_foreign');
+            $table->dropForeign(['action_plan_task_type_id']);
         });
 
         // Step 2: Rename table back
@@ -44,9 +44,9 @@ return new class extends Migration
         // Step 3: Re-create original foreign key constraint
         Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
             $table->foreign('action_plan_task_type_id')
-                  ->references('id')
-                  ->on('action_plan_task_types')
-                  ->nullOnDelete();
+                ->references('id')
+                ->on('action_plan_task_types')
+                ->nullOnDelete();
         });
     }
 };

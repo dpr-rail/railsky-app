@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListDrivingLicenses extends ListRecords
 {
-
     public $employee_id = null;
 
     protected $queryString = [
@@ -24,6 +23,7 @@ class ListDrivingLicenses extends ListRecords
             Actions\CreateAction::make(),
         ];
     }
+
     protected function applyFiltersToTableQuery(Builder $query): Builder
     {
         $query = parent::applyFiltersToTableQuery($query);

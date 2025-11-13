@@ -4,8 +4,8 @@ namespace App\Filament\Admin\Resources\MonitoringCycleResource\Pages;
 
 use App\Filament\Admin\Resources\MonitoringCycleResource;
 use App\Models\MonitoringCycle;
-use Filament\Resources\Pages\Page;
 use Filament\Actions;
+use Filament\Resources\Pages\Page;
 
 class ManageMonitoringCycleEvents extends Page
 {
@@ -94,7 +94,7 @@ class ManageMonitoringCycleEvents extends Page
     {
         $occurrences = collect();
 
-        if (!$event->is_recurring) {
+        if (! $event->is_recurring) {
             // Single occurrence
             $dueDate = $event->calculateDueDate($startDate, $endDate);
             if ($dueDate) {
@@ -143,7 +143,7 @@ class ManageMonitoringCycleEvents extends Page
             // Calculate date for this calendar year
             $dueDate = $event->calculateAbsoluteDateForYear($calendarYear);
 
-            if (!$dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
+            if (! $dueDate || $dueDate->lt($startDate) || $dueDate->gt($endDate)) {
                 continue;
             }
 
@@ -154,7 +154,7 @@ class ManageMonitoringCycleEvents extends Page
             }
 
             // If no specific window start configured, use cycle start as fallback
-            if (!$windowStartDate || $windowStartDate->lt($startDate)) {
+            if (! $windowStartDate || $windowStartDate->lt($startDate)) {
                 $windowStartDate = $startDate;
             }
 
@@ -182,7 +182,9 @@ class ManageMonitoringCycleEvents extends Page
             $monthEndDate = $startDate->copy()->addMonths($month + 1);
 
             // Don't exceed cycle end date
-            if ($monthStartDate->gt($endDate)) break;
+            if ($monthStartDate->gt($endDate)) {
+                break;
+            }
             if ($monthEndDate->gt($endDate)) {
                 $monthEndDate = $endDate;
             }
@@ -266,6 +268,7 @@ class ManageMonitoringCycleEvents extends Page
         // For absolute scheduling (specific dates), the window ends at the due date
         if ($event->scheduling_type === 'absolute') {
             $dueDate = $event->calculateDueDate($startDate, $endDate);
+
             return $dueDate ? $dueDate : $endDate;
         }
 
@@ -313,7 +316,7 @@ class ManageMonitoringCycleEvents extends Page
 
     protected function calculateAbsoluteWindowStartForYear($event, $year)
     {
-        if (!$event->window_start_absolute_month) {
+        if (! $event->window_start_absolute_month) {
             return null;
         }
 
@@ -343,6 +346,7 @@ class ManageMonitoringCycleEvents extends Page
                             return $firstOccurrence->addWeeks($occurrence - 1);
                         } else { // -1 means last occurrence
                             $lastDay = $firstDay->copy()->endOfMonth();
+
                             return $lastDay->previous($targetWeekday);
                         }
                     }
@@ -388,7 +392,7 @@ class ManageMonitoringCycleEvents extends Page
                 } elseif ($event->due_after_days) {
                     $description .= "Zeitfenster ab Tag {$event->due_after_days}";
                 } else {
-                    $description .= "Zeitfenster sofort";
+                    $description .= 'Zeitfenster sofort';
                 }
             }
 
@@ -399,7 +403,7 @@ class ManageMonitoringCycleEvents extends Page
                 if ($event->due_before_days) {
                     $description .= " - bis {$event->due_before_days} Tage vor Ende";
                 } else {
-                    $description .= " - bis Ende";
+                    $description .= ' - bis Ende';
                 }
             }
 

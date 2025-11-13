@@ -20,7 +20,7 @@ return new class extends Migration
             'event_types',
             'event_factors',
             'severity_levels',
-            'event_statuses'
+            'event_statuses',
         ];
 
         foreach ($tables as $tableName) {
@@ -41,7 +41,7 @@ return new class extends Migration
             'event_types',
             'event_factors',
             'severity_levels',
-            'event_statuses'
+            'event_statuses',
         ];
 
         foreach ($tables as $tableName) {

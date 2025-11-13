@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // First rename the table if needed
-        if (Schema::hasTable('user_operating_units') && !Schema::hasTable('user_operational_divisions')) {
+        if (Schema::hasTable('user_operating_units') && ! Schema::hasTable('user_operational_divisions')) {
             Schema::rename('user_operating_units', 'user_operational_divisions');
         }
 
@@ -37,7 +37,7 @@ return new class extends Migration
         }
 
         // Rename table back
-        if (Schema::hasTable('user_operational_divisions') && !Schema::hasTable('user_operating_units')) {
+        if (Schema::hasTable('user_operational_divisions') && ! Schema::hasTable('user_operating_units')) {
             Schema::rename('user_operational_divisions', 'user_operating_units');
         }
     }

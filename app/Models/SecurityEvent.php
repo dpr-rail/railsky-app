@@ -54,7 +54,7 @@ class SecurityEvent extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            if (!$model->event_number) {
+            if (! $model->event_number) {
                 $model->event_number = static::generateEventNumber();
             }
         });
@@ -111,7 +111,7 @@ class SecurityEvent extends Model
         $year = date('Y');
         $prefix = "SE-{$year}-";
 
-        $lastEvent = static::where('event_number', 'like', $prefix . '%')
+        $lastEvent = static::where('event_number', 'like', $prefix.'%')
             ->orderBy('event_number', 'desc')
             ->first();
 
@@ -122,7 +122,7 @@ class SecurityEvent extends Model
             $nextNumber = 1;
         }
 
-        return $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
     }
 
     // Check if event requires immediate attention
@@ -139,6 +139,6 @@ class SecurityEvent extends Model
         return $this->follow_up_required &&
                $this->follow_up_date &&
                $this->follow_up_date->isPast() &&
-               (!$this->eventStatus || !$this->eventStatus->is_final_status);
+               (! $this->eventStatus || ! $this->eventStatus->is_final_status);
     }
 }

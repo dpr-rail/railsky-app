@@ -3,17 +3,16 @@
 namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\CombinationDiscountResource\Pages;
-use App\Models\CombinationDiscount;
 use App\Models\BillableItem;
+use App\Models\CombinationDiscount;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use Filament\Notifications\Notification;
-use BackedEnum;
 
 class CombinationDiscountResource extends Resource
 {
@@ -146,9 +145,10 @@ class CombinationDiscountResource extends Resource
                     ->label('Discount')
                     ->formatStateUsing(function ($record): string {
                         if ($record->discount_type === CombinationDiscount::DISCOUNT_TYPE_PERCENTAGE) {
-                            return $record->discount_value . '%';
+                            return $record->discount_value.'%';
                         }
-                        return '€' . number_format($record->discount_value, 2);
+
+                        return '€'.number_format($record->discount_value, 2);
                     })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('valid_from')

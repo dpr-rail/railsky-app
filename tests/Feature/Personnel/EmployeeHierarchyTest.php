@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\User;
-use App\Models\Tenant;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
 

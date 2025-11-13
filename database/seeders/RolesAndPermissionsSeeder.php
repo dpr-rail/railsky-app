@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -136,7 +136,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $infrastructureManager = Role::create(['name' => 'infrastructure_manager', 'guard_name' => 'web']);
         $infrastructureManager->givePermissionTo(array_merge(
             $infrastructurePermissions,
-            array_filter($timetablePermissions, fn($p) => str_contains($p, 'view'))
+            array_filter($timetablePermissions, fn ($p) => str_contains($p, 'view'))
         ));
 
         // Infrastructure Operator (EIU)
@@ -188,7 +188,7 @@ class RolesAndPermissionsSeeder extends Seeder
         // Read-only User
         $viewer = Role::create(['name' => 'viewer', 'guard_name' => 'web']);
         $viewer->givePermissionTo(
-            array_filter($allPermissions, fn($p) => str_starts_with($p, 'view_'))
+            array_filter($allPermissions, fn ($p) => str_starts_with($p, 'view_'))
         );
 
         $this->command->info('Roles and permissions seeded successfully!');

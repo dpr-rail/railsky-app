@@ -4,26 +4,24 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\UserResource\Pages;
 use App\Models\User;
-use App\Models\Tenant;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
+use Filament\Actions;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\BooleanColumn;
-use Filament\Actions;
-use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Collection;
-use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
 {
@@ -257,7 +255,7 @@ class UserResource extends Resource
                         session(['impersonate_user_id' => $record->id]);
 
                         Notification::make()
-                            ->title('Now impersonating ' . $record->name)
+                            ->title('Now impersonating '.$record->name)
                             ->warning()
                             ->send();
                     }),
@@ -275,7 +273,7 @@ class UserResource extends Resource
 
                         Notification::make()
                             ->title('Password reset successfully')
-                            ->body('New password: ' . $newPassword)
+                            ->body('New password: '.$newPassword)
                             ->success()
                             ->persistent()
                             ->send();

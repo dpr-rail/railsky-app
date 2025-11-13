@@ -4,9 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Services\AdditionalCertificateServiceNew;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
 
 class AdditionalCertificateController extends Controller
 {
@@ -23,7 +20,7 @@ class AdditionalCertificateController extends Controller
             // Get the latest certificate
             $certificate = $employee->additionalCertificates()->latest()->first();
 
-            if (!$certificate) {
+            if (! $certificate) {
                 return back()->with('error', 'Dieser Mitarbeiter hat keine Zusatzbescheinigungen.');
             }
 
@@ -41,12 +38,13 @@ class AdditionalCertificateController extends Controller
             // Return PDF for inline viewing (opens in browser)
             return response()->file($pdfPath, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Error generating certificate: ' . $e->getMessage());
-            return back()->with('error', 'Fehler beim Generieren der Zusatzbescheinigung: ' . $e->getMessage());
+            \Log::error('Error generating certificate: '.$e->getMessage());
+
+            return back()->with('error', 'Fehler beim Generieren der Zusatzbescheinigung: '.$e->getMessage());
         }
     }
 
@@ -59,7 +57,7 @@ class AdditionalCertificateController extends Controller
             // Get the latest certificate
             $certificate = $employee->additionalCertificates()->latest()->first();
 
-            if (!$certificate) {
+            if (! $certificate) {
                 return back()->with('error', 'Dieser Mitarbeiter hat keine Zusatzbescheinigungen.');
             }
 
@@ -67,22 +65,23 @@ class AdditionalCertificateController extends Controller
             $pdfPath = $this->certificateService->generateCertificate($employee, true);
 
             // Update certificate status to in_progress only if it has no status yet
-            if (!$certificate->status) {
+            if (! $certificate->status) {
                 $certificate->update(['status' => 'in_progress']);
             }
 
             // Get download filename
-            $filename = 'preview_' . $this->certificateService->getDownloadFilename($employee);
+            $filename = 'preview_'.$this->certificateService->getDownloadFilename($employee);
 
             // Return PDF for inline viewing (opens in browser)
             return response()->file($pdfPath, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $filename . '"',
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Error generating preview: ' . $e->getMessage());
-            return back()->with('error', 'Fehler beim Generieren der Vorschau: ' . $e->getMessage());
+            \Log::error('Error generating preview: '.$e->getMessage());
+
+            return back()->with('error', 'Fehler beim Generieren der Vorschau: '.$e->getMessage());
         }
     }
 
@@ -93,7 +92,7 @@ class AdditionalCertificateController extends Controller
     {
         try {
             // Check if employee has additional certificates
-            if (!$this->certificateService->hasAdditionalCertificates($employee)) {
+            if (! $this->certificateService->hasAdditionalCertificates($employee)) {
                 abort(404, 'Keine gültigen Zusatzbescheinigungen gefunden.');
             }
 
@@ -107,13 +106,13 @@ class AdditionalCertificateController extends Controller
             // Return PDF for inline viewing/printing
             $headers = [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $this->certificateService->getDownloadFilename($employee) . '"',
+                'Content-Disposition' => 'inline; filename="'.$this->certificateService->getDownloadFilename($employee).'"',
             ];
 
             return response()->file($pdfPath, $headers);
 
         } catch (\Exception $e) {
-            abort(500, 'Fehler beim Generieren der Zusatzbescheinigung: ' . $e->getMessage());
+            abort(500, 'Fehler beim Generieren der Zusatzbescheinigung: '.$e->getMessage());
         }
     }
 
@@ -125,7 +124,7 @@ class AdditionalCertificateController extends Controller
         $vehicleQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'vehicles');
+                    ->where('additional_certificate_section', 'vehicles');
             })
             ->where('status', 'valid')
             ->with('competencyType')
@@ -134,7 +133,7 @@ class AdditionalCertificateController extends Controller
         $infrastructureQualifications = $employee->qualifications()
             ->whereHas('competencyType', function ($query) {
                 $query->where('category', 'additional_certificate')
-                      ->where('additional_certificate_section', 'infrastructure');
+                    ->where('additional_certificate_section', 'infrastructure');
             })
             ->where('status', 'valid')
             ->with('competencyType')

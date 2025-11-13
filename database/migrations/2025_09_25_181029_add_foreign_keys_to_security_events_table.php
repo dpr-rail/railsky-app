@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::table('security_events', function (Blueprint $table) {
             // Add foreign key columns for relationships
-            if (!Schema::hasColumn('security_events', 'event_type_id')) {
+            if (! Schema::hasColumn('security_events', 'event_type_id')) {
                 $table->foreignId('event_type_id')->nullable()->constrained()->onDelete('set null');
             }
-            if (!Schema::hasColumn('security_events', 'severity_level_id')) {
+            if (! Schema::hasColumn('security_events', 'severity_level_id')) {
                 $table->foreignId('severity_level_id')->nullable()->constrained()->onDelete('set null');
             }
-            if (!Schema::hasColumn('security_events', 'event_status_id')) {
+            if (! Schema::hasColumn('security_events', 'event_status_id')) {
                 $table->foreignId('event_status_id')->nullable()->constrained()->onDelete('set null');
             }
         });
@@ -31,15 +31,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

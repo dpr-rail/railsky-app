@@ -37,7 +37,7 @@ class DrivingLicense extends Model
 
     public function isValid(): bool
     {
-        return $this->status === 'valid' && !$this->expiry_date->isPast();
+        return $this->status === 'valid' && ! $this->expiry_date->isPast();
     }
 
     public function isExpiring($days = 30): bool
