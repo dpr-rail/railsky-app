@@ -231,7 +231,7 @@ describe('Device Binding Middleware', function () {
 
         // Make authenticated request with correct device-id
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token->plainTextToken,
+            'Authorization' => 'Bearer '.$token->plainTextToken,
             'X-Device-ID' => $deviceId,
         ])->getJson('/api/v1/auth/me');
 
@@ -252,7 +252,7 @@ describe('Device Binding Middleware', function () {
 
         // Make authenticated request with WRONG device-id
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token->plainTextToken,
+            'Authorization' => 'Bearer '.$token->plainTextToken,
             'X-Device-ID' => 'wrong-device-id',
         ])->getJson('/api/v1/auth/me');
 
@@ -281,7 +281,7 @@ describe('Device Binding Middleware', function () {
 
         // Make authenticated request WITHOUT device-id header
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token->plainTextToken,
+            'Authorization' => 'Bearer '.$token->plainTextToken,
             // X-Device-ID omitted
         ])->getJson('/api/v1/auth/me');
 
@@ -300,7 +300,7 @@ describe('Device Binding Middleware', function () {
 
         // Make authenticated request without device-id
         $response = $this->withHeaders([
-            'Authorization' => 'Bearer ' . $token->plainTextToken,
+            'Authorization' => 'Bearer '.$token->plainTextToken,
         ])->getJson('/api/v1/auth/me');
 
         $response->assertStatus(200);

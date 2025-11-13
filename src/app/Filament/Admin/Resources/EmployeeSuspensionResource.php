@@ -2,28 +2,26 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\EmployeeSuspensionResource\Pages;
-use App\Models\EmployeeSuspension;
-use App\Models\Employee;
-use App\Models\SuspensionReason;
-use App\Models\EmployeeActionPlanTask;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ActionPlanTaskType;
+use App\Models\EmployeeActionPlanTask;
+use App\Models\EmployeeSuspension;
+use App\Models\SuspensionReason;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeSuspensionResource extends Resource
@@ -31,10 +29,12 @@ class EmployeeSuspensionResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = EmployeeSuspension::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-no-symbol";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-no-symbol';
 
     protected static ?string $navigationLabel = null;
 
@@ -156,7 +156,7 @@ class EmployeeSuspensionResource extends Resource
                                                 $incidentType = $get('incident_type');
                                                 $employeeId = $get('employee_id');
 
-                                                if (!$incidentType || !$employeeId) {
+                                                if (! $incidentType || ! $employeeId) {
                                                     return [];
                                                 }
 
@@ -166,28 +166,30 @@ class EmployeeSuspensionResource extends Resource
                                                             ->orderBy('examination_date', 'desc')
                                                             ->get()
                                                             ->mapWithKeys(function ($exam) {
-                                                                return [$exam->id => "{$exam->examination_type} - " . $exam->examination_date->format('d.m.Y')];
+                                                                return [$exam->id => "{$exam->examination_type} - ".$exam->examination_date->format('d.m.Y')];
                                                             });
 
                                                     case 'employee_monitoring_event_execution':
                                                         return \App\Models\EmployeeMonitoringEventExecution::whereHas('employeeMonitoring', function ($query) use ($employeeId) {
-                                                                $query->where('employee_id', $employeeId);
-                                                            })
+                                                            $query->where('employee_id', $employeeId);
+                                                        })
                                                             ->orderBy('planned_date', 'desc')
                                                             ->get()
                                                             ->mapWithKeys(function ($event) {
                                                                 $date = $event->planned_date ? $event->planned_date->format('d.m.Y') : 'Kein Datum';
+
                                                                 return [$event->id => "{$event->name} - {$date}"];
                                                             });
 
                                                     case 'security_event':
                                                         return \App\Models\SecurityEvent::whereHas('involvedPersons', function ($query) use ($employeeId) {
-                                                                $query->where('employee_id', $employeeId);
-                                                            })
+                                                            $query->where('employee_id', $employeeId);
+                                                        })
                                                             ->orderBy('occurrence_date', 'desc')
                                                             ->get()
                                                             ->mapWithKeys(function ($event) {
                                                                 $date = $event->occurrence_date ? $event->occurrence_date->format('d.m.Y') : 'Kein Datum';
+
                                                                 return [$event->id => "{$event->title} - {$date}"];
                                                             });
 
@@ -200,8 +202,8 @@ class EmployeeSuspensionResource extends Resource
                                         Forms\Components\TextInput::make('underlying_incident')
                                             ->label('Beschreibung des Vorfalls')
                                             ->maxLength(255)
-                                            ->visible(fn (callable $get) => !$get('incident_type') || $get('incident_type') === 'manual')
-                                            ->required(fn (callable $get) => !$get('incident_type') || $get('incident_type') === 'manual'),
+                                            ->visible(fn (callable $get) => ! $get('incident_type') || $get('incident_type') === 'manual')
+                                            ->required(fn (callable $get) => ! $get('incident_type') || $get('incident_type') === 'manual'),
                                     ])->columns(3),
                             ]),
 
@@ -235,7 +237,7 @@ class EmployeeSuspensionResource extends Resource
                                         Forms\Components\Placeholder::make('action_plan_status')
                                             ->label('Aktionsplan Status')
                                             ->content(function ($record) {
-                                                if (!$record->actionPlan) {
+                                                if (! $record->actionPlan) {
                                                     return '-';
                                                 }
                                                 $statusLabels = [
@@ -245,18 +247,20 @@ class EmployeeSuspensionResource extends Resource
                                                     'failed' => 'Fehlgeschlagen',
                                                     'cancelled' => 'Abgebrochen',
                                                 ];
+
                                                 return $statusLabels[$record->actionPlan->status] ?? $record->actionPlan->status;
                                             }),
 
                                         Forms\Components\Placeholder::make('action_plan_progress')
                                             ->label('Fortschritt')
                                             ->content(function ($record) {
-                                                if (!$record->actionPlan) {
+                                                if (! $record->actionPlan) {
                                                     return '-';
                                                 }
                                                 $total = $record->actionPlan->total_tasks;
                                                 $completed = $record->actionPlan->completed_tasks;
                                                 $percentage = $total > 0 ? $record->actionPlan->getProgressPercentage() : 0;
+
                                                 return "{$completed}/{$total} Aufgaben ({$percentage}%)";
                                             }),
 
@@ -330,7 +334,7 @@ class EmployeeSuspensionResource extends Resource
                                                         return \App\Models\Employee::orderBy('employee_number')
                                                             ->get()
                                                             ->mapWithKeys(fn ($employee) => [
-                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
                                                             ]);
                                                     })
                                                     ->searchable(),
@@ -340,7 +344,7 @@ class EmployeeSuspensionResource extends Resource
                                                         return \App\Models\Employee::orderBy('employee_number')
                                                             ->get()
                                                             ->mapWithKeys(fn ($employee) => [
-                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}"
+                                                                $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
                                                             ]);
                                                     })
                                                     ->searchable(),
@@ -367,7 +371,7 @@ class EmployeeSuspensionResource extends Resource
                                             ])
                                             ->collapsed()
                                             ->itemLabel(function (array $state): ?string {
-                                                if (!isset($state['title'])) {
+                                                if (! isset($state['title'])) {
                                                     return 'Neue Aufgabe';
                                                 }
 
@@ -399,10 +403,10 @@ class EmployeeSuspensionResource extends Resource
                                                 if (isset($state['due_date']) && $state['due_date']) {
                                                     $dueDate = $state['due_date'];
                                                     if ($dueDate instanceof \Carbon\Carbon) {
-                                                        $label .= " | Fällig: " . $dueDate->format('d.m.Y');
+                                                        $label .= ' | Fällig: '.$dueDate->format('d.m.Y');
                                                     } elseif (is_string($dueDate)) {
                                                         try {
-                                                            $label .= " | Fällig: " . \Carbon\Carbon::parse($dueDate)->format('d.m.Y');
+                                                            $label .= ' | Fällig: '.\Carbon\Carbon::parse($dueDate)->format('d.m.Y');
                                                         } catch (\Exception $e) {
                                                             // Ignore parsing errors
                                                         }
@@ -418,7 +422,7 @@ class EmployeeSuspensionResource extends Resource
                                             ->columns(3)
                                             ->saveRelationshipsUsing(function ($component, $state, $record) {
                                                 // Stelle sicher, dass ein ActionPlan existiert
-                                                if (!$record->actionPlan) {
+                                                if (! $record->actionPlan) {
                                                     $actionPlan = $record->actionPlan()->create([
                                                         'employee_id' => $record->employee_id,
                                                         'title' => 'Maßnahmenplan für Sperrung',
@@ -444,6 +448,7 @@ class EmployeeSuspensionResource extends Resource
                                                 if ($record && $record->actionPlan) {
                                                     return $record->actionPlan->tasks()->orderBy('sort_order')->get()->toArray();
                                                 }
+
                                                 return [];
                                             }),
                                     ]),
@@ -501,7 +506,7 @@ class EmployeeSuspensionResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label('Name')
-                    ->getStateUsing(fn ($record) => $record->employee->first_name . ' ' . $record->employee->last_name)
+                    ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('suspensionReason.name')
                     ->label('Sperrgrund')
@@ -593,7 +598,6 @@ class EmployeeSuspensionResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereHas('employee', function ($query) {
-            });
+            ->whereHas('employee', function ($query) {});
     }
 }

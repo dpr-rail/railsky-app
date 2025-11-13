@@ -9,7 +9,6 @@
  * - Changes $navigationGroup from ?string to UnitEnum|string|null
  * - Ensures proper use statements are added
  */
-
 $basePath = __DIR__;
 $directories = [
     'app/Filament/Admin/Resources',
@@ -27,10 +26,11 @@ $stats = [
 echo "🔍 Scanning for Filament 4 compatibility issues...\n\n";
 
 foreach ($directories as $directory) {
-    $fullPath = $basePath . '/' . $directory;
+    $fullPath = $basePath.'/'.$directory;
 
-    if (!is_dir($fullPath)) {
+    if (! is_dir($fullPath)) {
         echo "⚠️  Directory not found: $directory\n";
+
         continue;
     }
 
@@ -55,26 +55,26 @@ foreach ($directories as $directory) {
         $needsNavigationIcon = preg_match('/protected static \?string \$navigationIcon/', $content);
         $needsNavigationGroup = preg_match('/protected static \?string \$navigationGroup/', $content);
 
-        if (!$needsNavigationIcon && !$needsNavigationGroup) {
+        if (! $needsNavigationIcon && ! $needsNavigationGroup) {
             continue;
         }
 
-        echo "  ⚡ Updating: " . basename($filePath) . "\n";
+        echo '  ⚡ Updating: '.basename($filePath)."\n";
 
         // Add use statements if needed
         $hasBackedEnum = preg_match('/^use BackedEnum;/m', $content);
         $hasUnitEnum = preg_match('/^use UnitEnum;/m', $content);
 
-        if (($needsNavigationIcon && !$hasBackedEnum) || ($needsNavigationGroup && !$hasUnitEnum)) {
+        if (($needsNavigationIcon && ! $hasBackedEnum) || ($needsNavigationGroup && ! $hasUnitEnum)) {
             // Find the position after namespace and existing use statements
             if (preg_match('/(namespace [^;]+;\n\n)(use .+;\n)*/s', $content, $matches, PREG_OFFSET_CAPTURE)) {
                 $insertPos = $matches[0][1] + strlen($matches[0][0]);
 
                 $useStatements = '';
-                if ($needsNavigationIcon && !$hasBackedEnum) {
+                if ($needsNavigationIcon && ! $hasBackedEnum) {
                     $useStatements .= "use BackedEnum;\n";
                 }
-                if ($needsNavigationGroup && !$hasUnitEnum) {
+                if ($needsNavigationGroup && ! $hasUnitEnum) {
                     $useStatements .= "use UnitEnum;\n";
                 }
 

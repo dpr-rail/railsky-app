@@ -4,11 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\PriceChange;
 use App\Models\Tenant;
-use App\Models\User;
+use App\Notifications\UpcomingPriceChangeNotification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use App\Notifications\UpcomingPriceChangeNotification;
 
 class NotifyUpcomingPriceChanges extends Command
 {
@@ -31,6 +30,7 @@ class NotifyUpcomingPriceChanges extends Command
 
         if ($priceChanges->isEmpty()) {
             $this->info('No upcoming price changes to notify about.');
+
             return 0;
         }
 
@@ -42,7 +42,7 @@ class NotifyUpcomingPriceChanges extends Command
         foreach ($changesByItem as $itemCode => $changes) {
             $nextChange = $changes->sortBy('effective_date')->first();
 
-            if (!$nextChange) {
+            if (! $nextChange) {
                 continue;
             }
 
@@ -51,11 +51,12 @@ class NotifyUpcomingPriceChanges extends Command
             // Get all tenants subscribed to this item
             $affectedTenants = Tenant::whereHas('subscriptionItems', function ($query) use ($itemCode) {
                 $query->where('item_code', $itemCode)
-                      ->where('status', 'active');
+                    ->where('status', 'active');
             })->get();
 
             if ($affectedTenants->isEmpty()) {
                 $this->line("  ℹ No active tenants for {$nextChange->billableItem->name}");
+
                 continue;
             }
 
@@ -80,7 +81,7 @@ class NotifyUpcomingPriceChanges extends Command
                         ));
                     }
 
-                    Log::info("Price change notification sent", [
+                    Log::info('Price change notification sent', [
                         'tenant_id' => $tenant->id,
                         'tenant_name' => $tenant->name,
                         'price_change_id' => $nextChange->id,
@@ -93,7 +94,7 @@ class NotifyUpcomingPriceChanges extends Command
                     $this->line("    ✓ Notified {$admins->count()} admin(s) for {$tenant->name}");
 
                 } catch (\Exception $e) {
-                    Log::error("Failed to send price change notification", [
+                    Log::error('Failed to send price change notification', [
                         'tenant_id' => $tenant->id,
                         'price_change_id' => $nextChange->id,
                         'error' => $e->getMessage(),
@@ -105,6 +106,7 @@ class NotifyUpcomingPriceChanges extends Command
         }
 
         $this->info('Price change notifications completed!');
+
         return 0;
     }
 }

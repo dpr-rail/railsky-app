@@ -11,6 +11,7 @@ import '../../data/models/employee_suspension_model.dart';
 import '../../data/models/employee_action_plan_model.dart';
 import '../../data/models/additional_certificate_model.dart';
 import '../../data/models/driving_license_model.dart';
+import '../../data/models/security_event_involved_person_model.dart';
 
 part 'employee_details_provider.g.dart';
 
@@ -87,9 +88,12 @@ Future<List<SecurityEventModel>> employeeSecurityEvents(
   EmployeeSecurityEventsRef ref,
   int employeeId,
 ) async {
-  // Security events are linked through involved persons
-  // For now, return empty list (will be implemented when sync includes the relationship)
-  return [];
+  final isar = ref.watch(isarServiceProvider).isar;
+  // Note: Security events might be linked through involved persons
+  // For now, we return all security events (filtering would require the relationship data)
+  final all = await isar.securityEventModels.where().findAll();
+  // TODO: Filter by involved persons when that data is available
+  return all;
 }
 
 /// Provider for employee suspensions
@@ -141,5 +145,17 @@ Future<List<DrivingLicenseModel>> employeeDrivingLicenses(
   final all = await isar.drivingLicenseModels.where().findAll();
   final filtered = all.where((d) => d.employeeId == employeeId).toList();
   filtered.sort((a, b) => a.licenseId.compareTo(b.licenseId));
+  return filtered;
+}
+
+/// Provider for security event involved persons for a specific employee
+@riverpod
+Future<List<SecurityEventInvolvedPersonModel>> employeeSecurityEventInvolvements(
+  EmployeeSecurityEventInvolvementsRef ref,
+  int employeeId,
+) async {
+  final isar = ref.watch(isarServiceProvider).isar;
+  final all = await isar.securityEventInvolvedPersonModels.where().findAll();
+  final filtered = all.where((ip) => ip.employeeId == employeeId).toList();
   return filtered;
 }

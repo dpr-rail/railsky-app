@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -12,42 +12,45 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // medical_examination_type_id column already exists, just migrate data
+        if (Schema::hasColumn('medical_examinations', 'examination_type')) {
+            // medical_examination_type_id column already exists, just migrate data
 
-        // Migrate existing data - map old examination_type strings to medical_examination_type_id
-        $typeMapping = [
-            'g25' => 'G25',
-            'g37' => 'G37',
-            'g41' => 'G41',
-            'g20' => 'G20',
-            'g24' => 'G24',
-            'g35' => 'G35',
-            'g42' => 'G42',
-            'psycho' => 'PSYCHO',
-            'drug_test' => 'DRUG',
-            'alcohol_test' => 'ALCOHOL',
-            'general' => 'GENERAL',
-        ];
+            // Migrate existing data - map old examination_type strings to medical_examination_type_id
+            $typeMapping = [
+                'g25' => 'G25',
+                'g37' => 'G37',
+                'g41' => 'G41',
+                'g20' => 'G20',
+                'g24' => 'G24',
+                'g35' => 'G35',
+                'g42' => 'G42',
+                'psycho' => 'PSYCHO',
+                'drug_test' => 'DRUG',
+                'alcohol_test' => 'ALCOHOL',
+                'general' => 'GENERAL',
+            ];
 
-        foreach ($typeMapping as $oldType => $code) {
-            // Find the medical examination type by code
-            $typeId = DB::table('medical_examination_types')
-                ->where('code', $code)
-                ->value('id');
+            foreach ($typeMapping as $oldType => $code) {
+                // Find the medical examination type by code
+                $typeId = DB::table('medical_examination_types')
+                    ->where('code', $code)
+                    ->value('id');
 
-            if ($typeId) {
-                // Update all medical examinations with this old type
-                DB::table('medical_examinations')
-                    ->where('examination_type', $oldType)
-                    ->update(['medical_examination_type_id' => $typeId]);
+                if ($typeId) {
+                    // Update all medical examinations with this old type
+                    DB::table('medical_examinations')
+                        ->where('examination_type', $oldType)
+                        ->update(['medical_examination_type_id' => $typeId]);
+                }
             }
-        }
 
-        // Make medical_examination_type_id required and drop old column
-        Schema::table('medical_examinations', function (Blueprint $table) {
-            $table->unsignedBigInteger('medical_examination_type_id')->nullable(false)->change();
-            $table->dropColumn('examination_type');
-        });
+            // Make medical_examination_type_id required and drop old column
+            Schema::table('medical_examinations', function (Blueprint $table) {
+                $table->unsignedBigInteger('medical_examination_type_id')->nullable(false)->change();
+                $table->dropIndex('medical_examinations_employee_id_examination_type_index');
+                $table->dropColumn('examination_type');
+            });
+        }
     }
 
     /**
@@ -56,15 +59,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

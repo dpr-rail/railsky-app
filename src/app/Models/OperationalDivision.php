@@ -48,13 +48,13 @@ class OperationalDivision extends Model
     public function assignedEmployees()
     {
         return $this->belongsToMany(Employee::class, 'employee_division_assignments')
-                   ->withPivot(['deployment_location_id', 'supervisor_id', 'role', 'fte', 'start_date', 'end_date', 'is_primary', 'is_active'])
-                   ->wherePivot('is_active', true)
-                   ->wherePivot('start_date', '<=', now())
-                   ->where(function ($query) {
-                       $query->wherePivotNull('end_date')
-                             ->orWherePivot('end_date', '>=', now());
-                   });
+            ->withPivot(['deployment_location_id', 'supervisor_id', 'role', 'fte', 'start_date', 'end_date', 'is_primary', 'is_active'])
+            ->wherePivot('is_active', true)
+            ->wherePivot('start_date', '<=', now())
+            ->where(function ($query) {
+                $query->wherePivotNull('end_date')
+                    ->orWherePivot('end_date', '>=', now());
+            });
     }
 
     public function deploymentLocations(): HasMany
@@ -65,8 +65,8 @@ class OperationalDivision extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_operational_divisions')
-                   ->withPivot('role', 'permissions', 'is_manager')
-                   ->withTimestamps();
+            ->withPivot('role', 'permissions', 'is_manager')
+            ->withTimestamps();
     }
 
     public function tenant()
@@ -103,15 +103,15 @@ class OperationalDivision extends Model
     public function visibleFunctionAssignments()
     {
         return $this->belongsToMany(EmployeeFunctionAssignment::class, 'function_assignment_division_visibility')
-                   ->withPivot(['is_active', 'notes'])
-                   ->withTimestamps()
-                   ->wherePivot('is_active', true);
+            ->withPivot(['is_active', 'notes'])
+            ->withTimestamps()
+            ->wherePivot('is_active', true);
     }
 
     public function getVisibleFunctionAssignmentsForEmployee($employeeId)
     {
         return $this->visibleFunctionAssignments()
-                   ->where('employee_function_assignments.employee_id', $employeeId)
-                   ->where('employee_function_assignments.is_active', true);
+            ->where('employee_function_assignments.employee_id', $employeeId)
+            ->where('employee_function_assignments.is_active', true);
     }
 }

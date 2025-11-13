@@ -47,7 +47,7 @@ return new class extends Migration
                 'timezone',
                 'locale',
                 'avatar',
-                'preferences'
+                'preferences',
             ]);
         });
     }

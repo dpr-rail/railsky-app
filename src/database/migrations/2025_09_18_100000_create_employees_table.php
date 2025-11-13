@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('title')->nullable();
             $table->date('birth_date');
             $table->string('birth_place')->nullable();
-            $table->string('nationality_code', 2);
+            $table->string('nationality_code', 10)->nullable();
             $table->enum('gender', ['male', 'female', 'other']);
 
             // Kontaktdaten

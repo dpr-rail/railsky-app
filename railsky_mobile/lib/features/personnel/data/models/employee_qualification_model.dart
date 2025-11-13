@@ -24,6 +24,8 @@ class EmployeeQualificationModel {
 
   DateTime? expiryDate;
 
+  DateTime? lastRefresherDate;
+
   String? issuingAuthority;
 
   String? status; // active, expired, suspended
@@ -54,6 +56,7 @@ extension EmployeeQualificationModelX on EmployeeQualificationModel {
       'certificate_number': certificateNumber,
       'issue_date': issueDate?.toIso8601String(),
       'expiry_date': expiryDate?.toIso8601String(),
+      'last_refresher_date': lastRefresherDate?.toIso8601String(),
       'issuing_authority': issuingAuthority,
       'status': status,
       'notes': notes,
@@ -73,6 +76,9 @@ extension EmployeeQualificationModelX on EmployeeQualificationModel {
           : null
       ..expiryDate = json['expiry_date'] != null
           ? DateTime.parse(json['expiry_date'] as String)
+          : null
+      ..lastRefresherDate = json['last_refresher_date'] != null
+          ? DateTime.parse(json['last_refresher_date'] as String)
           : null
       ..issuingAuthority = json['issuing_authority'] as String?
       ..status = json['status'] as String?

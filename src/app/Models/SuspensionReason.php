@@ -88,7 +88,7 @@ class SuspensionReason extends Model
 
     public function getDefaultEndDate(): ?\Carbon\Carbon
     {
-        if (!$this->default_duration_days) {
+        if (! $this->default_duration_days) {
             return null;
         }
 
@@ -97,7 +97,7 @@ class SuspensionReason extends Model
 
     public function getAppealDeadline(): ?\Carbon\Carbon
     {
-        if (!$this->appeal_allowed || !$this->appeal_period_days) {
+        if (! $this->appeal_allowed || ! $this->appeal_period_days) {
             return null;
         }
 

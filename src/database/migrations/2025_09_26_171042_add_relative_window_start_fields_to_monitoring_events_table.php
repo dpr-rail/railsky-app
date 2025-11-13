@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -24,17 +24,19 @@ return new class extends Migration
         });
 
         // Add check constraints separately
-        DB::statement("
-            ALTER TABLE monitoring_events
-            ADD CONSTRAINT monitoring_events_window_start_type_check
-            CHECK (window_start_type IN ('relative_days', 'absolute_date') OR window_start_type IS NULL)
-        ");
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("
+                ALTER TABLE monitoring_events
+                ADD CONSTRAINT monitoring_events_window_start_type_check
+                CHECK (window_start_type IN ('relative_days', 'absolute_date') OR window_start_type IS NULL)
+            ");
 
-        DB::statement("
-            ALTER TABLE monitoring_events
-            ADD CONSTRAINT monitoring_events_window_start_absolute_day_type_check
-            CHECK (window_start_absolute_day_type IN ('date', 'weekday', 'relative_weekday') OR window_start_absolute_day_type IS NULL)
-        ");
+            DB::statement("
+                ALTER TABLE monitoring_events
+                ADD CONSTRAINT monitoring_events_window_start_absolute_day_type_check
+                CHECK (window_start_absolute_day_type IN ('date', 'weekday', 'relative_weekday') OR window_start_absolute_day_type IS NULL)
+            ");
+        }
     }
 
     /**
@@ -43,15 +45,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

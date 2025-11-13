@@ -308,6 +308,8 @@ class SyncNotifier extends _$SyncNotifier {
         await isar.employeeDivisionAssignmentModels.clear();
         await isar.employeeSuspensionModels.clear();
         await isar.securityEventModels.clear();
+        await isar.employeeActionPlanModels.clear();
+        await isar.employeeActionPlanTaskModels.clear();
 
         // Process employees
         for (final employee in payload.employees) {
@@ -411,6 +413,36 @@ class SyncNotifier extends _$SyncNotifier {
           }
           _log.info(
               '  ✓ Synced ${payload.securityEvents!.length} security events');
+        }
+
+        // Process security event involved persons
+        if (payload.securityEventInvolvedPersons != null) {
+          for (final item in payload.securityEventInvolvedPersons!) {
+            item.lastSyncedAt = DateTime.now();
+            await isar.securityEventInvolvedPersonModels.put(item);
+          }
+          _log.info(
+              '  ✓ Synced ${payload.securityEventInvolvedPersons!.length} involved persons');
+        }
+
+        // Process action plans
+        if (payload.actionPlans != null) {
+          for (final item in payload.actionPlans!) {
+            item.lastSyncedAt = DateTime.now();
+            await isar.employeeActionPlanModels.put(item);
+          }
+          _log.info(
+              '  ✓ Synced ${payload.actionPlans!.length} action plans');
+        }
+
+        // Process action plan tasks
+        if (payload.actionPlanTasks != null) {
+          for (final item in payload.actionPlanTasks!) {
+            item.lastSyncedAt = DateTime.now();
+            await isar.employeeActionPlanTaskModels.put(item);
+          }
+          _log.info(
+              '  ✓ Synced ${payload.actionPlanTasks!.length} action plan tasks');
         }
       });
 

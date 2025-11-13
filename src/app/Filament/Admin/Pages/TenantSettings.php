@@ -6,11 +6,10 @@ use App\Models\Tenant;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Pages\Page;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class TenantSettings extends Page implements HasForms
 {
@@ -79,11 +78,13 @@ class TenantSettings extends Page implements HasForms
                             ->content(function () {
                                 $tenant = tenancy()->tenant;
                                 if ($tenant && $tenant->logo) {
-                                    $logoUrl = asset('storage/' . $tenant->logo);
+                                    $logoUrl = asset('storage/'.$tenant->logo);
+
                                     return new \Illuminate\Support\HtmlString(
-                                        '<img src="' . $logoUrl . '" style="max-height: 100px; max-width: 200px;" alt="Firmenlogo">'
+                                        '<img src="'.$logoUrl.'" style="max-height: 100px; max-width: 200px;" alt="Firmenlogo">'
                                     );
                                 }
+
                                 return 'Kein Logo hochgeladen';
                             })
                             ->visible(fn () => tenancy()->tenant && tenancy()->tenant->logo),

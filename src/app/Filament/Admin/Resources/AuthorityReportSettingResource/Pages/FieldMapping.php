@@ -16,10 +16,15 @@ class FieldMapping extends Page
     protected string $view = 'filament.admin.pages.authority-report-field-mapping';
 
     public ?AuthorityReportSetting $setting = null;
+
     public string $reportType = 'employment_declaration';
+
     public ?string $templatePath = null;
+
     public array $extractedFields = [];
+
     public array $fieldMapping = [];
+
     public array $availablePlaceholders = [];
 
     public function mount($record, $type = 'employment_declaration'): void
@@ -33,14 +38,14 @@ class FieldMapping extends Page
 
     private function loadExistingMapping(): void
     {
-        $templateField = $this->reportType . '_template';
-        $mappingField = $this->reportType . '_field_mapping';
+        $templateField = $this->reportType.'_template';
+        $mappingField = $this->reportType.'_field_mapping';
 
         $this->templatePath = $this->setting->$templateField;
         $this->fieldMapping = $this->setting->$mappingField ?? [];
 
         if ($this->templatePath) {
-            $fullPath = storage_path('app/private/' . $this->templatePath);
+            $fullPath = storage_path('app/private/'.$this->templatePath);
             if (file_exists($fullPath)) {
                 $this->extractFieldsFromTemplate($fullPath);
             } else {
@@ -139,7 +144,7 @@ class FieldMapping extends Page
 
     public function saveMapping(): void
     {
-        $mappingField = $this->reportType . '_field_mapping';
+        $mappingField = $this->reportType.'_field_mapping';
         $this->setting->$mappingField = $this->fieldMapping;
         $this->setting->save();
 

@@ -6,10 +6,10 @@ use App\Filament\SuperAdmin\Resources\TenantResource;
 use App\Mail\TenantAdminCreated;
 use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Stancl\Tenancy\Database\Models\Domain;
 
 class CreateTenant extends CreateRecord
@@ -27,7 +27,7 @@ class CreateTenant extends CreateRecord
         // Format: railsky_[slug-without-hyphens]
         // Example: "EVU Lummerland" → slug: "evu-lummerland" → db: "railsky_evulummerland"
         if (empty($data['database_name'])) {
-            $data['database_name'] = 'railsky_' . str_replace('-', '', $data['slug']);
+            $data['database_name'] = 'railsky_'.str_replace('-', '', $data['slug']);
         }
 
         // Set default trial period if not specified
@@ -35,7 +35,7 @@ class CreateTenant extends CreateRecord
 
         // Set module access based on selected plan
         // This ensures the module flags are correctly set even if disabled fields don't dehydrate properly
-        if (!empty($data['plan'])) {
+        if (! empty($data['plan'])) {
             switch ($data['plan']) {
                 case 'infrastructure_only':
                     $data['has_infrastructure_module'] = true;
@@ -94,14 +94,14 @@ class CreateTenant extends CreateRecord
         $attempt = 0;
         $dbExists = false;
 
-        while ($attempt < $maxAttempts && !$dbExists) {
+        while ($attempt < $maxAttempts && ! $dbExists) {
             try {
                 $exists = DB::connection('pgsql')->select(
                     'SELECT 1 FROM pg_database WHERE datname = ?',
                     [$tenant->database_name]
                 );
 
-                if (!empty($exists)) {
+                if (! empty($exists)) {
                     $dbExists = true;
                 } else {
                     sleep(1);
@@ -113,7 +113,7 @@ class CreateTenant extends CreateRecord
             }
         }
 
-        if (!$dbExists) {
+        if (! $dbExists) {
             throw new \Exception('Timeout waiting for tenant database to be created');
         }
 
@@ -127,7 +127,7 @@ class CreateTenant extends CreateRecord
 
         // 1. Create domain entry for subdomain access
         Domain::create([
-            'domain' => $tenant->slug . '.localhost',
+            'domain' => $tenant->slug.'.localhost',
             'tenant_id' => $tenant->id,
         ]);
 
@@ -149,7 +149,7 @@ class CreateTenant extends CreateRecord
         ]]);
 
         DB::connection('tenant_temp')->table('users')->insert([
-            'name' => $formData['admin_first_name'] . ' ' . $formData['admin_last_name'],
+            'name' => $formData['admin_first_name'].' '.$formData['admin_last_name'],
             'email' => $formData['admin_email'],
             'password' => Hash::make($password),
             'user_type' => 'tenant_admin',
@@ -162,7 +162,7 @@ class CreateTenant extends CreateRecord
         DB::purge('tenant_temp');
 
         // 4. Send welcome email with login credentials
-        $loginUrl = 'http://' . $tenant->slug . '.localhost:8000/admin/login';
+        $loginUrl = 'http://'.$tenant->slug.'.localhost:8000/admin/login';
 
         Mail::to($formData['admin_email'])->send(
             new TenantAdminCreated(
@@ -252,7 +252,7 @@ class CreateTenant extends CreateRecord
         $password .= $numbers[random_int(0, strlen($numbers) - 1)];
 
         // Fill the rest with random characters from all types
-        $allChars = $uppercase . $lowercase . $numbers;
+        $allChars = $uppercase.$lowercase.$numbers;
         for ($i = 3; $i < $length; $i++) {
             $password .= $allChars[random_int(0, strlen($allChars) - 1)];
         }

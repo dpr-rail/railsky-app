@@ -2,35 +2,35 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\DesignThemeResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\DesignTheme;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
-use Filament\Tables\Table;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Table;
 
 class DesignThemeResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = DesignTheme::class;
+
     protected static ?string $requiredModule = null;
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-paint-brush";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-paint-brush';
 
     protected static ?string $navigationLabel = null;
 

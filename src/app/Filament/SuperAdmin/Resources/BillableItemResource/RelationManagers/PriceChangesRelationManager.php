@@ -3,14 +3,13 @@
 namespace App\Filament\SuperAdmin\Resources\BillableItemResource\RelationManagers;
 
 use App\Models\PriceChange;
-use App\Models\BillableItem;
-use Filament\Forms;
-use Filament\Schemas\Schema;
-use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
 use Filament\Actions;
-use Filament\Tables\Table;
+use Filament\Forms;
 use Filament\Notifications\Notification;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 
 class PriceChangesRelationManager extends RelationManager
@@ -28,7 +27,7 @@ class PriceChangesRelationManager extends RelationManager
         return $schema
             ->schema([
                 Forms\Components\Section::make('Aktuelle Preise')
-                    ->description(fn () => 'Monatlich: €' . number_format($this->getOwnerRecord()->price_monthly, 2) . ' | Jährlich: €' . number_format($this->getOwnerRecord()->price_yearly, 2))
+                    ->description(fn () => 'Monatlich: €'.number_format($this->getOwnerRecord()->price_monthly, 2).' | Jährlich: €'.number_format($this->getOwnerRecord()->price_yearly, 2))
                     ->schema([])
                     ->collapsible(),
 
@@ -99,7 +98,7 @@ class PriceChangesRelationManager extends RelationManager
                                 $currentMonthly = $this->getOwnerRecord()->price_monthly;
                                 $currentYearly = $this->getOwnerRecord()->price_yearly;
 
-                                if (!$newMonthly || !$newYearly) {
+                                if (! $newMonthly || ! $newYearly) {
                                     return 'Bitte wählen Sie einen Änderungstyp und geben Sie einen Wert ein.';
                                 }
 
@@ -131,7 +130,7 @@ class PriceChangesRelationManager extends RelationManager
         $changeType = $get('change_type');
         $item = $this->getOwnerRecord();
 
-        if (!$changeType || !$changeValue) {
+        if (! $changeType || ! $changeValue) {
             return;
         }
 
@@ -194,9 +193,10 @@ class PriceChangesRelationManager extends RelationManager
                     ->label('Wert')
                     ->formatStateUsing(function ($record): string {
                         if ($record->change_type === PriceChange::CHANGE_TYPE_PERCENTAGE) {
-                            return $record->change_value . '%';
+                            return $record->change_value.'%';
                         }
-                        return '€' . number_format($record->change_value, 2);
+
+                        return '€'.number_format($record->change_value, 2);
                     }),
                 Tables\Columns\TextColumn::make('new_price_monthly')
                     ->label('Neu: Monatlich')
@@ -205,6 +205,7 @@ class PriceChangesRelationManager extends RelationManager
                         $current = $record->billableItem->price_monthly;
                         $diff = $record->new_price_monthly - $current;
                         $percent = $current > 0 ? round(($diff / $current) * 100, 2) : 0;
+
                         return "Vorher: €{$current} | Änderung: €{$diff} ({$percent}%)";
                     }),
                 Tables\Columns\TextColumn::make('new_price_yearly')
@@ -214,6 +215,7 @@ class PriceChangesRelationManager extends RelationManager
                         $current = $record->billableItem->price_yearly;
                         $diff = $record->new_price_yearly - $current;
                         $percent = $current > 0 ? round(($diff / $current) * 100, 2) : 0;
+
                         return "Vorher: €{$current} | Änderung: €{$diff} ({$percent}%)";
                     }),
                 Tables\Columns\TextColumn::make('reason')
@@ -246,6 +248,7 @@ class PriceChangesRelationManager extends RelationManager
                         $data['billable_item_code'] = $this->getOwnerRecord()->code;
                         $data['status'] = PriceChange::STATUS_SCHEDULED;
                         $data['created_by'] = Auth::id();
+
                         return $data;
                     })
                     ->after(function () {
@@ -289,6 +292,7 @@ class PriceChangesRelationManager extends RelationManager
                                     ->title('Fehler')
                                     ->body('Aktive Preisänderungen können nicht gelöscht werden.')
                                     ->send();
+
                                 return false;
                             }
                         }),

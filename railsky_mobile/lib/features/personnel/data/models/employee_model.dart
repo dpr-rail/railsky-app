@@ -50,6 +50,9 @@ class EmployeeModel {
 
   String? photoUrl;
 
+  /// Base64 encoded photo for offline use (data URI format)
+  String? photoBase64;
+
   DateTime createdAt = DateTime.now();
 
   DateTime updatedAt = DateTime.now();
@@ -128,6 +131,7 @@ extension EmployeeModelX on EmployeeModel {
       ..divisionName = json['division_name'] as String?
       ..isActive = json['is_active'] as bool? ?? true
       ..photoUrl = json['photo_path'] as String? // API uses photo_path
+      ..photoBase64 = json['photo_base64'] as String? // Base64 encoded photo
       ..updatedAt = json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now()

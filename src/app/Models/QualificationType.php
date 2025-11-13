@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -33,7 +32,6 @@ class QualificationType extends Model
         'is_active' => 'boolean',
         'validity_months' => 'integer',
     ];
-
 
     public function employeeQualifications(): HasMany
     {
@@ -65,7 +63,7 @@ class QualificationType extends Model
     public function scopeForAdditionalCertificate($query)
     {
         return $query->where('category', 'additional_certificate')
-                    ->whereNotNull('additional_certificate_section');
+            ->whereNotNull('additional_certificate_section');
     }
 
     public function scopeByAdditionalCertificateSection($query, $section)

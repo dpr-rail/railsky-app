@@ -2,30 +2,31 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\MonitoringEventTypeResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\MonitoringEventType;
-use Spatie\Permission\Models\Role;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
+use Spatie\Permission\Models\Role;
 
 class MonitoringEventTypeResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = MonitoringEventType::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-calendar";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
 
     protected static ?string $navigationLabel = null;
 
@@ -114,7 +115,7 @@ class MonitoringEventTypeResource extends Resource
                                         '4' => 'Good',
                                         '3' => 'Satisfactory',
                                         '2' => 'Needs Improvement',
-                                        '1' => 'Unacceptable'
+                                        '1' => 'Unacceptable',
                                     ]),
                                 Forms\Components\TextInput::make('weight')
                                     ->label('Weight (%)')
@@ -197,7 +198,7 @@ class MonitoringEventTypeResource extends Resource
                     ->options([
                         '1' => 'Active',
                         '0' => 'Inactive',
-                    ])
+                    ]),
             ])
             ->actions([
                 Actions\ViewAction::make(),

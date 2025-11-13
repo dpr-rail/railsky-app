@@ -31,7 +31,7 @@ class TenantAdminCreated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Willkommen bei ' . config('app.name') . ' - Ihre Zugangsdaten',
+            subject: 'Willkommen bei '.config('app.name').' - Ihre Zugangsdaten',
         );
     }
 

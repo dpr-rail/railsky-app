@@ -42,7 +42,7 @@ return new class extends Migration
                 'due_before_days',
                 'duration_minutes',
                 'allows_early_completion',
-                'reminder_days_before'
+                'reminder_days_before',
             ]);
         });
     }

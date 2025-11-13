@@ -4,8 +4,8 @@ namespace App\Filament\Admin\Resources\InvoiceResource\Pages;
 
 use App\Filament\Admin\Resources\InvoiceResource;
 use App\Models\Invoice;
-use Filament\Resources\Pages\ViewRecord;
 use Filament\Actions;
+use Filament\Resources\Pages\ViewRecord;
 
 class ViewInvoice extends ViewRecord
 {
@@ -19,7 +19,7 @@ class ViewInvoice extends ViewRecord
                 ->icon('heroicon-o-credit-card')
                 ->color('success')
                 ->url(fn (Invoice $record) => route('filament.admin.pages.invoice-payment', ['invoice' => $record->id]))
-                ->visible(fn (Invoice $record) => !$record->isPaid() && $record->status !== Invoice::STATUS_CANCELLED),
+                ->visible(fn (Invoice $record) => ! $record->isPaid() && $record->status !== Invoice::STATUS_CANCELLED),
 
             Actions\Action::make('downloadPdf')
                 ->label('Download PDF')

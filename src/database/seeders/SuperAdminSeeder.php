@@ -33,7 +33,7 @@ class SuperAdminSeeder extends Seeder
         );
 
         // Assign super-admin role
-        if (!$superAdmin->hasRole('super-admin')) {
+        if (! $superAdmin->hasRole('super-admin')) {
             $superAdmin->assignRole($superAdminRole);
         }
 

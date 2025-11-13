@@ -2,40 +2,32 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Models\Employee;
-use App\Models\EmployeeFunction;
-use App\Models\EmployeeFunctionAssignment;
-use App\Models\EmployeeDivisionAssignment;
-use App\Models\QualificationType;
-use App\Models\MedicalExaminationType;
-use App\Models\MonitoringCycle;
-use App\Models\OperationalDivision;
-use App\Models\DeploymentLocation;
 use App\Models\DrivingLicense;
-use App\Models\LanguageSkill;
-use App\Models\AdditionalCertificate;
+use App\Models\Employee;
+use App\Models\EmployeeDivisionAssignment;
+use App\Models\EmployeeFunctionAssignment;
 use App\Services\EmployeeFieldConfigService;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms;
-use Filament\Schemas\Schema;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Actions\Action;
-use Filament\Pages\Concerns\InteractsWithFormActions;
-use Filament\Pages\Page;
+use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Support\Htmlable;
 
 class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 {
     use Forms\Concerns\InteractsWithForms;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserPlus;
+
     protected static ?string $navigationLabel = null;
+
     protected static ?string $title = null;
 
     public static function getNavigationLabel(): string
@@ -66,7 +58,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     // Division assignment properties
     public $division_start_date;
+
     public $division_fte = '1.00';
+
     public $division_is_primary = true;
 
     public function mount(): void
@@ -101,7 +95,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     {
         // Debug output
         if (str_contains($property, 'division_assignments')) {
-            logger()->info('Updated property: ' . $property . ' with value: ', $this->data);
+            logger()->info('Updated property: '.$property.' with value: ', $this->data);
         }
     }
 
@@ -134,39 +128,39 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->columns(2)
                 ->visible(fn (callable $get) => $this->hasFunctionSpecificFields($get('employee_function_id'))),
 
-                Step::make('qualifications')
-                    ->label(__('onboarding.sections.qualifications.title'))
-                    ->description(__('onboarding.sections.qualifications.description'))
-                    ->schema($this->getQualificationSchema())
-                    ->columns(2),
+            Step::make('qualifications')
+                ->label(__('onboarding.sections.qualifications.title'))
+                ->description(__('onboarding.sections.qualifications.description'))
+                ->schema($this->getQualificationSchema())
+                ->columns(2),
 
-                Step::make('language_skills')
-                    ->label(__('onboarding.sections.language_skills.title') . ' (Optional)')
-                    ->description(__('onboarding.sections.language_skills.description'))
-                    ->schema($this->getLanguageSkillsSchema())
-                    ->columns(2),
+            Step::make('language_skills')
+                ->label(__('onboarding.sections.language_skills.title').' (Optional)')
+                ->description(__('onboarding.sections.language_skills.description'))
+                ->schema($this->getLanguageSkillsSchema())
+                ->columns(2),
 
-                Step::make('medical_examinations')
-                    ->label(__('onboarding.sections.medical_examinations.title'))
-                    ->description(__('onboarding.sections.medical_examinations.description'))
-                    ->schema($this->getMedicalExaminationSchema())
-                    ->columns(2),
+            Step::make('medical_examinations')
+                ->label(__('onboarding.sections.medical_examinations.title'))
+                ->description(__('onboarding.sections.medical_examinations.description'))
+                ->schema($this->getMedicalExaminationSchema())
+                ->columns(2),
 
-                Step::make('monitoring')
-                    ->label(__('onboarding.sections.monitoring_cycles.title'))
-                    ->description(__('onboarding.sections.monitoring_cycles.description'))
-                    ->schema($this->getMonitoringSchema())
-                    ->columns(2),
+            Step::make('monitoring')
+                ->label(__('onboarding.sections.monitoring_cycles.title'))
+                ->description(__('onboarding.sections.monitoring_cycles.description'))
+                ->schema($this->getMonitoringSchema())
+                ->columns(2),
 
-                Step::make('driver_license')
-                    ->label(__('onboarding.sections.driving_licenses.title') . ' (Optional)')
-                    ->description(__('onboarding.sections.driving_licenses.description') . ' - Only required for driver functions.')
-                    ->schema($this->getDriverLicenseSchema())
-                    ->columns(2),
+            Step::make('driver_license')
+                ->label(__('onboarding.sections.driving_licenses.title').' (Optional)')
+                ->description(__('onboarding.sections.driving_licenses.description').' - Only required for driver functions.')
+                ->schema($this->getDriverLicenseSchema())
+                ->columns(2),
 
             Step::make('additional_certificates')
-                ->label(__('onboarding.sections.additional_certifications.title') . ' (Optional)')
-                ->description(__('onboarding.sections.additional_certifications.description') . ' - Only required for driver functions.')
+                ->label(__('onboarding.sections.additional_certifications.title').' (Optional)')
+                ->description(__('onboarding.sections.additional_certifications.description').' - Only required for driver functions.')
                 ->schema($this->getAdditionalCertificatesSchema())
                 ->columns(2),
         ];
@@ -251,6 +245,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->searchable()
                         ->default(function () {
                             $divisions = \App\Models\OperationalDivision::all();
+
                             return $divisions->count() === 1 ? $divisions->first()->id : null;
                         }),
 
@@ -262,7 +257,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                     Forms\Components\Select::make('supervisor_id')
                         ->label(__('onboarding.fields.supervisor'))
-                        ->options(\App\Models\Employee::get()->mapWithKeys(fn($employee) => [$employee->id => $employee->first_name . ' ' . $employee->last_name]))
+                        ->options(\App\Models\Employee::get()->mapWithKeys(fn ($employee) => [$employee->id => $employee->first_name.' '.$employee->last_name]))
                         ->searchable()
                         ->nullable(),
 
@@ -281,7 +276,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->displayFormat('d.m.Y')
                         ->default(now()->format('Y-m-d'))
                         ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
-                            if (!$state) {
+                            if (! $state) {
                                 $component->state(now()->format('Y-m-d'));
                             }
                         })
@@ -471,12 +466,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                             Forms\Components\Select::make('level')
                                 ->label(__('onboarding.fields.language_level'))
                                 ->options([
-                                    'A1' => 'A1 - ' . __('onboarding.values.language_levels.a1'),
-                                    'A2' => 'A2 - ' . __('onboarding.values.language_levels.a2'),
-                                    'B1' => 'B1 - ' . __('onboarding.values.language_levels.b1'),
-                                    'B2' => 'B2 - ' . __('onboarding.values.language_levels.b2'),
-                                    'C1' => 'C1 - ' . __('onboarding.values.language_levels.c1'),
-                                    'C2' => 'C2 - ' . __('onboarding.values.language_levels.c2'),
+                                    'A1' => 'A1 - '.__('onboarding.values.language_levels.a1'),
+                                    'A2' => 'A2 - '.__('onboarding.values.language_levels.a2'),
+                                    'B1' => 'B1 - '.__('onboarding.values.language_levels.b1'),
+                                    'B2' => 'B2 - '.__('onboarding.values.language_levels.b2'),
+                                    'C1' => 'C1 - '.__('onboarding.values.language_levels.c1'),
+                                    'C2' => 'C2 - '.__('onboarding.values.language_levels.c2'),
                                 ])
                                 ->required(),
 
@@ -650,7 +645,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->displayFormat('d.m.Y')
                                 ->default(now()->format('Y-m-d'))
                                 ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
-                                    if (!$state) {
+                                    if (! $state) {
                                         $component->state(now()->format('Y-m-d'));
                                     }
                                 })
@@ -765,6 +760,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                             if ($issuedAt) {
                                 return \Carbon\Carbon::parse($issuedAt)->addYears(10)->subDay();
                             }
+
                             return now()->addYears(10)->subDay();
                         })
                         ->rules([
@@ -785,7 +781,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                     // Check if valid_until exceeds maximum
                                     if ($validUntilDate->greaterThan($maxAllowedDate)) {
-                                        $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Gültigkeitsdatum darf maximal 10 Jahre minus 1 Tag nach Ausstellung liegen (max: ' . $maxAllowedDate->format('d.m.Y') . ').');
+                                        $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Gültigkeitsdatum darf maximal 10 Jahre minus 1 Tag nach Ausstellung liegen (max: '.$maxAllowedDate->format('d.m.Y').').');
                                     }
                                 }
                             },
@@ -877,7 +873,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                             },
                         ])
                         ->afterStateHydrated(function (Forms\Components\DatePicker $component, $state) {
-                            if (!$state) {
+                            if (! $state) {
                                 $component->state(now()->format('Y-m-d'));
                             }
                         })
@@ -892,6 +888,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->closeOnDateSelection()
                         ->minDate(function (callable $get) {
                             $issuedAt = $get('additional_certificate.issued_at');
+
                             return $issuedAt ?: now();
                         })
                         ->rules([
@@ -963,6 +960,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     ->body('Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname, Personalnummer).')
                     ->danger()
                     ->send();
+
                 return;
             }
 
@@ -1072,6 +1070,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         if (str_starts_with($field, 'additional_certificate.')) {
             return 'Schritt 9: Zusatzbescheinigung';
         }
+
         return 'Unbekannter Schritt';
     }
 
@@ -1091,12 +1090,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
 
         // Validate division assignment if operational_division_id is provided
-        if (!empty($data['operational_division_id']) && empty($data['start_date'])) {
+        if (! empty($data['operational_division_id']) && empty($data['start_date'])) {
             $errors['start_date'] = 'Startdatum ist erforderlich wenn Betriebsteil zugeordnet wird.';
         }
 
-        if (!empty($errors)) {
-            throw new \Filament\Support\Exceptions\Halt();
+        if (! empty($errors)) {
+            throw new \Filament\Support\Exceptions\Halt;
         }
     }
 
@@ -1112,25 +1111,25 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
         // Debug: Log what data we extracted
         \Log::info('createEmployee - Extracted data:', [
-            'has_employee_data' => !empty($employeeData),
-            'has_qualifications' => !empty($qualifications),
+            'has_employee_data' => ! empty($employeeData),
+            'has_qualifications' => ! empty($qualifications),
             'qualifications_count' => count($qualifications),
-            'has_language_skills' => !empty($languageSkills),
+            'has_language_skills' => ! empty($languageSkills),
             'language_skills_count' => count($languageSkills),
-            'has_medical_examinations' => !empty($medicalExaminations),
+            'has_medical_examinations' => ! empty($medicalExaminations),
             'medical_examinations_count' => count($medicalExaminations),
-            'has_monitoring_assignments' => !empty($monitoringAssignments),
+            'has_monitoring_assignments' => ! empty($monitoringAssignments),
             'monitoring_assignments_count' => count($monitoringAssignments),
-            'has_driver_license' => !empty($driverLicense),
-            'has_additional_certificate' => !empty($additionalCertificate),
-            'has_operational_division_id' => !empty($this->data['operational_division_id']),
-            'has_employee_function_id' => !empty($this->data['employee_function_id']),
+            'has_driver_license' => ! empty($driverLicense),
+            'has_additional_certificate' => ! empty($additionalCertificate),
+            'has_operational_division_id' => ! empty($this->data['operational_division_id']),
+            'has_employee_function_id' => ! empty($this->data['employee_function_id']),
         ]);
 
         // Only create employee if it doesn't exist yet
-        if (!$this->employee) {
+        if (! $this->employee) {
             // Add tenant_id if not present
-            if (!isset($employeeData['tenant_id'])) {
+            if (! isset($employeeData['tenant_id'])) {
                 $employeeData['tenant_id'] = current_tenant_id() ?? 1;
             }
 
@@ -1158,49 +1157,49 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
 
         // Create division assignments - pass the whole form data
-        if (!empty($this->data['operational_division_id'])) {
+        if (! empty($this->data['operational_division_id'])) {
             \Log::info('Creating division assignment');
             $this->createDivisionAssignments($this->data);
         }
 
         // Create function assignments - pass the whole form data
-        if (!empty($this->data['employee_function_id'])) {
+        if (! empty($this->data['employee_function_id'])) {
             \Log::info('Creating function assignment');
             $this->createFunctionAssignments($this->data);
         }
 
         // Create qualifications
-        if (!empty($qualifications)) {
+        if (! empty($qualifications)) {
             \Log::info('Creating qualifications', ['count' => count($qualifications)]);
             $this->createQualifications($qualifications);
         }
 
         // Create language skills
-        if (!empty($languageSkills)) {
+        if (! empty($languageSkills)) {
             \Log::info('Creating language skills', ['count' => count($languageSkills)]);
             $this->createLanguageSkills($languageSkills);
         }
 
         // Create medical examinations
-        if (!empty($medicalExaminations)) {
+        if (! empty($medicalExaminations)) {
             \Log::info('Creating medical examinations', ['count' => count($medicalExaminations)]);
             $this->createMedicalExaminations($medicalExaminations);
         }
 
         // Create monitoring assignments
-        if (!empty($monitoringAssignments)) {
+        if (! empty($monitoringAssignments)) {
             \Log::info('Creating monitoring assignments', ['count' => count($monitoringAssignments)]);
             $this->createMonitoringAssignments($monitoringAssignments);
         }
 
         // Create driver license if applicable
-        if (!empty($driverLicense['license_number'])) {
+        if (! empty($driverLicense['license_number'])) {
             \Log::info('Creating driver license');
             $this->createDriverLicense($driverLicense);
         }
 
         // Create additional certificate (only one per employee)
-        if (!empty($additionalCertificate) && ($additionalCertificate['class_a'] || $additionalCertificate['class_b'])) {
+        if (! empty($additionalCertificate) && ($additionalCertificate['class_a'] || $additionalCertificate['class_b'])) {
             \Log::info('Creating additional certificate');
             $this->createAdditionalCertificate($additionalCertificate);
         }
@@ -1209,7 +1208,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createDivisionAssignments(array $formData): void
     {
         // Only create division assignment if operational_division_id is provided
-        if (!empty($formData['operational_division_id'])) {
+        if (! empty($formData['operational_division_id'])) {
             EmployeeDivisionAssignment::create([
                 'employee_id' => $this->employee->id,
                 'operational_division_id' => $formData['operational_division_id'],
@@ -1227,7 +1226,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createFunctionAssignments(array $data): void
     {
         // Create function assignment if function is selected
-        if (!empty($data['employee_function_id'])) {
+        if (! empty($data['employee_function_id'])) {
             EmployeeFunctionAssignment::create([
                 'tenant_id' => current_tenant_id() ?? 1,
                 'employee_id' => $this->employee->id,
@@ -1332,7 +1331,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     protected function createDriverLicense(?array $driverLicense): void
     {
-        if (!$driverLicense) {
+        if (! $driverLicense) {
             return;
         }
 
@@ -1373,7 +1372,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     protected function processAllSteps(): void
     {
-        if (!$this->employee) {
+        if (! $this->employee) {
             $this->createEmployee();
         }
     }
@@ -1391,12 +1390,13 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->label('')
                         ->content(function (callable $get) {
                             $functionId = $get('../../employee_function_id');
-                            if (!$functionId) {
+                            if (! $functionId) {
                                 return 'Bitte wählen Sie zuerst eine Funktion im vorherigen Schritt aus.';
                             }
 
                             $function = \App\Models\EmployeeFunction::find($functionId);
-                            return 'Zusätzliche Felder für Funktion: ' . ($function ? $function->name : 'Unbekannt');
+
+                            return 'Zusätzliche Felder für Funktion: '.($function ? $function->name : 'Unbekannt');
                         })
                         ->columnSpanFull(),
 
@@ -1404,11 +1404,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->schema(function (callable $get) {
                             $functionId = $get('../../employee_function_id');
 
-                            if (!$functionId) {
+                            if (! $functionId) {
                                 return [];
                             }
 
                             $fieldConfigService = app(EmployeeFieldConfigService::class);
+
                             return $fieldConfigService->getFunctionSpecificFields($functionId, 'employee.');
                         }),
                 ]),
@@ -1420,11 +1421,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
      */
     protected function hasFunctionSpecificFields(?int $functionId): bool
     {
-        if (!$functionId) {
+        if (! $functionId) {
             return false;
         }
 
         $fieldConfigService = app(EmployeeFieldConfigService::class);
+
         return $fieldConfigService->hasFunctionSpecificFields($functionId);
     }
 }

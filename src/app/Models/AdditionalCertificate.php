@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class AdditionalCertificate extends Model
 {
@@ -84,7 +84,6 @@ class AdditionalCertificate extends Model
         return $this->belongsTo(Employee::class);
     }
 
-
     public function languageSkills(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -106,14 +105,14 @@ class AdditionalCertificate extends Model
     public function scopeExpiring($query, $days = 30)
     {
         return $query->where('status', 'valid')
-                    ->where('expiry_date', '<=', Carbon::now()->addDays($days))
-                    ->where('expiry_date', '>', Carbon::now());
+            ->where('expiry_date', '<=', Carbon::now()->addDays($days))
+            ->where('expiry_date', '>', Carbon::now());
     }
 
     public function scopeExpired($query)
     {
         return $query->where('expiry_date', '<', Carbon::now())
-                    ->whereIn('status', ['valid', 'expiring']);
+            ->whereIn('status', ['valid', 'expiring']);
     }
 
     /**
@@ -134,7 +133,7 @@ class AdditionalCertificate extends Model
 
     public function getFormattedLanguageSkillsAttribute(): string
     {
-        if (!$this->language_skills || !is_array($this->language_skills)) {
+        if (! $this->language_skills || ! is_array($this->language_skills)) {
             return '';
         }
 
@@ -142,6 +141,7 @@ class AdditionalCertificate extends Model
             ->map(function ($skill) {
                 $language = self::LANGUAGES[$skill['language']] ?? $skill['language'];
                 $level = $skill['level'] ?? '';
+
                 return "{$language}: {$level}";
             })
             ->join(', ');
@@ -179,7 +179,7 @@ class AdditionalCertificate extends Model
     {
         $this->update([
             'expiry_date' => $newExpiryDate,
-            'status' => 'valid'
+            'status' => 'valid',
         ]);
     }
 }

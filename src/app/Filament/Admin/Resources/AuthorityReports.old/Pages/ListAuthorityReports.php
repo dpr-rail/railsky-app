@@ -5,8 +5,8 @@ namespace App\Filament\Admin\Resources\AuthorityReports\Pages;
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
 use Filament\Actions;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Components\Tab;
+use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListAuthorityReports extends ListRecords

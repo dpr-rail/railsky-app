@@ -13,7 +13,7 @@ return new class extends Migration
     {
         // Step 1: Drop the old foreign key FIRST
         Schema::table('suspension_action_plan_tasks', function (Blueprint $table) {
-            $table->dropForeign('suspension_action_plan_tasks_employee_suspension_id_foreign');
+            $table->dropForeign(['employee_suspension_id']);
         });
 
         // Step 2: Create EmployeeActionPlan entries for each existing suspension with tasks

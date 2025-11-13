@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\BillableItem;
 use App\Models\SubscriptionItem;
 use App\Models\Tenant;
 use App\Services\OperatingUnitQuotaService;
@@ -34,7 +33,7 @@ test('can create first operating unit without subscription', function () {
         'quantity' => 1,
     ]);
 
-    $service = new OperatingUnitQuotaService();
+    $service = new OperatingUnitQuotaService;
     $result = $service->canCreateOperatingUnit($this->tenant, 'personnel_module');
 
     expect($result['allowed'])->toBeTrue()
@@ -59,7 +58,7 @@ test('cannot create second operating unit without subscription', function () {
     // For this test, we mock the count by assuming 1 operating unit exists
     // This test demonstrates the logic, actual implementation would require tenant database setup
 
-    $service = new OperatingUnitQuotaService();
+    $service = new OperatingUnitQuotaService;
 
     // This will fail because we can't actually create tenant database in test
     // In production, after first unit is created, this check should return false
@@ -89,7 +88,7 @@ test('can create additional operating units with subscription', function () {
         'quantity' => 2,
     ]);
 
-    $service = new OperatingUnitQuotaService();
+    $service = new OperatingUnitQuotaService;
     $result = $service->canCreateOperatingUnit($this->tenant, 'personnel_module');
 
     // With 2 purchased + 1 included = 3 total allowed
@@ -98,7 +97,7 @@ test('can create additional operating units with subscription', function () {
 });
 
 test('returns correct operating unit code for module', function () {
-    $service = new OperatingUnitQuotaService();
+    $service = new OperatingUnitQuotaService;
 
     expect($service->getOperatingUnitTypeForModule('personnel_module'))->toBe('evu')
         ->and($service->getOperatingUnitTypeForModule('infrastructure_module'))->toBe('eiu')

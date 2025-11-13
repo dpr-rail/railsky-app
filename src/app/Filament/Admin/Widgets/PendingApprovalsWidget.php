@@ -4,17 +4,17 @@ namespace App\Filament\Admin\Widgets;
 
 use App\Models\Absence;
 use App\Models\TimeTracking;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
 use Filament\Widgets\TableWidget as BaseWidget;
-use Filament\Notifications\Notification;
 
 class PendingApprovalsWidget extends BaseWidget
 {
     protected static ?string $heading = 'Pending Time Approvals';
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected static ?int $sort = 3;
 
@@ -22,39 +22,37 @@ class PendingApprovalsWidget extends BaseWidget
     {
 
         // Combine absences and time trackings that need approval
-        $absences = Absence::whereHas('employee', function ($query) use ($tenantId) {
-        })
-        ->where('status', 'requested')
-        ->get()
-        ->map(function ($absence) {
-            return [
-                'id' => $absence->id,
-                'type' => 'absence',
-                'employee_number' => $absence->employee->employee_number,
-                'employee_name' => $absence->employee->first_name . ' ' . $absence->employee->last_name,
-                'description' => $absence->type_name . ': ' . $absence->start_date->format('d.m.Y') . ' - ' . $absence->end_date->format('d.m.Y'),
-                'days' => $absence->days,
-                'submitted_at' => $absence->created_at,
-                'model' => $absence,
-            ];
-        });
+        $absences = Absence::whereHas('employee', function ($query) {})
+            ->where('status', 'requested')
+            ->get()
+            ->map(function ($absence) {
+                return [
+                    'id' => $absence->id,
+                    'type' => 'absence',
+                    'employee_number' => $absence->employee->employee_number,
+                    'employee_name' => $absence->employee->first_name.' '.$absence->employee->last_name,
+                    'description' => $absence->type_name.': '.$absence->start_date->format('d.m.Y').' - '.$absence->end_date->format('d.m.Y'),
+                    'days' => $absence->days,
+                    'submitted_at' => $absence->created_at,
+                    'model' => $absence,
+                ];
+            });
 
-        $timeTrackings = TimeTracking::whereHas('employee', function ($query) use ($tenantId) {
-        })
-        ->where('status', 'completed')
-        ->get()
-        ->map(function ($timeTracking) {
-            return [
-                'id' => $timeTracking->id,
-                'type' => 'time_tracking',
-                'employee_number' => $timeTracking->employee->employee_number,
-                'employee_name' => $timeTracking->employee->first_name . ' ' . $timeTracking->employee->last_name,
-                'description' => 'Arbeitszeit: ' . $timeTracking->work_date->format('d.m.Y') . ' (' . $timeTracking->worked_hours . ' h)',
-                'days' => null,
-                'submitted_at' => $timeTracking->created_at,
-                'model' => $timeTracking,
-            ];
-        });
+        $timeTrackings = TimeTracking::whereHas('employee', function ($query) {})
+            ->where('status', 'completed')
+            ->get()
+            ->map(function ($timeTracking) {
+                return [
+                    'id' => $timeTracking->id,
+                    'type' => 'time_tracking',
+                    'employee_number' => $timeTracking->employee->employee_number,
+                    'employee_name' => $timeTracking->employee->first_name.' '.$timeTracking->employee->last_name,
+                    'description' => 'Arbeitszeit: '.$timeTracking->work_date->format('d.m.Y').' ('.$timeTracking->worked_hours.' h)',
+                    'days' => null,
+                    'submitted_at' => $timeTracking->created_at,
+                    'model' => $timeTracking,
+                ];
+            });
 
         $combined = $absences->concat($timeTrackings)->sortBy('submitted_at');
 
@@ -148,39 +146,37 @@ class PendingApprovalsWidget extends BaseWidget
     public function getTableRecords(): \Illuminate\Support\Collection
     {
 
-        $absences = Absence::whereHas('employee', function ($query) use ($tenantId) {
-        })
-        ->where('status', 'requested')
-        ->get()
-        ->map(function ($absence) {
-            return [
-                'id' => $absence->id,
-                'type' => 'absence',
-                'employee_number' => $absence->employee->employee_number,
-                'employee_name' => $absence->employee->first_name . ' ' . $absence->employee->last_name,
-                'description' => $absence->type_name . ': ' . $absence->start_date->format('d.m.Y') . ' - ' . $absence->end_date->format('d.m.Y'),
-                'days' => $absence->days,
-                'submitted_at' => $absence->created_at,
-                'model' => $absence,
-            ];
-        });
+        $absences = Absence::whereHas('employee', function ($query) {})
+            ->where('status', 'requested')
+            ->get()
+            ->map(function ($absence) {
+                return [
+                    'id' => $absence->id,
+                    'type' => 'absence',
+                    'employee_number' => $absence->employee->employee_number,
+                    'employee_name' => $absence->employee->first_name.' '.$absence->employee->last_name,
+                    'description' => $absence->type_name.': '.$absence->start_date->format('d.m.Y').' - '.$absence->end_date->format('d.m.Y'),
+                    'days' => $absence->days,
+                    'submitted_at' => $absence->created_at,
+                    'model' => $absence,
+                ];
+            });
 
-        $timeTrackings = TimeTracking::whereHas('employee', function ($query) use ($tenantId) {
-        })
-        ->where('status', 'completed')
-        ->get()
-        ->map(function ($timeTracking) {
-            return [
-                'id' => $timeTracking->id,
-                'type' => 'time_tracking',
-                'employee_number' => $timeTracking->employee->employee_number,
-                'employee_name' => $timeTracking->employee->first_name . ' ' . $timeTracking->employee->last_name,
-                'description' => 'Arbeitszeit: ' . $timeTracking->work_date->format('d.m.Y') . ' (' . $timeTracking->worked_hours . ' h)',
-                'days' => null,
-                'submitted_at' => $timeTracking->created_at,
-                'model' => $timeTracking,
-            ];
-        });
+        $timeTrackings = TimeTracking::whereHas('employee', function ($query) {})
+            ->where('status', 'completed')
+            ->get()
+            ->map(function ($timeTracking) {
+                return [
+                    'id' => $timeTracking->id,
+                    'type' => 'time_tracking',
+                    'employee_number' => $timeTracking->employee->employee_number,
+                    'employee_name' => $timeTracking->employee->first_name.' '.$timeTracking->employee->last_name,
+                    'description' => 'Arbeitszeit: '.$timeTracking->work_date->format('d.m.Y').' ('.$timeTracking->worked_hours.' h)',
+                    'days' => null,
+                    'submitted_at' => $timeTracking->created_at,
+                    'model' => $timeTracking,
+                ];
+            });
 
         return $absences->concat($timeTrackings)->sortBy('submitted_at');
     }

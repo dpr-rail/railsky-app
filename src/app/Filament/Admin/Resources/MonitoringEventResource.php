@@ -3,30 +3,31 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\MonitoringEventResource\Pages;
-use App\Models\MonitoringEvent;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\MonitoringCycle;
+use App\Models\MonitoringEvent;
 use App\Models\MonitoringEventType;
 use App\Models\Translation;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
-use App\Filament\Concerns\HasSubscriptionAccess;
 
 class MonitoringEventResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = MonitoringEvent::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-calendar-days";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
     protected static ?string $navigationLabel = null;
 
@@ -84,7 +85,7 @@ class MonitoringEventResource extends Resource
                             ->options([
                                 'relative' => 'Relative to monitoring period',
                                 'absolute' => 'Fixed absolute date',
-                                'hybrid' => 'Absolute date with fallback'
+                                'hybrid' => 'Absolute date with fallback',
                             ])
                             ->default('relative')
                             ->reactive(),
@@ -112,7 +113,7 @@ class MonitoringEventResource extends Resource
                                     ->label('Window Start Type')
                                     ->options([
                                         'relative_days' => 'Relative to cycle start (days)',
-                                        'absolute_date' => 'Fixed absolute date'
+                                        'absolute_date' => 'Fixed absolute date',
                                     ])
                                     ->reactive(),
 
@@ -128,7 +129,7 @@ class MonitoringEventResource extends Resource
                                     ->options([
                                         1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
                                         5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
+                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date')
                                     ->reactive(),
@@ -137,7 +138,7 @@ class MonitoringEventResource extends Resource
                                     ->label('Window Start Date Type')
                                     ->options([
                                         'date' => 'Fixed date (e.g., 1st of month)',
-                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)'
+                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)',
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_month'))
                                     ->reactive(),
@@ -154,7 +155,7 @@ class MonitoringEventResource extends Resource
                                     ->label('Window Start Weekday')
                                     ->options([
                                         1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'
+                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_day_type') === 'relative_weekday'),
 
@@ -165,7 +166,7 @@ class MonitoringEventResource extends Resource
                                         2 => '2nd occurrence',
                                         3 => '3rd occurrence',
                                         4 => '4th occurrence',
-                                        -1 => 'Last occurrence'
+                                        -1 => 'Last occurrence',
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_day_type') === 'relative_weekday'),
                             ]),
@@ -176,7 +177,7 @@ class MonitoringEventResource extends Resource
                             ->options([
                                 1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
                                 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
+                                9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
                             ])
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid'])),
 
@@ -184,7 +185,7 @@ class MonitoringEventResource extends Resource
                             ->label('Date Type')
                             ->options([
                                 'date' => 'Fixed date (e.g., 15th of month)',
-                                'relative_weekday' => 'Relative weekday (e.g., 2nd Saturday)'
+                                'relative_weekday' => 'Relative weekday (e.g., 2nd Saturday)',
                             ])
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->reactive(),
@@ -201,7 +202,7 @@ class MonitoringEventResource extends Resource
                             ->label('Weekday')
                             ->options([
                                 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'
+                                5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
                             ])
                             ->visible(fn ($get) => $get('absolute_day_type') === 'relative_weekday'),
 
@@ -212,7 +213,7 @@ class MonitoringEventResource extends Resource
                                 2 => '2nd occurrence',
                                 3 => '3rd occurrence',
                                 4 => '4th occurrence',
-                                -1 => 'Last occurrence'
+                                -1 => 'Last occurrence',
                             ])
                             ->visible(fn ($get) => $get('absolute_day_type') === 'relative_weekday'),
 
@@ -226,7 +227,7 @@ class MonitoringEventResource extends Resource
                                     ->options([
                                         1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
                                         5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
+                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
                                     ])
                                     ->reactive(),
 
@@ -234,7 +235,7 @@ class MonitoringEventResource extends Resource
                                     ->label('Window Start Date Type')
                                     ->options([
                                         'date' => 'Fixed date (e.g., 1st of month)',
-                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)'
+                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)',
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_month'))
                                     ->reactive(),
@@ -251,7 +252,7 @@ class MonitoringEventResource extends Resource
                                     ->label('Window Start Weekday')
                                     ->options([
                                         1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'
+                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_day_type') === 'relative_weekday'),
 
@@ -262,7 +263,7 @@ class MonitoringEventResource extends Resource
                                         2 => '2nd occurrence',
                                         3 => '3rd occurrence',
                                         4 => '4th occurrence',
-                                        -1 => 'Last occurrence'
+                                        -1 => 'Last occurrence',
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_day_type') === 'relative_weekday'),
                             ]),
@@ -279,7 +280,7 @@ class MonitoringEventResource extends Resource
                             ->options([
                                 'yearly' => 'Yearly (same date/weekday each year)',
                                 'monthly' => 'Monthly (same date/weekday each month)',
-                                'custom' => 'Custom interval'
+                                'custom' => 'Custom interval',
                             ])
                             ->default('yearly')
                             ->visible(fn ($get) => $get('is_recurring')),

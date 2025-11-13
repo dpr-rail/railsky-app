@@ -66,9 +66,9 @@ class EmployeeDivisionAssignment extends Model
     public function scopeCurrent($query)
     {
         return $query->where('start_date', '<=', now())
-                    ->where(function ($q) {
-                        $q->whereNull('end_date')
-                          ->orWhere('end_date', '>=', now());
-                    });
+            ->where(function ($q) {
+                $q->whereNull('end_date')
+                    ->orWhere('end_date', '>=', now());
+            });
     }
 }

@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/storage/isar_service.dart';
 import '../../data/models/employee_model.dart';
 import '../../data/models/employee_function_assignment_model.dart';
 import '../../data/models/employee_qualification_model.dart';
 import '../../data/models/medical_examination_model.dart';
 import '../../data/models/security_event_model.dart';
+import '../../data/models/security_event_involved_person_model.dart';
 import '../../data/models/employee_suspension_model.dart';
+import '../../data/models/employee_action_plan_model.dart';
+import '../../data/models/employee_action_plan_task_model.dart';
 import '../providers/employee_details_provider.dart';
 
 class EmployeeDetailPage extends ConsumerWidget {
@@ -26,7 +32,7 @@ class EmployeeDetailPage extends ConsumerWidget {
             isScrollable: true,
             tabs: [
               Tab(icon: Icon(Icons.person), text: 'Info'),
-              Tab(icon: Icon(Icons.work), text: 'Rollen'),
+              Tab(icon: Icon(Icons.work), text: 'Funktionen'),
               Tab(icon: Icon(Icons.school), text: 'Quali.'),
               Tab(icon: Icon(Icons.local_hospital), text: 'Medizin'),
               Tab(icon: Icon(Icons.language), text: 'Sprachen'),
@@ -94,10 +100,15 @@ class _GeneralDetailsTab extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 40,
-                  child: Text(
-                    employee.initials,
-                    style: const TextStyle(fontSize: 32),
-                  ),
+                  backgroundImage: employee.photoBase64 != null
+                      ? MemoryImage(_decodeBase64Image(employee.photoBase64!))
+                      : null,
+                  child: employee.photoBase64 == null
+                      ? Text(
+                          employee.initials,
+                          style: const TextStyle(fontSize: 32),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -130,7 +141,9 @@ class _GeneralDetailsTab extends StatelessWidget {
           context,
           icon: Icons.cake_outlined,
           label: 'Geburtsdatum',
-          value: employee.birthDate ?? 'N/A',
+          value: employee.birthDate != null
+              ? DateFormat('dd.MM.yyyy').format(DateTime.parse(employee.birthDate!))
+              : 'N/A',
         ),
         _buildDetailRow(
           context,
@@ -160,7 +173,9 @@ class _GeneralDetailsTab extends StatelessWidget {
           context,
           icon: Icons.calendar_today_outlined,
           label: 'Eintrittsdatum',
-          value: employee.employmentStartDate ?? 'N/A',
+          value: employee.employmentStartDate != null
+              ? DateFormat('dd.MM.yyyy').format(DateTime.parse(employee.employmentStartDate!))
+              : 'N/A',
         ),
       ],
     );
@@ -246,11 +261,11 @@ class _FunctionAssignmentsTab extends ConsumerWidget {
                   children: [
                     if (function.assignedAt != null)
                       Text(
-                        'Zugewiesen: ${DateFormat.yMd().format(function.assignedAt!)}',
+                        'Zugewiesen: ${DateFormat('dd.MM.yyyy').format(function.assignedAt!)}',
                       ),
                     if (function.validUntil != null)
                       Text(
-                        'Gültig bis: ${DateFormat.yMd().format(function.validUntil!)}',
+                        'Gültig bis: ${DateFormat('dd.MM.yyyy').format(function.validUntil!)}',
                       ),
                   ],
                 ),
@@ -333,15 +348,19 @@ class _QualificationsTab extends ConsumerWidget {
                       Text('Zert.-Nr.: ${qual.certificateNumber}'),
                     if (qual.issueDate != null)
                       Text(
-                        'Ausgestellt: ${DateFormat.yMd().format(qual.issueDate!)}',
+                        'Ausgestellt: ${DateFormat('dd.MM.yyyy').format(qual.issueDate!)}',
                       ),
                     if (qual.expiryDate != null)
                       Text(
-                        'Läuft ab: ${DateFormat.yMd().format(qual.expiryDate!)}',
+                        'Läuft ab: ${DateFormat('dd.MM.yyyy').format(qual.expiryDate!)}',
                         style: TextStyle(
                           color: isExpired ? Colors.red : null,
                           fontWeight: isExpired ? FontWeight.bold : null,
                         ),
+                      ),
+                    if (qual.lastRefresherDate != null)
+                      Text(
+                        'Auffrischung: ${DateFormat('dd.MM.yyyy').format(qual.lastRefresherDate!)}',
                       ),
                   ],
                 ),
@@ -418,15 +437,28 @@ class _MedicalExaminationsTab extends ConsumerWidget {
                   children: [
                     if (exam.examinationDate != null)
                       Text(
-                        'Datum: ${DateFormat.yMd().format(exam.examinationDate!)}',
+                        'Datum: ${DateFormat('dd.MM.yyyy').format(exam.examinationDate!)}',
+                      ),
+                    if (exam.expiryDate != null)
+                      Text(
+                        'Gültig bis: ${DateFormat('dd.MM.yyyy').format(exam.expiryDate!)}',
+                        style: TextStyle(
+                          color: exam.expiryDate!.isBefore(DateTime.now())
+                              ? Colors.red
+                              : exam.expiryDate!.isBefore(DateTime.now().add(const Duration(days: 90)))
+                                  ? Colors.orange
+                                  : Colors.green,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     if (exam.nextExaminationDate != null)
                       Text(
-                        'Nächste: ${DateFormat.yMd().format(exam.nextExaminationDate!)}',
+                        'Nächste: ${DateFormat('dd.MM.yyyy').format(exam.nextExaminationDate!)}',
                       ),
                     if (exam.result != null) Text('Ergebnis: ${exam.result}'),
                   ],
                 ),
+                onTap: () => _showMedicalExaminationDetails(context, exam),
               ),
             );
           },
@@ -543,7 +575,7 @@ class _MonitoringsTab extends ConsumerWidget {
                   children: [
                     if (event.plannedDate != null)
                       Text(
-                        'Geplant: ${DateFormat.yMd().add_Hm().format(event.plannedDate!)}',
+                        'Geplant: ${DateFormat('dd.MM.yyyy').add_Hm().format(event.plannedDate!)}',
                       ),
                     if (event.status != null) Text('Status: ${event.status}'),
                   ],
@@ -590,34 +622,174 @@ class _SecurityEventsTab extends ConsumerWidget {
           );
         }
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(16.0),
-          itemCount: events.length,
-          itemBuilder: (context, index) {
-            final event = events[index];
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12.0),
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.orange,
-                  child: Icon(Icons.warning, color: Colors.white),
-                ),
-                title: Text(event.title ?? 'Sicherheitsereignis'),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (event.eventDate != null)
-                      Text(
-                        'Datum: ${DateFormat.yMd().format(event.eventDate!)}',
-                      ),
-                    if (event.status != null) Text('Status: ${event.status}'),
-                  ],
-                ),
-              ),
+        // Get involved persons for this employee
+        final involvementsAsync = ref.watch(employeeSecurityEventInvolvementsProvider(employee.employeeId));
+
+        return involvementsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, stack) => const Center(child: Text('Fehler beim Laden der Beteiligungen')),
+          data: (involvements) {
+            // Group events by responsibility
+            final responsible = <SecurityEventModel>[];
+            final notResponsible = <SecurityEventModel>[];
+
+            for (final event in events) {
+              final involvement = involvements.firstWhere(
+                (ip) => ip.securityEventId == event.eventId,
+                orElse: () => SecurityEventInvolvedPersonModel()..responsibilityLevel = 'unknown',
+              );
+
+              if (involvement.hasResponsibility) {
+                responsible.add(event);
+              } else {
+                notResponsible.add(event);
+              }
+            }
+
+            // Sort by date descending
+            responsible.sort((a, b) => (b.eventDate ?? DateTime(1900)).compareTo(a.eventDate ?? DateTime(1900)));
+            notResponsible.sort((a, b) => (b.eventDate ?? DateTime(1900)).compareTo(a.eventDate ?? DateTime(1900)));
+
+            return ListView(
+              padding: const EdgeInsets.all(16.0),
+              children: [
+                if (responsible.isNotEmpty) ...[
+                  const Text(
+                    '⚠️ (Teilweise) Verantwortlich',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
+                  ),
+                  const SizedBox(height: 8),
+                  ...responsible.map((event) => _buildEventCard(context, ref, event, involvements)),
+                  const SizedBox(height: 24),
+                ],
+                if (notResponsible.isNotEmpty) ...[
+                  const Text(
+                    'ℹ️ Nicht verantwortlich',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  ...notResponsible.map((event) => _buildEventCard(context, ref, event, involvements)),
+                ],
+              ],
             );
           },
         );
       },
+    );
+  }
+
+  Widget _buildEventCard(
+    BuildContext context,
+    WidgetRef ref,
+    SecurityEventModel event,
+    List<SecurityEventInvolvedPersonModel> involvements,
+  ) {
+    final involvement = involvements.firstWhere(
+      (ip) => ip.securityEventId == event.eventId,
+      orElse: () => SecurityEventInvolvedPersonModel()..responsibilityLevel = 'unknown',
+    );
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12.0),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: involvement.hasResponsibility ? Colors.red : Colors.orange,
+          child: const Icon(Icons.warning, color: Colors.white),
+        ),
+        title: Text(event.title),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (event.eventTypeName != null)
+              Text('Typ: ${event.eventTypeName}', style: const TextStyle(fontWeight: FontWeight.w500)),
+            if (event.eventDate != null)
+              Text('Datum: ${DateFormat('dd.MM.yyyy').format(event.eventDate!)}'),
+            Text('Rolle: ${involvement.responsibilityDisplayText}'),
+          ],
+        ),
+        onTap: () => _showEventDetails(context, event, involvement),
+      ),
+    );
+  }
+
+  void _showEventDetails(
+    BuildContext context,
+    SecurityEventModel event,
+    SecurityEventInvolvedPersonModel involvement,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(event.title),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildDetailRow('Ereignisnummer:', event.eventNumber),
+              if (event.eventDate != null)
+                _buildDetailRow('Datum:', DateFormat('dd.MM.yyyy').format(event.eventDate!)),
+              if (event.eventTypeName != null)
+                _buildDetailRow('Typ:', event.eventTypeName!),
+              if (event.severityLevelName != null)
+                _buildDetailRow('Schweregrad:', event.severityLevelName!),
+              if (event.location != null)
+                _buildDetailRow('Ort:', event.location!),
+              const Divider(),
+              const Text('Beteiligung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              _buildDetailRow('Verantwortung:', involvement.responsibilityDisplayText),
+              _buildDetailRow('Art der Beteiligung:', involvement.involvementTypeDisplayText),
+              if (involvement.roleDescription != null)
+                _buildDetailRow('Rollenbeschreibung:', involvement.roleDescription!),
+              if (event.description != null) ...[
+                const Divider(),
+                const Text('Beschreibung:', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(event.description!),
+              ],
+              if (event.immediateActionsTaken != null) ...[
+                const Divider(),
+                const Text('Sofortmaßnahmen:', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(event.immediateActionsTaken!),
+              ],
+              if (involvement.statement != null) ...[
+                const Divider(),
+                const Text('Aussage:', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(involvement.statement!),
+                if (involvement.statementDate != null)
+                  Text(
+                    'Datum: ${DateFormat('dd.MM.yyyy').format(involvement.statementDate!)}',
+                    style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Schließen'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          Expanded(child: Text(value)),
+        ],
+      ),
     );
   }
 }
@@ -667,22 +839,29 @@ class _SuspensionsTab extends ConsumerWidget {
                   backgroundColor: Colors.red,
                   child: Icon(Icons.block, color: Colors.white),
                 ),
-                title: Text('Sperrung'),
+                title: Text(suspension.suspensionReasonName ?? 'Sperrung'),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (suspension.startDate != null)
                       Text(
-                        'Von: ${DateFormat.yMd().format(suspension.startDate!)}',
+                        'Von: ${DateFormat('dd.MM.yyyy').format(suspension.startDate!)}',
                       ),
                     if (suspension.endDate != null)
                       Text(
-                        'Bis: ${DateFormat.yMd().format(suspension.endDate!)}',
+                        'Bis: ${DateFormat('dd.MM.yyyy').format(suspension.endDate!)}',
                       ),
-                    if (suspension.reason != null)
-                      Text('Grund: ${suspension.reason}'),
+                    if (suspension.status != null)
+                      Text(
+                        'Status: ${suspension.status}',
+                        style: TextStyle(
+                          color: suspension.status == 'active' ? Colors.red : Colors.grey,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                   ],
                 ),
+                onTap: () => _showSuspensionDetails(context, suspension),
               ),
             );
           },
@@ -733,21 +912,53 @@ class _ActionPlansTab extends ConsumerWidget {
             return Card(
               margin: const EdgeInsets.only(bottom: 12.0),
               child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.indigo,
-                  child: Icon(Icons.checklist, color: Colors.white),
+                leading: CircleAvatar(
+                  backgroundColor: plan.status == 'completed'
+                      ? Colors.green
+                      : plan.status == 'in_progress'
+                          ? Colors.indigo
+                          : Colors.grey,
+                  child: const Icon(Icons.checklist, color: Colors.white),
                 ),
-                title: Text(plan.title ?? 'Aktionsplan'),
+                title: Text(plan.title),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (plan.status != null) Text('Status: ${plan.status}'),
+                    Text(
+                      'Status: ${plan.statusName}',
+                      style: TextStyle(
+                        color: plan.status == 'completed'
+                            ? Colors.green
+                            : plan.status == 'in_progress'
+                                ? Colors.indigo
+                                : Colors.grey,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     if (plan.deadline != null)
                       Text(
-                        'Frist: ${DateFormat.yMd().format(plan.deadline!)}',
+                        'Frist: ${DateFormat('dd.MM.yyyy').format(plan.deadline!)}',
+                        style: TextStyle(
+                          color: plan.isOverdue ? Colors.red : null,
+                        ),
+                      ),
+                    Text('Fortschritt: ${plan.completedTasks}/${plan.totalTasks} Aufgaben'),
+                    if (plan.progressPercentage > 0)
+                      LinearProgressIndicator(
+                        value: plan.progressPercentage / 100,
+                        backgroundColor: Colors.grey[300],
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          plan.status == 'completed'
+                              ? Colors.green
+                              : plan.status == 'in_progress'
+                                  ? Colors.indigo
+                                  : Colors.grey,
+                        ),
                       ),
                   ],
                 ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => _showActionPlanDetails(context, ref, plan),
               ),
             );
           },
@@ -809,11 +1020,11 @@ class _CertificatesTab extends ConsumerWidget {
                         children: [
                           if (license.issueDate != null)
                             Text(
-                              'Ausgestellt: ${DateFormat.yMd().format(license.issueDate!)}',
+                              'Ausgestellt: ${DateFormat('dd.MM.yyyy').format(license.issueDate!)}',
                             ),
                           if (license.expiryDate != null)
                             Text(
-                              'Läuft ab: ${DateFormat.yMd().format(license.expiryDate!)}',
+                              'Läuft ab: ${DateFormat('dd.MM.yyyy').format(license.expiryDate!)}',
                             ),
                         ],
                       ),
@@ -851,21 +1062,36 @@ class _CertificatesTab extends ConsumerWidget {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8.0),
                     child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Colors.green,
-                        child: Icon(Icons.badge, color: Colors.white),
+                      leading: CircleAvatar(
+                        backgroundColor: cert.isExpired
+                            ? Colors.red
+                            : cert.isActive
+                                ? Colors.green
+                                : Colors.grey,
+                        child: const Icon(Icons.badge, color: Colors.white),
                       ),
                       title: Text('Zert.-Nr.: ${cert.certificateNumber ?? "N/A"}'),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (cert.issueDate != null)
+                          Text('Klasse: ${cert.classAuthorization}'),
+                          if (cert.expiryDate != null)
                             Text(
-                              'Ausgestellt: ${DateFormat.yMd().format(cert.issueDate!)}',
+                              'Gültig bis: ${DateFormat('dd.MM.yyyy').format(cert.expiryDate!)}',
+                              style: TextStyle(
+                                color: cert.isExpired ? Colors.red : null,
+                                fontWeight: cert.isExpired ? FontWeight.bold : null,
+                              ),
                             ),
-                          if (cert.status != null) Text('Status: ${cert.status}'),
+                          if (cert.restrictions != null && cert.restrictions!.isNotEmpty)
+                            const Text(
+                              '⚠️ Einschränkungen vorhanden',
+                              style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                            ),
                         ],
                       ),
+                      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                      onTap: () => _showAdditionalCertificateDetails(context, cert),
                     ),
                   );
                 }).toList(),
@@ -876,4 +1102,428 @@ class _CertificatesTab extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Show medical examination details dialog
+void _showMedicalExaminationDetails(BuildContext context, MedicalExaminationModel exam) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(exam.examinationTypeName ?? 'Medizinische Untersuchung'),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (exam.examinationDate != null) ...[
+              const Text('Untersuchungsdatum:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy').format(exam.examinationDate!)),
+              const SizedBox(height: 12),
+            ],
+            if (exam.expiryDate != null) ...[
+              const Text('Gültig bis:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                DateFormat('dd.MM.yyyy').format(exam.expiryDate!),
+                style: TextStyle(
+                  color: exam.expiryDate!.isBefore(DateTime.now())
+                      ? Colors.red
+                      : exam.expiryDate!.isBefore(DateTime.now().add(const Duration(days: 90)))
+                          ? Colors.orange
+                          : Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (exam.nextExaminationDate != null) ...[
+              const Text('Nächste Untersuchung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy').format(exam.nextExaminationDate!)),
+              const SizedBox(height: 12),
+            ],
+            if (exam.result != null) ...[
+              const Text('Ergebnis:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(exam.result!),
+              const SizedBox(height: 12),
+            ],
+            if (exam.medicalFacility != null) ...[
+              const Text('Medizinische Einrichtung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(exam.medicalFacility!),
+              const SizedBox(height: 12),
+            ],
+            if (exam.certificateNumber != null) ...[
+              const Text('Zertifikatsnummer:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(exam.certificateNumber!),
+              const SizedBox(height: 12),
+            ],
+            if (exam.restrictions != null && exam.restrictions!.isNotEmpty) ...[
+              const Text('Einschränkungen:', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+              Text(exam.restrictions!, style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 12),
+            ],
+            if (exam.notes != null && exam.notes!.isNotEmpty) ...[
+              const Text('Notizen:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(exam.notes!),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Show suspension details dialog
+void _showSuspensionDetails(BuildContext context, EmployeeSuspensionModel suspension) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Sperrung Details'),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (suspension.suspensionReasonName != null) ...[
+              const Text('Grund:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.suspensionReasonName!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.startDate != null) ...[
+              const Text('Von:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy').format(suspension.startDate!)),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.endDate != null) ...[
+              const Text('Bis:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy').format(suspension.endDate!)),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.status != null) ...[
+              const Text('Status:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.status!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.description != null && suspension.description!.isNotEmpty) ...[
+              const Text('Beschreibung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.description!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.affectedAreas != null && suspension.affectedAreas!.isNotEmpty) ...[
+              const Text('Betroffene Bereiche:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.affectedAreas!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.createdByName != null) ...[
+              const Text('Erstellt von:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.createdByName!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.liftedAt != null) ...[
+              const Text('Aufgehoben am:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy HH:mm').format(suspension.liftedAt!)),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.liftedByName != null) ...[
+              const Text('Aufgehoben von:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.liftedByName!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.liftingReason != null && suspension.liftingReason!.isNotEmpty) ...[
+              const Text('Grund für Aufhebung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.liftingReason!),
+              const SizedBox(height: 12),
+            ],
+            if (suspension.notes != null && suspension.notes!.isNotEmpty) ...[
+              const Text('Notizen:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(suspension.notes!),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Show action plan details dialog with tasks
+void _showActionPlanDetails(BuildContext context, WidgetRef ref, EmployeeActionPlanModel plan) async {
+  // Fetch tasks for this action plan using filter()
+  final isar = ref.read(isarServiceProvider).isar;
+
+  final tasks = await isar.employeeActionPlanTaskModels
+      .filter()
+      .employeeActionPlanIdEqualTo(plan.actionPlanId)
+      .findAll();
+
+  // Sort tasks by sort order
+  tasks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+  if (!context.mounted) return;
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(plan.title),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Status
+            const Text('Status:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              plan.statusName,
+              style: TextStyle(
+                color: plan.status == 'completed'
+                    ? Colors.green
+                    : plan.status == 'in_progress'
+                        ? Colors.indigo
+                        : Colors.grey,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Progress
+            const Text('Fortschritt:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('${plan.completedTasks} von ${plan.totalTasks} Aufgaben abgeschlossen (${plan.progressPercentage}%)'),
+            LinearProgressIndicator(
+              value: plan.progressPercentage / 100,
+              backgroundColor: Colors.grey[300],
+              valueColor: AlwaysStoppedAnimation<Color>(
+                plan.status == 'completed' ? Colors.green : Colors.indigo,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Deadline
+            if (plan.deadline != null) ...[
+              const Text('Frist:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                DateFormat('dd.MM.yyyy').format(plan.deadline!),
+                style: TextStyle(
+                  color: plan.isOverdue ? Colors.red : null,
+                  fontWeight: plan.isOverdue ? FontWeight.bold : null,
+                ),
+              ),
+              if (plan.isOverdue)
+                const Text(
+                  '⚠️ Überfällig',
+                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                ),
+              const SizedBox(height: 12),
+            ],
+
+            // Description
+            if (plan.description != null && plan.description!.isNotEmpty) ...[
+              const Text('Beschreibung:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(plan.description!),
+              const SizedBox(height: 12),
+            ],
+
+            // Created by
+            if (plan.createdByName != null) ...[
+              const Text('Erstellt von:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(plan.createdByName!),
+              const SizedBox(height: 12),
+            ],
+
+            // Suspension link
+            if (plan.isFromSuspension) ...[
+              const Text('Verknüpft mit:', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text('Sperrung', style: TextStyle(color: Colors.orange)),
+              const SizedBox(height: 12),
+            ],
+
+            // Notes
+            if (plan.notes != null && plan.notes!.isNotEmpty) ...[
+              const Text('Notizen:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(plan.notes!),
+              const SizedBox(height: 12),
+            ],
+
+            // Tasks section
+            const Divider(height: 24),
+            Text(
+              'Aufgaben (${tasks.length})',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+
+            if (tasks.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Center(
+                  child: Text('Keine Aufgaben', style: TextStyle(color: Colors.grey)),
+                ),
+              )
+            else
+              ...tasks.map((task) => Card(
+                    margin: const EdgeInsets.only(bottom: 8.0),
+                    child: ListTile(
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : task.isInProgress
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_unchecked,
+                        color: task.isCompleted
+                            ? Colors.green
+                            : task.isInProgress
+                                ? Colors.indigo
+                                : Colors.grey,
+                      ),
+                      title: Text(task.title),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Status: ${task.statusName}'),
+                          if (task.dueDate != null)
+                            Text(
+                              'Fällig: ${DateFormat('dd.MM.yyyy').format(task.dueDate!)}',
+                              style: TextStyle(
+                                color: task.isOverdue ? Colors.red : null,
+                              ),
+                            ),
+                          if (task.progressPercentage > 0)
+                            Text('Fortschritt: ${task.progressPercentage}%'),
+                        ],
+                      ),
+                      dense: true,
+                    ),
+                  )),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Show additional certificate details dialog
+void _showAdditionalCertificateDetails(BuildContext context, AdditionalCertificateModel cert) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Zusatzbescheinigung'),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Certificate Number
+            const Text('Zertifikatsnummer:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(cert.certificateNumber ?? 'N/A'),
+            const SizedBox(height: 12),
+
+            // Class Authorization
+            const Text('Klassenberechtigung:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(cert.classAuthorization),
+            const SizedBox(height: 12),
+
+            // Issue Date
+            if (cert.issueDate != null) ...[
+              const Text('Ausgestellt am:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(DateFormat('dd.MM.yyyy').format(cert.issueDate!)),
+              const SizedBox(height: 12),
+            ],
+
+            // Expiry Date
+            if (cert.expiryDate != null) ...[
+              const Text('Gültig bis:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                DateFormat('dd.MM.yyyy').format(cert.expiryDate!),
+                style: TextStyle(
+                  color: cert.isExpired ? Colors.red : Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (cert.isExpired)
+                const Text(
+                  '⚠️ Abgelaufen',
+                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                ),
+              const SizedBox(height: 12),
+            ],
+
+            // Issuing Authority
+            if (cert.issuingAuthority != null) ...[
+              const Text('Ausstellende Behörde:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(cert.issuingAuthority!),
+              const SizedBox(height: 12),
+            ],
+
+            // Status
+            if (cert.status != null) ...[
+              const Text('Status:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(cert.status!),
+              const SizedBox(height: 12),
+            ],
+
+            // Language Skills
+            if (cert.languageSkillsJson != null && cert.languageSkillsJson!.isNotEmpty) ...[
+              const Text('Sprachkenntnisse:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(cert.languageSkillsJson!),
+              const SizedBox(height: 12),
+            ],
+
+            // Additional Info
+            if (cert.additionalInfo != null && cert.additionalInfo!.isNotEmpty) ...[
+              const Text('Zusätzliche Angaben:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(cert.additionalInfo!),
+              const SizedBox(height: 12),
+            ],
+
+            // Restrictions (in red)
+            if (cert.restrictions != null && cert.restrictions!.isNotEmpty) ...[
+              const Text(
+                'Einschränkungen:',
+                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+              ),
+              Text(
+                cert.restrictions!,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            // Notes
+            if (cert.notes != null && cert.notes!.isNotEmpty) ...[
+              const Text('Notizen:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(cert.notes!),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Helper function to decode Base64 image data URI
+/// Format: "data:image/jpeg;base64,/9j/4AAQ..."
+Uint8List _decodeBase64Image(String dataUri) {
+  // Remove the data URI prefix (e.g., "data:image/jpeg;base64,")
+  final base64String = dataUri.split(',').last;
+  return base64Decode(base64String);
 }

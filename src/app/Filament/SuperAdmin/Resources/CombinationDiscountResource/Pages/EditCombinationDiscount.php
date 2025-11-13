@@ -23,6 +23,7 @@ class EditCombinationDiscount extends EditRecord
     {
         // Load associated module codes for editing
         $data['module_codes'] = $this->record->modules->pluck('code')->toArray();
+
         return $data;
     }
 

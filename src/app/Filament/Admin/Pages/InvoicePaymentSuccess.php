@@ -5,11 +5,10 @@ namespace App\Filament\Admin\Pages;
 use App\Models\Invoice;
 use App\Models\SystemSetting;
 use App\Services\InvoiceService;
-use Filament\Pages\Page;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Auth;
-use Stripe\Stripe;
+use Filament\Pages\Page;
 use Stripe\Checkout\Session as StripeSession;
+use Stripe\Stripe;
 
 class InvoicePaymentSuccess extends Page
 {
@@ -18,8 +17,11 @@ class InvoicePaymentSuccess extends Page
     protected static bool $shouldRegisterNavigation = false;
 
     public ?Invoice $invoice = null;
+
     public bool $paymentVerified = false;
+
     public ?string $paymentMethod = null;
+
     public ?string $transactionId = null;
 
     public function mount($invoice): void
@@ -31,7 +33,7 @@ class InvoicePaymentSuccess extends Page
         // Get Stripe session ID from URL
         $sessionId = request()->query('session_id');
 
-        if (!$sessionId) {
+        if (! $sessionId) {
             Notification::make()
                 ->warning()
                 ->title('Invalid Payment Session')
@@ -39,6 +41,7 @@ class InvoicePaymentSuccess extends Page
                 ->send();
 
             $this->redirect(route('filament.admin.pages.invoice-payment', ['invoice' => $this->invoice->id]));
+
             return;
         }
 
@@ -74,7 +77,7 @@ class InvoicePaymentSuccess extends Page
                 $this->transactionId = $session->payment_intent->id ?? $sessionId;
 
                 // Determine payment method
-                $this->paymentMethod = match($session->payment_intent->payment_method_types[0] ?? 'card') {
+                $this->paymentMethod = match ($session->payment_intent->payment_method_types[0] ?? 'card') {
                     'card' => 'Credit Card',
                     'sepa_debit' => 'SEPA Direct Debit',
                     default => 'Stripe Payment',
@@ -102,7 +105,7 @@ class InvoicePaymentSuccess extends Page
             Notification::make()
                 ->danger()
                 ->title('Payment Verification Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->persistent()
                 ->send();
 

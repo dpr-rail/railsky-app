@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmployeeSuspension extends Model
@@ -15,7 +15,6 @@ class EmployeeSuspension extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'employee_id',
         'suspension_reason_id',
         'suspended_by_employee_id',
@@ -126,7 +125,7 @@ class EmployeeSuspension extends Model
         return $this->is_active &&
                $this->status === 'active' &&
                $this->start_date->isPast() &&
-               (!$this->end_date || $this->end_date->isFuture());
+               (! $this->end_date || $this->end_date->isFuture());
     }
 
     public function isExpired(): bool
@@ -172,25 +171,29 @@ class EmployeeSuspension extends Model
 
     public function getIncidentDisplayName(): ?string
     {
-        if (!$this->incident_type || !$this->incident_id) {
+        if (! $this->incident_type || ! $this->incident_id) {
             return $this->underlying_incident;
         }
 
         switch ($this->incident_type) {
             case 'medical_examination':
                 $incident = \App\Models\MedicalExamination::find($this->incident_id);
-                return $incident ? "Medizinische Untersuchung: {$incident->examination_type} vom " . $incident->examination_date->format('d.m.Y') : 'Unbekannte medizinische Untersuchung';
+
+                return $incident ? "Medizinische Untersuchung: {$incident->examination_type} vom ".$incident->examination_date->format('d.m.Y') : 'Unbekannte medizinische Untersuchung';
 
             case 'employee_monitoring_event_execution':
                 $incident = \App\Models\EmployeeMonitoringEventExecution::find($this->incident_id);
-                return $incident ? "Überwachungsereignis: {$incident->name} vom " . $incident->planned_date?->format('d.m.Y') : 'Unbekanntes Überwachungsereignis';
+
+                return $incident ? "Überwachungsereignis: {$incident->name} vom ".$incident->planned_date?->format('d.m.Y') : 'Unbekanntes Überwachungsereignis';
 
             case 'security_event':
                 $incident = \App\Models\SecurityEvent::find($this->incident_id);
                 if ($incident) {
                     $date = $incident->occurrence_date ? $incident->occurrence_date->format('d.m.Y') : 'Kein Datum';
+
                     return "Sicherheitsereignis: {$incident->title} vom {$date}";
                 }
+
                 return 'Unbekanntes Sicherheitsereignis';
 
             default:

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:isar/isar.dart';
 
 part 'security_event_model.g.dart';
@@ -157,6 +158,14 @@ extension SecurityEventModelX on SecurityEventModel {
     };
   }
 
+  /// Helper to convert array to JSON string
+  static String? _arrayToJsonString(dynamic value) {
+    if (value == null) return null;
+    if (value is String) return value;
+    if (value is List) return jsonEncode(value);
+    return null;
+  }
+
   /// Create from JSON response
   static SecurityEventModel fromJson(Map<String, dynamic> json) {
     return SecurityEventModel()
@@ -165,11 +174,17 @@ extension SecurityEventModelX on SecurityEventModel {
       ..title = json['title'] as String
       ..description = json['description'] as String?
       ..eventTypeId = json['event_type_id'] as int?
-      ..eventTypeName = json['event_type_name'] as String?
+      ..eventTypeName = json['event_type'] != null && json['event_type'] is Map
+          ? json['event_type']['name'] as String?
+          : json['event_type_name'] as String?
       ..severityLevelId = json['severity_level_id'] as int?
-      ..severityLevelName = json['severity_level_name'] as String?
+      ..severityLevelName = json['severity_level'] != null && json['severity_level'] is Map
+          ? json['severity_level']['name'] as String?
+          : json['severity_level_name'] as String?
       ..eventStatusId = json['event_status_id'] as int?
-      ..eventStatusName = json['event_status_name'] as String?
+      ..eventStatusName = json['event_status'] != null && json['event_status'] is Map
+          ? json['event_status']['name'] as String?
+          : json['event_status_name'] as String?
       ..occurrenceDate = json['occurrence_date'] != null
           ? DateTime.parse(json['occurrence_date'] as String)
           : null
@@ -195,9 +210,9 @@ extension SecurityEventModelX on SecurityEventModel {
           : null
       ..closedByEmployeeId = json['closed_by_employee_id'] as int?
       ..closedByEmployeeName = json['closed_by_employee_name'] as String?
-      ..attachments = json['attachments'] as String?
-      ..witnessStatements = json['witness_statements'] as String?
-      ..investigationNotes = json['investigation_notes'] as String?
+      ..attachments = _arrayToJsonString(json['attachments'])
+      ..witnessStatements = _arrayToJsonString(json['witness_statements'])
+      ..investigationNotes = _arrayToJsonString(json['investigation_notes'])
       ..updatedAt = json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now()

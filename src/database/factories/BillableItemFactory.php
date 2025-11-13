@@ -28,7 +28,7 @@ class BillableItemFactory extends Factory
                 BillableItem::TYPE_FEATURE,
                 BillableItem::TYPE_OPERATING_UNIT,
             ]),
-            'code' => Str::slug($name) . '_' . fake()->unique()->randomNumber(4),
+            'code' => Str::slug($name).'_'.fake()->unique()->randomNumber(4),
             'name' => $name,
             'description' => fake()->sentence(),
             'price_monthly' => fake()->randomFloat(2, 10, 100),

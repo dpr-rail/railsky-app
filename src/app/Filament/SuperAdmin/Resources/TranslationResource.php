@@ -4,27 +4,24 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\TranslationResource\Pages;
 use App\Models\Translation;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
+use Filament\Actions;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\KeyValue;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\BooleanColumn;
-use Filament\Actions;
-use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 
 class TranslationResource extends Resource
 {
@@ -62,7 +59,7 @@ class TranslationResource extends Resource
                                 ->helperText(__('railsky.help.translation_key_example'))
                                 ->live(onBlur: true)
                                 ->afterStateUpdated(function ($state, callable $set, callable $get) {
-                                    if ($state && $get('locale') === 'en' && !$get('value')) {
+                                    if ($state && $get('locale') === 'en' && ! $get('value')) {
                                         $set('value', ucwords(str_replace(['_', '.'], [' ', ' '], $state)));
                                     }
                                 }),
@@ -162,7 +159,7 @@ class TranslationResource extends Resource
                         'primary' => 'en',
                         'success' => 'de',
                     ])
-                    ->formatStateUsing(fn (string $state): string => match($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         'en' => 'EN',
                         'de' => 'DE',
                         default => strtoupper($state)
@@ -174,6 +171,7 @@ class TranslationResource extends Resource
                     ->limit(60)
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
+
                         return strlen($state) > 60 ? $state : null;
                     })
                     ->wrap(),
@@ -209,13 +207,14 @@ class TranslationResource extends Resource
                             ->whereIn('locale', $locales)
                             ->count();
                         $percentage = $total > 0 ? round(($existing / count($locales)) * 100) : 0;
-                        return $percentage . '%';
+
+                        return $percentage.'%';
                     })
                     ->badge()
                     ->colors([
-                        'danger' => fn (string $state): bool => (int)str_replace('%', '', $state) < 50,
-                        'warning' => fn (string $state): bool => (int)str_replace('%', '', $state) < 100,
-                        'success' => fn (string $state): bool => (int)str_replace('%', '', $state) === 100,
+                        'danger' => fn (string $state): bool => (int) str_replace('%', '', $state) < 50,
+                        'warning' => fn (string $state): bool => (int) str_replace('%', '', $state) < 100,
+                        'success' => fn (string $state): bool => (int) str_replace('%', '', $state) === 100,
                     ])
                     ->sortable(),
 
@@ -257,13 +256,12 @@ class TranslationResource extends Resource
 
                 Tables\Filters\Filter::make('missing_translations')
                     ->label(__('railsky.filters.missing_translations'))
-                    ->query(fn (Builder $query): Builder =>
-                        $query->whereNotExists(function ($query) {
-                            $query->select(\DB::raw(1))
-                                ->from('translations as t2')
-                                ->whereRaw('t2.key = translations.key')
-                                ->where('t2.locale', 'de');
-                        })
+                    ->query(fn (Builder $query): Builder => $query->whereNotExists(function ($query) {
+                        $query->select(\DB::raw(1))
+                            ->from('translations as t2')
+                            ->whereRaw('t2.key = translations.key')
+                            ->where('t2.locale', 'de');
+                    })
                     ),
             ])
             ->actions([
@@ -279,7 +277,7 @@ class TranslationResource extends Resource
                         $existingLocales = Translation::where('key', $record->key)->pluck('locale')->toArray();
 
                         foreach ($locales as $locale) {
-                            if (!in_array($locale, $existingLocales)) {
+                            if (! in_array($locale, $existingLocales)) {
                                 Translation::create([
                                     'key' => $record->key,
                                     'locale' => $locale,
@@ -316,7 +314,7 @@ class TranslationResource extends Resource
                             ];
                         }
 
-                        $filename = 'translation_' . str_replace('.', '_', $record->key) . '.json';
+                        $filename = 'translation_'.str_replace('.', '_', $record->key).'.json';
 
                         return response()->streamDownload(
                             fn () => print json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
@@ -332,6 +330,7 @@ class TranslationResource extends Resource
                                 ->title('Cannot delete system translation')
                                 ->danger()
                                 ->send();
+
                             return false;
                         }
                     }),

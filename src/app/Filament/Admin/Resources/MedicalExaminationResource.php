@@ -2,42 +2,39 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\MedicalExaminationResource\Pages;
-use App\Models\MedicalExamination;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Employee;
+use App\Models\MedicalExamination;
 use App\Models\MedicalExaminationType;
-use Filament\Forms;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Tabs;
-use Filament\Tables;
+use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
-use Filament\Tables\Table;
+use Filament\Forms;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
-use Filament\Notifications\Notification;
-use BackedEnum;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Carbon\Carbon;
 
 class MedicalExaminationResource extends Resource
 {
     use HasSubscriptionAccess;
 
     protected static ?string $model = MedicalExamination::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-clipboard-document-list";
-
-
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?string $navigationLabel = null;
 
@@ -120,14 +117,14 @@ class MedicalExaminationResource extends Resource
                             ->maxDate(today()) // Nicht in der Zukunft
                             ->reactive()
                             ->helperText(function (callable $get) {
-                                if (!$get('employee_id') || !$get('examination_date') || !$get('medical_examination_type_id')) {
+                                if (! $get('employee_id') || ! $get('examination_date') || ! $get('medical_examination_type_id')) {
                                     return '';
                                 }
 
                                 $employee = Employee::find($get('employee_id'));
                                 $examinationType = MedicalExaminationType::find($get('medical_examination_type_id'));
 
-                                if (!$employee || !$examinationType || !$employee->birth_date) {
+                                if (! $employee || ! $examinationType || ! $employee->birth_date) {
                                     return '';
                                 }
 
@@ -194,7 +191,7 @@ class MedicalExaminationResource extends Resource
                             ->label('Nächste Untersuchung bis einschl.')
                             ->required()
                             ->maxDate(function (callable $get) {
-                                if (!$get('medical_examination_type_id') || !$get('employee_id') || !$get('examination_date')) {
+                                if (! $get('medical_examination_type_id') || ! $get('employee_id') || ! $get('examination_date')) {
                                     return null;
                                 }
 
@@ -210,13 +207,14 @@ class MedicalExaminationResource extends Resource
                                         $examDate,
                                         $employee->birth_date
                                     );
+
                                     return $maxDate->copy()->subDay(); // Letzter gültiger Tag
                                 }
 
                                 return null;
                             })
                             ->helperText(function (callable $get) {
-                                if (!$get('medical_examination_type_id') || !$get('employee_id') || !$get('examination_date')) {
+                                if (! $get('medical_examination_type_id') || ! $get('employee_id') || ! $get('examination_date')) {
                                     return 'Wird automatisch berechnet. Kann früher gesetzt werden, aber nicht später als das Maximum.';
                                 }
 
@@ -233,6 +231,7 @@ class MedicalExaminationResource extends Resource
                                         $employee->birth_date
                                     );
                                     $lastValidDay = $maxDate->copy()->subDay();
+
                                     return "Untersuchung muss bis einschl. {$lastValidDay->format('d.m.Y')} durchgeführt werden. Kann früher gesetzt werden.";
                                 }
 
@@ -241,7 +240,7 @@ class MedicalExaminationResource extends Resource
                             ->rules([
                                 function (callable $get) {
                                     return function (string $attribute, $value, \Closure $fail) use ($get) {
-                                        if (!$value || !$get('medical_examination_type_id') || !$get('employee_id') || !$get('examination_date')) {
+                                        if (! $value || ! $get('medical_examination_type_id') || ! $get('employee_id') || ! $get('examination_date')) {
                                             return;
                                         }
 
@@ -266,7 +265,7 @@ class MedicalExaminationResource extends Resource
                                             }
                                         }
                                     };
-                                }
+                                },
                             ])
                             ->reactive(),
                         Forms\Components\Select::make('result')

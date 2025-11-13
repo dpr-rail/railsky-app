@@ -45,7 +45,7 @@ class ListOperatingUnits extends ListRecords
         if ($hasPersonnelModule) {
             $status = $evuQuota['allowed'] ? '✓' : '✗';
             $tooltipLines[] = "{$status} EVU Betriebsteil: {$evuQuota['current']}/{$evuQuota['max']} genutzt";
-            if (!$evuQuota['allowed']) {
+            if (! $evuQuota['allowed']) {
                 $tooltipLines[] = "   → {$evuQuota['message']}";
             }
         }
@@ -53,21 +53,21 @@ class ListOperatingUnits extends ListRecords
         if ($hasInfrastructureModule) {
             $status = $eiuQuota['allowed'] ? '✓' : '✗';
             $tooltipLines[] = "{$status} EIU Strecke: {$eiuQuota['current']}/{$eiuQuota['max']} genutzt";
-            if (!$eiuQuota['allowed']) {
+            if (! $eiuQuota['allowed']) {
                 $tooltipLines[] = "   → {$eiuQuota['message']}";
             }
         }
 
-        if (!$hasPersonnelModule && !$hasInfrastructureModule) {
+        if (! $hasPersonnelModule && ! $hasInfrastructureModule) {
             $tooltipLines[] = 'Kein Modul gebucht. Bitte buchen Sie ein Modul im Marketplace.';
         }
 
-        $tooltip = !empty($tooltipLines) ? implode("\n", $tooltipLines) : null;
+        $tooltip = ! empty($tooltipLines) ? implode("\n", $tooltipLines) : null;
 
         return [
             Actions\CreateAction::make()
                 ->label('Betriebsteil/Strecke erstellen')
-                ->disabled(!$canCreate)
+                ->disabled(! $canCreate)
                 ->tooltip($tooltip),
         ];
     }

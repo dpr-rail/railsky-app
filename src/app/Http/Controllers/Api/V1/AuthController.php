@@ -19,20 +19,26 @@ class AuthController extends Controller
      *     tags={"Authentication"},
      *     summary="User Login",
      *     description="Logs in a user and returns an API token.",
+     *
      *     @OA\RequestBody(
      *         required=true,
      *         description="User credentials",
+     *
      *         @OA\JsonContent(
      *             required={"email", "password", "device_name"},
+     *
      *             @OA\Property(property="email", type="string", format="email", example="test@example.com"),
      *             @OA\Property(property="password", type="string", format="password", example="password"),
      *             @OA\Property(property="device_name", type="string", example="My iPhone")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Login successful",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="token", type="string", example="1|aBcDeFgHiJkLmNoPqRsTuVwXyZ"),
      *             @OA\Property(property="user", type="object",
      *                 @OA\Property(property="id", type="integer", example=1),
@@ -45,18 +51,24 @@ class AuthController extends Controller
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="Validation error",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="message", type="string", example="The provided credentials are incorrect."),
      *             @OA\Property(property="errors", type="object")
      *         )
      *     ),
+     *
      *      @OA\Response(
      *          response=403,
      *          description="Forbidden",
+     *
      *          @OA\JsonContent(
+     *
      *              @OA\Property(property="message", type="string", example="Your account is deactivated. Please contact support.")
      *          )
      *      )
@@ -72,21 +84,21 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
         // Check if user is active
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             return response()->json([
                 'message' => 'Your account is deactivated. Please contact support.',
             ], 403);
         }
 
         // Check if tenant is active
-        if ($user->tenant && !$user->tenant->isActive()) {
+        if ($user->tenant && ! $user->tenant->isActive()) {
             return response()->json([
                 'message' => 'Your organization account is deactivated. Please contact support.',
             ], 403);
@@ -193,21 +205,21 @@ class AuthController extends Controller
             ->where('used', false)
             ->first();
 
-        if (!$onboardingToken) {
+        if (! $onboardingToken) {
             Log::warning('Invalid or expired onboarding token attempt', [
                 'token_hash' => hash('sha256', $validated['one_time_token']),
                 'ip' => $request->ip(),
             ]);
 
             return response()->json([
-                'error' => 'Invalid or expired onboarding token'
+                'error' => 'Invalid or expired onboarding token',
             ], 401);
         }
 
         // 2. Initialize Tenant from token
         try {
             $tenant = \App\Models\Tenant::find($onboardingToken->tenant_id);
-            if (!$tenant) {
+            if (! $tenant) {
                 return response()->json(['error' => 'Tenant not found'], 404);
             }
 
@@ -223,14 +235,14 @@ class AuthController extends Controller
 
         // 3. Get User from Tenant-DB
         $user = User::find($onboardingToken->user_id);
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'User not found'], 404);
         }
 
         // Check if user is active
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             return response()->json([
-                'error' => 'User account is deactivated'
+                'error' => 'User account is deactivated',
             ], 403);
         }
 

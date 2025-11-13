@@ -4,11 +4,11 @@ namespace App\Filament\Admin\Resources\OperatingUnitResource\Pages;
 
 use App\Filament\Admin\Resources\OperatingUnitResource;
 use App\Services\OperatingUnitQuotaService;
-use Filament\Resources\Pages\CreateRecord;
-use Filament\Notifications\Notification;
 use Filament\Forms;
-use Filament\Schemas\Schema;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class CreateOperatingUnit extends CreateRecord
 {
@@ -27,7 +27,7 @@ class CreateOperatingUnit extends CreateRecord
         $tenant = tenancy()->tenant;
         $quotaCheck = $quotaService->canCreateOperatingUnit($tenant, $moduleCode);
 
-        if (!$quotaCheck['allowed']) {
+        if (! $quotaCheck['allowed']) {
             Notification::make()
                 ->danger()
                 ->title('Limit erreicht')
@@ -61,13 +61,13 @@ class CreateOperatingUnit extends CreateRecord
 
         // Build helper text
         $helperMessages = [];
-        if (!$evuQuota['allowed']) {
+        if (! $evuQuota['allowed']) {
             $helperMessages[] = "❌ EVU: {$evuQuota['message']}";
         }
-        if (!$eiuQuota['allowed']) {
+        if (! $eiuQuota['allowed']) {
             $helperMessages[] = "❌ EIU: {$eiuQuota['message']}";
         }
-        $helperText = !empty($helperMessages)
+        $helperText = ! empty($helperMessages)
             ? implode(' | ', $helperMessages)
             : 'Wählen Sie den Typ basierend auf dem gebuchten Modul';
 

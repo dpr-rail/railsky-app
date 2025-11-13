@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class CreateSuperAdmin extends Command
 {
     protected $signature = 'superadmin:create {email} {name} {password}';
+
     protected $description = 'Create a super admin user';
 
     public function handle()
@@ -19,6 +20,7 @@ class CreateSuperAdmin extends Command
 
         if (User::where('email', $email)->exists()) {
             $this->error('User with this email already exists!');
+
             return 1;
         }
 
@@ -31,10 +33,10 @@ class CreateSuperAdmin extends Command
             'email_verified_at' => now(),
         ]);
 
-        $this->info("Super Admin user created successfully!");
+        $this->info('Super Admin user created successfully!');
         $this->info("Email: {$user->email}");
         $this->info("Name: {$user->name}");
-        $this->info("You can now login to /super-admin");
+        $this->info('You can now login to /super-admin');
 
         return 0;
     }

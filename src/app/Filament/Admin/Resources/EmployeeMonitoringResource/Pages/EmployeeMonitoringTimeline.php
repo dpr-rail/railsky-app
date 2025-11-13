@@ -4,9 +4,9 @@ namespace App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
 use App\Models\EmployeeMonitoring;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Resources\Pages\Page;
-use Carbon\Carbon;
 
 class EmployeeMonitoringTimeline extends Page
 {
@@ -51,7 +51,7 @@ class EmployeeMonitoringTimeline extends Page
         $employeeMonitoring = $this->record;
         $monitoringCycle = $employeeMonitoring->monitoringCycle;
 
-        if (!$monitoringCycle) {
+        if (! $monitoringCycle) {
             return [
                 'events' => collect(),
                 'timelineEvents' => [],
@@ -71,10 +71,12 @@ class EmployeeMonitoringTimeline extends Page
 
         foreach ($eventExecutions as $execution) {
             $event = $execution->monitoringEvent;
-            if (!$event) continue;
+            if (! $event) {
+                continue;
+            }
 
             // Skip if required dates are missing
-            if (!$execution->due_date || !$execution->window_start_date || !$execution->window_end_date) {
+            if (! $execution->due_date || ! $execution->window_start_date || ! $execution->window_end_date) {
                 continue;
             }
 
@@ -91,8 +93,8 @@ class EmployeeMonitoringTimeline extends Page
                 'is_mandatory' => $event->is_mandatory,
             ];
 
-            $eventDescriptions[$event->id . '_' . ($execution->occurrence_number ?? 1)] =
-                $execution->window_start_date->format('d.m.Y') . ' - ' . $execution->window_end_date->format('d.m.Y');
+            $eventDescriptions[$event->id.'_'.($execution->occurrence_number ?? 1)] =
+                $execution->window_start_date->format('d.m.Y').' - '.$execution->window_end_date->format('d.m.Y');
         }
 
         return [

@@ -2,23 +2,26 @@
 
 namespace Tests\Unit;
 
+use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
-use App\Models\AdditionalCertificate;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AuthorityReportService;
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AuthorityReportServiceTest extends TestCase
 {
     use RefreshDatabase;
 
     protected AuthorityReportService $service;
+
     protected Tenant $tenant;
+
     protected User $user;
+
     protected Employee $employee;
 
     protected function setUp(): void
@@ -128,8 +131,8 @@ class AuthorityReportServiceTest extends TestCase
         $threadId = $report->generateThreadId();
 
         $this->assertStringContainsString('RAIL', $threadId);
-        $this->assertStringContainsString((string)$this->tenant->id, $threadId);
-        $this->assertStringContainsString((string)$report->id, $threadId);
+        $this->assertStringContainsString((string) $this->tenant->id, $threadId);
+        $this->assertStringContainsString((string) $report->id, $threadId);
     }
 
     public function test_report_can_send_when_in_draft_status(): void

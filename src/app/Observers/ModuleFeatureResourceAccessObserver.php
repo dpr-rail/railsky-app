@@ -59,7 +59,7 @@ class ModuleFeatureResourceAccessObserver
 
         // Get the resource class
         $resourcePermission = $access->resourcePermission;
-        if (!$resourcePermission) {
+        if (! $resourcePermission) {
             return;
         }
 
@@ -77,7 +77,7 @@ class ModuleFeatureResourceAccessObserver
         $subscriptionService = app(SubscriptionAccessService::class);
 
         foreach ($tenants as $tenant) {
-            if (!$tenant) {
+            if (! $tenant) {
                 continue;
             }
 

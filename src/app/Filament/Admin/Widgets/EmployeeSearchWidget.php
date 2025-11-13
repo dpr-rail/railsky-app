@@ -2,19 +2,23 @@
 
 namespace App\Filament\Admin\Widgets;
 
-use App\Models\OperationalDivision;
 use App\Models\DeploymentLocation;
 use App\Models\EmployeeFunction;
+use App\Models\OperationalDivision;
 use Filament\Widgets\Widget;
 
 class EmployeeSearchWidget extends Widget
 {
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public string $last_name = '';
+
     public ?int $operational_division_id = null;
+
     public ?int $deployment_location_id = null;
+
     public ?int $employee_function_id = null;
+
     public string $status = 'active';
 
     public function render(): \Illuminate\Contracts\View\View

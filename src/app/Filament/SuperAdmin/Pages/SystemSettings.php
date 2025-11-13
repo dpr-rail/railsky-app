@@ -5,13 +5,13 @@ namespace App\Filament\SuperAdmin\Pages;
 use App\Models\SystemSetting;
 use BackedEnum;
 use Filament\Forms;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 
 class SystemSettings extends Page implements HasForms
 {
@@ -301,6 +301,7 @@ class SystemSettings extends Page implements HasForms
                     ->title('Stripe Secret Key Required')
                     ->body('Please enter a Stripe Secret Key before testing the connection.')
                     ->send();
+
                 return;
             }
 
@@ -336,7 +337,7 @@ class SystemSettings extends Page implements HasForms
             Notification::make()
                 ->danger()
                 ->title('Test Failed')
-                ->body('Error: ' . $e->getMessage())
+                ->body('Error: '.$e->getMessage())
                 ->duration(10000)
                 ->send();
         }

@@ -42,15 +42,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 
@@ -62,7 +58,7 @@ return new class extends Migration
                 'absolute_day',
                 'absolute_weekday',
                 'absolute_week_occurrence',
-                'absolute_date_rules'
+                'absolute_date_rules',
             ]);
         });
     }

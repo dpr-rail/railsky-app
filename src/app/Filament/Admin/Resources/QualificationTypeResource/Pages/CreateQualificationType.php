@@ -8,5 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateQualificationType extends CreateRecord
 {
     protected static string $resource = QualificationTypeResource::class;
-
 }

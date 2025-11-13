@@ -2,19 +2,18 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ActionPlanTaskType;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 
 class ActionPlanTaskTypeResource extends Resource
@@ -22,10 +21,12 @@ class ActionPlanTaskTypeResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = ActionPlanTaskType::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-rectangle-stack";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $navigationLabel = null;
 

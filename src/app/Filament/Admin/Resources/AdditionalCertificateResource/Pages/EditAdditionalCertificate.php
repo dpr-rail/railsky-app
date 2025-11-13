@@ -4,11 +4,11 @@ namespace App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
 
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Models\AdditionalCertificate;
-use Filament\Resources\Pages\EditRecord;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Schemas\Schema;
+use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class EditAdditionalCertificate extends EditRecord
 {
@@ -21,7 +21,7 @@ class EditAdditionalCertificate extends EditRecord
         ];
 
         // Actions based on status
-        if ($this->record->status === 'in_progress' || !$this->record->status) {
+        if ($this->record->status === 'in_progress' || ! $this->record->status) {
             // Preview and Issue actions for in_progress
             $actions[] = Actions\Action::make('generate_preview')
                 ->label('Vorschau')
@@ -61,14 +61,14 @@ class EditAdditionalCertificate extends EditRecord
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
-                    $reason = "[{$timestamp}] AUSGESETZT: " . $data['suspension_reason'];
+                    $reason = "[{$timestamp}] AUSGESETZT: ".$data['suspension_reason'];
 
                     // Append to existing notes or create new
-                    $existingNotes = $this->record->notes ? $this->record->notes . "\n\n" : '';
+                    $existingNotes = $this->record->notes ? $this->record->notes."\n\n" : '';
 
                     $this->record->update([
                         'status' => 'suspended',
-                        'notes' => $existingNotes . $reason,
+                        'notes' => $existingNotes.$reason,
                     ]);
 
                     \Filament\Notifications\Notification::make()
@@ -90,14 +90,14 @@ class EditAdditionalCertificate extends EditRecord
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
-                    $reason = "[{$timestamp}] WIDERRUFEN: " . $data['revocation_reason'];
+                    $reason = "[{$timestamp}] WIDERRUFEN: ".$data['revocation_reason'];
 
                     // Append to existing notes or create new
-                    $existingNotes = $this->record->notes ? $this->record->notes . "\n\n" : '';
+                    $existingNotes = $this->record->notes ? $this->record->notes."\n\n" : '';
 
                     $this->record->update([
                         'status' => 'revoked',
-                        'notes' => $existingNotes . $reason,
+                        'notes' => $existingNotes.$reason,
                     ]);
 
                     \Filament\Notifications\Notification::make()
@@ -130,8 +130,7 @@ class EditAdditionalCertificate extends EditRecord
                         Forms\Components\Select::make('employee_id')
                             ->label('Mitarbeiter')
                             ->relationship('employee', 'last_name')
-                            ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                             )
                             ->disabled()
                             ->dehydrated(false),

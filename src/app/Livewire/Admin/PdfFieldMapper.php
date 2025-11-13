@@ -3,15 +3,19 @@
 namespace App\Livewire\Admin;
 
 use App\Services\PdfFormFieldExtractorService;
-use Livewire\Component;
 use Illuminate\Support\Facades\Log;
+use Livewire\Component;
 
 class PdfFieldMapper extends Component
 {
     public ?string $pdfPath = null;
+
     public array $pdfFields = [];
+
     public array $fieldMapping = [];
+
     public array $availablePlaceholders = [];
+
     public string $templateType = 'employment_declaration'; // employment_declaration, competence_check, certificate_proof
 
     protected $listeners = ['pdfUploaded' => 'handlePdfUpload'];
@@ -22,7 +26,7 @@ class PdfFieldMapper extends Component
         $this->fieldMapping = $fieldMapping ?? [];
         $this->templateType = $templateType;
 
-        $extractor = new PdfFormFieldExtractorService();
+        $extractor = new PdfFormFieldExtractorService;
         $this->availablePlaceholders = $extractor->getAvailablePlaceholders();
 
         if ($pdfPath) {
@@ -38,18 +42,19 @@ class PdfFieldMapper extends Component
 
     public function extractFieldsFromPdf()
     {
-        if (!$this->pdfPath) {
+        if (! $this->pdfPath) {
             return;
         }
 
-        $fullPath = storage_path('app/' . $this->pdfPath);
+        $fullPath = storage_path('app/'.$this->pdfPath);
 
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             Log::warning("PDF not found for field extraction: {$fullPath}");
+
             return;
         }
 
-        $extractor = new PdfFormFieldExtractorService();
+        $extractor = new PdfFormFieldExtractorService;
         $this->pdfFields = $extractor->extractFieldNames($fullPath);
 
         // Generate example mapping if no mapping exists yet
@@ -81,7 +86,7 @@ class PdfFieldMapper extends Component
             return;
         }
 
-        $extractor = new PdfFormFieldExtractorService();
+        $extractor = new PdfFormFieldExtractorService;
         $this->fieldMapping = $extractor->generateExampleMapping($this->pdfFields);
         $this->dispatch('fieldMappingUpdated', $this->fieldMapping);
     }

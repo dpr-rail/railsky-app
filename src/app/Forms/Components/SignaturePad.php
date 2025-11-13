@@ -8,19 +8,21 @@ class SignaturePad extends Field
 {
     protected string $view = 'forms.components.signature-pad';
 
-    protected string | \Closure | null $penColor = '#000000';
+    protected string|\Closure|null $penColor = '#000000';
 
-    protected int | \Closure | null $canvasHeight = 200;
+    protected int|\Closure|null $canvasHeight = 200;
 
-    public function penColor(string | \Closure | null $color): static
+    public function penColor(string|\Closure|null $color): static
     {
         $this->penColor = $color;
+
         return $this;
     }
 
-    public function canvasHeight(int | \Closure | null $height): static
+    public function canvasHeight(int|\Closure|null $height): static
     {
         $this->canvasHeight = $height;
+
         return $this;
     }
 

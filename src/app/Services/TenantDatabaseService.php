@@ -2,15 +2,14 @@
 
 namespace App\Services;
 
-use App\Models\Tenant;
 use App\Mail\TenantAdminCreated;
-use Illuminate\Support\Facades\DB;
+use App\Models\Tenant;
+use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-use Exception;
+use Illuminate\Support\Facades\Schema;
 
 class TenantDatabaseService
 {
@@ -34,23 +33,23 @@ class TenantDatabaseService
             // Step 5: Create initial admin user (if not already created)
             // Note: This is skipped if called from CreateTenant page (which creates the admin itself)
             // Only used when setting up database manually or from other contexts
-            if (!$this->tenantHasAdminUser($tenant)) {
+            if (! $this->tenantHasAdminUser($tenant)) {
                 $steps[] = $this->createInitialAdminUser($tenant);
             } else {
-                $steps[] = "✓ Admin user already exists, skipping creation";
+                $steps[] = '✓ Admin user already exists, skipping creation';
             }
 
             return [
                 'success' => true,
                 'message' => 'Tenant database setup completed successfully',
-                'steps' => $steps
+                'steps' => $steps,
             ];
 
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Failed to setup tenant database: ' . $e->getMessage(),
-                'steps' => $steps ?? []
+                'message' => 'Failed to setup tenant database: '.$e->getMessage(),
+                'steps' => $steps ?? [],
             ];
         }
     }
@@ -62,12 +61,13 @@ class TenantDatabaseService
 
         // Check if database already exists
         $exists = $adminConnection->select(
-            "SELECT 1 FROM pg_database WHERE datname = ?",
+            'SELECT 1 FROM pg_database WHERE datname = ?',
             [$databaseName]
         );
 
         if (empty($exists)) {
             $adminConnection->statement("CREATE DATABASE \"{$databaseName}\"");
+
             return "✓ Created database: {$databaseName}";
         }
 
@@ -77,7 +77,7 @@ class TenantDatabaseService
     private function configureTenantConnection(string $databaseName): void
     {
         // Add tenant database configuration
-        Config::set("database.connections.tenant", [
+        Config::set('database.connections.tenant', [
             'driver' => 'pgsql',
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
@@ -101,13 +101,13 @@ class TenantDatabaseService
             // Run migrations on the tenant database
             Artisan::call('migrate', [
                 '--database' => 'tenant',
-                '--force' => true
+                '--force' => true,
             ]);
 
             return "✓ Migrations completed for: {$databaseName}";
 
         } catch (Exception $e) {
-            throw new Exception("Migration failed: " . $e->getMessage());
+            throw new Exception('Migration failed: '.$e->getMessage());
         }
     }
 
@@ -121,7 +121,7 @@ class TenantDatabaseService
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'RolesAndPermissionsSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // 2. ALWAYS: Seed ALL lookup tables regardless of module
@@ -132,42 +132,42 @@ class TenantDatabaseService
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'MedicalExaminationTypesSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // Event types (CSM ASLP categories A, B, C)
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'EventTypeSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // Event factors
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'EventFactorSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // CSM ASLP configuration
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'CSMASLPSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // Event management configuration
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'EventManagementSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // Authority monitoring event types
             Artisan::call('db:seed', [
                 '--database' => 'tenant',
                 '--class' => 'AuthorityMonitoringEventTypeSeeder',
-                '--force' => true
+                '--force' => true,
             ]);
 
             // Infrastructure lookup data (for all tenants)
@@ -177,7 +177,7 @@ class TenantDatabaseService
             return "✓ All lookup data seeded for tenant: {$tenant->name}";
 
         } catch (Exception $e) {
-            throw new Exception("Seeding failed: " . $e->getMessage());
+            throw new Exception('Seeding failed: '.$e->getMessage());
         }
     }
 
@@ -227,6 +227,7 @@ class TenantDatabaseService
             $tenantConnection = DB::connection('tenant');
 
             $userCount = $tenantConnection->table('users')->count();
+
             return $userCount > 0;
         } catch (\Exception $e) {
             return false;
@@ -281,7 +282,7 @@ class TenantDatabaseService
             return "✓ Created admin user and sent credentials to: {$tenant->contact_email}";
 
         } catch (Exception $e) {
-            throw new Exception("User creation failed: " . $e->getMessage());
+            throw new Exception('User creation failed: '.$e->getMessage());
         }
     }
 
@@ -302,7 +303,7 @@ class TenantDatabaseService
         $password .= $numbers[random_int(0, strlen($numbers) - 1)];
 
         // Fill the rest with random characters from all types
-        $allChars = $uppercase . $lowercase . $numbers;
+        $allChars = $uppercase.$lowercase.$numbers;
         for ($i = 3; $i < $length; $i++) {
             $password .= $allChars[random_int(0, strlen($allChars) - 1)];
         }
@@ -321,6 +322,7 @@ class TenantDatabaseService
             $domain = $tenant->domain;
             // If it's a localhost domain, use http, otherwise https
             $protocol = str_contains($domain, 'localhost') ? 'http' : 'https';
+
             return "{$protocol}://{$domain}/admin/login";
         }
 
@@ -338,24 +340,24 @@ class TenantDatabaseService
             $adminConnection = DB::connection('pgsql');
 
             // Terminate all connections to the database
-            $adminConnection->statement("
+            $adminConnection->statement('
                 SELECT pg_terminate_backend(pid)
                 FROM pg_stat_activity
                 WHERE datname = ? AND pid <> pg_backend_pid()
-            ", [$tenant->database_name]);
+            ', [$tenant->database_name]);
 
             // Drop the database
             $adminConnection->statement("DROP DATABASE IF EXISTS \"{$tenant->database_name}\"");
 
             return [
                 'success' => true,
-                'message' => "Database {$tenant->database_name} deleted successfully"
+                'message' => "Database {$tenant->database_name} deleted successfully",
             ];
 
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => 'Failed to delete database: ' . $e->getMessage()
+                'message' => 'Failed to delete database: '.$e->getMessage(),
             ];
         }
     }
@@ -367,14 +369,14 @@ class TenantDatabaseService
 
             // Check if database exists
             $exists = $adminConnection->select(
-                "SELECT 1 FROM pg_database WHERE datname = ?",
+                'SELECT 1 FROM pg_database WHERE datname = ?',
                 [$tenant->database_name]
             );
 
             if (empty($exists)) {
                 return [
                     'exists' => false,
-                    'message' => 'Database does not exist'
+                    'message' => 'Database does not exist',
                 ];
             }
 
@@ -390,21 +392,21 @@ class TenantDatabaseService
                 AND table_type = 'BASE TABLE'
             ");
 
-            $hasUsers = collect($tables)->contains(fn($t) => $t->table_name === 'users');
-            $hasRoles = collect($tables)->contains(fn($t) => $t->table_name === 'roles');
+            $hasUsers = collect($tables)->contains(fn ($t) => $t->table_name === 'users');
+            $hasRoles = collect($tables)->contains(fn ($t) => $t->table_name === 'roles');
 
             return [
                 'exists' => true,
                 'setup' => $hasUsers && $hasRoles,
                 'tables_count' => count($tables),
-                'message' => $hasUsers && $hasRoles ? 'Database is fully set up' : 'Database exists but is not set up'
+                'message' => $hasUsers && $hasRoles ? 'Database is fully set up' : 'Database exists but is not set up',
             ];
 
         } catch (Exception $e) {
             return [
                 'exists' => false,
                 'setup' => false,
-                'message' => 'Error checking database: ' . $e->getMessage()
+                'message' => 'Error checking database: '.$e->getMessage(),
             ];
         }
     }

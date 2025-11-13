@@ -4,14 +4,14 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\InvoiceResource\Pages;
 use App\Models\Invoice;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables;
-use Filament\Actions;
 use Filament\Tables\Table;
-use BackedEnum;
 
 class InvoiceResource extends Resource
 {
@@ -216,9 +216,9 @@ class InvoiceResource extends Resource
                 Tables\Filters\Filter::make('overdue')
                     ->label('Overdue Only')
                     ->query(fn ($query) => $query->where('status', Invoice::STATUS_OVERDUE)
-                        ->orWhere(function($q) {
+                        ->orWhere(function ($q) {
                             $q->whereNotIn('status', [Invoice::STATUS_PAID, Invoice::STATUS_CANCELLED])
-                              ->where('due_date', '<', now());
+                                ->where('due_date', '<', now());
                         })),
             ])
             ->actions([
@@ -232,7 +232,7 @@ class InvoiceResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->action(fn (Invoice $record) => $record->markAsPaid())
-                    ->visible(fn (Invoice $record) => !$record->isPaid()),
+                    ->visible(fn (Invoice $record) => ! $record->isPaid()),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

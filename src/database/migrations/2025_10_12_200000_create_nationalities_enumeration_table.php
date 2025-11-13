@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -88,32 +88,11 @@ return new class extends Migration
 
         // Update employees table to reference nationalities
         Schema::table('employees', function (Blueprint $table) {
-            // Add new foreign key column
-            $table->string('nationality_code', 10)->nullable()->after('nationality');
             $table->foreign('nationality_code')
-                  ->references('code')
-                  ->on('nationalities')
-                  ->onDelete('set null');
+                ->references('code')
+                ->on('nationalities')
+                ->onDelete('set null');
         });
-
-        // Migrate existing data: Try to match existing nationality strings to codes
-        DB::statement("
-            UPDATE employees
-            SET nationality_code = CASE
-                WHEN LOWER(nationality) IN ('deutsch', 'german', 'deutschland', 'germany', 'de') THEN 'DE'
-                WHEN LOWER(nationality) IN ('österreichisch', 'austrian', 'österreich', 'austria', 'at') THEN 'AT'
-                WHEN LOWER(nationality) IN ('schweizerisch', 'swiss', 'schweiz', 'switzerland', 'ch') THEN 'CH'
-                WHEN LOWER(nationality) IN ('französisch', 'french', 'frankreich', 'france', 'fr') THEN 'FR'
-                WHEN LOWER(nationality) IN ('italienisch', 'italian', 'italien', 'italy', 'it') THEN 'IT'
-                WHEN LOWER(nationality) IN ('spanisch', 'spanish', 'spanien', 'spain', 'es') THEN 'ES'
-                WHEN LOWER(nationality) IN ('polnisch', 'polish', 'polen', 'poland', 'pl') THEN 'PL'
-                WHEN LOWER(nationality) IN ('türkisch', 'turkish', 'türkei', 'turkey', 'tr') THEN 'TR'
-                WHEN LOWER(nationality) IN ('britisch', 'british', 'uk', 'gb', 'england', 'english') THEN 'GB'
-                WHEN LOWER(nationality) IN ('amerikanisch', 'american', 'usa', 'us', 'united states') THEN 'US'
-                ELSE NULL
-            END
-            WHERE nationality IS NOT NULL
-        ");
     }
 
     /**
@@ -123,7 +102,6 @@ return new class extends Migration
     {
         Schema::table('employees', function (Blueprint $table) {
             $table->dropForeign(['nationality_code']);
-            $table->dropColumn('nationality_code');
         });
 
         Schema::dropIfExists('nationalities');

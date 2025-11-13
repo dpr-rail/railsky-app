@@ -1,9 +1,8 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -13,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // Drop existing check constraint
-        DB::statement("ALTER TABLE additional_certificates DROP CONSTRAINT additional_certificates_status_check");
+        DB::statement('ALTER TABLE additional_certificates DROP CONSTRAINT additional_certificates_status_check');
 
         // Add new check constraint with 'in_progress'
         DB::statement("ALTER TABLE additional_certificates ADD CONSTRAINT additional_certificates_status_check CHECK (status::text = ANY (ARRAY['in_progress'::character varying, 'valid'::character varying, 'expiring'::character varying, 'expired'::character varying, 'suspended'::character varying, 'revoked'::character varying]::text[]))");
@@ -25,15 +24,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 
@@ -41,7 +36,7 @@ return new class extends Migration
         DB::statement("UPDATE additional_certificates SET status = 'valid' WHERE status = 'in_progress'");
 
         // Drop existing check constraint
-        DB::statement("ALTER TABLE additional_certificates DROP CONSTRAINT additional_certificates_status_check");
+        DB::statement('ALTER TABLE additional_certificates DROP CONSTRAINT additional_certificates_status_check');
 
         // Recreate check constraint without 'in_progress'
         DB::statement("ALTER TABLE additional_certificates ADD CONSTRAINT additional_certificates_status_check CHECK (status::text = ANY (ARRAY['valid'::character varying, 'expiring'::character varying, 'expired'::character varying, 'suspended'::character varying, 'revoked'::character varying]::text[]))");

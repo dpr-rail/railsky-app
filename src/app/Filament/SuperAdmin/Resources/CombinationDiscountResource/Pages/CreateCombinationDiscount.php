@@ -24,7 +24,7 @@ class CreateCombinationDiscount extends CreateRecord
     protected function afterCreate(): void
     {
         // Attach modules to the discount
-        if (isset($this->moduleCodes) && !empty($this->moduleCodes)) {
+        if (isset($this->moduleCodes) && ! empty($this->moduleCodes)) {
             foreach ($this->moduleCodes as $moduleCode) {
                 \DB::table('combination_discount_modules')->insert([
                     'combination_discount_id' => $this->record->id,

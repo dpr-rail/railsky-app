@@ -2,22 +2,18 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
-
 use App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
-use App\Models\Employee;
-use App\Models\QualificationType;
-use App\Models\EmployeeQualification;
+use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\AdditionalCertificate;
+use BackedEnum;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Actions;
-use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 
 class AdditionalCertificateResource extends Resource
@@ -25,10 +21,12 @@ class AdditionalCertificateResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = AdditionalCertificate::class;
+
     protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
-    protected static string|BackedEnum|null $navigationIcon = "heroicon-o-document-text";
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = null;
 
@@ -65,8 +63,7 @@ class AdditionalCertificateResource extends Resource
                                         Forms\Components\Select::make('employee_id')
                                             ->label('Mitarbeiter')
                                             ->relationship('employee', 'last_name')
-                                            ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                "{$record->employee_number} - {$record->first_name} {$record->last_name}"
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                             )
                                             ->searchable(['employee_number', 'first_name', 'last_name'])
                                             ->required(),
@@ -113,8 +110,7 @@ class AdditionalCertificateResource extends Resource
                                             ->relationship('languageSkills', 'language')
                                             ->searchable()
                                             ->bulkToggleable()
-                                            ->getOptionLabelFromRecordUsing(fn ($record) =>
-                                                "{$record->language}: {$record->level}"
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->language}: {$record->level}"
                                             )
                                             ->helperText(__('railsky.help.select_language_skills')),
                                     ]),
@@ -153,8 +149,7 @@ class AdditionalCertificateResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label('Mitarbeiter')
-                    ->getStateUsing(fn ($record) =>
-                        "{$record->employee->first_name} {$record->employee->last_name}"
+                    ->getStateUsing(fn ($record) => "{$record->employee->first_name} {$record->employee->last_name}"
                     )
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('certificate_number')
@@ -167,10 +162,8 @@ class AdditionalCertificateResource extends Resource
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('languageSkills')
                     ->label('Sprachen')
-                    ->getStateUsing(fn ($record) =>
-                        $record->languageSkills->map(fn ($skill) =>
-                            "{$skill->language}: {$skill->level}"
-                        )->join(', ')
+                    ->getStateUsing(fn ($record) => $record->languageSkills->map(fn ($skill) => "{$skill->language}: {$skill->level}"
+                    )->join(', ')
                     )
                     ->limit(50)
                     ->placeholder('-'),
@@ -197,16 +190,14 @@ class AdditionalCertificateResource extends Resource
                     ->options(AdditionalCertificate::STATUSES),
                 Tables\Filters\Filter::make('has_class_a')
                     ->label('Hat Klasse A')
-                    ->query(fn (Builder $query): Builder =>
-                        $query->where('has_class_a', true)
+                    ->query(fn (Builder $query): Builder => $query->where('has_class_a', true)
                     ),
                 Tables\Filters\SelectFilter::make('class_b_type')
                     ->label('Klasse B-Typ')
                     ->options(AdditionalCertificate::CLASS_B_TYPES),
                 Tables\Filters\Filter::make('expiring_soon')
                     ->label('Läuft bald ab')
-                    ->query(fn (Builder $query): Builder =>
-                        $query->expiring()
+                    ->query(fn (Builder $query): Builder => $query->expiring()
                     ),
             ])
             ->actions([
@@ -238,14 +229,14 @@ class AdditionalCertificateResource extends Resource
                     ])
                     ->action(function ($record, array $data) {
                         $timestamp = now()->format('Y-m-d H:i:s');
-                        $reason = "[{$timestamp}] AUSGESETZT: " . $data['suspension_reason'];
+                        $reason = "[{$timestamp}] AUSGESETZT: ".$data['suspension_reason'];
 
                         // Append to existing notes or create new
-                        $existingNotes = $record->notes ? $record->notes . "\n\n" : '';
+                        $existingNotes = $record->notes ? $record->notes."\n\n" : '';
 
                         $record->update([
                             'status' => 'suspended',
-                            'notes' => $existingNotes . $reason,
+                            'notes' => $existingNotes.$reason,
                         ]);
                     })
                     ->visible(fn ($record) => $record->status === 'valid'),
@@ -263,14 +254,14 @@ class AdditionalCertificateResource extends Resource
                     ])
                     ->action(function ($record, array $data) {
                         $timestamp = now()->format('Y-m-d H:i:s');
-                        $reason = "[{$timestamp}] WIDERRUFEN: " . $data['revocation_reason'];
+                        $reason = "[{$timestamp}] WIDERRUFEN: ".$data['revocation_reason'];
 
                         // Append to existing notes or create new
-                        $existingNotes = $record->notes ? $record->notes . "\n\n" : '';
+                        $existingNotes = $record->notes ? $record->notes."\n\n" : '';
 
                         $record->update([
                             'status' => 'revoked',
-                            'notes' => $existingNotes . $reason,
+                            'notes' => $existingNotes.$reason,
                         ]);
                     })
                     ->visible(fn ($record) => $record->status === 'valid'),
@@ -278,7 +269,7 @@ class AdditionalCertificateResource extends Resource
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
-                    ->visible(fn ($record) => !in_array($record->status, ['valid'])),
+                    ->visible(fn ($record) => ! in_array($record->status, ['valid'])),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

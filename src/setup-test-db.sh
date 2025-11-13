@@ -4,18 +4,21 @@ echo "🗄️  Setting up Test Database for RailSky App"
 echo "=============================================="
 echo ""
 
-# Check if running as root or with sudo
-if [ "$EUID" -ne 0 ]; then
-    echo "❌ This script needs to be run with sudo"
-    echo "Usage: sudo ./setup-test-db.sh"
-    exit 1
+# Check if psql is installed
+if ! [ -x "$(command -v psql)" ]; then
+  echo 'Error: psql is not installed.' >&2
+  exit 1
 fi
 
+echo "This script will attempt to drop and create the 'railsky_test' database."
+echo "You may be prompted for your password."
+echo ""
+
 echo "1️⃣  Dropping existing railsky_test database (if exists)..."
-sudo -u postgres psql -c "DROP DATABASE IF EXISTS railsky_test;" 2>&1 | grep -v "does not exist"
+psql -U postgres -c "DROP DATABASE IF EXISTS railsky_test;" 2>&1 | grep -v "does not exist"
 
 echo "2️⃣  Creating railsky_test database..."
-sudo -u postgres psql -c "CREATE DATABASE railsky_test OWNER railsky;"
+psql -U postgres -c "CREATE DATABASE railsky_test OWNER railsky;"
 
 if [ $? -eq 0 ]; then
     echo "✅ Database railsky_test created successfully"
@@ -26,8 +29,7 @@ fi
 
 echo ""
 echo "3️⃣  Running migrations on test database..."
-cd /home/daniel/railsky-app/src
-sudo -u daniel php artisan migrate --database=pgsql --env=testing --force
+php artisan migrate --database=pgsql --env=testing --force
 
 if [ $? -eq 0 ]; then
     echo "✅ Migrations completed successfully"
@@ -39,5 +41,5 @@ fi
 echo ""
 echo "✅ Test database setup complete!"
 echo ""
-echo "You can now run tests with: composer test:unit"
+echo "You can now run tests with: vendor/bin/pest"
 echo ""

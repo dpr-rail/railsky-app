@@ -18,10 +18,10 @@ class SecurityEventInvolvedPersonModel {
 
   String? employeeName;
 
-  /// Involvement type: directly_involved, witness, affected, responsible, supervisor, other
+  /// directly_involved, witness, affected, responsible, supervisor, other
   String? involvementType;
 
-  /// Responsibility level: not_responsible, partially_responsible, fully_responsible, unknown
+  /// not_responsible, partially_responsible, fully_responsible, unknown
   String? responsibilityLevel;
 
   String? roleDescription;
@@ -45,8 +45,34 @@ class SecurityEventInvolvedPersonModel {
 
 /// Extension methods for SecurityEventInvolvedPersonModel
 extension SecurityEventInvolvedPersonModelX on SecurityEventInvolvedPersonModel {
-  /// Get involvement type display name
-  String get involvementTypeName {
+  /// Check if person has any responsibility
+  bool get hasResponsibility =>
+      responsibilityLevel == 'partially_responsible' ||
+      responsibilityLevel == 'fully_responsible';
+
+  /// Check if person is fully responsible
+  bool get isFullyResponsible => responsibilityLevel == 'fully_responsible';
+
+  /// Check if person is partially responsible
+  bool get isPartiallyResponsible => responsibilityLevel == 'partially_responsible';
+
+  /// Get responsibility display text
+  String get responsibilityDisplayText {
+    switch (responsibilityLevel) {
+      case 'not_responsible':
+        return 'Nicht verantwortlich';
+      case 'partially_responsible':
+        return 'Teilweise verantwortlich';
+      case 'fully_responsible':
+        return 'Voll verantwortlich';
+      case 'unknown':
+      default:
+        return 'Unbekannt';
+    }
+  }
+
+  /// Get involvement type display text
+  String get involvementTypeDisplayText {
     switch (involvementType) {
       case 'directly_involved':
         return 'Direkt beteiligt';
@@ -59,25 +85,8 @@ extension SecurityEventInvolvedPersonModelX on SecurityEventInvolvedPersonModel 
       case 'supervisor':
         return 'Aufsichtsperson';
       case 'other':
+      default:
         return 'Sonstige';
-      default:
-        return involvementType ?? '';
-    }
-  }
-
-  /// Get responsibility level display name
-  String get responsibilityLevelName {
-    switch (responsibilityLevel) {
-      case 'not_responsible':
-        return 'Nicht verantwortlich';
-      case 'partially_responsible':
-        return 'Teils verantwortlich';
-      case 'fully_responsible':
-        return 'Voll verantwortlich';
-      case 'unknown':
-        return 'Unbekannt/Wird ermittelt';
-      default:
-        return responsibilityLevel ?? '';
     }
   }
 

@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::table('employees', function (Blueprint $table) {
             $table->string('jru_number', 6)
-                  ->nullable()
-                  ->after('employee_number')
-                  ->comment('JRU Number for additional certificates (max 6 digits)');
+                ->nullable()
+                ->after('employee_number')
+                ->comment('JRU Number for additional certificates (max 6 digits)');
 
             $table->index('jru_number');
         });
@@ -27,15 +27,11 @@ return new class extends Migration
     public function down(): void
     {
 
-
         // Skip for SQLite (testing environment)
-
 
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
 
-
             return;
-
 
         }
 

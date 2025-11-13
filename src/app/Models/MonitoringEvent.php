@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class MonitoringEvent extends Model
 {
@@ -96,7 +96,6 @@ class MonitoringEvent extends Model
         'incident' => 'Vorfall',
     ];
 
-
     public function monitoringCycle(): BelongsTo
     {
         return $this->belongsTo(MonitoringCycle::class);
@@ -111,7 +110,6 @@ class MonitoringEvent extends Model
     {
         return $this->hasMany(EmployeeMonitoringEventExecution::class);
     }
-
 
     public function scopeMandatory($query)
     {
@@ -133,6 +131,7 @@ class MonitoringEvent extends Model
                 if ($absoluteDate && $absoluteDate->between($monitoringStartDate, $monitoringEndDate)) {
                     return $absoluteDate;
                 }
+
                 return $relativeDate;
             default: // 'relative'
                 return $this->calculateRelativeDueDate($monitoringStartDate, $monitoringEndDate);
@@ -144,6 +143,7 @@ class MonitoringEvent extends Model
         if ($this->due_after_days && $this->due_before_days) {
             $afterDate = $monitoringStartDate->copy()->addDays($this->due_after_days);
             $beforeDate = $monitoringEndDate->copy()->subDays($this->due_before_days);
+
             return $afterDate->gt($beforeDate) ? $afterDate : $afterDate;
         } elseif ($this->due_after_days) {
             return $monitoringStartDate->copy()->addDays($this->due_after_days);
@@ -152,13 +152,15 @@ class MonitoringEvent extends Model
         }
 
         $totalDays = $monitoringStartDate->diffInDays($monitoringEndDate);
+
         return $monitoringStartDate->copy()->addDays($totalDays / 2);
     }
 
     private function calculateAbsoluteDueDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
     {
         $allDates = $this->calculateAllAbsoluteDueDates($monitoringStartDate, $monitoringEndDate);
-        return !empty($allDates) ? $allDates[0] : null;
+
+        return ! empty($allDates) ? $allDates[0] : null;
     }
 
     /**
@@ -166,7 +168,7 @@ class MonitoringEvent extends Model
      */
     public function calculateAllAbsoluteDueDates(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): array
     {
-        if (!$this->absolute_month) {
+        if (! $this->absolute_month) {
             return [];
         }
 
@@ -188,7 +190,7 @@ class MonitoringEvent extends Model
                 }
 
                 // If not recurring, only return first occurrence
-                if (!$this->is_recurring) {
+                if (! $this->is_recurring) {
                     break;
                 }
             }
@@ -203,7 +205,8 @@ class MonitoringEvent extends Model
     public function calculateAbsoluteWindowStartDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
     {
         $allDates = $this->calculateAllAbsoluteWindowStartDates($monitoringStartDate, $monitoringEndDate);
-        return !empty($allDates) ? $allDates[0] : null;
+
+        return ! empty($allDates) ? $allDates[0] : null;
     }
 
     /**
@@ -211,7 +214,7 @@ class MonitoringEvent extends Model
      */
     public function calculateAllAbsoluteWindowStartDates(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): array
     {
-        if (!$this->absolute_window_start_month) {
+        if (! $this->absolute_window_start_month) {
             return [];
         }
 
@@ -239,7 +242,7 @@ class MonitoringEvent extends Model
 
     public function calculateAbsoluteWindowStartDateForYear(int $year): ?\Carbon\Carbon
     {
-        if (!$this->absolute_window_start_month) {
+        if (! $this->absolute_window_start_month) {
             return null;
         }
 
@@ -272,7 +275,7 @@ class MonitoringEvent extends Model
 
     public function calculateAbsoluteDateForYear(int $year): ?\Carbon\Carbon
     {
-        if (!$this->absolute_month) {
+        if (! $this->absolute_month) {
             return null;
         }
 
@@ -326,8 +329,8 @@ class MonitoringEvent extends Model
                 $parts[] = $this->getAbsoluteScheduleDescription();
                 break;
             case 'hybrid':
-                $parts[] = "Hybrid: " . $this->getAbsoluteScheduleDescription();
-                $parts[] = "oder " . $this->getRelativeScheduleDescription();
+                $parts[] = 'Hybrid: '.$this->getAbsoluteScheduleDescription();
+                $parts[] = 'oder '.$this->getRelativeScheduleDescription();
                 break;
             default: // 'relative'
                 $parts[] = $this->getRelativeScheduleDescription();
@@ -341,8 +344,8 @@ class MonitoringEvent extends Model
             $parts[] = "Dauer: {$duration}";
         }
 
-        if (!$this->allows_early_completion) {
-            $parts[] = "keine vorzeitige Durchführung";
+        if (! $this->allows_early_completion) {
+            $parts[] = 'keine vorzeitige Durchführung';
         }
 
         return empty($parts) ? 'Jederzeit durchführbar' : implode(', ', $parts);
@@ -365,14 +368,14 @@ class MonitoringEvent extends Model
 
     private function getAbsoluteScheduleDescription(): string
     {
-        if (!$this->absolute_month) {
+        if (! $this->absolute_month) {
             return 'Unvollständige absolute Terminierung';
         }
 
         $monthNames = [
             1 => 'Januar', 2 => 'Februar', 3 => 'März', 4 => 'April',
             5 => 'Mai', 6 => 'Juni', 7 => 'Juli', 8 => 'August',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Dezember'
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Dezember',
         ];
 
         $month = $monthNames[$this->absolute_month];
@@ -401,21 +404,21 @@ class MonitoringEvent extends Model
                 break;
         }
 
-        if (!$baseDescription) {
+        if (! $baseDescription) {
             return "Absoluter Termin im {$month}";
         }
 
         // Add recurrence information
-        $prefix = "Fester Termin: ";
+        $prefix = 'Fester Termin: ';
         if ($this->is_recurring) {
-            $recurringText = "jährlich wiederkehrend";
+            $recurringText = 'jährlich wiederkehrend';
             if ($this->max_occurrences) {
                 $recurringText .= " (max. {$this->max_occurrences}x)";
             }
-            $prefix = "Wiederkehrend: ";
+            $prefix = 'Wiederkehrend: ';
             $baseDescription .= " ({$recurringText})";
         }
 
-        return $prefix . $baseDescription;
+        return $prefix.$baseDescription;
     }
 }
