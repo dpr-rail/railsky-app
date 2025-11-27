@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:railsky_mobile/core/storage/isar_service.dart';
 import 'core/security/encryption_service.dart';
 import 'core/storage/secure_storage_service.dart';
+import 'core/utils/dedup_events.dart';
 import 'features/auth/presentation/pages/auth_check_page.dart';
 
 /// Main entry point for RailSky Mobile App
@@ -15,6 +17,9 @@ import 'features/auth/presentation/pages/auth_check_page.dart';
 /// - Riverpod state management
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize date formatting for all locales
+  await initializeDateFormatting();
 
   // Setup logging
   Logger.root.level = Level.ALL; // Log all levels
@@ -53,6 +58,11 @@ void main() async {
   // Initialize Isar database with encryption key
   final isarService = IsarService();
   await isarService.init(encryptionKey);
+
+  // Remove duplicate event executions from database (one-time cleanup)
+  print('🧹 Running database cleanup...');
+  await deduplicateEventExecutions(isarService.isar);
+  print('✅ Database cleanup complete');
 
   // TODO: Initialize WorkManager for background sync
   // await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);

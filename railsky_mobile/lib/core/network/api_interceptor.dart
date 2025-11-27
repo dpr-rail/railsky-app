@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../storage/secure_storage_service.dart';
-import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 
 part 'api_interceptor.g.dart';
 

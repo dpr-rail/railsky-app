@@ -126,6 +126,9 @@ extension EmployeeMonitoringEventExecutionModelX on EmployeeMonitoringEventExecu
     return true;
   }
 
+  /// Get employee full name (for display purposes)
+  String? get employeeFullName => employeeName.isNotEmpty ? employeeName : null;
+
   /// Convert to JSON for API
   Map<String, dynamic> toJson() {
     return {
@@ -163,12 +166,30 @@ extension EmployeeMonitoringEventExecutionModelX on EmployeeMonitoringEventExecu
 
   /// Create from JSON response
   static EmployeeMonitoringEventExecutionModel fromJson(Map<String, dynamic> json) {
+    // Extract employee info from nested employee_monitoring relationship if present
+    final employeeMonitoring = json['employee_monitoring'] as Map<String, dynamic>?;
+    final employee = employeeMonitoring?['employee'] as Map<String, dynamic>?;
+
+    // Determine employee ID - try direct field first, then nested
+    final employeeId = (json['employee_id'] ?? employee?['id']) as int?;
+    if (employeeId == null) {
+      throw FormatException('employee_id is required but was null in JSON: $json');
+    }
+
+    // Determine employee name from direct field first, then nested data
+    String employeeName = '';
+    if (json['employee_name'] != null) {
+      employeeName = json['employee_name'] as String;
+    } else if (employee?['last_name'] != null && employee?['first_name'] != null) {
+      employeeName = '${employee!['last_name']}, ${employee['first_name']}';
+    }
+
     return EmployeeMonitoringEventExecutionModel()
       ..executionId = json['id'] as int
       ..employeeMonitoringId = json['employee_monitoring_id'] as int
       ..monitoringEventId = json['monitoring_event_id'] as int?
-      ..employeeId = json['employee_id'] as int
-      ..employeeName = json['employee_name'] as String? ?? ''
+      ..employeeId = employeeId
+      ..employeeName = employeeName
       ..dueDate = json['due_date'] != null
           ? DateTime.parse(json['due_date'] as String)
           : null

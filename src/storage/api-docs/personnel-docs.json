@@ -8,13 +8,1494 @@
         },
         "version": "1.0.0"
     },
-    "servers": [
-        {
-            "url": "http://localhost:8000",
-            "description": "Railsky API Server"
-        }
-    ],
     "paths": {
+        "/api/v1/personnel/employees": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get a list of all active employees",
+                "description": "Returns a complete list of all active employees with their related data, such as contacts, qualifications, and medical examinations.",
+                "operationId": "9c36f13ef12446ead3d16cc94183b522",
+                "parameters": [
+                    {
+                        "name": "updated_since",
+                        "in": "query",
+                        "description": "Fetch records updated since this timestamp (for delta sync). Format: Y-m-d H:i:s",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/EmployeeCompleteResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Create a new employee",
+                "description": "Creates a new employee record.",
+                "operationId": "5aa11355c689b338f2ed64456ece797b",
+                "requestBody": {
+                    "description": "Employee data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Employee"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Employee created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee created successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/{id}": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get a specific employee by ID",
+                "description": "Returns a single employee with all related data.",
+                "operationId": "caca218b140ff36c09858664c75e4e13",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Update an existing employee",
+                "description": "Updates an existing employee record.",
+                "operationId": "e5612b2513672e4fee6798bbc666bf64",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Employee data to update",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Employee"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Employee updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee updated successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Delete an employee",
+                "description": "Soft deletes an employee record.",
+                "operationId": "5b2a638454ebc7c7aab4f0909c7f738f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Employee deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-email/{email}": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get employee by email address",
+                "description": "Returns a single employee identified by email address.",
+                "operationId": "0d710f79d59826c96732e917326b97d4",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "description": "The email address of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email",
+                            "example": "john.doe@example.com"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Update employee by email address",
+                "description": "Updates an employee identified by email address.",
+                "operationId": "852f88a5eea574fa03200ee8c755ccfe",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "description": "The email address of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Employee data to update",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Employee"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Employee updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee updated successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Delete employee by email address",
+                "description": "Soft deletes an employee identified by email address.",
+                "operationId": "bf3127f86f6aeb711d00b5cfabb6ad24",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "description": "The email address of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Employee deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-personnel-number/{personnelNumber}": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get employee by personnel number",
+                "description": "Returns a single employee identified by personnel number.",
+                "operationId": "ac3deb53446c90fd25a1681f11f873e1",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "description": "The personnel number of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "EMP-001"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Update employee by personnel number",
+                "description": "Updates an employee identified by personnel number.",
+                "operationId": "889d89a2b31088e64deaafc143614d27",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "description": "The personnel number of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Employee data to update",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Employee"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Employee updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Employee"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee updated successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Delete employee by personnel number",
+                "description": "Soft deletes an employee identified by personnel number.",
+                "operationId": "8e04cd9f0e39325138faf1f037d5c4bf",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "description": "The personnel number of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Employee deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Employee deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/{employeeId}/{resourceType}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get all related resources for an employee",
+                "description": "Fetches all records of a specific type (qualifications, assignments, etc.) for a given employee.",
+                "operationId": "144ce07914e13c6410942db7bed16f30",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "description": "The type of resource to retrieve",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee or resource type not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Create a new related resource for an employee",
+                "description": "Creates a new record of a specific type for a given employee.",
+                "operationId": "0fc97c25666e09009a9fcf96e5120686",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "description": "The type of resource to create",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Resource data (employee_id will be set automatically)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Resource created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record created successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/{employeeId}/{resourceType}/{id}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get a specific related resource for an employee",
+                "description": "Fetches a single record of a specific type for a given employee.",
+                "operationId": "ace1282abb2393fe4b7a6d8a2571fa74",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "description": "The type of resource",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the resource record",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Update a related resource for an employee",
+                "description": "Updates an existing record of a specific type for a given employee.",
+                "operationId": "720b32033416e97a655cef3cc392af5c",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "description": "The type of resource",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the resource record",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Resource data to update",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Resource updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record updated successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Delete a related resource for an employee",
+                "description": "Deletes a record of a specific type for a given employee.",
+                "operationId": "67f09fcc693e10fca63115468fff7439",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "description": "The ID of the employee",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "description": "The type of resource",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the resource record",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Resource deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-email/{email}/{resourceType}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get all related resources for an employee (by email)",
+                "description": "Fetches all records of a specific type for an employee identified by email.",
+                "operationId": "e311b534e029d53ded5a8695190274aa",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Create a new related resource for an employee (by email)",
+                "operationId": "37397b2f00a59030a76ab1e70f7fcda2",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-email/{email}/{resourceType}/{id}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get a specific related resource for an employee (by email)",
+                "operationId": "7d1993a63ef99d3805c14d79d896719b",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Update a related resource for an employee (by email)",
+                "operationId": "5b82386c67b88b1f3fcd95b077eca3af",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Delete a related resource for an employee (by email)",
+                "operationId": "30a99ebb4a293ea58f6b919cbba551cd",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "email"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-personnel-number/{personnelNumber}/{resourceType}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get all related resources for an employee (by personnel number)",
+                "description": "Fetches all records of a specific type for an employee identified by personnel number.",
+                "operationId": "b62770f84daa8278548460ae51461f5c",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "qualifications",
+                                "division-assignments",
+                                "function-assignments",
+                                "medical-examinations",
+                                "language-skills",
+                                "suspensions",
+                                "monitorings",
+                                "driving-licenses",
+                                "additional-certificates",
+                                "action-plans",
+                                "security-events"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    },
+                    "404": {
+                        "description": "Employee not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Create a new related resource for an employee (by personnel number)",
+                "operationId": "2f22901856643961952b15fd45de3a99",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}": {
+            "get": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Get a specific related resource for an employee (by personnel number)",
+                "operationId": "c600712d10bedf1f5f890a0b34adafed",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Update a related resource for an employee (by personnel number)",
+                "operationId": "3d4c2f2bc5b83c030a00599c04bf6f15",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel - Nested Resources"
+                ],
+                "summary": "Delete a related resource for an employee (by personnel number)",
+                "operationId": "36b5d6fa3b4f54692a7542a3b4eb09c2",
+                "parameters": [
+                    {
+                        "name": "personnelNumber",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "resourceType",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/v1/personnel/{modelName}": {
             "get": {
                 "tags": [
@@ -70,8 +1551,36 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "description": "The structure of the object depends on the modelName requested.",
-                                                "type": "object"
+                                                "description": "The structure depends on the modelName. See schemas for details.",
+                                                "oneOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/EmployeeQualification"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/DrivingLicense"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/AdditionalCertificate"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/MedicalExamination"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/EmployeeMonitoring"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/EmployeeSuspension"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/SecurityEvent"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/ActionPlan"
+                                                    },
+                                                    {
+                                                        "$ref": "#/components/schemas/ActionPlanTask"
+                                                    }
+                                                ]
                                             }
                                         }
                                     },
@@ -92,10 +1601,2474 @@
                         "sanctum": []
                     }
                 ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Create a new personnel record",
+                "description": "Creates a new record for a given personnel-related model.",
+                "operationId": "572031b09aa7cab5530117ecf51bbf87",
+                "parameters": [
+                    {
+                        "name": "modelName",
+                        "in": "path",
+                        "description": "The name of the model to create.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "employee-qualifications",
+                                "driving-licenses",
+                                "language-skills",
+                                "additional-certificates",
+                                "medical-examinations",
+                                "function-assignments",
+                                "division-assignments",
+                                "suspensions",
+                                "employee-monitorings",
+                                "monitoring-events",
+                                "action-plans",
+                                "action-plan-tasks",
+                                "security-events",
+                                "security-event-involved-persons"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "The data for the new record. Fields depend on the modelName. See schemas for field details.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeQualification"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/DrivingLicense"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AdditionalCertificate"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/MedicalExamination"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeMonitoring"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeSuspension"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/SecurityEvent"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/ActionPlan"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/ActionPlanTask"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Record created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record created successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/{modelName}/{id}": {
+            "get": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Get a specific personnel record by ID",
+                "description": "Fetches a single record for a given personnel-related model by its ID.",
+                "operationId": "e29e3fdd0b269b67c1d3aece23ececd1",
+                "parameters": [
+                    {
+                        "name": "modelName",
+                        "in": "path",
+                        "description": "The name of the model to retrieve.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "employee-qualifications",
+                                "driving-licenses",
+                                "language-skills",
+                                "additional-certificates",
+                                "medical-examinations",
+                                "function-assignments",
+                                "division-assignments",
+                                "suspensions",
+                                "employee-monitorings",
+                                "monitoring-events",
+                                "action-plans",
+                                "action-plan-tasks",
+                                "security-events",
+                                "security-event-involved-persons"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the record to retrieve.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "description": "The structure depends on the modelName. See schemas for details.",
+                                            "oneOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeQualification"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/DrivingLicense"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/AdditionalCertificate"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/MedicalExamination"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeMonitoring"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeSuspension"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/SecurityEvent"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/ActionPlan"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/ActionPlanTask"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Update an existing personnel record",
+                "description": "Updates an existing record for a given personnel-related model.",
+                "operationId": "0b1756669abf77076053b0211ce95bf9",
+                "parameters": [
+                    {
+                        "name": "modelName",
+                        "in": "path",
+                        "description": "The name of the model to update.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "employee-qualifications",
+                                "driving-licenses",
+                                "language-skills",
+                                "additional-certificates",
+                                "medical-examinations",
+                                "function-assignments",
+                                "division-assignments",
+                                "suspensions",
+                                "employee-monitorings",
+                                "monitoring-events",
+                                "action-plans",
+                                "action-plan-tasks",
+                                "security-events",
+                                "security-event-involved-persons"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the record to update.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "The data to update. Fields depend on the modelName. See schemas for field details.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeQualification"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/DrivingLicense"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/AdditionalCertificate"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/MedicalExamination"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeMonitoring"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/EmployeeSuspension"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/SecurityEvent"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/ActionPlan"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/ActionPlanTask"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Record updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "oneOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeQualification"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/DrivingLicense"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/AdditionalCertificate"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/MedicalExamination"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeMonitoring"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/EmployeeSuspension"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/SecurityEvent"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/ActionPlan"
+                                                },
+                                                {
+                                                    "$ref": "#/components/schemas/ActionPlanTask"
+                                                }
+                                            ]
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record updated successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel"
+                ],
+                "summary": "Delete a personnel record",
+                "description": "Deletes a record for a given personnel-related model. Performs soft delete if available.",
+                "operationId": "c56210e0f05c60592f05b7f1cb75a9de",
+                "parameters": [
+                    {
+                        "name": "modelName",
+                        "in": "path",
+                        "description": "The name of the model to delete from.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "employee-qualifications",
+                                "driving-licenses",
+                                "language-skills",
+                                "additional-certificates",
+                                "medical-examinations",
+                                "function-assignments",
+                                "division-assignments",
+                                "suspensions",
+                                "employee-monitorings",
+                                "monitoring-events",
+                                "action-plans",
+                                "action-plan-tasks",
+                                "security-events",
+                                "security-event-involved-persons"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The ID of the record to delete.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Record deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Record deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/qualification-types": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all qualification types",
+                "description": "Fetches a list of all available qualification types for personnel management.",
+                "operationId": "f6352eeb02ded28a9cd14aae7efd5606",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Triebfahrzeugführer"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Triebfahrzeugführer"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "Train Driver"
+                                                    },
+                                                    "requires_renewal": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    },
+                                                    "validity_period_months": {
+                                                        "type": "integer",
+                                                        "example": 36
+                                                    },
+                                                    "additional_certificate_section": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "vehicles",
+                                                            "infrastructure"
+                                                        ],
+                                                        "example": "vehicles"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new qualification type",
+                "operationId": "3969ede480cceec222ce09185e59973f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Triebfahrzeugführer"
+                                    },
+                                    "name_de": {
+                                        "type": "string",
+                                        "example": "Triebfahrzeugführer"
+                                    },
+                                    "name_en": {
+                                        "type": "string",
+                                        "example": "Train Driver"
+                                    },
+                                    "requires_renewal": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "validity_period_months": {
+                                        "type": "integer",
+                                        "example": 36
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/medical-examination-types": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all medical examination types",
+                "description": "Fetches a list of all available medical examination types.",
+                "operationId": "7f4fa7b67b6d75b0eeab648f40d1aa29",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Arbeitsmedizinische Untersuchung"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Arbeitsmedizinische Untersuchung"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "Occupational Health Examination"
+                                                    },
+                                                    "base_validity_years": {
+                                                        "type": "integer",
+                                                        "example": 3
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new medical examination type",
+                "operationId": "dfb622aa1a48d8b06b3f6d76d0e7d476",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/monitoring-event-types": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all monitoring event types",
+                "description": "Fetches a list of all available monitoring event types.",
+                "operationId": "7b92851c514515bb35a3f698ad81428a",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Jährliches Gespräch"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Jährliches Gespräch"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "Annual Review"
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "formal",
+                                                            "informal"
+                                                        ],
+                                                        "example": "formal"
+                                                    },
+                                                    "visible_to_monitored": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new monitoring event type",
+                "operationId": "ac09eabcd99ba29006fd42b9278d57a3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/event-types": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all CSM ASLP event types",
+                "description": "Fetches a list of all available CSM ASLP event types for security event management.",
+                "operationId": "f18ec93246ab41c5b4d1c05582dc48f4",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Unfall"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Unfall"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "Accident"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new CSM ASLP event type",
+                "operationId": "540de391d50e8975df59f644444cd4b0",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/action-plan-task-types": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all action plan task types",
+                "description": "Fetches a list of all available action plan task types.",
+                "operationId": "b7a47276c0b8cf584f37461f7fd1f1a7",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Schulung"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Schulung"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "Training"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new action plan task type",
+                "operationId": "5084b3eec9dcff1f74ba204faefd4e0a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/nationalities": {
+            "get": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Get all nationalities",
+                "description": "Fetches a list of all available nationalities.",
+                "operationId": "5f8a195f9510c7b2071c03539a348d9b",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Deutsch"
+                                                    },
+                                                    "name_de": {
+                                                        "type": "string",
+                                                        "example": "Deutsch"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string",
+                                                        "example": "German"
+                                                    },
+                                                    "iso_code": {
+                                                        "type": "string",
+                                                        "example": "DE"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Create a new nationality",
+                "operationId": "145813a95d0b9efcbc61d8cd11e44551",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/qualification-types/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update a qualification type",
+                "operationId": "53055e0251b7e6d78fd0ccf5baceb58d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {}
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete a qualification type",
+                "operationId": "8e0cbd458ec41f1ed6fd123172911528",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/medical-examination-types/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update a medical examination type",
+                "operationId": "12697d1d00e788d1ccf47795822574ba",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete a medical examination type",
+                "operationId": "ba4b860a3bc4b4ecbbd805774135b347",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/monitoring-event-types/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update a monitoring event type",
+                "operationId": "4aed8a2d653bd31a7e89da67717184eb",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete a monitoring event type",
+                "operationId": "975e70a0b0e4a4be49e0c0d302541650",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/event-types/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update a CSM ASLP event type",
+                "operationId": "6c13a3bac3c9402e996cafdf14f5333f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete a CSM ASLP event type",
+                "operationId": "dd9ebe15661fd16a2909c7cd39c292ff",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/action-plan-task-types/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update an action plan task type",
+                "operationId": "048eaf061d098c626c93f8a6f5cfcda5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete an action plan task type",
+                "operationId": "42a1a9de8f658f2280f5a34aa6b0ebb7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/personnel/lookup/nationalities/{id}": {
+            "put": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Update a nationality",
+                "operationId": "48e6bec4543127f48ea9285b681ae8c4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Personnel Lookups"
+                ],
+                "summary": "Delete a nationality",
+                "operationId": "1320661383aca99c2376063875eb0e8f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         }
     },
     "components": {
+        "schemas": {
+            "EmployeeCompleteResource": {
+                "title": "Employee Complete Resource",
+                "description": "A complete representation of an employee with all related data.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "string",
+                        "example": "tenant1"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "example": "John"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "example": "Doe"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "1990-01-01"
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "example": "Berlin"
+                    },
+                    "nationality": {
+                        "type": "string",
+                        "example": "German"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "example": "male"
+                    },
+                    "employee_number": {
+                        "type": "string",
+                        "example": "E12345"
+                    },
+                    "hire_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2020-01-01"
+                    },
+                    "termination_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "employment_status": {
+                        "type": "string",
+                        "example": "active"
+                    },
+                    "photo_path": {
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "description": "Employee contact information",
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "division_assignments": {
+                        "description": "Division/operating unit assignments",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployeeDivisionAssignment"
+                        }
+                    },
+                    "function_assignments": {
+                        "description": "Function/role assignments",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployeeFunctionAssignment"
+                        }
+                    },
+                    "qualifications": {
+                        "description": "Employee qualifications and certifications",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployeeQualification"
+                        }
+                    },
+                    "medical_examinations": {
+                        "description": "Medical examination records",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MedicalExamination"
+                        }
+                    },
+                    "psychological_examinations": {
+                        "description": "Psychological examination records",
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "language_skills": {
+                        "description": "Language proficiency records",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LanguageSkill"
+                        }
+                    },
+                    "monitorings": {
+                        "description": "Employee monitoring/observation records",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployeeMonitoring"
+                        }
+                    },
+                    "monitoring_events": {
+                        "description": "Monitoring event executions",
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "suspensions": {
+                        "description": "Employee suspensions/blockings",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmployeeSuspension"
+                        }
+                    },
+                    "driving_licenses": {
+                        "description": "Train driver licenses",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DrivingLicense"
+                        }
+                    },
+                    "additional_certificates": {
+                        "description": "Additional certificates (Zusatzbescheinigungen)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalCertificate"
+                        }
+                    },
+                    "action_plans": {
+                        "description": "Action plans for suspension resolution",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActionPlan"
+                        }
+                    },
+                    "action_plan_tasks": {
+                        "description": "Tasks within action plans",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActionPlanTask"
+                        }
+                    },
+                    "security_events": {
+                        "description": "Security-relevant events (CSM ASLP)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SecurityEvent"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Employee": {
+                "title": "Employee",
+                "description": "Employee model",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "personnel_number": {
+                        "type": "string",
+                        "example": "EMP-001"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "example": "John"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "example": "Doe"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "1990-01-15"
+                    },
+                    "place_of_birth": {
+                        "type": "string",
+                        "example": "Berlin"
+                    },
+                    "nationality_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "male",
+                            "female",
+                            "diverse"
+                        ],
+                        "example": "male"
+                    },
+                    "marital_status": {
+                        "type": "string",
+                        "enum": [
+                            "single",
+                            "married",
+                            "divorced",
+                            "widowed"
+                        ],
+                        "example": "single"
+                    },
+                    "hire_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2020-01-15"
+                    },
+                    "termination_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "employment_status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "inactive",
+                            "terminated"
+                        ],
+                        "example": "active"
+                    },
+                    "supervisor_id": {
+                        "type": "integer",
+                        "example": 2,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeQualification": {
+                "title": "Employee Qualification",
+                "description": "Employee qualification record",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "qualification_type_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "obtained_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2020-05-15"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2023-05-15",
+                        "nullable": true
+                    },
+                    "certificate_number": {
+                        "type": "string",
+                        "example": "CERT-12345",
+                        "nullable": true
+                    },
+                    "issuing_authority": {
+                        "type": "string",
+                        "example": "Railway Authority",
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Refresher training completed",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "DrivingLicense": {
+                "title": "Driving License",
+                "description": "Train driver's license (Triebfahrzeugführerschein)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "license_number": {
+                        "type": "string",
+                        "example": "TFL-2024-001"
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-01-15"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2029-01-15"
+                    },
+                    "issuing_authority": {
+                        "type": "string",
+                        "example": "EBA - Eisenbahn-Bundesamt"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "A",
+                            "B"
+                        ]
+                    },
+                    "restrictions": {
+                        "type": "string",
+                        "example": "Glasses required",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "expired",
+                            "suspended",
+                            "revoked"
+                        ],
+                        "example": "active"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "AdditionalCertificate": {
+                "title": "Additional Certificate",
+                "description": "Additional certificate (Zusatzbescheinigung) for infrastructure and vehicle knowledge",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "certificate_number": {
+                        "type": "string",
+                        "example": "ZB-2024-001"
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-01-15"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2029-01-15"
+                    },
+                    "issuing_authority": {
+                        "type": "string",
+                        "example": "Railway Company XYZ"
+                    },
+                    "class_authorization": {
+                        "properties": {
+                            "class_a": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "class_b_variant": {
+                                "type": "string",
+                                "enum": [
+                                    "B",
+                                    "B1",
+                                    "B2"
+                                ],
+                                "example": "B",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "language_skills": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "language": {
+                                    "type": "string",
+                                    "example": "DE"
+                                },
+                                "level": {
+                                    "type": "string",
+                                    "enum": [
+                                        "A1",
+                                        "A2",
+                                        "B1",
+                                        "B2",
+                                        "C1",
+                                        "C2"
+                                    ],
+                                    "example": "C1"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "example": [
+                            {
+                                "language": "DE",
+                                "level": "C1"
+                            },
+                            {
+                                "language": "EN",
+                                "level": "B2"
+                            }
+                        ]
+                    },
+                    "additional_info": {
+                        "type": "string",
+                        "example": "Authorized for night shifts",
+                        "nullable": true
+                    },
+                    "restrictions": {
+                        "type": "string",
+                        "example": "Limited to specific routes",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "MedicalExamination": {
+                "title": "Medical Examination",
+                "description": "Medical examination record for employee",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "medical_examination_type_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "examination_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-03-15"
+                    },
+                    "valid_until": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2027-03-15"
+                    },
+                    "result": {
+                        "type": "string",
+                        "enum": [
+                            "passed",
+                            "failed",
+                            "conditional"
+                        ],
+                        "example": "passed"
+                    },
+                    "examining_physician": {
+                        "type": "string",
+                        "example": "Dr. med. Schmidt"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "All parameters within normal range",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeMonitoring": {
+                "title": "Employee Monitoring",
+                "description": "Employee monitoring record (Mitarbeiterüberwachung)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "monitoring_event_type_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "scheduled_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-06-15"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "scheduled",
+                            "in_progress",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "scheduled"
+                    },
+                    "assigned_to_user_id": {
+                        "type": "integer",
+                        "example": 5,
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Annual performance review",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeSuspension": {
+                "title": "Employee Suspension",
+                "description": "Employee suspension/blocking record (Mitarbeitersperre)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "reason": {
+                        "type": "string",
+                        "example": "Expired medical certificate"
+                    },
+                    "suspended_from": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-01-15"
+                    },
+                    "suspended_until": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-02-15",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "lifted",
+                            "expired"
+                        ],
+                        "example": "active"
+                    },
+                    "lifting_reason": {
+                        "type": "string",
+                        "example": "New certificate obtained",
+                        "nullable": true
+                    },
+                    "created_by_user_id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "SecurityEvent": {
+                "title": "Security Event",
+                "description": "CSM ASLP security event (Sicherheitsrelevantes Ereignis)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "event_type_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "event_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T14:30:00Z"
+                    },
+                    "location": {
+                        "type": "string",
+                        "example": "Platform 3, Main Station"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Signal passed at danger"
+                    },
+                    "severity": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "critical"
+                        ],
+                        "example": "high"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "reported",
+                            "under_investigation",
+                            "resolved",
+                            "closed"
+                        ],
+                        "example": "under_investigation"
+                    },
+                    "reported_by_user_id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ActionPlan": {
+                "title": "Action Plan",
+                "description": "Employee action plan for suspension resolution",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_suspension_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Medical certificate renewal plan"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Steps to obtain new medical certificate",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "planned",
+                            "in_progress",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "in_progress"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeDivisionAssignment": {
+                "title": "Employee Division Assignment",
+                "description": "Assignment of employee to a division/operating unit",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "operational_division_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "valid_from": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-01-15"
+                    },
+                    "valid_until": {
+                        "type": "string",
+                        "format": "date",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "is_primary": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Main assignment",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EmployeeFunctionAssignment": {
+                "title": "Employee Function Assignment",
+                "description": "Assignment of employee to a function/role",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_function_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "valid_from": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-01-15"
+                    },
+                    "valid_until": {
+                        "type": "string",
+                        "format": "date",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "is_primary": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Primary function",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "LanguageSkill": {
+                "title": "Language Skill",
+                "description": "Employee language proficiency record",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "language_code": {
+                        "type": "string",
+                        "example": "DE"
+                    },
+                    "language_name": {
+                        "type": "string",
+                        "example": "German"
+                    },
+                    "proficiency_level": {
+                        "type": "string",
+                        "enum": [
+                            "A1",
+                            "A2",
+                            "B1",
+                            "B2",
+                            "C1",
+                            "C2"
+                        ],
+                        "example": "C1"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Native speaker",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ActionPlanTask": {
+                "title": "Action Plan Task",
+                "description": "Task within an action plan",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "tenant_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "action_plan_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "task_type_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Schedule medical appointment"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Contact Dr. Schmidt for appointment",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-02-01",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "in_progress",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "pending"
+                    },
+                    "progress_percentage": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "assigned_to_user_id": {
+                        "type": "integer",
+                        "example": 5,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:00:00Z"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": null,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            }
+        },
         "securitySchemes": {
             "sanctum": {
                 "type": "http",
@@ -111,6 +4084,14 @@
         {
             "name": "Personnel",
             "description": "Personnel"
+        },
+        {
+            "name": "Personnel - Nested Resources",
+            "description": "Personnel - Nested Resources"
+        },
+        {
+            "name": "Personnel Lookups",
+            "description": "Personnel Lookups"
         }
     ]
 }

@@ -15,9 +15,34 @@ use Illuminate\Support\Facades\DB;
 class SyncController extends Controller
 {
     /**
-     * Full sync - Get all authorized employees with complete details
-     *
-     * GET /api/v1/sync/full
+     * @OA\Get(
+     *     path="/api/v1/sync/full",
+     *     summary="Full Sync - Get all authorized data",
+     *     description="Returns all employees, monitoring events, security events, and lookup tables that the authenticated user is authorized to see. This is used for initial offline data synchronization in the Flutter mobile app.",
+     *     operationId="fullSync",
+     *     tags={"Sync - Mobile App"},
+     *     security={{"sanctum":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful full sync",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="employees", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="security_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="lookups", type="object"),
+     *             @OA\Property(property="user_permissions", type="object"),
+     *             @OA\Property(property="sync_timestamp", type="string", format="date-time", example="2025-10-24T15:30:00Z")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated"
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="No active subscription for personnel module"
+     *     )
+     * )
      */
     public function fullSync(Request $request)
     {
@@ -57,9 +82,38 @@ class SyncController extends Controller
     }
 
     /**
-     * Delta sync - Get only changes since last sync
-     *
-     * GET /api/v1/sync/delta?since={timestamp}
+     * @OA\Get(
+     *     path="/api/v1/sync/delta",
+     *     summary="Delta Sync - Get changes since last sync",
+     *     description="Returns only data that changed since the specified timestamp. Used for incremental synchronization to minimize data transfer.",
+     *     operationId="deltaSync",
+     *     tags={"Sync - Mobile App"},
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="since",
+     *         in="query",
+     *         required=true,
+     *         description="ISO 8601 timestamp of last successful sync",
+     *         @OA\Schema(type="string", format="date-time", example="2025-10-24T15:30:00Z")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful delta sync",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="updated_employees", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="new_employee_ids", type="array", @OA\Items(type="integer")),
+     *             @OA\Property(property="deleted_employee_ids", type="array", @OA\Items(type="integer")),
+     *             @OA\Property(property="updated_monitoring_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="updated_security_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="deleted_security_event_ids", type="array", @OA\Items(type="integer")),
+     *             @OA\Property(property="sync_timestamp", type="string", format="date-time")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error - invalid 'since' parameter"
+     *     )
+     * )
      */
     public function deltaSync(Request $request)
     {
@@ -108,10 +162,46 @@ class SyncController extends Controller
     }
 
     /**
-     * Initial sync - Get essential lookup tables and user permissions.
-     * Now requires authentication to access tenant-specific lookup tables.
-     *
-     * GET /api/v1/sync/initial
+     * @OA\Get(
+     *     path="/api/v1/sync/initial",
+     *     summary="Initial Sync - Get all data for offline use",
+     *     description="Returns all authorized employees with complete details, monitoring events, security events, action plans, and lookup tables. This is the primary endpoint for initial mobile app setup.",
+     *     operationId="initialSync",
+     *     tags={"Sync - Mobile App"},
+     *     security={{"sanctum":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful initial sync with complete dataset",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="employees", type="array", @OA\Items(type="object"), description="All employees the user can access"),
+     *             @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="qualifications", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="driving_licenses", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="language_skills", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="additional_certificates", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="medical_examinations", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="function_assignments", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="division_assignments", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="suspensions", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="employee_monitorings", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="action_plans", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="action_plan_tasks", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="security_events", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="security_event_involved_persons", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="lookups", type="object", description="All lookup tables for offline use"),
+     *             @OA\Property(property="user_permissions", type="object", description="User's permissions for client-side validation"),
+     *             @OA\Property(property="sync_timestamp", type="string", format="date-time", example="2025-10-24T15:30:00Z")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated"
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="No active subscription for personnel module"
+     *     )
+     * )
      */
     public function initialSync(Request $request)
     {
@@ -296,6 +386,10 @@ class SyncController extends Controller
                         'title' => $plan->title,
                         'description' => $plan->description,
                         'status' => $plan->status,
+                        'total_tasks' => $plan->total_tasks ?? 0,
+                        'completed_tasks' => $plan->completed_tasks ?? 0,
+                        'start_date' => $plan->start_date,
+                        'deadline' => $plan->deadline,
                         'updated_at' => $plan->updated_at,
                     ];
 
@@ -303,9 +397,12 @@ class SyncController extends Controller
                         foreach ($plan->tasks as $task) {
                             $actionPlanTasks[] = [
                                 'id' => $task->id,
-                                'action_plan_id' => $task->employee_action_plan_id,
+                                'employee_action_plan_id' => $task->employee_action_plan_id,
                                 'title' => $task->title,
+                                'description' => $task->description,
                                 'status' => $task->status,
+                                'due_date' => $task->due_date,
+                                'completed_at' => $task->completed_at,
                                 'updated_at' => $task->updated_at,
                             ];
                         }
@@ -423,31 +520,93 @@ class SyncController extends Controller
 
     /**
      * Get authorized monitoring events for user
+     * Uses function-based permissions to filter events
      */
     protected function getAuthorizedMonitoringEvents(User $user): array
     {
-        $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
+        // If user is not linked to an employee, return empty array
+        if (!$user->employee_id) {
+            return [];
+        }
 
-        return \App\Models\EmployeeMonitoringEventExecution::whereHas('employeeMonitoring', function ($q) use ($employeeIds) {
-            $q->whereIn('employee_id', $employeeIds);
-        })
-            ->with(['employeeMonitoring.employee'])
+        $employee = \App\Models\Employee::find($user->employee_id);
+        if (!$employee) {
+            return [];
+        }
+
+        // Get function IDs for this employee
+        $functionIds = $employee->functionAssignments()->pluck('employee_function_id')->toArray();
+
+        if (empty($functionIds)) {
+            return [];
+        }
+
+        // Get allowed event type IDs based on function permissions
+        $allowedEventTypeIds = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+            ->where('can_view', true)
+            ->pluck('monitoring_event_type_id')
+            ->toArray();
+
+        if (empty($allowedEventTypeIds)) {
+            return [];
+        }
+
+        // Get monitoring event IDs that match the allowed types
+        $allowedMonitoringEventIds = \App\Models\MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
+            ->pluck('id')
+            ->toArray();
+
+        // Get event executions for allowed monitoring events
+        return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
+            ->where('status', '!=', 'completed')
+            ->with(['monitoringEvent.monitoringEventType', 'employee'])
             ->get()
             ->toArray();
     }
 
     /**
      * Get updated monitoring events since timestamp
+     * Uses function-based permissions to filter events
      */
     protected function getUpdatedMonitoringEvents(User $user, $since): array
     {
-        $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
+        // If user is not linked to an employee, return empty array
+        if (!$user->employee_id) {
+            return [];
+        }
 
-        return \App\Models\EmployeeMonitoringEventExecution::whereHas('employeeMonitoring', function ($q) use ($employeeIds) {
-            $q->whereIn('employee_id', $employeeIds);
-        })
+        $employee = \App\Models\Employee::find($user->employee_id);
+        if (!$employee) {
+            return [];
+        }
+
+        // Get function IDs for this employee
+        $functionIds = $employee->functionAssignments()->pluck('employee_function_id')->toArray();
+
+        if (empty($functionIds)) {
+            return [];
+        }
+
+        // Get allowed event type IDs based on function permissions
+        $allowedEventTypeIds = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+            ->where('can_view', true)
+            ->pluck('monitoring_event_type_id')
+            ->toArray();
+
+        if (empty($allowedEventTypeIds)) {
+            return [];
+        }
+
+        // Get monitoring event IDs that match the allowed types
+        $allowedMonitoringEventIds = \App\Models\MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
+            ->pluck('id')
+            ->toArray();
+
+        // Get event executions for allowed monitoring events (updated since timestamp)
+        return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
+            ->where('status', '!=', 'completed')
             ->where('updated_at', '>', $since)
-            ->with(['employeeMonitoring.employee'])
+            ->with(['monitoringEvent.monitoringEventType', 'employee'])
             ->get()
             ->toArray();
     }

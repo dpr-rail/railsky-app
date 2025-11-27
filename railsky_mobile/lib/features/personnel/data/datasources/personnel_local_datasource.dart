@@ -9,7 +9,8 @@ part 'personnel_local_datasource.g.dart';
 
 @riverpod
 PersonnelLocalDatasource personnelLocalDatasource(
-    PersonnelLocalDatasourceRef ref) {
+  PersonnelLocalDatasourceRef ref,
+) {
   return PersonnelLocalDatasource(ref.watch(isarServiceProvider));
 }
 
@@ -18,8 +19,10 @@ class PersonnelLocalDatasource {
 
   PersonnelLocalDatasource(this._isarService);
 
-  Future<void> saveInitialSyncData(List<EmployeeModel> employees,
-      List<EmployeeMonitoringEventExecutionModel> monitoringEvents) async {
+  Future<void> saveInitialSyncData(
+    List<EmployeeModel> employees,
+    List<EmployeeMonitoringEventExecutionModel> monitoringEvents,
+  ) async {
     await _isarService.isar.writeTxn(() async {
       // Clear existing data before a full sync
       await _isarService.isar.clear();

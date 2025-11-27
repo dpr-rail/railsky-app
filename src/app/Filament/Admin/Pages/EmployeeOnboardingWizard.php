@@ -65,16 +65,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     public function mount(): void
     {
-        // Get default nationality from tenant
-        $defaultNationality = current_tenant()->default_nationality_code ?? 'DE';
-
-        // Set initial defaults - must include all potential keys
+        // Set initial defaults for non-employee fields (division/function assignment fields)
+        // Employee fields get their defaults from EmployeeFieldConfigService
         $defaults = [
-            'employee' => [
-                'entry_date' => now()->format('Y-m-d'),
-                'status' => 'active',
-                'nationality_code' => $defaultNationality,
-            ],
             'start_date' => now()->format('Y-m-d'),
             'is_primary' => true,
             'fte' => null,
@@ -91,11 +84,84 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         return 'data';
     }
 
+    public function mutateFormDataBeforeValidation(array $data): array
+    {
+        // FileUpload components require arrays, not strings
+        // Convert any string values for passport_photo to arrays
+        if (isset($data['employee']['passport_photo']) && is_string($data['employee']['passport_photo'])) {
+            if ($data['employee']['passport_photo']) {
+                $data['employee']['passport_photo'] = [$data['employee']['passport_photo']];
+            } else {
+                $data['employee']['passport_photo'] = null;
+            }
+        }
+
+        return $data;
+    }
+
+    public function mutateFormDataBeforeSave(array $data): array
+    {
+        // Convert ALL FileUpload arrays back to strings for database storage
+        if (isset($data['employee']) && is_array($data['employee'])) {
+            foreach ($data['employee'] as $key => $value) {
+                // Check if this is a FileUpload field (array with file paths)
+                if (is_array($value) &&
+                    (str_contains($key, 'photo') ||
+                     str_contains($key, 'document') ||
+                     str_contains($key, 'file') ||
+                     str_contains($key, 'image') ||
+                     str_contains($key, 'attachment'))) {
+
+                    // Convert array to string (take first element)
+                    $data['employee'][$key] = $value[0] ?? null;
+                }
+            }
+        }
+
+        return $data;
+    }
+
     public function updated($property, $value)
     {
+        // Fix FileUpload fields that might be strings instead of arrays
+        if (str_contains($property, 'passport_photo')) {
+            if (isset($this->data['employee']['passport_photo']) && is_string($this->data['employee']['passport_photo'])) {
+                if ($this->data['employee']['passport_photo']) {
+                    $this->data['employee']['passport_photo'] = [$this->data['employee']['passport_photo']];
+                } else {
+                    $this->data['employee']['passport_photo'] = null;
+                }
+            }
+        }
+
         // Debug output
         if (str_contains($property, 'division_assignments')) {
             logger()->info('Updated property: '.$property.' with value: ', $this->data);
+        }
+    }
+
+    public function hydrate()
+    {
+        // Ensure all FileUpload fields in employee data are arrays, not strings
+        // This prevents "foreach() argument must be of type array|object, string given" errors
+        if (isset($this->data['employee']) && is_array($this->data['employee'])) {
+            foreach ($this->data['employee'] as $key => $value) {
+                // Check if this looks like a file field (contains 'photo', 'document', 'file', 'image', 'attachment')
+                if (is_string($value) &&
+                    (str_contains($key, 'photo') ||
+                     str_contains($key, 'document') ||
+                     str_contains($key, 'file') ||
+                     str_contains($key, 'image') ||
+                     str_contains($key, 'attachment'))) {
+
+                    // Convert string to array for FileUpload component
+                    if ($value) {
+                        $this->data['employee'][$key] = [$value];
+                    } else {
+                        $this->data['employee'][$key] = null;
+                    }
+                }
+            }
         }
     }
 
@@ -119,14 +185,6 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->description(__('onboarding.sections.function_assignment.description'))
                 ->schema($this->getFunctionAssignmentSchema())
                 ->columns(2),
-
-            // Dynamic step for function-specific fields (inserted after function assignment)
-            Step::make('function_specific_fields')
-                ->label('Funktionsspezifische Felder')
-                ->description('Zusätzliche Felder basierend auf der zugeordneten Funktion')
-                ->schema($this->getFunctionSpecificFieldsSchema())
-                ->columns(2)
-                ->visible(fn (callable $get) => $this->hasFunctionSpecificFields($get('employee_function_id'))),
 
             Step::make('qualifications')
                 ->label(__('onboarding.sections.qualifications.title'))
@@ -207,27 +265,6 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->schema([
                     Grid::make(2)
                         ->schema($allFields),
-
-                    Grid::make(2)
-                        ->schema([
-                            Forms\Components\DatePicker::make('employee.entry_date')
-                                ->label(__('onboarding.fields.entry_date'))
-                                ->native(false)
-                                ->displayFormat('d.m.Y')
-                                ->default(fn () => now()->format('Y-m-d'))
-                                ->required(),
-
-                            Forms\Components\Select::make('employee.status')
-                                ->label(__('onboarding.fields.employment_status'))
-                                ->options(__('onboarding.values.employment_status'))
-                                ->default('active')
-                                ->required(),
-                        ]),
-
-                    Forms\Components\Textarea::make('employee.notes')
-                        ->label(__('onboarding.fields.notes'))
-                        ->rows(3)
-                        ->columnSpanFull(),
                 ]),
         ];
     }
@@ -306,7 +343,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->label(__('onboarding.fields.function'))
                         ->options(\App\Models\EmployeeFunction::pluck('name', 'id'))
                         ->searchable()
-                        ->nullable(),
+                        ->nullable()
+                        ->live(),
 
                     Forms\Components\DatePicker::make('function_assigned_at')
                         ->label(__('onboarding.fields.assigned_at'))
@@ -346,6 +384,43 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->rows(2)
                         ->columnSpanFull(),
                 ]),
+
+            // Function-specific fields - shown as separate full-width section below
+            // Using static field declaration with visibility conditions to preserve state during re-renders
+            Section::make('Funktionsspezifische Mitarbeiterfelder')
+                ->description('Zusätzliche Felder basierend auf der zugeordneten Funktion')
+                ->schema(function () {
+                    $fieldConfigService = app(\App\Services\EmployeeFieldConfigService::class);
+
+                    // Get ALL function-specific fields with visibility conditions
+                    // This prevents field instances from being recreated on state changes
+                    $fields = $fieldConfigService->getAllFunctionSpecificFieldsWithVisibility('employee_function_id', 'employee.');
+
+                    if (empty($fields)) {
+                        return [
+                            Forms\Components\Placeholder::make('no_function_fields')
+                                ->label('')
+                                ->content('Für diesen Tenant sind keine funktionsspezifischen Felder konfiguriert.')
+                                ->columnSpanFull(),
+                        ];
+                    }
+
+                    // Wrap in Grid for proper 2-column layout - same as Step 1
+                    return [
+                        // Placeholder shown when no function selected
+                        Forms\Components\Placeholder::make('function_fields_placeholder')
+                            ->label('')
+                            ->content('Bitte wählen Sie zuerst eine Funktion aus, um funktionsspezifische Felder anzuzeigen.')
+                            ->columnSpanFull()
+                            ->visible(fn (callable $get) => ! $get('employee_function_id')),
+
+                        // Grid with all function-specific fields (visibility controlled per field)
+                        Grid::make(2)
+                            ->schema($fields)
+                            ->visible(fn (callable $get) => $get('employee_function_id') !== null),
+                    ];
+                })
+                ->columnSpanFull(),
         ];
     }
 
@@ -567,17 +642,45 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->native(false)
                                 ->displayFormat('d.m.Y')
                                 ->required()
+                                ->live()
+                                ->afterStateUpdated(function ($state, $set, $get) {
+                                    // Auto-correct if user selects date outside allowed range
+                                    if ($state) {
+                                        $examDate = $get('examination_date');
+                                        $maxDate = $get('calculated_valid_until');
+
+                                        if ($examDate && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($examDate)->startOfDay())) {
+                                            // Reset to exam date if before
+                                            $set('valid_until', $examDate);
+                                        } elseif ($maxDate && \Carbon\Carbon::parse($state)->startOfDay()->isAfter(\Carbon\Carbon::parse($maxDate)->startOfDay())) {
+                                            // Reset to max date if after
+                                            $set('valid_until', $maxDate);
+                                        }
+                                    }
+                                })
                                 ->rules([
                                     fn (callable $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
                                         $examDate = $get('examination_date');
                                         $maxDate = $get('calculated_valid_until');
 
-                                        if ($value && $examDate && \Carbon\Carbon::parse($value)->isBefore(\Carbon\Carbon::parse($examDate))) {
-                                            $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf nicht vor dem Untersuchungsdatum liegen.');
+                                        if ($value && $examDate) {
+                                            // Compare only dates, not timestamps
+                                            $valueDate = \Carbon\Carbon::parse($value)->startOfDay();
+                                            $examDateObj = \Carbon\Carbon::parse($examDate)->startOfDay();
+
+                                            if ($valueDate->isBefore($examDateObj)) {
+                                                $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf nicht vor dem Untersuchungsdatum liegen.');
+                                            }
                                         }
 
-                                        if ($value && $maxDate && \Carbon\Carbon::parse($value)->isAfter(\Carbon\Carbon::parse($maxDate))) {
-                                            $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf das berechnete Maximum nicht überschreiten.');
+                                        if ($value && $maxDate) {
+                                            // Compare only dates, not timestamps - allow equal dates
+                                            $valueDate = \Carbon\Carbon::parse($value)->startOfDay();
+                                            $maxDateObj = \Carbon\Carbon::parse($maxDate)->startOfDay();
+
+                                            if ($valueDate->isAfter($maxDateObj)) {
+                                                $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf das berechnete Maximum nicht überschreiten.');
+                                            }
                                         }
                                     },
                                 ])
@@ -748,28 +851,30 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->displayFormat('d.m.Y')
                         ->requiredWith('driver_license.license_number')
                         ->closeOnDateSelection()
-                        ->minDate(function (callable $get) {
-                            return $get('driver_license.issued_at') ?: now();
-                        })
-                        ->maxDate(function (callable $get) {
-                            $maxDate = $get('driver_license.calculated_max_valid_until');
-                            if ($maxDate) {
-                                return $maxDate;
-                            }
-                            $issuedAt = $get('driver_license.issued_at');
-                            if ($issuedAt) {
-                                return \Carbon\Carbon::parse($issuedAt)->addYears(10)->subDay();
-                            }
+                        ->live()
+                        ->afterStateUpdated(function ($state, $set, $get) {
+                            // Auto-correct if user selects date outside allowed range
+                            if ($state) {
+                                $issuedAt = $get('driver_license.issued_at');
+                                $maxDate = $get('driver_license.calculated_max_valid_until');
 
-                            return now()->addYears(10)->subDay();
+                                if ($issuedAt && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($issuedAt)->startOfDay())) {
+                                    // Reset to issued date if before
+                                    $set('driver_license.valid_until', $issuedAt);
+                                } elseif ($maxDate && \Carbon\Carbon::parse($state)->startOfDay()->isAfter(\Carbon\Carbon::parse($maxDate)->startOfDay())) {
+                                    // Reset to max date if after
+                                    $set('driver_license.valid_until', $maxDate);
+                                }
+                            }
                         })
                         ->rules([
                             fn (callable $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
                                 $issuedAt = $get('driver_license.issued_at');
 
                                 if ($value && $issuedAt) {
-                                    $issuedDate = \Carbon\Carbon::parse($issuedAt);
-                                    $validUntilDate = \Carbon\Carbon::parse($value);
+                                    // Compare only dates, not timestamps
+                                    $issuedDate = \Carbon\Carbon::parse($issuedAt)->startOfDay();
+                                    $validUntilDate = \Carbon\Carbon::parse($value)->startOfDay();
 
                                     // Check if valid_until is before issued_at
                                     if ($validUntilDate->isBefore($issuedDate)) {
@@ -777,10 +882,10 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                     }
 
                                     // Calculate maximum allowed date (issued_at + 10 years - 1 day)
-                                    $maxAllowedDate = $issuedDate->copy()->addYears(10)->subDay();
+                                    $maxAllowedDate = $issuedDate->copy()->addYears(10)->subDay()->startOfDay();
 
-                                    // Check if valid_until exceeds maximum
-                                    if ($validUntilDate->greaterThan($maxAllowedDate)) {
+                                    // Check if valid_until exceeds maximum (allow equal dates)
+                                    if ($validUntilDate->isAfter($maxAllowedDate)) {
                                         $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Gültigkeitsdatum darf maximal 10 Jahre minus 1 Tag nach Ausstellung liegen (max: '.$maxAllowedDate->format('d.m.Y').').');
                                     }
                                 }
@@ -886,17 +991,30 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->native(false)
                         ->displayFormat('d.m.Y')
                         ->closeOnDateSelection()
-                        ->minDate(function (callable $get) {
-                            $issuedAt = $get('additional_certificate.issued_at');
+                        ->live()
+                        ->afterStateUpdated(function ($state, $set, $get) {
+                            // Auto-correct if user selects date before issued date
+                            if ($state) {
+                                $issuedAt = $get('additional_certificate.issued_at');
 
-                            return $issuedAt ?: now();
+                                if ($issuedAt && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($issuedAt)->startOfDay())) {
+                                    // Reset to issued date if before
+                                    $set('additional_certificate.valid_until', $issuedAt);
+                                }
+                            }
                         })
                         ->rules([
                             fn (callable $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
                                 $issuedAt = $get('additional_certificate.issued_at');
 
-                                if ($value && $issuedAt && \Carbon\Carbon::parse($value)->isBefore(\Carbon\Carbon::parse($issuedAt))) {
-                                    $fail('**Schritt 9: Zusatzbescheinigung** - Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen.');
+                                if ($value && $issuedAt) {
+                                    // Compare only dates, not timestamps
+                                    $issuedDate = \Carbon\Carbon::parse($issuedAt)->startOfDay();
+                                    $validUntilDate = \Carbon\Carbon::parse($value)->startOfDay();
+
+                                    if ($validUntilDate->isBefore($issuedDate)) {
+                                        $fail('**Schritt 9: Zusatzbescheinigung** - Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen.');
+                                    }
                                 }
                             },
                         ])
@@ -951,13 +1069,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         try {
             $formData = $this->form->getState();
 
-            // Only validate required employee fields, not optional steps
+            // Only validate required employee fields (first_name and last_name are always required)
             if (empty($formData['employee']['first_name']) ||
-                empty($formData['employee']['last_name']) ||
-                empty($formData['employee']['employee_number'])) {
+                empty($formData['employee']['last_name'])) {
                 \Filament\Notifications\Notification::make()
                     ->title('Fehler')
-                    ->body('Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname, Personalnummer).')
+                    ->body('Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname).')
                     ->danger()
                     ->send();
 
@@ -1112,6 +1229,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         // Debug: Log what data we extracted
         \Log::info('createEmployee - Extracted data:', [
             'has_employee_data' => ! empty($employeeData),
+            'employee_data_keys' => array_keys($employeeData),
+            'employee_data_full' => $employeeData, // Log FULL employee data to see what's there
+            'birth_date_value' => $employeeData['birth_date'] ?? 'NOT SET',
             'has_qualifications' => ! empty($qualifications),
             'qualifications_count' => count($qualifications),
             'has_language_skills' => ! empty($languageSkills),
@@ -1134,24 +1254,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             }
 
             // Set defaults ONLY for absolutely required database fields that have NOT NULL constraints
+            // These are the only NOT NULL fields in employees table (besides first_name, last_name, tenant_id):
             $employeeData['operational_division_id'] = $employeeData['operational_division_id'] ??
                 ($this->data['operational_division_id'] ?? \App\Models\OperationalDivision::first()->id);
-            $employeeData['nationality_code'] = $employeeData['nationality_code'] ??
-                (current_tenant()->default_nationality_code ?? 'DE');
-            $employeeData['gender'] = $employeeData['gender'] ?? 'other';
-            $employeeData['email'] = $employeeData['email'] ?? null;
-            $employeeData['phone'] = $employeeData['phone'] ?? null;
-            $employeeData['street'] = $employeeData['street'] ?? null;
-            $employeeData['house_number'] = $employeeData['house_number'] ?? null;
-            $employeeData['postal_code'] = $employeeData['postal_code'] ?? null;
-            $employeeData['city'] = $employeeData['city'] ?? null;
-            $employeeData['country'] = $employeeData['country'] ?? 'Germany';
-            $employeeData['employment_type'] = $employeeData['employment_type'] ?? 'full_time';
-            $employeeData['contract_type'] = $employeeData['contract_type'] ?? 'permanent';
-            $employeeData['weekly_hours'] = $employeeData['weekly_hours'] ?? 40;
-            $employeeData['vacation_days'] = $employeeData['vacation_days'] ?? 30;
-            $employeeData['position'] = $employeeData['position'] ?? 'Unbekannt';
-            $employeeData['status'] = $employeeData['status'] ?? 'active';
+
+            // All other fields are nullable in DB, so don't set defaults
+            // They will be handled by configurable field requirements
 
             $this->employee = Employee::create($employeeData);
         }
@@ -1377,56 +1485,4 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
     }
 
-    /**
-     * Get schema for function-specific employee fields
-     */
-    protected function getFunctionSpecificFieldsSchema(): array
-    {
-        return [
-            Section::make('Funktionsspezifische Mitarbeiterfelder')
-                ->description('Diese Felder sind spezifisch für die zugeordnete Funktion konfiguriert.')
-                ->schema([
-                    Forms\Components\Placeholder::make('function_fields_info')
-                        ->label('')
-                        ->content(function (callable $get) {
-                            $functionId = $get('../../employee_function_id');
-                            if (! $functionId) {
-                                return 'Bitte wählen Sie zuerst eine Funktion im vorherigen Schritt aus.';
-                            }
-
-                            $function = \App\Models\EmployeeFunction::find($functionId);
-
-                            return 'Zusätzliche Felder für Funktion: '.($function ? $function->name : 'Unbekannt');
-                        })
-                        ->columnSpanFull(),
-
-                    Forms\Components\Grid::make(2)
-                        ->schema(function (callable $get) {
-                            $functionId = $get('../../employee_function_id');
-
-                            if (! $functionId) {
-                                return [];
-                            }
-
-                            $fieldConfigService = app(EmployeeFieldConfigService::class);
-
-                            return $fieldConfigService->getFunctionSpecificFields($functionId, 'employee.');
-                        }),
-                ]),
-        ];
-    }
-
-    /**
-     * Check if function has specific fields configured
-     */
-    protected function hasFunctionSpecificFields(?int $functionId): bool
-    {
-        if (! $functionId) {
-            return false;
-        }
-
-        $fieldConfigService = app(EmployeeFieldConfigService::class);
-
-        return $fieldConfigService->hasFunctionSpecificFields($functionId);
-    }
 }

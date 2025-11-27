@@ -13,7 +13,10 @@ import '../../data/models/security_event_involved_person_model.dart';
 import '../../data/models/employee_suspension_model.dart';
 import '../../data/models/employee_action_plan_model.dart';
 import '../../data/models/employee_action_plan_task_model.dart';
+import '../../data/models/additional_certificate_model.dart';
 import '../providers/employee_details_provider.dart';
+import '../providers/event_planning_provider.dart';
+import '../../../dashboard/presentation/pages/monitoring_event_execution_page.dart';
 
 class EmployeeDetailPage extends ConsumerWidget {
   final EmployeeModel employee;
@@ -32,11 +35,11 @@ class EmployeeDetailPage extends ConsumerWidget {
             isScrollable: true,
             tabs: [
               Tab(icon: Icon(Icons.person), text: 'Info'),
+              Tab(icon: Icon(Icons.assessment), text: 'Monitor'),
               Tab(icon: Icon(Icons.work), text: 'Funktionen'),
               Tab(icon: Icon(Icons.school), text: 'Quali.'),
               Tab(icon: Icon(Icons.local_hospital), text: 'Medizin'),
               Tab(icon: Icon(Icons.language), text: 'Sprachen'),
-              Tab(icon: Icon(Icons.assessment), text: 'Monitor'),
               Tab(icon: Icon(Icons.warning), text: 'Events'),
               Tab(icon: Icon(Icons.block), text: 'Sperren'),
               Tab(icon: Icon(Icons.checklist), text: 'Aktionen'),
@@ -49,20 +52,20 @@ class EmployeeDetailPage extends ConsumerWidget {
             // 1. Info Tab
             _GeneralDetailsTab(employee: employee),
 
-            // 2. Roles/Functions Tab
+            // 2. Monitorings Tab
+            _MonitoringsTab(employee: employee),
+
+            // 3. Roles/Functions Tab
             _FunctionAssignmentsTab(employee: employee),
 
-            // 3. Qualifications Tab
+            // 4. Qualifications Tab
             _QualificationsTab(employee: employee),
 
-            // 4. Medical Examinations Tab
+            // 5. Medical Examinations Tab
             _MedicalExaminationsTab(employee: employee),
 
-            // 5. Language Skills Tab
+            // 6. Language Skills Tab
             _LanguageSkillsTab(employee: employee),
-
-            // 6. Monitorings Tab
-            _MonitoringsTab(employee: employee),
 
             // 7. Security Events Tab
             _SecurityEventsTab(employee: employee),
@@ -562,14 +565,17 @@ class _MonitoringsTab extends ConsumerWidget {
           itemCount: events.length,
           itemBuilder: (context, index) {
             final event = events[index];
+            final isAllocated = event.status?.toLowerCase() == 'allocated';
+            final isScheduled = event.status?.toLowerCase() == 'scheduled';
+
             return Card(
               margin: const EdgeInsets.only(bottom: 12.0),
               child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.teal,
-                  child: Icon(Icons.assessment, color: Colors.white),
+                leading: CircleAvatar(
+                  backgroundColor: _getEventStatusColor(event.status),
+                  child: const Icon(Icons.assessment, color: Colors.white),
                 ),
-                title: Text('Überwachung'),
+                title: Text(event.name ?? 'Überwachung'),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -577,9 +583,38 @@ class _MonitoringsTab extends ConsumerWidget {
                       Text(
                         'Geplant: ${DateFormat('dd.MM.yyyy').add_Hm().format(event.plannedDate!)}',
                       ),
-                    if (event.status != null) Text('Status: ${event.status}'),
+                    if (event.status != null)
+                      Text('Status: ${_getStatusText(event.status)}'),
                   ],
                 ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isAllocated)
+                      IconButton(
+                        icon: const Icon(Icons.calendar_today, color: Colors.blue),
+                        onPressed: () => _showQuickScheduleDialog(context, ref, event),
+                        tooltip: 'Jetzt planen',
+                      ),
+                    if (isScheduled)
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        onPressed: () => _showUnscheduleDialog(context, ref, event),
+                        tooltip: 'Planung löschen',
+                      ),
+                    if (!isAllocated && !isScheduled)
+                      const Icon(Icons.chevron_right),
+                  ],
+                ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MonitoringEventExecutionPage(
+                        execution: event,
+                      ),
+                    ),
+                  );
+                },
               ),
             );
           },
@@ -587,7 +622,247 @@ class _MonitoringsTab extends ConsumerWidget {
       },
     );
   }
+
+  Color _getEventStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'allocated':
+        return Colors.blue;
+      case 'scheduled':
+        return Colors.orange;
+      case 'in_progress':
+        return Colors.green;
+      case 'completed':
+        return Colors.grey;
+      default:
+        return Colors.teal;
+    }
+  }
+
+  String _getStatusText(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'allocated':
+        return 'Zugewiesen';
+      case 'scheduled':
+        return 'Geplant';
+      case 'in_progress':
+        return 'In Bearbeitung';
+      case 'completed':
+        return 'Abgeschlossen';
+      default:
+        return status ?? 'Unbekannt';
+    }
+  }
+
+  /// Show quick schedule dialog for allocated events (similar to dashboard)
+  void _showQuickScheduleDialog(BuildContext context, WidgetRef ref, event) {
+    DateTime selectedDate = DateTime.now();
+    TimeOfDay selectedTime = TimeOfDay.now();
+    final notesController = TextEditingController();
+    int? selectedExecutorId;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Event planen'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${employee.fullName} - ${event.name ?? "Überwachung"}'),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.calendar_today),
+                  title: Text(DateFormat.yMd().format(selectedDate)),
+                  onTap: () async {
+                    final date = await showDatePicker(
+                      context: context,
+                      initialDate: selectedDate,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (date != null) {
+                      setState(() => selectedDate = date);
+                    }
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.access_time),
+                  title: Text(selectedTime.format(context)),
+                  onTap: () async {
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: selectedTime,
+                    );
+                    if (time != null) {
+                      setState(() => selectedTime = time);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Executor selection
+                Consumer(
+                  builder: (context, ref, _) {
+                    final executorsAsync = ref.watch(
+                      suitableExecutorsProvider(event.executionId),
+                    );
+
+                    return executorsAsync.when(
+                      data: (executors) {
+                        if (executors.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return DropdownButtonFormField<int>(
+                          decoration: const InputDecoration(
+                            labelText: 'Durchführender',
+                            prefixIcon: Icon(Icons.person),
+                          ),
+                          initialValue: selectedExecutorId,
+                          items: executors.map((executor) {
+                            return DropdownMenuItem(
+                              value: executor.employeeId,
+                              child: Text('${executor.lastName}, ${executor.firstName}'),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() => selectedExecutorId = value);
+                          },
+                        );
+                      },
+                      loading: () => const CircularProgressIndicator(),
+                      error: (_, __) => const SizedBox.shrink(),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Notes field
+                TextField(
+                  controller: notesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Notizen',
+                    prefixIcon: Icon(Icons.notes),
+                    hintText: 'Optional',
+                  ),
+                  maxLines: 3,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Abbrechen'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final plannedDate = DateTime(
+                  selectedDate.year,
+                  selectedDate.month,
+                  selectedDate.day,
+                  selectedTime.hour,
+                  selectedTime.minute,
+                );
+
+                try {
+                  await ref
+                      .read(eventPlanningActionsProvider.notifier)
+                      .scheduleEvent(
+                        executionId: event.executionId,
+                        plannedDate: plannedDate,
+                        executorEmployeeId: selectedExecutorId,
+                        notes: notesController.text.isNotEmpty ? notesController.text : null,
+                      );
+
+                  // Invalidate the employee monitoring events provider to refresh the list
+                  ref.invalidate(employeeMonitoringEventsProvider(employee.employeeId));
+
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Event erfolgreich geplant'),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Fehler: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Planen'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Show unschedule confirmation dialog for scheduled events
+  void _showUnscheduleDialog(BuildContext context, WidgetRef ref, event) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Planung aufheben'),
+        content: Text(
+          'Möchten Sie die Planung für "${event.name ?? 'Überwachung'}" wirklich aufheben?\n\n'
+          'Das Event wird wieder in den Status "Zugewiesen" versetzt.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Abbrechen'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              try {
+                await ref
+                    .read(eventPlanningActionsProvider.notifier)
+                    .unscheduleEvent(event.executionId);
+
+                // Invalidate the employee monitoring events provider to refresh the list
+                ref.invalidate(employeeMonitoringEventsProvider(employee.employeeId));
+
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Planung erfolgreich aufgehoben'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Fehler: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Aufheben'),
+          ),
+        ],
+      ),
+    );
+  }
 }
+
+// SecurityEventsTab follows...
 
 /// Tab for security events
 class _SecurityEventsTab extends ConsumerWidget {
@@ -1257,13 +1532,17 @@ void _showSuspensionDetails(BuildContext context, EmployeeSuspensionModel suspen
 
 /// Show action plan details dialog with tasks
 void _showActionPlanDetails(BuildContext context, WidgetRef ref, EmployeeActionPlanModel plan) async {
-  // Fetch tasks for this action plan using filter()
+  // Fetch tasks for this action plan
   final isar = ref.read(isarServiceProvider).isar;
 
-  final tasks = await isar.employeeActionPlanTaskModels
-      .filter()
-      .employeeActionPlanIdEqualTo(plan.actionPlanId)
-      .findAll();
+  // Load all tasks using count() to get total, then iterate
+  final count = await isar.employeeActionPlanTaskModels.count();
+  final allTasks = <EmployeeActionPlanTaskModel>[];
+  for (var i = 0; i < count; i++) {
+    final task = await isar.employeeActionPlanTaskModels.get(i + 1); // IDs start at 1
+    if (task != null) allTasks.add(task);
+  }
+  final tasks = allTasks.where((t) => t.employeeActionPlanId == plan.actionPlanId).toList();
 
   // Sort tasks by sort order
   tasks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

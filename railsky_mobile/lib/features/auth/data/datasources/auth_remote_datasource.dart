@@ -6,7 +6,6 @@ import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 
 import '../../../../core/network/dio_client.dart'; // dein Provider
-import '../../../../core/config/tenant_config.dart';
 
 part 'auth_remote_datasource.g.dart';
 

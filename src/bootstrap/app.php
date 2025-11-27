@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.ratelimit' => \App\Http\Middleware\ApiRateLimitMiddleware::class,
             'api.logger' => \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
             'api.key' => \App\Http\Middleware\ApiKeyAuthMiddleware::class,
+            'api.subscription' => \App\Http\Middleware\ApiSubscriptionAccessMiddleware::class,
             'device.binding' => \App\Http\Middleware\ValidateDeviceBinding::class,
         ]);
 

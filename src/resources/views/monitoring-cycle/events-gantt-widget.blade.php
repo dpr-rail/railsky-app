@@ -32,7 +32,10 @@
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     const ctx = document.getElementById('ganttChart');
-                    if (!ctx) return;
+                    if (!ctx) {
+                        console.error('Canvas element #ganttChart not found');
+                        return;
+                    }
 
                     const chartCtx = ctx.getContext('2d');
 
@@ -42,11 +45,21 @@
                     const endDate = new Date('@php echo $endDate->toISOString(); @endphp');
                     const totalDays = {{ $totalDays }};
 
+                    console.log('Events:', events);
+                    console.log('Total days:', totalDays);
+
+                    if (events.length === 0) {
+                        console.warn('No events to display in Gantt chart');
+                        ctx.parentElement.innerHTML = '<div style="padding: 2rem; text-align: center; color: #6b7280;">Keine Events für diesen Zyklus definiert.</div>';
+                        return;
+                    }
+
                     const labels = [];
                     const datasets = [];
 
                     events.forEach((event, index) => {
-                        labels.push(event.name);
+                        const eventName = event.name || event.event_type?.name || 'Unbekanntes Event';
+                        labels.push(eventName);
 
                         // Calculate dummy due date for visualization
                         const dummyDueDate = new Date(startDate.getTime() + (Math.random() * (endDate.getTime() - startDate.getTime())));
@@ -66,7 +79,7 @@
 
                         // Add window dataset
                         datasets.push({
-                            label: event.name + ' - Zeitfenster',
+                            label: eventName + ' - Zeitfenster',
                             data: new Array(labels.length).fill(0).map((_, i) => i === index ? Math.max(windowEnd - windowStart, 5) : 0),
                             backgroundColor: event.is_mandatory ? 'rgba(239, 68, 68, 0.3)' : 'rgba(59, 130, 246, 0.3)',
                             borderColor: event.is_mandatory ? 'rgba(239, 68, 68, 0.6)' : 'rgba(59, 130, 246, 0.6)',

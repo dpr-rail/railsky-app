@@ -71,6 +71,14 @@ class EmployeeResource extends Resource
                                             ->label(Translation::getTranslation('railsky.labels.employee_number', 'Employee Number'))
                                             ->required()
                                             ->unique(ignoreRecord: true),
+                                        Forms\Components\Select::make('user_id')
+                                            ->label(Translation::getTranslation('railsky.labels.linked_user', 'Linked User'))
+                                            ->relationship('user', 'name')
+                                            ->searchable(['name', 'email'])
+                                            ->getOptionLabelFromRecordUsing(fn ($record) => $record ? "{$record->name} ({$record->email})" : null)
+                                            ->preload()
+                                            ->nullable()
+                                            ->helperText(Translation::getTranslation('railsky.help.link_employee_to_user', 'Link this employee to a user account for app access')),
                                         Forms\Components\TextInput::make('first_name')
                                             ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
                                             ->required(),
@@ -245,6 +253,11 @@ class EmployeeResource extends Resource
                 Tables\Columns\TextColumn::make('position')
                     ->label(Translation::getTranslation('railsky.labels.position', 'Position'))
                     ->searchable(),
+                Tables\Columns\TextColumn::make('user.email')
+                    ->label(Translation::getTranslation('railsky.labels.linked_user', 'Linked User'))
+                    ->searchable()
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('department')
                     ->label(Translation::getTranslation('railsky.labels.department', 'Department'))
                     ->searchable(),
