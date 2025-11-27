@@ -8,7 +8,8 @@ return [
                 'title' => 'Authentication API',
             ],
             'routes' => [
-                'api' => 'api/authentication-documentation',
+                'api' => 'docs/authentication/json',
+                'docs' => 'docs/authentication',
             ],
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
@@ -27,7 +28,8 @@ return [
                 'title' => 'Personnel Management API',
             ],
             'routes' => [
-                'api' => 'api/personnel-documentation',
+                'api' => 'docs/personnel/json',
+                'docs' => 'docs/personnel',
             ],
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
@@ -38,7 +40,10 @@ return [
                 'annotations' => [
                     base_path('app/Http/Controllers/Controller.php'),
                     base_path('app/Http/Controllers/Api/V1/EmployeeController.php'),
+                    base_path('app/Http/Controllers/Api/V1/EmployeeNestedResourceController.php'),
                     base_path('app/Http/Controllers/Api/V1/GenericPersonnelController.php'),
+                    base_path('app/Http/Controllers/Api/V1/PersonnelLookupController.php'),
+                    base_path('app/Http/Resources/Api/V1'),
                 ],
             ],
         ],

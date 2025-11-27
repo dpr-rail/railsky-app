@@ -11,6 +11,8 @@ class BillableItem extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $connection = 'central';
+
     const TYPE_MODULE = 'module';
 
     const TYPE_OPERATING_UNIT = 'operating_unit';

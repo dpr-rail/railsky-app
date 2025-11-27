@@ -83,45 +83,76 @@
     <!-- Frappe Gantt Chart -->
     <x-filament::section>
         <x-slot name="heading">
-            Professional Gantt Chart
+            Timeline Visualisierung
         </x-slot>
 
         <div class="bg-white dark:bg-gray-900 rounded-lg p-6">
-            <div id="gantt"></div>
+            <div id="gantt-timeline"></div>
         </div>
     </x-filament::section>
 
     @push('styles')
         <link rel="stylesheet" href="{{ asset('css/frappe-gantt.css') }}">
+        <style>
+            /* Override Frappe Gantt CSS variables for colored bars */
+            #gantt-timeline .bar-wrapper.bar-milestone-mandatory rect:not(.bar-progress):not(.handle) {
+                fill: #ef4444 !important;
+                stroke: #dc2626 !important;
+                stroke-width: 1 !important;
+            }
+            #gantt-timeline .bar-wrapper.bar-milestone-optional rect:not(.bar-progress):not(.handle) {
+                fill: #3b82f6 !important;
+                stroke: #2563eb !important;
+                stroke-width: 1 !important;
+            }
+
+            /* White text for red (mandatory) bars */
+            #gantt-timeline .bar-wrapper.bar-milestone-mandatory .bar-label {
+                fill: #ffffff !important;
+            }
+
+            /* Colored row backgrounds (light transparent) */
+            #gantt-timeline .grid-row.row-milestone-mandatory {
+                fill: rgba(239, 68, 68, 0.2) !important;
+            }
+            #gantt-timeline .grid-row.row-milestone-optional {
+                fill: rgba(59, 130, 246, 0.2) !important;
+            }
+        </style>
     @endpush
 
     @push('scripts')
         <script src="{{ asset('js/frappe-gantt.min.js') }}"></script>
         <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const ganttContainer = document.getElementById('gantt');
-            if (!ganttContainer) return;
+            const ganttContainer = document.getElementById('gantt-timeline');
+            if (!ganttContainer) {
+                console.error('Gantt container #gantt-timeline not found');
+                return;
+            }
 
-            // Real timeline events from server
+            // Timeline events from server
             const timelineEventsData = @json($timelineEvents);
-            const startDate = new Date('@php echo $startDate->toISOString(); @endphp');
-            const endDate = new Date('@php echo $endDate->toISOString(); @endphp');
+            const startDate = new Date('{{ $startDate->toISOString() }}');
+            const endDate = new Date('{{ $endDate->toISOString() }}');
 
             console.log('Timeline Events:', timelineEventsData);
-            console.log('Start Date:', startDate);
-            console.log('End Date:', endDate);
-
-            // Convert object to array if needed
-            const timelineEvents = Array.isArray(timelineEventsData)
-                ? timelineEventsData
-                : Object.values(timelineEventsData);
-
-            console.log('Timeline Events Array:', timelineEvents);
+            console.log('Date Range:', startDate, 'to', endDate);
 
             const tasks = [];
 
-            timelineEvents.forEach((timelineEvent, index) => {
+            timelineEventsData.forEach((timelineEvent, index) => {
                 const event = timelineEvent.event;
+
+                // Skip if event is null or undefined
+                if (!event) {
+                    console.warn('Skipping timeline event with missing event object:', timelineEvent);
+                    return;
+                }
+
+                const isMandatory = event.is_mandatory;
+
+                console.log('Event:', event.name, 'Mandatory:', isMandatory, 'Due:', timelineEvent.dueDate);
 
                 // Convert dates to Frappe Gantt format
                 const taskStart = new Date(timelineEvent.windowStart);
@@ -131,78 +162,135 @@
                 // Create event name with occurrence number
                 const eventName = event.name + (timelineEvent.occurrence > 1 ? ` (${timelineEvent.occurrence}.)` : '');
 
-                // Window task (background)
-                tasks.push({
-                    id: 'window_' + event.id + '_' + index,
-                    name: eventName + ' (Zeitfenster)',
+                // Determine CSS class based on mandatory status
+                const barClass = isMandatory ? 'bar-milestone-mandatory' : 'bar-milestone-optional';
+
+                // ONE task per event showing the window
+                const task = {
+                    id: 'event_' + event.id + '_' + timelineEvent.occurrence,
+                    name: eventName,
                     start: taskStart.toISOString().split('T')[0],
                     end: taskEnd.toISOString().split('T')[0],
                     progress: 0,
-                    custom_class: event.is_mandatory ? 'bar-milestone-mandatory' : 'bar-milestone-optional'
-                });
+                    custom_class: barClass,
+                    dueDate: dueDate.toISOString().split('T')[0]
+                };
 
-                // Due date milestone
-                tasks.push({
-                    id: 'due_' + event.id + '_' + index,
-                    name: eventName + ' (Fällig)',
-                    start: dueDate.toISOString().split('T')[0],
-                    end: dueDate.toISOString().split('T')[0],
-                    progress: 100,
-                    custom_class: event.is_mandatory ? 'bar-milestone-mandatory-due' : 'bar-milestone-optional-due'
-                });
-            });
-
-            // Create Gantt chart
-            const gantt = new Gantt(ganttContainer, tasks, {
-                header_height: 50,
-                column_width: 30,
-                step: 24,
-                view_modes: ['Quarter Day', 'Half Day', 'Day', 'Week', 'Month'],
-                bar_height: 20,
-                bar_corner_radius: 3,
-                arrow_curve: 5,
-                padding: 18,
-                view_mode: 'Month',
-                date_format: 'DD.MM.YYYY',
-                language: 'de',
-                custom_popup_html: function(task) {
-                    const isWindow = task.id.startsWith('window_');
-                    const isDue = task.id.startsWith('due_');
-
-                    let content = '<div class="details-container">';
-                    content += `<h5>${task.name}</h5>`;
-                    content += `<p>Start: ${task._start.toLocaleDateString('de-DE')}</p>`;
-                    content += `<p>Ende: ${task._end.toLocaleDateString('de-DE')}</p>`;
-
-                    if (isDue) {
-                        content += '<p><strong>Fälligkeitstermin</strong></p>';
-                    } else if (isWindow) {
-                        content += '<p><strong>Durchführungszeitraum</strong></p>';
-                    }
-
-                    content += '</div>';
-                    return content;
-                }
+                console.log('Task created:', task.name, 'Class:', barClass);
+                tasks.push(task);
             });
 
             console.log('Generated Tasks:', tasks);
 
-            // Debug: Check date ranges
-            tasks.forEach(task => {
-                console.log(`${task.name}: ${task.start} to ${task.end}`);
-            });
+            if (tasks.length === 0) {
+                ganttContainer.innerHTML = '<p class="text-center text-gray-500 py-8">Keine Events für die Timeline verfügbar.</p>';
+                return;
+            }
 
-            // Custom CSS for task styling
-            const style = document.createElement('style');
-            style.textContent = `
-                .bar-milestone-mandatory { fill: #ef4444 !important; opacity: 0.3; }
-                .bar-milestone-optional { fill: #3b82f6 !important; opacity: 0.3; }
-                .bar-milestone-mandatory-due { fill: #dc2626 !important; opacity: 0.9; }
-                .bar-milestone-optional-due { fill: #2563eb !important; opacity: 0.9; }
-                .gantt .grid-row:nth-child(even) { fill: #f9fafb; }
-                .gantt .grid-row:nth-child(odd) { fill: #ffffff; }
-            `;
-            document.head.appendChild(style);
+            // Check if Gantt library is loaded
+            if (typeof Gantt === 'undefined') {
+                console.error('Frappe Gantt library not loaded!');
+                ganttContainer.innerHTML = '<p class="text-center text-red-500 py-8">Gantt library could not be loaded.</p>';
+                return;
+            }
+
+            console.log('Creating Gantt chart with', tasks.length, 'tasks...');
+
+            // Calculate optimal column width to fit entire cycle without scrolling
+            const containerWidth = ganttContainer.clientWidth || 1200;
+            const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+            const monthsDiff = Math.ceil(daysDiff / 30);
+
+            // Adjust column width to fit timeline (with some padding for labels)
+            const optimalColumnWidth = Math.floor((containerWidth - 100) / monthsDiff);
+            const columnWidth = Math.max(20, Math.min(optimalColumnWidth, 60)); // Between 20 and 60px
+
+            console.log('Timeline range:', daysDiff, 'days,', monthsDiff, 'months');
+            console.log('Container width:', containerWidth, 'Column width:', columnWidth);
+
+            // Create Gantt chart
+            let gantt;
+            try {
+                gantt = new Gantt(ganttContainer, tasks, {
+                    header_height: 50,
+                    column_width: columnWidth,
+                    bar_height: 20,
+                    bar_corner_radius: 3,
+                    arrow_curve: 5,
+                    padding: 18,
+                    view_mode: 'Month',
+                    date_format: 'DD.MM.YYYY',
+                    language: 'de',
+                    view_mode_select: false,
+                    infinite_padding: false,
+                    scroll_to: 'start',
+                    readonly: true,
+                    readonly_dates: true,
+                    readonly_progress: true,
+                    popup_on: 'hover',
+                    popup: function(options) {
+                        const task = options.task;
+
+                        options.set_title(task.name);
+
+                        let subtitle = `${task._start.toLocaleDateString('de-DE')} - ${task._end.toLocaleDateString('de-DE')}`;
+                        options.set_subtitle(subtitle);
+
+                        let details = '';
+                        if (task.dueDate) {
+                            details += `Fälligkeitsdatum: ${new Date(task.dueDate).toLocaleDateString('de-DE')}<br>`;
+                        }
+                        options.set_details(details);
+                    }
+                });
+
+                console.log('Gantt chart created successfully:', gantt);
+
+            } catch (error) {
+                console.error('Error creating Gantt chart:', error);
+                ganttContainer.innerHTML = '<p class="text-center text-red-500 py-8">Error: ' + error.message + '</p>';
+                return;
+            }
+
+            console.log('✓ Gantt chart rendered successfully');
+
+            // Abbreviate month names to single letters
+            setTimeout(() => {
+                const monthMapping = {
+                    'Januar': 'J', 'Jan': 'J',
+                    'Februar': 'F', 'Feb': 'F',
+                    'März': 'M', 'Mär': 'M', 'Mar': 'M',
+                    'April': 'A', 'Apr': 'A',
+                    'Mai': 'M',
+                    'Juni': 'J', 'Jun': 'J',
+                    'Juli': 'J', 'Jul': 'J',
+                    'August': 'A', 'Aug': 'A',
+                    'September': 'S', 'Sep': 'S', 'Sept': 'S',
+                    'Oktober': 'O', 'Okt': 'O', 'Oct': 'O',
+                    'November': 'N', 'Nov': 'N',
+                    'Dezember': 'D', 'Dez': 'D', 'Dec': 'D',
+                    // English names as fallback
+                    'January': 'J',
+                    'February': 'F',
+                    'March': 'M',
+                    'May': 'M',
+                    'June': 'J',
+                    'July': 'J',
+                    'October': 'O',
+                    'December': 'D'
+                };
+
+                // Abbreviate month names in lower-text elements
+                const lowerTexts = document.querySelectorAll('#gantt-timeline .lower-text');
+                console.log(`Found ${lowerTexts.length} lower text elements (months) to abbreviate`);
+
+                lowerTexts.forEach((element) => {
+                    const originalText = element.textContent.trim();
+                    if (monthMapping[originalText]) {
+                        element.textContent = monthMapping[originalText];
+                    }
+                });
+            }, 100);
         });
         </script>
     @endpush

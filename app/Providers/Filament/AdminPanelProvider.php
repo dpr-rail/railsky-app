@@ -2,9 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\BulkPermissionManagement;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
 use App\Filament\Admin\Pages\Marketplace;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
+use App\Filament\Admin\Resources\ApiKeyResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Filament\Admin\Resources\AuthorityReportSettingResource;
@@ -17,6 +19,7 @@ use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource;
 use App\Filament\Admin\Resources\EmployeeFunctionResource;
 use App\Filament\Admin\Resources\EmployeeHierarchyResource;
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
+use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\FunctionMonitoringEventTypePermissionResource;
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
 use App\Filament\Admin\Resources\EmployeeResource;
 use App\Filament\Admin\Resources\EmployeeSuspensionResource;
@@ -98,6 +101,9 @@ class AdminPanelProvider extends PanelProvider
                 InvoiceResource::class,
                 EmployeeFieldRequirementResource::class,
 
+                // System & API
+                ApiKeyResource::class,
+
                 // Master Data (Stammdaten)
                 EmployeeFunctionResource::class,
                 QualificationTypeResource::class,
@@ -113,12 +119,14 @@ class AdminPanelProvider extends PanelProvider
                 MonitoringEventResource::class,
                 SuspensionReasonResource::class,
                 ActionPlanTaskTypeResource::class,
+                FunctionMonitoringEventTypePermissionResource::class,
             ])
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
             ->pages([
                 Dashboard::class,
                 EmployeeOnboardingWizard::class,
                 Marketplace::class,
+                BulkPermissionManagement::class,
             ])
             ->widgets([
                 EmployeeSearchWidget::class,

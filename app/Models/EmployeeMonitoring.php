@@ -209,7 +209,7 @@ class EmployeeMonitoring extends Model
             'occurrence_number' => $occurrence,
             'event_type' => $event->eventType->name ?? '',
             'name' => $eventName,
-            'status' => 'scheduled',
+            'status' => EmployeeMonitoringEventExecution::STATUS_ALLOCATED,
             'notes' => "Automatically generated from monitoring cycle: {$this->monitoringCycle->name}",
         ]);
     }

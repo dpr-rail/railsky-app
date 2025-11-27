@@ -24,18 +24,93 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="termination_date", type="string", format="date", nullable=true, example=null),
  *     @OA\Property(property="employment_status", type="string", example="active"),
  *     @OA\Property(property="photo_path", type="string", nullable=true, example=null),
- *     @OA\Property(property="contacts", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="division_assignments", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="function_assignments", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="qualifications", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="medical_examinations", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="psychological_examinations", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="language_skills", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="monitorings", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="blockings", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="driving_licenses", type="array", @OA\Items(type="object")),
- *     @OA\Property(property="additional_certificates", type="array", @OA\Items(type="object")),
+ *     @OA\Property(property="contacts", type="array", @OA\Items(type="object"), description="Employee contact information"),
+ *     @OA\Property(
+ *         property="division_assignments",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/EmployeeDivisionAssignment"),
+ *         description="Division/operating unit assignments"
+ *     ),
+ *     @OA\Property(
+ *         property="function_assignments",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/EmployeeFunctionAssignment"),
+ *         description="Function/role assignments"
+ *     ),
+ *     @OA\Property(
+ *         property="qualifications",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/EmployeeQualification"),
+ *         description="Employee qualifications and certifications"
+ *     ),
+ *     @OA\Property(
+ *         property="medical_examinations",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/MedicalExamination"),
+ *         description="Medical examination records"
+ *     ),
+ *     @OA\Property(property="psychological_examinations", type="array", @OA\Items(type="object"), description="Psychological examination records"),
+ *     @OA\Property(
+ *         property="language_skills",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/LanguageSkill"),
+ *         description="Language proficiency records"
+ *     ),
+ *     @OA\Property(
+ *         property="monitorings",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/EmployeeMonitoring"),
+ *         description="Employee monitoring/observation records"
+ *     ),
+ *     @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object"), description="Monitoring event executions"),
+ *     @OA\Property(
+ *         property="suspensions",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/EmployeeSuspension"),
+ *         description="Employee suspensions/blockings"
+ *     ),
+ *     @OA\Property(
+ *         property="driving_licenses",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/DrivingLicense"),
+ *         description="Train driver licenses"
+ *     ),
+ *     @OA\Property(
+ *         property="additional_certificates",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/AdditionalCertificate"),
+ *         description="Additional certificates (Zusatzbescheinigungen)"
+ *     ),
+ *     @OA\Property(
+ *         property="action_plans",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/ActionPlan"),
+ *         description="Action plans for suspension resolution"
+ *     ),
+ *     @OA\Property(
+ *         property="action_plan_tasks",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/ActionPlanTask"),
+ *         description="Tasks within action plans"
+ *     ),
+ *     @OA\Property(
+ *         property="security_events",
+ *         type="array",
+ *
+ *         @OA\Items(ref="#/components/schemas/SecurityEvent"),
+ *         description="Security-relevant events (CSM ASLP)"
+ *     ),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time")
  * )

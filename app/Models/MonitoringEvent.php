@@ -106,6 +106,12 @@ class MonitoringEvent extends Model
         return $this->belongsTo(MonitoringEventType::class, 'monitoring_event_type_id');
     }
 
+    // Alias for consistency with other models
+    public function monitoringEventType(): BelongsTo
+    {
+        return $this->belongsTo(MonitoringEventType::class, 'monitoring_event_type_id');
+    }
+
     public function executions(): HasMany
     {
         return $this->hasMany(EmployeeMonitoringEventExecution::class);

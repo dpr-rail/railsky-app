@@ -14,7 +14,6 @@ class MonitoringEventType extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'code',
         'name',
         'name_de',
@@ -40,11 +39,6 @@ class MonitoringEventType extends Model
         'default_max_score' => 'integer',
         'sort_order' => 'integer',
     ];
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function monitoringEvents(): HasMany
     {

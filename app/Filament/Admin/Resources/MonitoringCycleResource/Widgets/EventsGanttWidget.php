@@ -89,7 +89,7 @@ class EventsGanttWidget extends Widget
 
         return [
             'record' => $record,
-            'events' => $record->events()->orderBy('due_after_days')->get(),
+            'events' => $record->events()->with('eventType')->orderBy('due_after_days')->get(),
             'cycle' => $record,
             'startDate' => $startDate,
             'endDate' => $endDate,
