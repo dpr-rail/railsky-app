@@ -95,6 +95,15 @@ class TenantUserResource extends Resource
                                 ])
                                 ->default('user'),
 
+                            Select::make('employee_id')
+                                ->label(__('railsky.labels.linked_employee'))
+                                ->relationship('employee', 'first_name')
+                                ->getOptionLabelFromRecordUsing(fn ($record) => $record?->full_name)
+                                ->searchable(['first_name', 'last_name'])
+                                ->preload()
+                                ->nullable()
+                                ->helperText(__('railsky.help.link_user_to_employee')),
+
                             Select::make('roles')
                                 ->relationship('roles', 'name')
                                 ->multiple()
@@ -111,7 +120,16 @@ class TenantUserResource extends Resource
                                 ->relationship(
                                     name: 'operationalDivisions',
                                     titleAttribute: 'name',
-                                    modifyQueryUsing: fn ($query) => $query->select('operational_divisions.*')
+                                    modifyQueryUsing: fn ($query) => $query->select([
+                                        'operational_divisions.id',
+                                        'operational_divisions.name',
+                                        'operational_divisions.code',
+                                        'operational_divisions.type',
+                                        'operational_divisions.description',
+                                        'operational_divisions.is_primary',
+                                        'operational_divisions.status',
+                                        // Exclude 'settings' JSON column to prevent DISTINCT error in PostgreSQL
+                                    ])
                                 )
                                 ->multiple()
                                 ->searchable()
@@ -133,6 +151,12 @@ class TenantUserResource extends Resource
                 TextColumn::make('email')
                     ->searchable()
                     ->sortable(),
+
+                TextColumn::make('employee.full_name')
+                    ->label(__('railsky.labels.linked_employee'))
+                    ->searchable(['first_name', 'last_name'])
+                    ->sortable()
+                    ->placeholder('—'),
 
                 BadgeColumn::make('user_type')
                     ->colors([

@@ -10,6 +10,8 @@ class CombinationDiscount extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $connection = 'central';
+
     const DISCOUNT_TYPE_PERCENTAGE = 'percentage';
 
     const DISCOUNT_TYPE_FIXED = 'fixed';

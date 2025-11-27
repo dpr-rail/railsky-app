@@ -61,6 +61,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                     ->label('Status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
+                        'allocated' => 'info',
                         'scheduled' => 'gray',
                         'in_progress' => 'warning',
                         'completed' => 'success',
@@ -80,6 +81,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
+                        'allocated' => 'Allocated',
                         'scheduled' => 'Scheduled',
                         'in_progress' => 'In Progress',
                         'completed' => 'Completed',
@@ -137,12 +139,13 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         Forms\Components\Select::make('status')
                             ->label('Status')
                             ->options([
+                                'allocated' => 'Allocated',
                                 'scheduled' => 'Scheduled',
                                 'in_progress' => 'In Progress',
                                 'completed' => 'Completed',
                                 'cancelled' => 'Cancelled',
                             ])
-                            ->default('scheduled'),
+                            ->default('allocated'),
                         Forms\Components\Textarea::make('notes')
                             ->label('Notes')
                             ->rows(3),
@@ -154,6 +157,24 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                     }),
             ])
             ->actions([
+                Actions\Action::make('schedule')
+                    ->label('Schedule Event')
+                    ->icon('heroicon-o-calendar')
+                    ->color('info')
+                    ->form([
+                        Forms\Components\DateTimePicker::make('planned_date')
+                            ->label('Planned Date')
+                            ->required()
+                            ->default(now())
+                            ->helperText('Setting a planned date will change the status to "Scheduled"'),
+                    ])
+                    ->action(function (array $data, $record) {
+                        $record->update([
+                            'planned_date' => $data['planned_date'],
+                            'status' => 'scheduled',
+                        ]);
+                    })
+                    ->visible(fn ($record) => $record->status === 'allocated'),
                 Actions\EditAction::make()
                     ->form([
                         Forms\Components\TextInput::make('name')
@@ -171,10 +192,17 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             ->label('Window End Date'),
                         Forms\Components\DateTimePicker::make('planned_date')
                             ->label('Planned Date')
-                            ->visible(fn ($get) => in_array($get('status'), ['completed', 'in_progress'])),
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                // Automatically change status from 'allocated' to 'scheduled' when planned_date is set
+                                if ($state && $get('status') === 'allocated') {
+                                    $set('status', 'scheduled');
+                                }
+                            }),
                         Forms\Components\Select::make('status')
                             ->label('Status')
                             ->options([
+                                'allocated' => 'Allocated',
                                 'scheduled' => 'Scheduled',
                                 'in_progress' => 'In Progress',
                                 'completed' => 'Completed',
@@ -540,7 +568,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                         $record->update($updateData);
                     })
-                    ->visible(fn ($record) => in_array($record->status, ['initial', 'scheduled', 'in_progress']))
+                    ->visible(fn ($record) => in_array($record->status, ['allocated', 'scheduled', 'in_progress']))
                     ->modalWidth('7xl'),
                 Actions\Action::make('substitute')
                     ->label('Substitute Event')

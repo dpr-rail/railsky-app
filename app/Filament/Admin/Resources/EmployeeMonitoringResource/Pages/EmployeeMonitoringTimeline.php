@@ -87,7 +87,7 @@ class EmployeeMonitoringTimeline extends Page
                 'windowEnd' => $execution->window_end_date->toDateString(),
                 'occurrence' => $execution->occurrence_number ?? 1,
                 'status' => $execution->status,
-                'planned_at' => $execution->planned_at ? $execution->planned_at->format('Y-m-d') : null,
+                'planned_at' => $execution->planned_date ? $execution->planned_date->format('Y-m-d') : null,
                 'executed_at' => $execution->executed_at ? $execution->executed_at->format('Y-m-d') : null,
                 'completed_at' => $execution->completed_at ? $execution->completed_at->toIso8601String() : null,
                 'is_mandatory' => $event->is_mandatory,
