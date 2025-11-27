@@ -103,7 +103,7 @@ jobs:
         run: ./vendor/bin/pest --coverage --min=70 --testsuite=Unit
 
       - name: Upload Coverage Report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v5
         with:
           name: coverage-report
           path: ./src/coverage
@@ -258,7 +258,7 @@ jobs:
             ./src
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v5
         with:
           name: railsky-build
           path: |
