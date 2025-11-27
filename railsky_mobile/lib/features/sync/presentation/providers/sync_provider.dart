@@ -20,6 +20,7 @@ import '../../../personnel/data/models/employee_function_assignment_model.dart';
 import '../../../personnel/data/models/employee_division_assignment_model.dart';
 import '../../../personnel/data/models/employee_suspension_model.dart';
 import '../../../personnel/data/models/employee_monitoring_model.dart';
+import '../../../personnel/data/models/monitoring_event_model.dart';
 import '../../../personnel/data/models/employee_monitoring_event_execution_model.dart';
 import '../../../personnel/data/models/employee_action_plan_model.dart';
 import '../../../personnel/data/models/employee_action_plan_task_model.dart';
@@ -27,6 +28,7 @@ import '../../../personnel/data/models/security_event_model.dart';
 import '../../../personnel/data/models/security_event_involved_person_model.dart';
 import '../../data/models/sync_queue_item.dart';
 import '../../../personnel/data/models/sync_payload_model.dart';
+import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 
 part 'sync_provider.g.dart';
 
@@ -167,6 +169,12 @@ class SyncNotifier extends _$SyncNotifier {
         syncedEmployeeCount = await _fetchDeltaSync(dio, isar);
         _log.info('SYNC_STEP: Finished fetching delta sync data.');
       }
+      state = state.copyWith(progress: 0.8);
+
+      // IMPORTANT: Sync monitoring event templates with evaluation criteria
+      _log.info('SYNC_STEP: Syncing monitoring event templates...');
+      await _syncMonitoringEvents(dio, isar, isInitialSync ? null : DateTime.parse(lastSyncStr!));
+      _log.info('SYNC_STEP: Finished syncing monitoring event templates.');
       state = state.copyWith(progress: 1.0);
 
       _log.info('SYNC_STEP: Updating last sync timestamp...');
@@ -183,6 +191,14 @@ class SyncNotifier extends _$SyncNotifier {
       );
 
       _log.info('SYNC_END: Sync completed successfully.');
+
+      // Invalidate dashboard providers to refresh UI after sync
+      ref.invalidate(upcomingMonitoringsProvider);
+      ref.invalidate(monitoringEventsByStatusProvider);
+      ref.invalidate(allocatedEventsProvider);
+      ref.invalidate(scheduledEventsProvider);
+      ref.invalidate(inProgressEventsProvider);
+
     } on DioException catch (e, s) {
       _log.severe('SYNC_ERROR: DioException caught.', e, s);
       String errorMessage;
@@ -320,6 +336,13 @@ class SyncNotifier extends _$SyncNotifier {
 
         // Process monitoring events
         for (final event in payload.monitoringEvents) {
+          // Delete ANY existing entries with this executionId before inserting
+          // (even though we cleared the collection, this prevents race conditions)
+          await isar.employeeMonitoringEventExecutionModels
+              .filter()
+              .executionIdEqualTo(event.executionId)
+              .deleteAll();
+
           event.lastSyncedAt = DateTime.now();
           await isar.employeeMonitoringEventExecutionModels.put(event);
         }
@@ -476,6 +499,7 @@ class SyncNotifier extends _$SyncNotifier {
 
     // Fetch monitoring data
     await _syncEmployeeMonitorings(dio, isar, lastSync);
+    await _syncMonitoringEvents(dio, isar, lastSync); // Sync event templates
     await _syncMonitoringEventExecutions(dio, isar, lastSync);
 
     // Fetch action plans
@@ -560,24 +584,24 @@ class SyncNotifier extends _$SyncNotifier {
       // Save to Isar (read-only from server, except completed events stay local)
       await isar.writeTxn(() async {
         for (final event in events) {
-          // Find existing by server ID
+          // Check if existing has ANY local changes that need to be preserved
           final existing = await isar.employeeMonitoringEventExecutionModels
               .filter()
               .executionIdEqualTo(event.executionId)
               .findFirst();
 
-          if (existing != null) {
-            // Update existing (keep local ID)
-            event.id = existing.id;
-
-            // If existing has local changes (completed but not yet synced), preserve them
-            if (existing.hasLocalChanges && existing.status == 'completed') {
-              _log.warning(
-                  'Skipping event ${event.executionId} - has local completion pending upload');
-              continue;
-            }
+          if (existing != null && existing.hasLocalChanges) {
+            _log.warning('Skipping event ${event.executionId} - has local changes pending upload (status=${existing.status})');
+            continue; // Don't overwrite ANY local changes
           }
 
+          // Delete ALL existing entries with this executionId to avoid duplicates
+          await isar.employeeMonitoringEventExecutionModels
+              .filter()
+              .executionIdEqualTo(event.executionId)
+              .deleteAll();
+
+          // Insert fresh event from server
           event.hasLocalChanges = false;
           event.needsUpload = false;
           event.lastSyncedAt = DateTime.now();
@@ -957,5 +981,63 @@ class SyncNotifier extends _$SyncNotifier {
     });
 
     _log.info('Cleared $deleted old synced items');
+  }
+
+  /// Sync monitoring event templates from server
+  Future<void> _syncMonitoringEvents(
+      Dio dio, Isar isar, DateTime? since) async {
+    try {
+      _log.info('  📋 Fetching monitoring event templates from API...');
+      final response = await dio.get(
+        '/api/v1/personnel/monitoring-event-templates',
+        queryParameters:
+            since != null ? {'updated_since': since.toIso8601String()} : null,
+      );
+
+      _log.info('  📋 API Response: ${response.data}');
+
+      final events = (response.data['data'] as List)
+          .map((json) {
+            _log.info('  📋 Parsing event: ${json['name']} (ID: ${json['id']})');
+            _log.info('  📋 evaluation_criteria: ${json['evaluation_criteria']}');
+            return MonitoringEventModelX.fromJson(json);
+          })
+          .toList();
+
+      if (events.isEmpty) {
+        _log.info('  📋 No monitoring event updates');
+        return;
+      }
+
+      await isar.writeTxn(() async {
+        for (final event in events) {
+          // Find existing by server ID
+          final existing = await isar.monitoringEventModels
+              .filter()
+              .eventIdEqualTo(event.eventId)
+              .findFirst();
+
+          if (existing != null) {
+            event.id = existing.id;
+          }
+
+          event.hasLocalChanges = false;
+          event.lastSyncedAt = DateTime.now();
+          await isar.monitoringEventModels.put(event);
+
+          // VERIFY: Check what was saved
+          _log.info('  ✓ Saved event ${event.eventId} (${event.name})');
+          _log.info('    - evaluationCriteriaJson: ${event.evaluationCriteriaJson}');
+          _log.info('    - Parsed criteria count: ${event.evaluationCriteria.length}');
+          for (final criterion in event.evaluationCriteria) {
+            _log.info('      * ${criterion.name} (${criterion.type.value}, required: ${criterion.required})');
+          }
+        }
+      });
+
+      _log.info('  ✓ Synced ${events.length} monitoring event templates');
+    } catch (e, s) {
+      _log.severe('  ✗ Failed to sync monitoring events', e, s);
+    }
   }
 }

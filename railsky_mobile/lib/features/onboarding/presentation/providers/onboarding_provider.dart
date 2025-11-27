@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../auth/data/datasources/auth_remote_datasource.dart';
 import '../../data/models/qr_payload_model.dart';
@@ -57,7 +58,8 @@ class OnboardingNotifier extends _$OnboardingNotifier {
           .setTenant(payload.tenantSubdomain);
 
       print('🏢 Tenant configured: ${payload.tenantSubdomain}');
-      print('👀 Tenant config before invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
+      print(
+          '👀 Tenant config before invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
 
       // Ensure the tenant config is fully loaded and available before re-initializing Dio
       final tenantConfig = await ref.watch(tenantConfigNotifierProvider.future);
@@ -71,7 +73,8 @@ class OnboardingNotifier extends _$OnboardingNotifier {
       // Now that tenantConfig is guaranteed to be non-null, dioProvider should not throw.
       final dio = ref.read(dioProvider);
 
-      print('👀 Tenant config after invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
+      print(
+          '👀 Tenant config after invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
       print('🌐 Dio baseUrl: ${dio.options.baseUrl}');
 
       final authApi = AuthRemoteDatasource(dio);
@@ -93,7 +96,8 @@ class OnboardingNotifier extends _$OnboardingNotifier {
       // IMPORTANT: Save tenant ID from auth response (not from QR code!)
       // This ID is used for X-Tenant header in API requests
       if (authResponse.user.tenantSubdomainId != null) {
-        await secureStorage.saveTenantId(authResponse.user.tenantSubdomainId!.toString());
+        await secureStorage
+            .saveTenantId(authResponse.user.tenantSubdomainId!.toString());
         print('🏢 Tenant ID saved: ${authResponse.user.tenantSubdomainId}');
       }
 
@@ -112,10 +116,52 @@ class OnboardingNotifier extends _$OnboardingNotifier {
       state = OnboardingState.success(authResponse);
     } on OnboardingException catch (e) {
       state = OnboardingState.error(e.message);
+    } on DioException catch (e) {
+      print('❌ Onboarding failed (DioException): ${e.type} - ${e.message}');
+      print('Response: ${e.response?.data}');
+      print('Stack trace: ${e.stackTrace}');
+
+      // Handle different DioException types
+      String errorMessage;
+      if (e.response != null) {
+        final statusCode = e.response!.statusCode;
+        final responseData = e.response!.data;
+
+        if (statusCode == 401 || statusCode == 403) {
+          // Token expired or invalid
+          errorMessage =
+              'QR-Code abgelaufen oder ungültig. Bitte neuen Code generieren.';
+        } else if (statusCode == 422) {
+          // Validation error - extract message from response
+          if (responseData is Map && responseData.containsKey('message')) {
+            errorMessage = responseData['message'];
+          } else {
+            errorMessage = 'Ungültige Daten. Bitte neuen QR-Code scannen.';
+          }
+        } else if (statusCode == 404) {
+          errorMessage =
+              'Server nicht erreichbar. Bitte Internetverbindung prüfen.';
+        } else {
+          errorMessage =
+              'Server-Fehler ($statusCode). Bitte später erneut versuchen.';
+        }
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        errorMessage = 'Zeitüberschreitung. Bitte Internetverbindung prüfen.';
+      } else if (e.type == DioExceptionType.connectionError) {
+        errorMessage =
+            'Keine Verbindung zum Server. Bitte Internetverbindung prüfen.';
+      } else {
+        errorMessage =
+            'Netzwerkfehler. Bitte Internetverbindung prüfen und erneut versuchen.';
+      }
+
+      state = OnboardingState.error(errorMessage);
     } catch (e, stackTrace) {
-      print('❌ Onboarding failed: $e');
+      print('❌ Onboarding failed (Unknown error): $e');
       print('Stack trace: $stackTrace');
-      state = OnboardingState.error('Onboarding fehlgeschlagen: $e');
+      state = OnboardingState.error('Unerwarteter Fehler: ${e.toString()}');
     }
   }
 

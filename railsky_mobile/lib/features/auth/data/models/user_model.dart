@@ -14,6 +14,7 @@ class UserModel with _$UserModel {
     @JsonKey(name: 'tenant_id') int? tenantId,
     @JsonKey(name: 'tenant_subdomain') int? tenantSubdomainId, // Tenant ID for X-Tenant header (sent as int by backend)
     @JsonKey(name: 'tenant_name') String? tenantName,
+    @JsonKey(name: 'employee_id') int? employeeId, // Link to Employee if user is an employee
     @JsonKey(name: 'user_type') String? userType,
     String? locale,
     String? timezone,
@@ -33,6 +34,7 @@ extension UserModelX on UserModel {
       name: name,
       email: email,
       tenantId: tenantId,
+      employeeId: employeeId,
       userType: userType,
       locale: locale ?? 'de',
       timezone: timezone ?? 'Europe/Berlin',

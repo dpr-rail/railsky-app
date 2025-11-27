@@ -10,6 +10,7 @@ class User with _$User {
     required String name,
     required String email,
     int? tenantId,
+    int? employeeId,
     String? userType,
     required String locale,
     required String timezone,

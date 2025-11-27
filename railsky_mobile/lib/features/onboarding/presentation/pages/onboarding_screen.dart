@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/onboarding_provider.dart';
 import 'qr_scanner_page.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 
 /// Onboarding screen - Main entry point for new users
 ///
@@ -85,12 +86,10 @@ class OnboardingScreen extends ConsumerWidget {
                   onPressed: onboardingState.maybeWhen(
                     loading: () => null,
                     orElse: () => () {
-                      // Navigate to manual login
-                      // Navigator.pushNamed(context, '/manual-login');
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Manuelle Anmeldung noch nicht implementiert'),
+                      // Navigate to manual login page
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const LoginPage(),
                         ),
                       );
                     },
@@ -128,8 +127,10 @@ class OnboardingScreen extends ConsumerWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.error_outline,
-                                color: Colors.red.shade700),
+                            Icon(
+                              Icons.error_outline,
+                              color: Colors.red.shade700,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -159,8 +160,10 @@ class OnboardingScreen extends ConsumerWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.check_circle,
-                                color: Colors.green.shade700),
+                            Icon(
+                              Icons.check_circle,
+                              color: Colors.green.shade700,
+                            ),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text(
@@ -196,7 +199,9 @@ class OnboardingScreen extends ConsumerWidget {
                         child: Text(
                           'Scannen Sie den QR-Code aus der RailSky Web-App',
                           style: TextStyle(
-                              color: Colors.blue.shade900, fontSize: 13),
+                            color: Colors.blue.shade900,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],

@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,6 +12,7 @@ import '../../features/personnel/data/models/employee_monitoring_model.dart';
 import '../../features/personnel/data/models/employee_model.dart';
 import '../../features/personnel/data/models/employee_monitoring_event_execution_model.dart';
 import '../../features/personnel/data/models/employee_qualification_model.dart';
+import '../../features/personnel/data/models/monitoring_event_model.dart';
 import '../../features/personnel/data/models/employee_suspension_model.dart';
 import '../../features/personnel/data/models/language_skill_model.dart';
 import '../../features/personnel/data/models/medical_examination_model.dart';
@@ -51,6 +50,7 @@ class IsarService {
         EmployeeSuspensionModelSchema,
         LanguageSkillModelSchema,
         MedicalExaminationModelSchema,
+        MonitoringEventModelSchema,
         PsychologicalExaminationModelSchema,
         SecurityEventInvolvedPersonModelSchema,
         SecurityEventModelSchema,

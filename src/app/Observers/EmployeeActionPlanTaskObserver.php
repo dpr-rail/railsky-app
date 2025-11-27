@@ -34,4 +34,40 @@ class EmployeeActionPlanTaskObserver
             $task->sort_order = is_numeric($original) ? $original : 0;
         }
     }
+
+    /**
+     * Handle the EmployeeActionPlanTask "saved" event.
+     * Update the parent action plan's task counts.
+     */
+    public function saved(EmployeeActionPlanTask $task): void
+    {
+        if ($task->employee_action_plan_id) {
+            $this->updateActionPlanCounts($task->employee_action_plan_id);
+        }
+    }
+
+    /**
+     * Handle the EmployeeActionPlanTask "deleted" event.
+     * Update the parent action plan's task counts.
+     */
+    public function deleted(EmployeeActionPlanTask $task): void
+    {
+        if ($task->employee_action_plan_id) {
+            $this->updateActionPlanCounts($task->employee_action_plan_id);
+        }
+    }
+
+    /**
+     * Update the total_tasks and completed_tasks counts for an action plan
+     */
+    protected function updateActionPlanCounts(int $actionPlanId): void
+    {
+        $actionPlan = \App\Models\EmployeeActionPlan::find($actionPlanId);
+
+        if ($actionPlan) {
+            $actionPlan->total_tasks = $actionPlan->tasks()->count();
+            $actionPlan->completed_tasks = $actionPlan->tasks()->where('status', 'completed')->count();
+            $actionPlan->saveQuietly(); // Save without triggering observers
+        }
+    }
 }

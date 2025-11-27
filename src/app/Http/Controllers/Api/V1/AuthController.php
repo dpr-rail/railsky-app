@@ -123,6 +123,7 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'tenant_id' => $user->tenant_id,
+                'employee_id' => $user->employee_id,
                 'user_type' => $user->user_type,
                 'locale' => $user->locale,
                 'timezone' => $user->timezone,
@@ -175,6 +176,7 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'tenant_id' => $user->tenant_id,
+                'employee_id' => $user->employee_id,
                 'user_type' => $user->user_type,
                 'locale' => $user->locale,
                 'timezone' => $user->timezone,
@@ -288,6 +290,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'employee_id' => $user->employee_id,
                 'tenant_subdomain' => $tenant->id, // For API base URL
                 'tenant_name' => $tenant->name ?? $tenant->id,
                 'locale' => $user->locale,

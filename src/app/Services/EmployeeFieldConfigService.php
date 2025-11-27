@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EmployeeFieldRequirement;
 use Filament\Forms;
+use Filament\Schemas\Components\Component;
 
 class EmployeeFieldConfigService
 {
@@ -37,7 +38,7 @@ class EmployeeFieldConfigService
         }
 
         // Sort by display_order
-        usort($components, function ($a, $b) use ($fields) {
+        usort($components, function ($a, $b) use ($fields, $prefix) {
             $aName = str_replace($prefix, '', $a->getName());
             $bName = str_replace($prefix, '', $b->getName());
 
@@ -105,9 +106,57 @@ class EmployeeFieldConfigService
     }
 
     /**
+     * Get ALL function-specific fields from ALL functions with visibility conditions
+     * This preserves field state during Livewire re-renders
+     *
+     * @param  string  $selectedFunctionFieldName  Name of the field that holds selected function ID (e.g., 'employee_function_id')
+     * @param  string  $prefix  Prefix for field names (e.g., 'employee.')
+     * @return array Array of Filament form components with visibility conditions
+     */
+    public function getAllFunctionSpecificFieldsWithVisibility(string $selectedFunctionFieldName, string $prefix = 'employee.'): array
+    {
+        // Get all function-specific field requirements
+        $allFunctionFields = EmployeeFieldRequirement::whereNotNull('employee_function_id')
+            ->where('requirement_level', '!=', EmployeeFieldRequirement::LEVEL_HIDDEN)
+            ->orderBy('employee_function_id')
+            ->orderBy('display_order')
+            ->get()
+            ->groupBy('employee_function_id');
+
+        $components = [];
+
+        // Create components for each function's fields with visibility condition
+        foreach ($allFunctionFields as $functionId => $fields) {
+            foreach ($fields as $field) {
+                $component = $this->createComponentForField(
+                    $field->field_name,
+                    $prefix,
+                    $field->requirement_level === EmployeeFieldRequirement::LEVEL_REQUIRED
+                );
+
+                if ($component) {
+                    // Add visibility condition based on selected function
+                    $component->visible(fn (callable $get) => $get($selectedFunctionFieldName) == $functionId);
+
+                    // IMPORTANT: Ensure field is always dehydrated even when not visible
+                    // This prevents data loss when switching between functions
+                    // EXCEPTION: FileUpload fields need special handling to prevent string/array conflicts
+                    if (method_exists($component, 'dehydrated') && !($component instanceof \Filament\Forms\Components\FileUpload)) {
+                        $component->dehydrated(true);
+                    }
+
+                    $components[] = $component;
+                }
+            }
+        }
+
+        return $components;
+    }
+
+    /**
      * Create a Filament form component for a specific field
      */
-    private function createComponentForField(string $fieldName, string $prefix, bool $isRequired): ?Forms\Components\Component
+    private function createComponentForField(string $fieldName, string $prefix, bool $isRequired): ?Component
     {
         $fullName = $prefix.$fieldName;
         $label = $this->getFieldLabel($fieldName);
@@ -185,13 +234,27 @@ class EmployeeFieldConfigService
                 ->maxLength(50)
                 ->required($isRequired),
 
-            'passport_photo' => \App\Filament\Forms\Components\PassportPhotoCrop::make($fullName)
+            'passport_photo' => Forms\Components\FileUpload::make($fullName)
                 ->label($label)
                 ->directory('passport-photos')
+                ->image()
+                ->imageEditor()
+                ->imageEditorMode(2) // Crop mode
+                ->imageEditorEmptyFillColor('#000000')
+                ->imageEditorAspectRatios([
+                    null, // Free crop
+                    '4:5', // Passport photo ratio (20mm x 25mm)
+                ])
+                ->imageResizeMode('cover')
+                ->imageResizeTargetWidth('200')
+                ->imageResizeTargetHeight('250')
+                ->imageCropAspectRatio('4:5')
                 ->maxSize(5120)
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
+                ->acceptedFileTypes(['image/jpeg', 'image/png'])
                 ->required($isRequired)
-                ->columnSpanFull(),
+                ->columnSpanFull()
+                ->default(null)
+                ->helperText('Passfoto im Format 20mm x 25mm (4:5 Seitenverhältnis). Nach dem Upload können Sie das Bild zuschneiden.'),
 
             'street' => Forms\Components\TextInput::make($fullName)
                 ->label($label)
@@ -223,6 +286,7 @@ class EmployeeFieldConfigService
                 ->label($label)
                 ->native(false)
                 ->displayFormat('d.m.Y')
+                ->default(now()->format('Y-m-d'))
                 ->required($isRequired),
 
             'exit_date' => Forms\Components\DatePicker::make($fullName)
