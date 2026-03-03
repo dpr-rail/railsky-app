@@ -123,7 +123,7 @@ class EditAdditionalCertificate extends EditRecord
     {
         // If certificate is valid, suspended, or revoked - make form read-only
         if ($this->record && in_array($this->record->status, ['valid', 'suspended', 'revoked'])) {
-            return $schema->schema([
+            return $schema->components([
                 Section::make('Zusatzbescheinigung (Schreibgeschützt)')
                     ->description('Diese Zusatzbescheinigung wurde bereits ausgegeben und kann nicht mehr bearbeitet werden. Nutzen Sie die Aktions-Buttons für Statusänderungen.')
                     ->schema([

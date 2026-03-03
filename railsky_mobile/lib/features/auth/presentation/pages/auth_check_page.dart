@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dashboard/presentation/pages/dashboard_screen.dart';
 import '../../../onboarding/presentation/pages/onboarding_screen.dart';
+import '../../../modules/presentation/pages/module_selector_screen.dart';
+import '../../../modules/presentation/providers/module_provider.dart';
 import '../providers/auth_provider.dart';
 
 /// This page is the first screen the user sees.
@@ -21,18 +23,48 @@ class _AuthCheckPageState extends ConsumerState<AuthCheckPage> {
     ref.listenManual(authStatusProvider, (previous, next) {
       print('AuthCheckPage: authStatus changed from $previous to $next');
       next.whenOrNull(
-        data: (status) {
+        data: (status) async {
           if (status == AuthStatus.authenticated) {
-            print('AuthCheckPage: Authenticated, attempting to navigate to DashboardScreen in 500ms');
-            // Introduce a small delay before navigating to DashboardScreen
+            print('AuthCheckPage: Authenticated, initializing modules...');
+
+            // Initialize module system
+            await ref.read(moduleNotifierProvider.notifier).initialize();
+
+            if (!mounted) return;
+
+            final moduleState = ref.read(moduleNotifierProvider);
+            final availableModules = moduleState.availableModules;
+
+            print('AuthCheckPage: Available modules: ${availableModules.length}');
+
+            // Introduce a small delay before navigating
             Future.delayed(const Duration(milliseconds: 500), () {
-              if (mounted) {
-                print('AuthCheckPage: Navigating to DashboardScreen');
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => const DashboardScreen()),
-                  (Route<dynamic> route) => false,
+              if (!mounted) return;
+
+              Widget targetScreen;
+
+              if (availableModules.isEmpty) {
+                // No modules available - show error or contact admin
+                print('AuthCheckPage: No modules available');
+                targetScreen = const Scaffold(
+                  body: Center(
+                    child: Text('Keine Module verfügbar. Bitte kontaktieren Sie den Administrator.'),
+                  ),
                 );
+              } else if (availableModules.length == 1) {
+                // Only one module - go directly to dashboard
+                print('AuthCheckPage: Single module, navigating to DashboardScreen');
+                targetScreen = const DashboardScreen();
+              } else {
+                // Multiple modules - show selector
+                print('AuthCheckPage: Multiple modules, navigating to ModuleSelectorScreen');
+                targetScreen = const ModuleSelectorScreen();
               }
+
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => targetScreen),
+                (Route<dynamic> route) => false,
+              );
             });
           } else if (status == AuthStatus.unauthenticated) {
             if (mounted) {

@@ -87,6 +87,7 @@ namespace App\Http\Resources\Api\V1;
  *         @OA\Property(property="class_b_variant", type="string", enum={"B", "B1", "B2"}, nullable=true, example="B")
  *     ),
  *     @OA\Property(property="language_skills", type="array",
+ *
  *         @OA\Items(
  *             type="object",
  *

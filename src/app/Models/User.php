@@ -77,6 +77,24 @@ class User extends Authenticatable implements FilamentUser
             ->withTimestamps();
     }
 
+    /**
+     * Get the user's infrastructure line assignments.
+     */
+    public function infLineAssignments()
+    {
+        return $this->hasMany(InfUserLineAssignment::class);
+    }
+
+    /**
+     * Get the infrastructure lines the user has access to.
+     */
+    public function infLines()
+    {
+        return $this->belongsToMany(InfLine::class, 'inf_user_line_assignments', 'user_id', 'line_id')
+            ->withPivot('role', 'assigned_at', 'assigned_by_id')
+            ->withTimestamps();
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->user_type === 'super_admin';

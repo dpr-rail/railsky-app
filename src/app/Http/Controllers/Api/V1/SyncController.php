@@ -22,10 +22,13 @@ class SyncController extends Controller
      *     operationId="fullSync",
      *     tags={"Sync - Mobile App"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Successful full sync",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="employees", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="security_events", type="array", @OA\Items(type="object")),
@@ -34,6 +37,7 @@ class SyncController extends Controller
      *             @OA\Property(property="sync_timestamp", type="string", format="date-time", example="2025-10-24T15:30:00Z")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Unauthenticated"
@@ -89,17 +93,22 @@ class SyncController extends Controller
      *     operationId="deltaSync",
      *     tags={"Sync - Mobile App"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="since",
      *         in="query",
      *         required=true,
      *         description="ISO 8601 timestamp of last successful sync",
+     *
      *         @OA\Schema(type="string", format="date-time", example="2025-10-24T15:30:00Z")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Successful delta sync",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="updated_employees", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="new_employee_ids", type="array", @OA\Items(type="integer")),
      *             @OA\Property(property="deleted_employee_ids", type="array", @OA\Items(type="integer")),
@@ -109,6 +118,7 @@ class SyncController extends Controller
      *             @OA\Property(property="sync_timestamp", type="string", format="date-time")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="Validation error - invalid 'since' parameter"
@@ -169,10 +179,13 @@ class SyncController extends Controller
      *     operationId="initialSync",
      *     tags={"Sync - Mobile App"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Successful initial sync with complete dataset",
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="employees", type="array", @OA\Items(type="object"), description="All employees the user can access"),
      *             @OA\Property(property="monitoring_events", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="qualifications", type="array", @OA\Items(type="object")),
@@ -193,6 +206,7 @@ class SyncController extends Controller
      *             @OA\Property(property="sync_timestamp", type="string", format="date-time", example="2025-10-24T15:30:00Z")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=401,
      *         description="Unauthenticated"
@@ -525,12 +539,12 @@ class SyncController extends Controller
     protected function getAuthorizedMonitoringEvents(User $user): array
     {
         // If user is not linked to an employee, return empty array
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return [];
         }
 
         $employee = \App\Models\Employee::find($user->employee_id);
-        if (!$employee) {
+        if (! $employee) {
             return [];
         }
 
@@ -559,7 +573,7 @@ class SyncController extends Controller
         // Get event executions for allowed monitoring events
         return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
             ->where('status', '!=', 'completed')
-            ->with(['monitoringEvent.monitoringEventType', 'employee'])
+            ->with(['monitoringEvent.monitoringEventType', 'employee', 'criteriaResults'])
             ->get()
             ->toArray();
     }
@@ -571,12 +585,12 @@ class SyncController extends Controller
     protected function getUpdatedMonitoringEvents(User $user, $since): array
     {
         // If user is not linked to an employee, return empty array
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return [];
         }
 
         $employee = \App\Models\Employee::find($user->employee_id);
-        if (!$employee) {
+        if (! $employee) {
             return [];
         }
 
@@ -606,7 +620,7 @@ class SyncController extends Controller
         return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
             ->where('status', '!=', 'completed')
             ->where('updated_at', '>', $since)
-            ->with(['monitoringEvent.monitoringEventType', 'employee'])
+            ->with(['monitoringEvent.monitoringEventType', 'employee', 'criteriaResults'])
             ->get()
             ->toArray();
     }

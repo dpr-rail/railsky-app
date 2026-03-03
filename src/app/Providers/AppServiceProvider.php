@@ -9,14 +9,20 @@ use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\ModuleFeatureResourceAccess;
 use App\Models\SubscriptionItem;
 use App\Models\Tenant;
+use App\Models\Translation;
 use App\Observers\EmployeeAccessControlObserver;
 use App\Observers\EmployeeActionPlanTaskObserver;
 use App\Observers\EmployeeMonitoringEventExecutionObserver;
 use App\Observers\ModuleFeatureResourceAccessObserver;
 use App\Observers\SubscriptionItemObserver;
 use App\Observers\TenantObserver;
+use App\Observers\TranslationObserver;
+use App\Services\InfLineAccessService;
+use App\Translation\DatabaseTranslationLoader;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\FileLoader;
+use Illuminate\Translation\Translator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Register InfLineAccessService as singleton
+        $this->app->singleton(InfLineAccessService::class);
+
         // Register custom session driver EARLY in register phase
         $this->app->resolving('session', function ($session) {
             $session->extend('central-database', function ($app) {
@@ -79,5 +88,39 @@ class AppServiceProvider extends ServiceProvider
         Employee::observe(EmployeeAccessControlObserver::class);
         EmployeeMonitoringEventExecution::observe(EmployeeMonitoringEventExecutionObserver::class);
         EmployeeActionPlanTask::observe(EmployeeActionPlanTaskObserver::class);
+        Translation::observe(TranslationObserver::class);
+
+        // Override translator to use database-first loader
+        $this->overrideTranslator();
+    }
+
+    /**
+     * Override the translator to use database-first translation loader.
+     */
+    protected function overrideTranslator(): void
+    {
+        // Get the existing translator to copy namespaces
+        $existingTranslator = $this->app['translator'];
+        $existingLoader = $existingTranslator->getLoader();
+
+        // Create our database-aware file loader
+        $fileLoader = new FileLoader(
+            $this->app['files'],
+            $this->app['path.lang']
+        );
+
+        // Copy all registered namespaces from existing loader
+        if (method_exists($existingLoader, 'namespaces')) {
+            foreach ($existingLoader->namespaces() as $namespace => $hints) {
+                $fileLoader->addNamespace($namespace, $hints);
+            }
+        }
+
+        $dbLoader = new DatabaseTranslationLoader($fileLoader);
+
+        $translator = new Translator($dbLoader, $this->app['config']['app.locale']);
+        $translator->setFallback($this->app['config']['app.fallback_locale']);
+
+        $this->app->instance('translator', $translator);
     }
 }

@@ -59,114 +59,114 @@ class SecurityEventResource extends Resource
     {
         return $schema
             ->schema([
-                Tabs::make('Security Event Details')
+                Tabs::make(__('railsky.resources.security_event.label'))
                     ->tabs([
-                        Tabs\Tab::make('Grunddaten')
+                        Tabs\Tab::make(__('railsky.tabs.basic_data'))
                             ->schema([
-                                Section::make('Ereignis Information')
+                                Section::make(__('railsky.sections.event_information'))
                                     ->schema([
                                         Forms\Components\TextInput::make('event_number')
-                                            ->label('Ereignisnummer')
-                                            ->helperText('Leer lassen für automatische Generierung (SE-YYYY-NNNN) oder manuell eingeben (z.B. externe Systemnummer)')
-                                            ->placeholder('Automatisch generiert, wenn leer')
+                                            ->label(__('railsky.labels.event_number'))
+                                            ->helperText(__('railsky.help.event_number_generation'))
+                                            ->placeholder(__('railsky.placeholders.auto_generated'))
                                             ->unique(table: 'security_events', column: 'event_number', ignoreRecord: true)
                                             ->maxLength(255),
                                         Forms\Components\TextInput::make('title')
-                                            ->label('Titel')
+                                            ->label(__('railsky.labels.title'))
                                             ->required()
                                             ->maxLength(255),
                                         Forms\Components\Select::make('event_type_id')
-                                            ->label('Ereignistyp')
+                                            ->label(__('railsky.labels.event_type'))
                                             ->relationship('eventType', 'name')
                                             ->required(),
                                         Forms\Components\Select::make('severity_level_id')
-                                            ->label('Schweregrad')
+                                            ->label(__('railsky.labels.severity_level'))
                                             ->relationship('severityLevel', 'name')
                                             ->required(),
                                         Forms\Components\Select::make('csm_classification')
-                                            ->label('CSM Klassifizierung')
+                                            ->label(__('railsky.labels.csm_classification'))
                                             ->options(SecurityEvent::CSM_CLASSIFICATIONS)
                                             ->required(),
                                         Forms\Components\Select::make('event_status_id')
-                                            ->label('Status')
+                                            ->label(__('railsky.fields.status'))
                                             ->relationship('eventStatus', 'name')
                                             ->required(),
                                     ])->columns(2),
 
-                                Section::make('Zeit und Ort')
+                                Section::make(__('railsky.sections.time_and_place'))
                                     ->schema([
                                         Forms\Components\DatePicker::make('occurrence_date')
-                                            ->label('Ereignisdatum')
+                                            ->label(__('railsky.labels.occurrence_date'))
                                             ->required(),
                                         Forms\Components\TimePicker::make('occurrence_time')
-                                            ->label('Ereigniszeit')
+                                            ->label(__('railsky.labels.occurrence_time'))
                                             ->required(),
                                         Forms\Components\TextInput::make('location')
-                                            ->label('Ort')
+                                            ->label(__('railsky.labels.location'))
                                             ->required()
                                             ->maxLength(255),
                                     ])->columns(3),
                             ]),
 
-                        Tabs\Tab::make('Beschreibung')
+                        Tabs\Tab::make(__('railsky.tabs.description'))
                             ->schema([
-                                Section::make('Ereignisbeschreibung')
+                                Section::make(__('railsky.sections.event_description'))
                                     ->schema([
                                         Forms\Components\Textarea::make('description')
-                                            ->label('Beschreibung')
+                                            ->label(__('railsky.fields.description'))
                                             ->required()
                                             ->rows(5),
                                         Forms\Components\Textarea::make('immediate_actions_taken')
-                                            ->label('Sofortmaßnahmen')
+                                            ->label(__('railsky.labels.immediate_actions_taken'))
                                             ->rows(4),
                                     ]),
                             ]),
 
-                        Tabs\Tab::make('Verantwortlichkeiten')
+                        Tabs\Tab::make(__('railsky.tabs.responsibilities'))
                             ->schema([
-                                Section::make('Zuständigkeiten')
+                                Section::make(__('railsky.sections.responsibilities'))
                                     ->schema([
                                         Forms\Components\Select::make('reported_by_employee_id')
-                                            ->label('Gemeldet von')
+                                            ->label(__('railsky.labels.reported_by'))
                                             ->relationship('reportedByEmployee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number'])
                                             ->required(),
                                         Forms\Components\Select::make('assigned_to_employee_id')
-                                            ->label('Zugewiesen an')
+                                            ->label(__('railsky.labels.assigned_to'))
                                             ->relationship('assignedToEmployee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number']),
                                         Forms\Components\Toggle::make('follow_up_required')
-                                            ->label('Nachverfolgung erforderlich')
+                                            ->label(__('railsky.labels.follow_up_required'))
                                             ->reactive(),
                                         Forms\Components\DatePicker::make('follow_up_date')
-                                            ->label('Nachverfolgungsdatum')
+                                            ->label(__('railsky.labels.follow_up_date'))
                                             ->visible(fn (callable $get) => $get('follow_up_required')),
                                     ])->columns(2),
                             ]),
 
-                        Tabs\Tab::make('Untersuchung')
+                        Tabs\Tab::make(__('railsky.tabs.investigation'))
                             ->schema([
-                                Section::make('Untersuchungsergebnisse')
+                                Section::make(__('railsky.sections.investigation_findings'))
                                     ->schema([
                                         Forms\Components\Textarea::make('investigation_findings')
-                                            ->label('Untersuchungsergebnisse')
+                                            ->label(__('railsky.labels.investigation_findings'))
                                             ->rows(4),
                                         Forms\Components\Textarea::make('corrective_actions')
-                                            ->label('Korrekturmaßnahmen')
+                                            ->label(__('railsky.labels.corrective_actions'))
                                             ->rows(4),
                                         Forms\Components\Textarea::make('preventive_actions')
-                                            ->label('Präventivmaßnahmen')
+                                            ->label(__('railsky.labels.preventive_actions'))
                                             ->rows(4),
                                         Forms\Components\Repeater::make('witness_statements')
-                                            ->label('Zeugenaussagen')
+                                            ->label(__('railsky.labels.witness_statements'))
                                             ->schema([
                                                 Forms\Components\TextInput::make('witness_name')
-                                                    ->label('Zeugenname')
+                                                    ->label(__('railsky.labels.witness_name'))
                                                     ->required(),
                                                 Forms\Components\Textarea::make('statement')
-                                                    ->label('Aussage')
+                                                    ->label(__('railsky.labels.statement'))
                                                     ->required()
                                                     ->rows(3),
                                             ])
@@ -175,87 +175,87 @@ class SecurityEventResource extends Resource
                                     ]),
                             ]),
 
-                        Tabs\Tab::make('Beteiligte Personen')
+                        Tabs\Tab::make(__('railsky.tabs.involved_persons'))
                             ->schema([
-                                Section::make('Am Ereignis beteiligte Personen')
+                                Section::make(__('railsky.sections.persons_involved_in_event'))
                                     ->schema([
                                         Forms\Components\Repeater::make('involved_persons')
-                                            ->label('Beteiligte Personen')
+                                            ->label(__('railsky.labels.involved_persons'))
                                             ->relationship('involvedPersons')
                                             ->schema([
                                                 Forms\Components\Select::make('employee_id')
-                                                    ->label('Person')
+                                                    ->label(__('railsky.labels.person'))
                                                     ->relationship('employee', 'last_name')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                                     ->searchable(['first_name', 'last_name', 'employee_number'])
                                                     ->required(),
                                                 Forms\Components\Select::make('involvement_type')
-                                                    ->label('Art der Beteiligung')
+                                                    ->label(__('railsky.labels.involvement_type'))
                                                     ->options([
-                                                        'directly_involved' => 'Direkt beteiligt',
-                                                        'witness' => 'Zeuge',
-                                                        'affected' => 'Betroffen',
-                                                        'responsible' => 'Verantwortlich',
-                                                        'supervisor' => 'Aufsichtsperson',
-                                                        'other' => 'Sonstige',
+                                                        'directly_involved' => __('railsky.options.involvement_type.directly_involved'),
+                                                        'witness' => __('railsky.options.involvement_type.witness'),
+                                                        'affected' => __('railsky.options.involvement_type.affected'),
+                                                        'responsible' => __('railsky.options.involvement_type.responsible'),
+                                                        'supervisor' => __('railsky.options.involvement_type.supervisor'),
+                                                        'other' => __('railsky.options.involvement_type.other'),
                                                     ])
                                                     ->required(),
                                                 Forms\Components\Select::make('responsibility_level')
-                                                    ->label('Verantwortungsgrad')
+                                                    ->label(__('railsky.labels.responsibility_level'))
                                                     ->options([
-                                                        'not_responsible' => 'Nicht verantwortlich',
-                                                        'partially_responsible' => 'Teils verantwortlich',
-                                                        'fully_responsible' => 'Voll verantwortlich',
-                                                        'unknown' => 'Unbekannt/Wird ermittelt',
+                                                        'not_responsible' => __('railsky.options.responsibility_level.not_responsible'),
+                                                        'partially_responsible' => __('railsky.options.responsibility_level.partially_responsible'),
+                                                        'fully_responsible' => __('railsky.options.responsibility_level.fully_responsible'),
+                                                        'unknown' => __('railsky.options.responsibility_level.unknown'),
                                                     ])
                                                     ->default('unknown')
                                                     ->required(),
                                                 Forms\Components\Textarea::make('role_description')
-                                                    ->label('Rollenbeschreibung')
+                                                    ->label(__('railsky.labels.role_description'))
                                                     ->rows(2),
                                                 Forms\Components\Textarea::make('actions_taken')
-                                                    ->label('Ergriffene Maßnahmen')
+                                                    ->label(__('railsky.labels.actions_taken'))
                                                     ->rows(2),
                                                 Forms\Components\Textarea::make('statement')
-                                                    ->label('Aussage')
+                                                    ->label(__('railsky.labels.statement'))
                                                     ->rows(3),
                                                 Forms\Components\Toggle::make('statement_verified')
-                                                    ->label('Aussage verifiziert'),
+                                                    ->label(__('railsky.labels.statement_verified')),
                                                 Forms\Components\DateTimePicker::make('statement_date')
-                                                    ->label('Datum der Aussage'),
+                                                    ->label(__('railsky.labels.statement_date')),
                                                 Forms\Components\Textarea::make('notes')
-                                                    ->label('Notizen')
+                                                    ->label(__('railsky.labels.notes'))
                                                     ->rows(2),
                                             ])
                                             ->columns(2)
                                             ->collapsible()
                                             ->cloneable()
-                                            ->addActionLabel('Person hinzufügen'),
+                                            ->addActionLabel(__('railsky.actions.add_person')),
                                     ]),
                             ]),
 
-                        Tabs\Tab::make('Abschluss')
+                        Tabs\Tab::make(__('railsky.tabs.closure'))
                             ->schema([
-                                Section::make('Ereignisabschluss')
+                                Section::make(__('railsky.sections.event_closure'))
                                     ->schema([
                                         Forms\Components\DateTimePicker::make('closed_at')
-                                            ->label('Geschlossen am'),
+                                            ->label(__('railsky.labels.closed_at')),
                                         Forms\Components\Select::make('closed_by_employee_id')
-                                            ->label('Geschlossen von')
+                                            ->label(__('railsky.labels.closed_by'))
                                             ->relationship('closedByEmployee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number']),
                                         Forms\Components\Repeater::make('investigation_notes')
-                                            ->label('Untersuchungsnotizen')
+                                            ->label(__('railsky.labels.investigation_notes'))
                                             ->schema([
                                                 Forms\Components\DateTimePicker::make('timestamp')
-                                                    ->label('Zeitstempel')
+                                                    ->label(__('railsky.labels.timestamp'))
                                                     ->default(now()),
                                                 Forms\Components\TextInput::make('author')
-                                                    ->label('Autor')
+                                                    ->label(__('railsky.labels.author'))
                                                     ->default(auth()->user()->name),
                                                 Forms\Components\Textarea::make('note')
-                                                    ->label('Notiz')
+                                                    ->label(__('railsky.labels.note'))
                                                     ->required()
                                                     ->rows(3),
                                             ])
@@ -273,47 +273,47 @@ class SecurityEventResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('event_number')
-                    ->label('Nr.')
+                    ->label(__('railsky.labels.number_short'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('title')
-                    ->label('Titel')
+                    ->label(__('railsky.labels.title'))
                     ->searchable()
                     ->limit(30),
                 Tables\Columns\TextColumn::make('eventType.name')
-                    ->label('Typ'),
+                    ->label(__('railsky.labels.type')),
                 Tables\Columns\TextColumn::make('severityLevel.name')
-                    ->label('Schweregrad'),
+                    ->label(__('railsky.labels.severity_level')),
                 Tables\Columns\TextColumn::make('eventStatus.name')
-                    ->label('Status'),
+                    ->label(__('railsky.fields.status')),
                 Tables\Columns\TextColumn::make('occurrence_date')
-                    ->label('Datum')
+                    ->label(__('railsky.labels.date'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('assignedToEmployee.full_name')
-                    ->label('Zugewiesen an')
+                    ->label(__('railsky.labels.assigned_to'))
                     ->getStateUsing(fn ($record) => $record->assignedToEmployee ? $record->assignedToEmployee->first_name.' '.$record->assignedToEmployee->last_name : '-'),
                 Tables\Columns\IconColumn::make('follow_up_required')
-                    ->label('Nachverfolgung')
+                    ->label(__('railsky.labels.follow_up'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('event_type_id')
-                    ->label('Ereignistyp')
+                    ->label(__('railsky.labels.event_type'))
                     ->relationship('eventType', 'name'),
                 Tables\Filters\SelectFilter::make('severity_level_id')
-                    ->label('Schweregrad')
+                    ->label(__('railsky.labels.severity_level'))
                     ->relationship('severityLevel', 'name'),
                 Tables\Filters\SelectFilter::make('event_status_id')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->relationship('eventStatus', 'name'),
                 Tables\Filters\Filter::make('follow_up_overdue')
-                    ->label('Überfällige Nachverfolgung')
+                    ->label(__('railsky.labels.follow_up_overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('follow_up_required', true)
                         ->where('follow_up_date', '<', now())
                         ->whereHas('eventStatus', fn ($q) => $q->where('is_final_status', false))),

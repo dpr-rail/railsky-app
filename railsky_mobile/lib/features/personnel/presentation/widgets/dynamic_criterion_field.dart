@@ -53,12 +53,18 @@ class _DynamicCriterionFieldState extends State<DynamicCriterionField> {
   }
 
   void _loadInitialValue() {
-    if (widget.initialValue == null) return;
+    if (widget.initialValue == null) {
+      print('🔍 DynamicCriterionField[${widget.criterion.code}]: No initialValue');
+      return;
+    }
 
     final initial = widget.initialValue!;
+    print('🔍 DynamicCriterionField[${widget.criterion.code}]: Loading initialValue type=${initial.criteriaType.value}');
+
     switch (initial.criteriaType) {
       case CriterionType.score:
         _scoreValue = initial.score;
+        print('🔍   → Loaded score: $_scoreValue (maxScore: ${initial.maxScore})');
         break;
       case CriterionType.likert:
         if (initial.textValue != null) {
@@ -92,7 +98,11 @@ class _DynamicCriterionFieldState extends State<DynamicCriterionField> {
         _noteValue = initial.noteValue;
         break;
       case CriterionType.signature:
-        // Signature is handled separately
+        // Load signature from additionalData
+        if (initial.additionalData != null &&
+            initial.additionalData!['signature_raw'] != null) {
+          _signatureValue = initial.additionalData!['signature_raw'] as Uint8List;
+        }
         break;
     }
   }
@@ -512,6 +522,7 @@ class _DynamicCriterionFieldState extends State<DynamicCriterionField> {
   Widget _buildSignatureField() {
     return SignaturePadWidget(
       key: ValueKey(widget.criterion.code), // Prevent rebuild issues
+      initialSignature: _signatureValue, // Pass loaded signature
       onSignatureChanged: (signature) {
         setState(() => _signatureValue = signature);
 
@@ -530,8 +541,6 @@ class _DynamicCriterionFieldState extends State<DynamicCriterionField> {
           _emitResult(null);
         }
       },
-      // Don't pass initialSignature - let the widget manage its own state
-      // initialSignature should only be used for read-only display of completed signatures
       placeholder: 'Bitte unterschreiben',
     );
   }

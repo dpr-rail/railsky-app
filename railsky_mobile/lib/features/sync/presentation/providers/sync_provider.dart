@@ -9,6 +9,7 @@ import '../../../../core/config/tenant_config.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/isar_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../../personnel/data/models/employee_model.dart';
 import '../../../personnel/data/models/employee_qualification_model.dart';
 import '../../../personnel/data/models/driving_license_model.dart';
@@ -43,6 +44,7 @@ class SyncState {
   final int pendingChanges;
   final double progress; // 0.0 to 1.0
   final int syncedItemsCount;
+  final List<Map<String, dynamic>> conflictingEvents; // Events with sync conflicts
 
   const SyncState({
     this.isSyncing = false,
@@ -52,6 +54,7 @@ class SyncState {
     this.pendingChanges = 0,
     this.progress = 0.0,
     this.syncedItemsCount = 0,
+    this.conflictingEvents = const [],
   });
 
   SyncState copyWith({
@@ -62,6 +65,7 @@ class SyncState {
     int? pendingChanges,
     double? progress,
     int? syncedItemsCount,
+    List<Map<String, dynamic>>? conflictingEvents,
     bool clearSuccessMessage = false,
     bool clearErrorMessage = false,
   }) {
@@ -75,12 +79,15 @@ class SyncState {
       pendingChanges: pendingChanges ?? this.pendingChanges,
       progress: progress ?? this.progress,
       syncedItemsCount: syncedItemsCount ?? this.syncedItemsCount,
+      conflictingEvents: conflictingEvents ?? this.conflictingEvents,
     );
   }
 }
 
 @riverpod
 class SyncNotifier extends _$SyncNotifier {
+  final List<Map<String, dynamic>> _conflictingEvents = [];
+
   @override
   SyncState build() {
     // Watch the tenant config provider
@@ -98,6 +105,59 @@ class SyncNotifier extends _$SyncNotifier {
 
   void clearMessages() {
     state = state.copyWith(clearSuccessMessage: true, clearErrorMessage: true);
+  }
+
+  /// Resolve conflict by accepting server data for a specific event
+  Future<void> resolveConflict(int executionId, {bool acceptServer = true}) async {
+    final isar = ref.read(isarServiceProvider).isar;
+
+    // Find the conflict
+    final conflictIndex = _conflictingEvents.indexWhere(
+      (c) => c['executionId'] == executionId,
+    );
+
+    if (conflictIndex == -1) {
+      _log.warning('Conflict not found for execution $executionId');
+      return;
+    }
+
+    final conflict = _conflictingEvents[conflictIndex];
+
+    if (acceptServer) {
+      // Overwrite local data with server data
+      final serverEvent = conflict['event'] as EmployeeMonitoringEventExecutionModel;
+
+      await isar.writeTxn(() async {
+        // Delete existing local version
+        await isar.employeeMonitoringEventExecutionModels
+            .filter()
+            .executionIdEqualTo(executionId)
+            .deleteAll();
+
+        // Insert server version
+        serverEvent.hasLocalChanges = false;
+        serverEvent.needsUpload = false;
+        serverEvent.lastSyncedAt = DateTime.now();
+        await isar.employeeMonitoringEventExecutionModels.put(serverEvent);
+      });
+
+      _log.info('✅ Conflict resolved for event $executionId - accepted SERVER data');
+    } else {
+      // Keep local data (just remove from conflicts list)
+      _log.info('✅ Conflict resolved for event $executionId - kept LOCAL data');
+    }
+
+    // Remove from conflicts list
+    _conflictingEvents.removeAt(conflictIndex);
+
+    // Update state
+    state = state.copyWith(
+      conflictingEvents: List.from(_conflictingEvents),
+    );
+
+    // Invalidate dashboard providers to refresh UI
+    ref.invalidate(upcomingMonitoringsProvider);
+    ref.invalidate(monitoringEventsByStatusProvider);
   }
 
   /// Start periodic sync every minute
@@ -138,12 +198,16 @@ class SyncNotifier extends _$SyncNotifier {
         return;
       }
 
+      // Clear previous conflicts
+      _conflictingEvents.clear();
+
       state = state.copyWith(
         isSyncing: true,
         errorMessage: null,
         successMessage: null,
         progress: 0.0,
         syncedItemsCount: 0,
+        conflictingEvents: const [], // Clear conflicts in state
       );
 
       final storage = ref.read(secureStorageServiceProvider);
@@ -152,8 +216,14 @@ class SyncNotifier extends _$SyncNotifier {
 
       _log.info('SYNC_STEP: Checking for initial sync...');
       final lastSyncStr = await storage.read('last_sync_at');
-      final isInitialSync = lastSyncStr == null;
-      _log.info('SYNC_STEP: isInitialSync = $isInitialSync');
+
+      // Also check if Isar is empty (e.g., after app reinstall)
+      final executionCount = await isar.employeeMonitoringEventExecutionModels.count();
+      final isIsarEmpty = executionCount == 0;
+
+      // Force initial sync if storage says no sync OR if Isar is empty
+      final isInitialSync = lastSyncStr == null || isIsarEmpty;
+      _log.info('SYNC_STEP: isInitialSync = $isInitialSync (lastSync=$lastSyncStr, isarEmpty=$isIsarEmpty, executionCount=$executionCount)');
 
       _log.info('SYNC_STEP: Uploading pending changes...');
       await _uploadPendingChanges(dio, isar);
@@ -178,7 +248,8 @@ class SyncNotifier extends _$SyncNotifier {
       state = state.copyWith(progress: 1.0);
 
       _log.info('SYNC_STEP: Updating last sync timestamp...');
-      await storage.write('last_sync_at', DateTime.now().toIso8601String());
+      // IMPORTANT: Use UTC for consistency with Laravel backend
+      await storage.write('last_sync_at', DateTime.now().toUtc().toIso8601String());
 
       state = state.copyWith(
         isSyncing: false,
@@ -186,9 +257,15 @@ class SyncNotifier extends _$SyncNotifier {
         pendingChanges: await _countPendingChanges(isar),
         progress: 0.0,
         syncedItemsCount: syncedEmployeeCount,
+        conflictingEvents: List.from(_conflictingEvents), // Copy conflicts to state
         successMessage:
             '$syncedEmployeeCount Mitarbeiter erfolgreich synchronisiert.',
       );
+
+      // Log conflicts if any
+      if (_conflictingEvents.isNotEmpty) {
+        _log.warning('⚠️ Sync completed with ${_conflictingEvents.length} conflicts');
+      }
 
       _log.info('SYNC_END: Sync completed successfully.');
 
@@ -225,13 +302,15 @@ class SyncNotifier extends _$SyncNotifier {
   }
 
   /// Upload pending changes from sync queue
-  /// Only monitoring event completions and action plan task updates are uploaded
+  /// Monitoring event completions, drafts, and action plan task updates are uploaded
   Future<void> _uploadPendingChanges(Dio dio, Isar isar) async {
     final pendingItems = await isar.syncQueueItems
         .filter()
         .group(
           (q) => q
               .entityTypeEqualTo('monitoring_event')
+              .or()
+              .entityTypeEqualTo('monitoring_event_draft')
               .or()
               .entityTypeEqualTo('action_plan_task'),
         )
@@ -270,23 +349,49 @@ class SyncNotifier extends _$SyncNotifier {
         // Upload to server based on entity type
         final data = jsonDecode(item.jsonData);
         String endpoint;
+        String httpMethod;
 
         if (item.entityType == 'monitoring_event') {
           endpoint =
               '/api/v1/personnel/monitoring-events/${item.serverId}/complete';
+          httpMethod = 'POST';
+        } else if (item.entityType == 'monitoring_event_draft') {
+          endpoint =
+              '/api/v1/personnel/monitoring-events/${item.serverId}/draft';
+          httpMethod = 'PATCH';
         } else if (item.entityType == 'action_plan_task') {
           endpoint =
               '/api/v1/personnel/action-plan-tasks/${item.serverId}/update-progress';
+          httpMethod = 'POST';
         } else {
           throw Exception('Unknown entity type: ${item.entityType}');
         }
 
-        final response = await dio.post(endpoint, data: data);
+        // Execute HTTP request based on method
+        final response = httpMethod == 'PATCH'
+            ? await dio.patch(endpoint, data: data)
+            : await dio.post(endpoint, data: data);
 
         // Mark as synced
         await isar.writeTxn(() async {
           item.markAsSynced();
           await isar.syncQueueItems.put(item);
+
+          // IMPORTANT: Also clear hasLocalChanges flag in the actual model
+          if ((item.entityType == 'monitoring_event_draft' || item.entityType == 'monitoring_event') && item.serverId != null) {
+            final executionModel = await isar.employeeMonitoringEventExecutionModels
+                .filter()
+                .executionIdEqualTo(item.serverId!)
+                .findFirst();
+
+            if (executionModel != null) {
+              executionModel.hasLocalChanges = false;
+              executionModel.needsUpload = false;
+              executionModel.lastSyncedAt = DateTime.now();
+              await isar.employeeMonitoringEventExecutionModels.put(executionModel);
+              _log.info('  ✓ Cleared hasLocalChanges flag for event ${item.serverId}');
+            }
+          }
         });
 
         _log.fine(
@@ -519,7 +624,7 @@ class SyncNotifier extends _$SyncNotifier {
       final response = await dio.get(
         '/api/v1/personnel/employees',
         queryParameters:
-            since != null ? {'updated_since': since.toIso8601String()} : null,
+            since != null ? {'updated_since': since.toUtc().toIso8601String()} : null,
       );
 
       final employees = (response.data['data'] as List)
@@ -569,7 +674,7 @@ class SyncNotifier extends _$SyncNotifier {
       final response = await dio.get(
         '/api/v1/personnel/monitoring-events',
         queryParameters:
-            since != null ? {'updated_since': since.toIso8601String()} : null,
+            since != null ? {'updated_since': since.toUtc().toIso8601String()} : null,
       );
 
       final events = (response.data['data'] as List)
@@ -591,8 +696,40 @@ class SyncNotifier extends _$SyncNotifier {
               .findFirst();
 
           if (existing != null && existing.hasLocalChanges) {
-            _log.warning('Skipping event ${event.executionId} - has local changes pending upload (status=${existing.status})');
-            continue; // Don't overwrite ANY local changes
+            // Check if server version is newer
+            // Convert both to UTC for fair comparison
+            final serverUpdated = event.updatedAt.toUtc();
+            final localUpdated = existing.updatedAt.toUtc();
+
+            // Only consider it a conflict if server is more than 5 seconds newer
+            // (to account for network latency and small timing differences)
+            final timeDifference = serverUpdated.difference(localUpdated);
+            if (timeDifference.inSeconds > 5) {
+              _log.warning('⚠️ Conflict detected for event ${event.executionId}:');
+              _log.warning('  Local: updated ${localUpdated.toIso8601String()} (hasLocalChanges=true)');
+              _log.warning('  Server: updated ${serverUpdated.toIso8601String()}');
+              _log.warning('  Time difference: ${timeDifference.inSeconds} seconds');
+              _log.warning('  → Keeping LOCAL changes (use conflict resolution UI)');
+
+              // Store conflict info for UI to display
+              _conflictingEvents.add({
+                'executionId': event.executionId,
+                'localUpdated': localUpdated,
+                'serverUpdated': serverUpdated,
+                'event': event,
+                'existing': existing,
+              });
+              continue; // Keep local changes by default
+            } else {
+              // Time difference is within tolerance (≤5 seconds)
+              // This is not a real conflict - likely just timing differences
+              _log.info('No conflict for event ${event.executionId}: time difference is ${timeDifference.inSeconds}s (within 5s tolerance)');
+              _log.info('  Local: ${localUpdated.toIso8601String()}, Server: ${serverUpdated.toIso8601String()}');
+              _log.info('  → Accepting server version and clearing hasLocalChanges flag');
+
+              // Accept server version since there's no real conflict
+              // Continue to normal sync processing (will overwrite local)
+            }
           }
 
           // Delete ALL existing entries with this executionId to avoid duplicates
@@ -843,7 +980,7 @@ class SyncNotifier extends _$SyncNotifier {
       final response = await dio.get(
         endpoint,
         queryParameters:
-            since != null ? {'updated_since': since.toIso8601String()} : null,
+            since != null ? {'updated_since': since.toUtc().toIso8601String()} : null,
       );
 
       final items = (response.data['data'] as List)
@@ -991,7 +1128,7 @@ class SyncNotifier extends _$SyncNotifier {
       final response = await dio.get(
         '/api/v1/personnel/monitoring-event-templates',
         queryParameters:
-            since != null ? {'updated_since': since.toIso8601String()} : null,
+            since != null ? {'updated_since': since.toUtc().toIso8601String()} : null,
       );
 
       _log.info('  📋 API Response: ${response.data}');

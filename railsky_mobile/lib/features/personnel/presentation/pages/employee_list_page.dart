@@ -51,6 +51,9 @@ class EmployeeListPage extends ConsumerWidget {
                   );
                 }
                 return ListView.builder(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewPadding.bottom + 16.0,
+                  ),
                   itemCount: employees.length,
                   itemBuilder: (context, index) {
                     final employee = employees[index];

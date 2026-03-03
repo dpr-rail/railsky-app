@@ -155,7 +155,7 @@ class MobileAppSetup extends Page
     /**
      * Check if user can access this page
      */
-    public static function canAccess(): bool
+    public static function canAccess(array $parameters = []): bool
     {
         // Allow all authenticated tenant users
         // (No subscription requirement for mobile app setup)

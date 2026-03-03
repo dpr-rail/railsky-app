@@ -33,6 +33,8 @@ class EmployeeResource extends Resource
 
     protected static ?string $requiredModule = 'personal_management';
 
+    protected static ?string $requiredFeature = null;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
     protected static ?string $navigationLabel = null;

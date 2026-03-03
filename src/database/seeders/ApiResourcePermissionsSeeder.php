@@ -73,7 +73,7 @@ class ApiResourcePermissionsSeeder extends Seeder
             );
         }
 
-        $this->command->info("    ✓ Registered " . count($personnelTables) . " personnel tables");
+        $this->command->info('    ✓ Registered '.count($personnelTables).' personnel tables');
     }
 
     /**
@@ -111,7 +111,7 @@ class ApiResourcePermissionsSeeder extends Seeder
             ]
         );
 
-        $this->command->info("    ✓ Registered ApiKeyResource and ApiDocumentation Page");
+        $this->command->info('    ✓ Registered ApiKeyResource and ApiDocumentation Page');
     }
 
     /**
@@ -126,8 +126,9 @@ class ApiResourcePermissionsSeeder extends Seeder
         // Get personnel_module
         $personnelModule = BillableItem::where('code', 'personnel_module')->first();
 
-        if (!$personnelModule) {
+        if (! $personnelModule) {
             $this->command->warn('    ⚠ personnel_module not found in billable_items. Skipping default access grants.');
+
             return;
         }
 
@@ -148,7 +149,7 @@ class ApiResourcePermissionsSeeder extends Seeder
             );
         }
 
-        $this->command->info("    ✓ Granted personnel_module access to " . $personnelTableResources->count() . " tables");
+        $this->command->info('    ✓ Granted personnel_module access to '.$personnelTableResources->count().' tables');
 
         // Grant api_access feature to ApiKeyResource
         $apiAccessFeature = BillableItem::where('code', 'api_access')->first();
@@ -165,7 +166,7 @@ class ApiResourcePermissionsSeeder extends Seeder
                 ]
             );
 
-            $this->command->info("    ✓ Granted api_access feature to ApiKeyResource");
+            $this->command->info('    ✓ Granted api_access feature to ApiKeyResource');
         }
 
         // Grant personnel_module access to ApiDocumentation Page
@@ -182,7 +183,7 @@ class ApiResourcePermissionsSeeder extends Seeder
                 ]
             );
 
-            $this->command->info("    ✓ Granted personnel_module access to ApiDocumentation Page");
+            $this->command->info('    ✓ Granted personnel_module access to ApiDocumentation Page');
         }
     }
 }

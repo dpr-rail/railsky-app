@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:isar/isar.dart';
 
 part 'employee_monitoring_event_execution_model.g.dart';
@@ -47,6 +48,8 @@ class EmployeeMonitoringEventExecutionModel {
 
   String? eventType;
 
+  String? eventTypeIcon;
+
   String? name;
 
   double? score;
@@ -68,6 +71,10 @@ class EmployeeMonitoringEventExecutionModel {
   DateTime? followUpDate;
 
   String? notes;
+
+  /// Criteria results stored as JSON
+  /// Format: JSON array of CriteriaResult objects
+  String? criteriaResultsJson;
 
   /// Encrypted signature (Base64)
   String? signatureEncrypted;
@@ -146,6 +153,7 @@ extension EmployeeMonitoringEventExecutionModelX on EmployeeMonitoringEventExecu
       'location': location,
       'status': status,
       'event_type': eventType,
+      'event_type_icon': eventTypeIcon,
       'name': name,
       'score': score,
       'overall_score': overallScore,
@@ -211,9 +219,14 @@ extension EmployeeMonitoringEventExecutionModelX on EmployeeMonitoringEventExecu
       ..location = json['location'] as String?
       ..status = json['status'] as String
       ..eventType = json['event_type'] as String?
+      ..eventTypeIcon = json['event_type_icon'] as String?
       ..name = json['name'] as String?
-      ..score = json['score'] != null ? (json['score'] as num).toDouble() : null
-      ..overallScore = json['overall_score'] != null ? (json['overall_score'] as num).toDouble() : null
+      ..score = json['score'] != null
+          ? (json['score'] is String ? double.tryParse(json['score']) : (json['score'] as num).toDouble())
+          : null
+      ..overallScore = json['overall_score'] != null
+          ? (json['overall_score'] is String ? double.tryParse(json['overall_score']) : (json['overall_score'] as num).toDouble())
+          : null
       ..observations = json['observations'] as String?
       ..recommendations = json['recommendations'] as String?
       ..followUpActions = json['follow_up_actions'] as String?
@@ -237,6 +250,88 @@ extension EmployeeMonitoringEventExecutionModelX on EmployeeMonitoringEventExecu
           : DateTime.now()
       ..lastSyncedAt = DateTime.now()
       ..hasLocalChanges = false
-      ..needsUpload = false;
+      ..needsUpload = false
+      ..criteriaResultsJson = _convertCriteriaResultsToJson(json['criteria_results']);
+  }
+
+  /// Convert criteria_results array from API to JSON string for storage
+  static String? _convertCriteriaResultsToJson(dynamic criteriaResults) {
+    if (criteriaResults == null) {
+      print('🔍 _convertCriteriaResultsToJson: input is null');
+      return null;
+    }
+
+    // If it's already a string, return it
+    if (criteriaResults is String) {
+      print('🔍 _convertCriteriaResultsToJson: input is already String');
+      return criteriaResults;
+    }
+
+    // If it's a List (from API with relation), convert to Map by criteria_code
+    if (criteriaResults is List) {
+      print('🔍 _convertCriteriaResultsToJson: input is List with ${criteriaResults.length} items');
+      final Map<String, dynamic> criteriaMap = {};
+
+      for (final result in criteriaResults) {
+        if (result is Map<String, dynamic>) {
+          final code = result['criteria_code'] as String?;
+          print('🔍   Processing criterion: $code (type: ${result['criteria_type']})');
+
+          if (code != null) {
+            // Convert database row to our format
+            criteriaMap[code] = {
+              'criteria_name': result['criteria_name'],
+              'criteria_code': code, // Add criteria_code explicitly
+              'criteria_type': result['criteria_type'],
+              'score': result['score'],
+              'max_score': result['max_score'],
+              'text_value': result['text_value'],
+              'timestamp_value': result['timestamp_value'],
+              'boolean_value': result['boolean_value'],
+              'note_value': result['note_value'],
+              'additional_data': result['additional_data'],
+            };
+          }
+        }
+      }
+
+      final jsonString = criteriaMap.isEmpty ? null : jsonEncode(criteriaMap);
+      print('🔍 _convertCriteriaResultsToJson: result has ${criteriaMap.length} entries, JSON length: ${jsonString?.length ?? 0}');
+      return jsonString;
+    }
+
+    // If it's already a Map, encode it
+    if (criteriaResults is Map) {
+      print('🔍 _convertCriteriaResultsToJson: input is Map');
+      return jsonEncode(criteriaResults);
+    }
+
+    print('🔍 _convertCriteriaResultsToJson: input type not recognized: ${criteriaResults.runtimeType}');
+    return null;
+  }
+
+  /// Get criteria results from JSON
+  Map<String, dynamic> get criteriaResults {
+    if (criteriaResultsJson == null || criteriaResultsJson!.isEmpty) {
+      return {};
+    }
+
+    try {
+      final Map<String, dynamic> jsonMap =
+          jsonDecode(criteriaResultsJson!) as Map<String, dynamic>;
+      return jsonMap;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /// Set criteria results as JSON
+  void setCriteriaResults(Map<String, dynamic> results) {
+    if (results.isEmpty) {
+      criteriaResultsJson = null;
+      return;
+    }
+
+    criteriaResultsJson = jsonEncode(results);
   }
 }

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:logging/logging.dart';
 import '../../../personnel/data/models/employee_monitoring_event_execution_model.dart';
 import '../../../personnel/data/models/monitoring_event_model.dart';
 import '../../../personnel/data/models/evaluation_criterion.dart';
@@ -10,6 +11,8 @@ import '../../../personnel/data/models/text_template.dart';
 import '../../../personnel/presentation/widgets/dynamic_criterion_field.dart';
 import '../../../personnel/presentation/widgets/template_text_field.dart';
 import '../../../personnel/presentation/providers/monitoring_event_execution_provider.dart';
+
+final _log = Logger('MonitoringEventExecutionPage');
 
 /// Monitoring Event Execution Page
 ///
@@ -44,6 +47,7 @@ class _MonitoringEventExecutionPageState
   bool _requiresFollowUp = false;
   DateTime? _followUpDate;
   Uint8List? _signatureData;
+  bool _hasUnsavedChanges = false;
 
   @override
   void initState() {
@@ -51,7 +55,21 @@ class _MonitoringEventExecutionPageState
     _loadInitialData();
   }
 
+  @override
+  void didUpdateWidget(MonitoringEventExecutionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Reload data if the execution object has changed (e.g., after navigation back)
+    if (oldWidget.execution.executionId != widget.execution.executionId ||
+        oldWidget.execution.updatedAt != widget.execution.updatedAt) {
+      _log.info('🔄 Execution data changed, reloading...');
+      _loadInitialData();
+    }
+  }
+
   void _loadInitialData() {
+    _log.info('🔄 Loading initial data for execution ${widget.execution.executionId}');
+
     // Load existing data if execution was started before
     _observations = widget.execution.observations ?? '';
     _recommendations = widget.execution.recommendations ?? '';
@@ -59,56 +77,164 @@ class _MonitoringEventExecutionPageState
     _isCritical = widget.execution.isCritical;
     _requiresFollowUp = widget.execution.requiresFollowUp;
     _followUpDate = widget.execution.followUpDate;
+
+    // Load saved criteria results
+    final savedCriteria = widget.execution.criteriaResults;
+    if (savedCriteria.isNotEmpty) {
+      _log.info('📦 Loading ${savedCriteria.length} saved criteria results');
+      for (final entry in savedCriteria.entries) {
+        try {
+          final criteriaResult = CriteriaResult.fromJson(entry.value as Map<String, dynamic>);
+          _criteriaResults[entry.key] = criteriaResult;
+          _log.info('  ✓ Loaded ${entry.key}: ${criteriaResult.criteriaType.value}');
+        } catch (e) {
+          _log.warning('  ✗ Failed to load ${entry.key}: $e');
+        }
+      }
+    } else {
+      _log.info('📦 No saved criteria results found');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    _log.info('🏗️ Building MonitoringEventExecutionPage for executionId=${widget.execution.executionId}, monitoringEventId=${widget.execution.monitoringEventId}');
+
     // Load event template from database if monitoringEventId is available
-    // Use ref.read instead of ref.watch to avoid rebuilding on provider changes
+    // Use ref.watch to get AsyncValue - state preservation is handled by ValueKey and initialValue
     final eventTemplateAsync = widget.execution.monitoringEventId != null
-        ? ref.read(monitoringEventTemplateProvider(
+        ? ref.watch(monitoringEventTemplateProvider(
             widget.execution.monitoringEventId!))
         : const AsyncValue<MonitoringEventModel?>.data(null);
 
+    _log.info('📊 AsyncValue state: ${eventTemplateAsync.runtimeType}');
+
     return eventTemplateAsync.when(
-      loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Event durchführen')),
-        body: const Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, stack) => Scaffold(
-        appBar: AppBar(title: const Text('Event durchführen')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('Fehler beim Laden des Events: $error'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Zurück'),
-              ),
-            ],
+      loading: () {
+        _log.info('⏳ LOADING state - showing CircularProgressIndicator');
+        return Scaffold(
+          appBar: AppBar(title: const Text('Event durchführen')),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      },
+      error: (error, stack) {
+        _log.severe('❌ ERROR state: $error', error, stack);
+        return Scaffold(
+          appBar: AppBar(title: const Text('Event durchführen')),
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                const SizedBox(height: 16),
+                Text('Fehler beim Laden des Events: $error'),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Zurück'),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
       data: (eventTemplate) {
+        _log.info('✅ DATA state - template loaded: ${eventTemplate != null ? eventTemplate.name : "NULL"}');
         final evaluationCriteria = eventTemplate?.evaluationCriteria ?? [];
         final observationTemplates = eventTemplate?.observationTemplates ?? [];
         final recommendationTemplates =
             eventTemplate?.recommendationTemplates ?? [];
 
-        return Scaffold(
+        _log.info('📝 Criteria count: ${evaluationCriteria.length}');
+        _log.info('📋 Observation templates count: ${observationTemplates.length}');
+        _log.info('💡 Recommendation templates count: ${recommendationTemplates.length}');
+
+        // Check if event is completed - make it read-only
+        final isCompleted = widget.execution.status == 'completed';
+        _log.info('🔒 Event is completed: $isCompleted');
+
+        return PopScope(
+          canPop: !_hasUnsavedChanges,
+          onPopInvoked: (didPop) async {
+            if (didPop) return;
+
+            // Check if there are unsaved changes
+            if (_hasUnsavedChanges) {
+              final shouldPop = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Ungespeicherte Änderungen'),
+                  content: const Text(
+                    'Sie haben ungespeicherte Änderungen. '
+                    'Möchten Sie diese speichern?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text('Verwerfen'),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        await _saveDraft();
+                        if (mounted) {
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                      child: const Text('Speichern'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (shouldPop == true && mounted) {
+                Navigator.of(context).pop();
+              } else if (shouldPop == false && mounted) {
+                Navigator.of(context).pop();
+              }
+            } else {
+              // No changes, just pop
+              Navigator.of(context).pop();
+            }
+          },
+          child: Scaffold(
           appBar: AppBar(
-            title: const Text('Event durchführen'),
+            title: Text(isCompleted ? 'Event (Abgeschlossen)' : 'Event durchführen'),
             actions: [
-              // Save draft
-              IconButton(
-                icon: const Icon(Icons.save),
-                onPressed: _saveDraft,
-                tooltip: 'Entwurf speichern',
-              ),
+              // Save draft button - only show if not completed
+              if (!isCompleted)
+                IconButton(
+                  icon: const Icon(Icons.save),
+                  onPressed: _saveDraft,
+                  tooltip: 'Entwurf speichern',
+                ),
+              // Show completed badge if completed
+              if (isCompleted)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.green, width: 1.5),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.green, size: 18),
+                        SizedBox(width: 4),
+                        Text(
+                          'Abgeschlossen',
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
           body: _buildEventForm(
@@ -117,7 +243,9 @@ class _MonitoringEventExecutionPageState
             observationTemplates,
             recommendationTemplates,
             eventTemplate,
+            isCompleted,
           ),
+        ),
         );
       },
     );
@@ -129,12 +257,41 @@ class _MonitoringEventExecutionPageState
     List<TextTemplate> observationTemplates,
     List<TextTemplate> recommendationTemplates,
     MonitoringEventModel? eventTemplate,
+    bool isCompleted,
   ) {
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          // Show read-only banner if completed
+          if (isCompleted) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.green.shade50,
+                border: Border.all(color: Colors.green.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.green.shade700),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Dieses Event wurde am ${widget.execution.completedAt != null ? DateFormat.yMd().add_Hm().format(widget.execution.completedAt!) : "unbekanntem Datum"} abgeschlossen und kann nicht mehr bearbeitet werden.',
+                      style: TextStyle(
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+
           // Employee Info Section
           _buildEmployeeInfoSection(),
 
@@ -150,17 +307,28 @@ class _MonitoringEventExecutionPageState
             _buildSectionHeader('Bewertungskriterien'),
             const SizedBox(height: 12),
             ...evaluationCriteria.map((criterion) {
-              return DynamicCriterionField(
-                key: ValueKey(criterion.code), // Preserve state across rebuilds
-                criterion: criterion,
-                initialValue: _criteriaResults[criterion.code], // Load existing values
-                onChanged: (result) {
-                  if (result != null) {
-                    _criteriaResults[criterion.code] = result;
-                  } else {
-                    _criteriaResults.remove(criterion.code);
-                  }
-                },
+              return AbsorbPointer(
+                absorbing: isCompleted, // Disable all interactions if completed
+                child: Opacity(
+                  opacity: isCompleted ? 0.6 : 1.0, // Visual feedback for disabled state
+                  child: DynamicCriterionField(
+                    key: ValueKey(criterion.code), // Preserve state across rebuilds
+                    criterion: criterion,
+                    initialValue: _criteriaResults[criterion.code], // Load existing values
+                    onChanged: (result) {
+                      if (!isCompleted) {
+                        setState(() {
+                          if (result != null) {
+                            _criteriaResults[criterion.code] = result;
+                          } else {
+                            _criteriaResults.remove(criterion.code);
+                          }
+                          _hasUnsavedChanges = true;
+                        });
+                      }
+                    },
+                  ),
+                ),
               );
             }),
             const SizedBox(height: 24),
@@ -169,15 +337,26 @@ class _MonitoringEventExecutionPageState
           // Observations Section
           _buildSectionHeader('Beobachtungen'),
           const SizedBox(height: 12),
-          TemplateTextField(
-            label: 'Beobachtungen',
-            hint: 'Beschreiben Sie Ihre Beobachtungen...',
-            templates: observationTemplates,
-            onChanged: (value) {
-              setState(() => _observations = value);
-            },
-            initialValue: _observations,
-            maxLines: 6,
+          AbsorbPointer(
+            absorbing: isCompleted,
+            child: Opacity(
+              opacity: isCompleted ? 0.6 : 1.0,
+              child: TemplateTextField(
+                label: 'Beobachtungen',
+                hint: 'Beschreiben Sie Ihre Beobachtungen...',
+                templates: observationTemplates,
+                onChanged: (value) {
+                  if (!isCompleted) {
+                    setState(() {
+                      _observations = value;
+                      _hasUnsavedChanges = true;
+                    });
+                  }
+                },
+                initialValue: _observations,
+                maxLines: 6,
+              ),
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -185,15 +364,26 @@ class _MonitoringEventExecutionPageState
           // Recommendations Section
           _buildSectionHeader('Empfehlungen'),
           const SizedBox(height: 12),
-          TemplateTextField(
-            label: 'Empfehlungen',
-            hint: 'Geben Sie Empfehlungen ab...',
-            templates: recommendationTemplates,
-            onChanged: (value) {
-              setState(() => _recommendations = value);
-            },
-            initialValue: _recommendations,
-            maxLines: 6,
+          AbsorbPointer(
+            absorbing: isCompleted,
+            child: Opacity(
+              opacity: isCompleted ? 0.6 : 1.0,
+              child: TemplateTextField(
+                label: 'Empfehlungen',
+                hint: 'Geben Sie Empfehlungen ab...',
+                templates: recommendationTemplates,
+                onChanged: (value) {
+                  if (!isCompleted) {
+                    setState(() {
+                      _recommendations = value;
+                      _hasUnsavedChanges = true;
+                    });
+                  }
+                },
+                initialValue: _recommendations,
+                maxLines: 6,
+              ),
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -201,7 +391,13 @@ class _MonitoringEventExecutionPageState
           // Follow-up Section
           _buildSectionHeader('Nachverfolgung'),
           const SizedBox(height: 12),
-          _buildFollowUpSection(),
+          AbsorbPointer(
+            absorbing: isCompleted,
+            child: Opacity(
+              opacity: isCompleted ? 0.6 : 1.0,
+              child: _buildFollowUpSection(),
+            ),
+          ),
 
           const SizedBox(height: 24),
 
@@ -209,6 +405,7 @@ class _MonitoringEventExecutionPageState
           _buildSectionHeader('Zusätzliche Notizen'),
           const SizedBox(height: 12),
           TextField(
+            enabled: !isCompleted,
             maxLines: 4,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
@@ -216,7 +413,9 @@ class _MonitoringEventExecutionPageState
               contentPadding: EdgeInsets.all(12),
             ),
             onChanged: (value) {
-              setState(() => _notes = value);
+              if (!isCompleted) {
+                setState(() => _notes = value);
+              }
             },
             controller: TextEditingController(text: _notes),
           ),
@@ -228,21 +427,27 @@ class _MonitoringEventExecutionPageState
 
           const SizedBox(height: 32),
 
-          // Submit Button
-          ElevatedButton(
-            onPressed: () => _submitExecution(eventTemplate),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
+          // Submit Button - only show if not completed
+          if (!isCompleted)
+            ElevatedButton(
+              onPressed: () => _submitExecution(eventTemplate),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text(
+                'Event abschließen',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ),
-            child: const Text(
-              'Event abschließen',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ),
 
           const SizedBox(height: 16),
+
+          // Bottom padding for Android navigation bar
+          SizedBox(
+            height: MediaQuery.of(context).viewPadding.bottom,
+          ),
         ],
       ),
     );
@@ -437,6 +642,16 @@ class _MonitoringEventExecutionPageState
 
   Future<void> _saveDraft() async {
     try {
+      _log.info('💾 Saving draft for execution ${widget.execution.executionId}');
+
+      // If status is still 'allocated' or 'scheduled', start the execution first
+      if (widget.execution.status == 'allocated' || widget.execution.status == 'scheduled') {
+        _log.info('▶️ Starting execution (changing status to in_progress)');
+        await ref.read(monitoringEventExecutionProvider.notifier).startExecution(
+              widget.execution.executionId,
+            );
+      }
+
       await ref.read(monitoringEventExecutionProvider.notifier).saveDraft(
             executionId: widget.execution.executionId,
             criteriaResults: _criteriaResults,
@@ -448,6 +663,20 @@ class _MonitoringEventExecutionPageState
             followUpDate: _followUpDate,
           );
 
+      _log.info('✅ Draft saved successfully');
+
+      // After saving, reload the execution from database to ensure widget.execution
+      // contains the latest persisted data (including criteriaResultsJson)
+      await ref.read(monitoringEventExecutionProvider.notifier).reloadExecution(
+            widget.execution,
+          );
+
+      // Reload UI state from updated widget.execution
+      setState(() {
+        _loadInitialData();
+        _hasUnsavedChanges = false;
+      });
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -457,6 +686,7 @@ class _MonitoringEventExecutionPageState
         );
       }
     } catch (e) {
+      _log.severe('❌ Failed to save draft: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -540,6 +770,16 @@ class _MonitoringEventExecutionPageState
               Navigator.of(context).pop(); // Close dialog
 
               try {
+                _log.info('✅ Completing execution ${widget.execution.executionId}');
+
+                // If status is still 'allocated' or 'scheduled', start the execution first
+                if (widget.execution.status == 'allocated' || widget.execution.status == 'scheduled') {
+                  _log.info('▶️ Starting execution before completion (changing status to in_progress)');
+                  await ref.read(monitoringEventExecutionProvider.notifier).startExecution(
+                        widget.execution.executionId,
+                      );
+                }
+
                 // Extract signature from criteria results if present
                 Uint8List? signature;
                 for (final result in _criteriaResults.values) {
@@ -550,6 +790,11 @@ class _MonitoringEventExecutionPageState
                     break;
                   }
                 }
+
+                // Clear unsaved changes flag before completion to allow navigation
+                setState(() {
+                  _hasUnsavedChanges = false;
+                });
 
                 // Submit to provider
                 await ref
@@ -566,12 +811,16 @@ class _MonitoringEventExecutionPageState
                       signature: signature,
                     );
 
+                // Navigate back immediately after successful completion
                 if (mounted) {
                   Navigator.of(context).pop(); // Return to previous screen
+
+                  // Show success message
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Event erfolgreich abgeschlossen'),
+                      content: Text('✅ Event erfolgreich abgeschlossen'),
                       backgroundColor: Colors.green,
+                      duration: Duration(seconds: 2),
                     ),
                   );
                 }

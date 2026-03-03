@@ -39,6 +39,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->id('super-admin')
             ->path('super-admin')
             ->login()
+            ->viteTheme('resources/css/filament/super-admin/theme.css')
             ->colors([
                 'primary' => Color::Red,
             ])

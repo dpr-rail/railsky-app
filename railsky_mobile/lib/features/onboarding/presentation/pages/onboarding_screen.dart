@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/onboarding_provider.dart';
 import 'qr_scanner_page.dart';
 import '../../../auth/presentation/pages/login_page.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/pages/auth_check_page.dart';
 
 /// Onboarding screen - Main entry point for new users
 ///
@@ -243,10 +245,18 @@ class OnboardingScreen extends ConsumerWidget {
                 content:
                     Text('✅ Onboarding erfolgreich! Dashboard wird geladen...'),
                 backgroundColor: Colors.green,
+                duration: Duration(seconds: 1),
               ),
             );
-            // Navigate back. The AuthCheckPage will handle the redirect to the dashboard.
-            Navigator.of(context).pop();
+
+            // Invalidate auth status to trigger re-evaluation
+            ref.invalidate(authStatusProvider);
+
+            // Navigate to AuthCheckPage which will redirect to Dashboard
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => const AuthCheckPage()),
+              (route) => false,
+            );
           }
         },
         orElse: () {},

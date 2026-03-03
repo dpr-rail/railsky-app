@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'evaluation_criterion.dart';
 
 /// Represents the result/answer for an evaluation criterion
@@ -133,9 +135,67 @@ class CriteriaResult {
     }
     if (booleanValue != null) json['boolean_value'] = booleanValue;
     if (noteValue != null) json['note_value'] = noteValue;
-    if (additionalData != null) json['additional_data'] = additionalData;
+
+    // Handle additionalData - convert Uint8List to Base64 for JSON serialization
+    if (additionalData != null) {
+      final convertedData = <String, dynamic>{};
+      for (final entry in additionalData!.entries) {
+        if (entry.value is Uint8List) {
+          // Convert signature bytes to Base64 string
+          convertedData[entry.key.replaceAll('_raw', '_base64')] =
+              base64Encode(entry.value as Uint8List);
+        } else {
+          convertedData[entry.key] = entry.value;
+        }
+      }
+      json['additional_data'] = convertedData;
+    }
 
     return json;
+  }
+
+  /// Creates a CriteriaResult from JSON
+  factory CriteriaResult.fromJson(Map<String, dynamic> json) {
+    // Handle additionalData - convert Base64 strings back to Uint8List
+    Map<String, dynamic>? additionalData;
+    if (json['additional_data'] != null) {
+      final data = Map<String, dynamic>.from(json['additional_data'] as Map);
+      final convertedData = <String, dynamic>{};
+
+      for (final entry in data.entries) {
+        if (entry.key.endsWith('_base64') && entry.value is String) {
+          // Convert Base64 string back to Uint8List
+          final key = entry.key.replaceAll('_base64', '_raw');
+          convertedData[key] = base64Decode(entry.value as String);
+        } else {
+          convertedData[entry.key] = entry.value;
+        }
+      }
+      additionalData = convertedData;
+    }
+
+    return CriteriaResult(
+      criteriaName: json['criteria_name'] as String,
+      criteriaCode: json['criteria_code'] as String,
+      criteriaType: CriterionType.fromString(json['criteria_type'] as String),
+      score: json['score'] != null
+          ? (json['score'] is String
+              ? double.tryParse(json['score'])
+              : (json['score'] as num).toDouble())
+          : null,
+      maxScore: json['max_score'] != null
+          ? (json['max_score'] is String
+              ? double.tryParse(json['max_score'])
+              : (json['max_score'] as num).toDouble())
+          : null,
+      textValue: json['text_value'] as String?,
+      timestampValue: json['timestamp_value'] != null
+          ? DateTime.parse(json['timestamp_value'] as String)
+          : null,
+      booleanValue: json['boolean_value'] as bool?,
+      noteValue: json['note_value'] as String?,
+      additionalData: additionalData,
+    );
   }
 
   @override
