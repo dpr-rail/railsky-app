@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Railway Station Chart</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/snap.svg/0.5.1/snap.svg-min.js"></script>
+  <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+</head>
+<body>
+  <svg id="railway-chart"></svg>
+
+  <script>
+    var stationData = [];
+	var circulationColours = [];
+	/*var circulationColours = [
+        { name: 1, colour: '#9966cc' },
+        { name: 2, colour: '#dbdf18' }
+      ];*/
+	var trainTimetable=[];
+
+  grist.ready();
+	grist.onRecord(function(record) {
+		    //trainTimetable=[];
+        var verkehrstag=Math.floor((new Date(record.Verkehrstag)).getTime() / 1000);
+		 var ElementData = grist.docApi.fetchTable('Gleise_in_Betriebsstellen');
+			  ElementData.then(resolvedValue => {
+				//console.log(resolvedValue);
+				populateSelect(resolvedValue);
+			  }).catch(error => {
+				console.error('Error:', error);
+			  });	
+		var UmlaufData=grist.docApi.fetchTable('Fahrplan_Umlaufe');
+			  UmlaufData.then(resolvedValue => {
+				//console.log(resolvedValue);
+				populateUmlaufe(resolvedValue);
+			  }).catch(error => {
+				console.error('Error:', error);
+			  });	
+		var fahrplanData = grist.docApi.fetchTable('Fahrplanzeile');
+			  fahrplanData.then(resolvedValue => {
+				//console.log(resolvedValue);
+				populateTimetableData(resolvedValue,verkehrstag);
+			  }).catch(error => {
+				console.error('Error:', error);
+			  });
+		
+      });
+
+	  
+
+      // Call the function to initialize the chart after stationData is populated
+      //initializeChart();
+    
+	function populateTimetableData(data,verkehrstag) {
+					// Create filtered data with ID and name
+					const filteredData = data.Fahrplaner
+					.map((name, index) => ({
+						idBetriebsstelle: name,
+						nameBetriebstelle: data.Name_Betriebsstelle[index],
+						location: data.Kilometrierung[index],
+						track: data.Gleis[index].toString(),
+						abfahrt:data.Abfahrt[index],
+						ankunft:data.Ankunft[index],
+						haltart:data.Haltart[index],
+						fahrplaner:data.Fahrplaner[index],
+						verkehrstag:data.Verkehrstag[index],
+						zugnummer:data.Zugnummer[index],
+						umlauf:data.Umlauf[index],
+						aktiver1:data.Betriebsstelle_aktiv[index],
+						nichtinFpldarstellen1:data.Betriebsstelle_nicht_darstellen[index]
+					}))
+					//Apply filtering condition here
+					.filter(item => item.verkehrstag==verkehrstag && item.aktiver1 === true && item.nichtinFpldarstellen1 !== true); // Adjust this condition as needed
+					const groupedByFahrplaner = filteredData.reduce((acc, obj) => {
+						//	 Check if the fahrplaner key already exists in the accumulator
+						if (!acc[obj.fahrplaner]) {
+							// If not, create an empty array for that fahrplaner
+							acc[obj.fahrplaner] = [];
+						}
+						// Push the current object into the appropriate array
+						acc[obj.fahrplaner].push(obj);
+						return acc;  // Return the accumulator for the next iteration
+					}, {});
+
+					// Resulting object
+					//console.log(groupedByFahrplaner);
+
+					// Transforming to the required format
+					
+					trainTimetable = Object.keys(groupedByFahrplaner).map(fahrplaner => {
+					const firstTrain = groupedByFahrplaner[fahrplaner][0]; // Get the first train for trainnumber
+					return {
+						umlauf: firstTrain.umlauf || '1',  // Example: set a default umlauf
+						trains: [
+							{
+								trainnumber: firstTrain.zugnummer,  // Get the zugnummer from the first object
+								rows: groupedByFahrplaner[fahrplaner].map(({ ankunft, abfahrt, location, track, umlauf }) => ({
+									arrivaltime: ankunft,
+									departuretime: abfahrt,
+									location: location,
+									track: track,
+									circulation: umlauf // Include the umlauf (circulation)
+								}))
+							}
+						]
+					};
+				});
+					//console.log(JSON.stringify(trainTimetable, null, 2));
+	  }
+	function populateUmlaufe(data) {
+      // Create filtered data with ID and name
+      const filteredData = data.id
+        .map((name, index) => ({
+          name: data.Umlaufbezeichnung[index],
+          colour: data.Farbe[index]
+        }))
+		circulationColours=filteredData;
+
+	}
+	//create the infrastructure data
+    function populateSelect(data) {
+      // Create filtered data with ID and name
+      const filteredData = data.id
+        .map((name, index) => ({
+          idGleis: name,
+          nameBetriebsstelle: data.Name_Betriebsstelle[index],
+				  nichtinFpldarstellen:data.Nicht_in_Fahrplan_darstellen[index],
+          location: data.Chain[index],
+          track: data.Gleis[index],
+					aktiver: data.Aktiv[index]
+        }))
+		// Apply filtering condition here
+		.filter(station => station.aktiver === true && station.nichtinFpldarstellen !== true);
+
+
+      stationData = filteredData.reduce((acc, curr) => {
+		// Check if the station already exists in the accumulator
+		const existingStation = acc.find(station => station.nameBetriebsstelle === curr.nameBetriebsstelle);
+
+		if (existingStation) {
+			// If the station exists, add the track to the tracks array
+			existingStation.tracks.push({
+				idGleis: curr.idGleis,
+				trackName: curr.track
+			});
+		} else {
+			// If it's a new station, add a new station object with the current track
+			acc.push({
+				nameBetriebsstelle: curr.nameBetriebsstelle,
+				location: curr.location,
+				tracks: [{
+					idGleis: curr.idGleis,
+					trackName: curr.track
+				}]
+			});
+		}
+
+		return acc;
+	}, []);
+
+      // Sort groupedData by the 'chain' value (ascending order)
+      stationData.sort((a, b) => a.location - b.location);
+
+      // Call the function to initialize the chart after stationData is populated
+      initializeChart();
+    }
+
+    function initializeChart() {
+      var s = Snap("#railway-chart");
+			s.clear();
+      var canvasWidth = 3500;
+      var canvasHeight = 7000;
+      var startX = 150;
+      var endX = canvasWidth - 150;
+      var endLocation = stationData[stationData.length - 1]?.location || 0;
+      var y = 150;
+      var endY = canvasHeight - 150;
+      var trackdistance = 20;
+
+      // Set up SVG canvas
+      s.attr({
+        width: canvasWidth,
+        height: canvasHeight
+      });
+
+      function calculatePosition(location) {
+        return startX + ((location / endLocation) * (endX - startX));
+      }
+
+      function calculateYPosition(time) {
+        var startTime = new Date("2024-05-05T04:00:00").getTime();
+        var endTime = new Date("2024-05-06T04:00:00").getTime();
+        return ((time - startTime) / (endTime - startTime)) * (endY - y) + y;
+      }
+
+      function calculateXPositions() {
+        stationData.forEach(function(station, index) {
+          station.arrivalXPosition = calculatePosition(station.location);
+          station.departureXPosition = calculatePosition(station.location) + (station.tracks.length + 1) * trackdistance;
+
+          station.tracks = station.tracks.map(function(track, trackIndex) {
+            var trackXPosition = station.arrivalXPosition + (trackIndex + 1) * trackdistance;
+            if (index === stationData.length - 1) {
+              trackXPosition = station.arrivalXPosition - (trackIndex + 1) * trackdistance;
+            }
+            return { idGleis: track.idGleis,trackName:track.trackName, trackXPosition: trackXPosition };
+          });
+          
+          if (index === 0) {
+            station.arrivalXPosition = station.departureXPosition;
+          } else if (index === stationData.length - 1) {
+            station.arrivalXPosition = station.arrivalXPosition - (station.tracks.length + 1) * trackdistance;
+            station.departureXPosition = station.arrivalXPosition;
+          }
+        });
+      }
+
+      function drawLine(x1, y1, x2, y2, stroke, strokeWidth) {
+        return s.line(x1, y1, x2, y2).attr({
+          stroke: stroke,
+          strokeWidth: strokeWidth
+        });
+      }
+
+      // Function to draw y-axis line and ticks
+      function drawYAxis() {
+        // Draw y-axis line
+        drawLine(startX, y, startX, endY).attr({
+          stroke: "#000",
+          strokeWidth: 2
+        });
+
+        // Calculate minute interval
+        var minuteInterval = 5 * 60 * 1000; // 5 minutes in milliseconds
+        var startMinute = new Date().setHours(4, 0, 0, 0); // Start at 04:00
+        var endMinute = new Date(startMinute + 24 * 60 * 60 * 1000); // End at 04:00 next day
+        var halfHourInterval = 30 * 60 * 1000; // 30 minutes in milliseconds
+        var fullHourInterval = 60 * 60 * 1000;//on hour in milliseconds
+
+        // Loop to draw minute ticks
+        for (var time = startMinute; time <= endMinute; time += minuteInterval) {
+          var yPosition = ((time - startMinute) / (endMinute - startMinute)) * (endY - y) + y;
+          var hourLabel = new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          if(time % fullHourInterval === 0){
+            // Draw tick line for full hour
+            drawLine(startX, yPosition, endX, yPosition).attr({
+              stroke: "orange",
+              strokeWidth: 3
+            });
+            var hourText = s.text(startX - 20, yPosition, hourLabel).attr({
+              "font-size": 12,
+              "text-anchor": "end"
+            });
+          } else if(time % halfHourInterval === 0){
+            // Draw tick line for half hour
+            drawLine(startX, yPosition, endX, yPosition).attr({
+              stroke: "orange",
+              strokeWidth: 1.5
+            });
+            // Draw hour label
+            var hourText = s.text(startX - 20, yPosition, hourLabel).attr({
+              "font-size": 12,
+              "text-anchor": "end"
+            });
+          } else {
+            // Draw small tick line for 5 minutes interval
+            drawLine(startX -5, yPosition, startX+5, yPosition).attr({
+              stroke: "orange",
+              strokeWidth: 0.5
+            });
+          }
+        };
+
+        // Draw x-axis tick line all the way down to 04:00
+        drawLine(startX, endY, startX, y).attr({
+          stroke: "#000",
+          strokeWidth: 1
+        });
+      }
+
+      // Function to draw x-axis line and ticks
+       // Function to draw x-axis line and ticks
+      function drawXAxis() {
+        // Draw x-axis line
+        drawLine(startX, y, endX, y).attr({
+          stroke: "orange",
+          strokeWidth: 2
+        });
+
+        // Loop through station data to draw tick lines and labels
+        stationData.forEach(function(station) {
+          var xPosition = calculatePosition(station.location);
+
+          // Draw long tick line
+          drawLine(xPosition, y, xPosition, endY).attr({
+            stroke: "#000",
+            strokeWidth: 1
+          });
+          
+          // Draw station label above x-axis
+          var stationLabel = s.text(xPosition, y - 50, station.nameBetriebsstelle).attr({
+            "font-size": 12,
+            "text-anchor": "middle"
+          });
+
+          // Draw kilometer label below x-axis
+          var kilometerLabel = s.text(xPosition, y - 25,"km "+station.location).attr({
+            "font-size": 12,
+            "text-anchor": "middle"
+          });
+          //draw station track long tick line
+					if (station.tracks.length === 1) {
+						// Single tick line for single-track stations
+						drawLine(xPosition, y, xPosition, endY).attr({
+							stroke: "#000",
+							strokeWidth: 2
+						});
+					} else {
+						for (let i = 0; i < station.tracks.length; i++) {
+								if(station==stationData[stationData.length-1]){
+										xPos=xPosition-(i+1)*trackdistance;
+										drawLine(xPosition-station.tracks.length*trackdistance-trackdistance, y, xPosition-station.tracks.length*trackdistance-trackdistance, endY).attr({
+												stroke: "#000",
+												strokeWidth: 2
+										});
+								} else {
+										xPos=xPosition+(i+1)*trackdistance; 
+										drawLine(xPosition+station.tracks.length*trackdistance+trackdistance, y, xPosition+station.tracks.length*trackdistance+trackdistance, endY).attr({
+												stroke: "#000",
+												strokeWidth: 1
+										});
+								}
+								drawLine(xPos, y, xPos, endY).attr({
+										stroke: "#a0a0a0",
+										strokeWidth: 1
+								});
+								// Draw track label
+								//console.log()
+								var trackLabel = s.text(xPos, y - 10, station.tracks[i].track).attr({
+										"font-size": 8,
+										"text-anchor": "middle"
+								});
+						}
+					}
+        });
+      }
+      // Call other functions after calculateXPositions
+      // For example: drawYAxis(), drawXAxis(), drawTrainMovement(), etc.
+      
+      
+
+      
+      
+      
+      
+      function getTracksAtLocation(location) {
+		  	var station = stationData.find(station => station.location === location);
+		  	return station ? station.tracks : [];
+			}
+	
+      // Function to draw train movements
+      function drawTrainMovement() {
+				
+	  trainTimetable.forEach((umlaufData) => {
+		var umlaufColor = circulationColours.find(c => c.name === umlaufData.umlauf).colour;
+
+		var lastTrainRow = null;
+
+		umlaufData.trains.forEach((train, trainIndex) => {
+		  var trainPath = [];
+		  var previousX = null;
+		  var previousY = null;
+
+		  train.rows.forEach((row, rowIndex) => {
+			var station = stationData.find(station => station.location === row.location);
+			if (!station) {
+			  console.error("Station not found for location:", row.nameBetriebsstelle);
+			  return;
+			}
+			// Assuming station.tracks is an array of objects and each object has an idGleis key
+			const trackId = parseInt(row.track);  // Convert row.track to a number
+			var track = station.tracks.find(track => track.idGleis === trackId);
+
+			if (!track) {
+			  console.error("Track not found for station:", station.name, "and track:", row.track);
+			  //return;
+			}
+
+			
+            
+
+			// Determine if the train is moving in a decreasing direction
+			var isDecreasing = train.rows.length > 1 && train.rows[0].location > train.rows[train.rows.length - 1].location;
+
+
+			if (rowIndex === 0) {
+			  // First stop
+				var trackXPosition = station.tracks.length === 1 ? station.arrivalXPosition:track.trackXPosition;
+			  var departureXPosition = station.tracks.length === 1 ? trackXPosition : station.departureXPosition;
+
+			  var departureTime = new Date("2024-05-05T" + row.departuretime + ":00").getTime();
+			  var departureTimeYPosition = calculateYPosition(departureTime);
+
+			  if(isDecreasing){
+					trainPath.push({ x: trackXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1});
+					trainPath.push({ x: station.arrivalXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });  
+			  }
+			  else{
+					trainPath.push({ x: trackXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1});
+					trainPath.push({ x: departureXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });
+			  }
+
+			  var nextRow = train.rows[1];
+			  var nextStation = stationData.find(station => station.location === nextRow.location);
+
+			  var nextArrivalTime = new Date("2024-05-05T" + nextRow.arrivaltime + ":00").getTime();
+			  var nextArrivalTimeYPosition = calculateYPosition(nextArrivalTime);
+
+			  var angle = Math.atan2(nextArrivalTimeYPosition - previousY, nextStation.arrivalXPosition - previousX) * (180 / Math.PI)-70;
+			  if(isDecreasing){
+					
+					angle=angle;
+
+			  }
+			  var textX = (departureXPosition + nextStation.arrivalXPosition) / 2;
+			  var textY = (departureTimeYPosition + nextArrivalTimeYPosition) / 2;
+        
+				//print train number
+			  s.text(textX, textY, train.trainnumber).attr({
+					"font-size": 10,
+					"text-anchor": "middle"
+			  }).transform(`r${angle},${textX},${textY}`); 
+
+				if (row.isDecreasing) {
+					s.text(departureXPosition - 10, departureTimeYPosition + 15, new Date(departureTimeYPosition).getMinutes()).attr({
+						"font-size": 10,
+						"text-anchor": "middle"
+					});
+				} else {
+					s.text(departureXPosition + 10, departureTimeYPosition + 15, new Date(departureTimeYPosition).getMinutes()).attr({
+						"font-size": 10,
+						"text-anchor": "middle"
+					});
+				}
+
+			  previousX = departureXPosition;
+			  previousY = departureTimeYPosition;
+
+			  // If there is a prior train, draw the additional line
+			  if (trainIndex > 0 && lastTrainRow) {
+						var priorTrain = umlaufData.trains[trainIndex - 1];
+						var priorLastRow = priorTrain.rows[priorTrain.rows.length - 1];
+						var priorStation = stationData.find(station => station.location === priorLastRow.location);
+						var priorTrack = priorStation.tracks.find(track => track.track === priorLastRow.track);
+						var priorTrackXPosition = priorTrack.trackXPosition;
+						var priorArrivalTime = new Date("2024-05-05T" + priorLastRow.arrivaltime + ":00").getTime();
+						var priorArrivalTimeYPosition = calculateYPosition(priorArrivalTime);
+
+						drawLine(priorTrackXPosition, priorArrivalTimeYPosition, trackXPosition, departureTimeYPosition, umlaufColor, 5);
+			  }
+
+			} else if (rowIndex === train.rows.length - 1) {
+				var trackXPosition = station.tracks.length === 1 ? station.arrivalXPosition:track.trackXPosition;
+			  var departureXPosition = station.tracks.length === 1 ? trackXPosition : station.arrivalXPosition;
+
+
+			  // Last stop
+					var arrivalTime = new Date("2024-05-05T" + row.arrivaltime + ":00").getTime();
+					var arrivalTimeYPosition = calculateYPosition(arrivalTime);
+					if(isDecreasing){
+						trainPath.push({ x: departureXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+						trainPath.push({ x: trackXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+					}
+					else
+					{
+						trainPath.push({ x: station.arrivalXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+						trainPath.push({ x: trackXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+					}
+						if(isDecreasing){
+								s.text(station.arrivalXPosition + 10, arrivalTimeYPosition -5, new Date(arrivalTime).getMinutes()).attr({
+								"font-size": 10,
+								"text-anchor": "middle"
+								});
+					}
+					else{
+								s.text(station.arrivalXPosition - 10, arrivalTimeYPosition -5, new Date(arrivalTime).getMinutes()).attr({
+								"font-size": 10,
+								"text-anchor": "middle"
+							});
+
+					}
+
+					previousX = station.arrivalXPosition;
+					previousY = arrivalTimeYPosition;
+
+					// Save the last row data for the current train
+					lastTrainRow = row;
+
+			} else {
+				var trackXPosition = station.tracks.length === 1 ? station.arrivalXPosition:track.trackXPosition;
+			  var departureXPosition = station.tracks.length === 1 ? trackXPosition : station.departureXPosition;
+			  // Intermediate stops
+			  var arrivalTime = new Date("2024-05-05T" + row.arrivaltime + ":00").getTime();
+			  var arrivalTimeYPosition = calculateYPosition(arrivalTime);
+			  var departureTime = new Date("2024-05-05T" + row.departuretime + ":00").getTime();
+			  var departureTimeYPosition = calculateYPosition(departureTime);
+
+			  if(row.stopPattern=="C"){
+					drawLine(trackXPosition,arrivalTimeYPosition-3,trackXPosition,departureTimeYPosition+3,umlaufColor, 5 )
+
+			  }
+
+
+			  // Draw arrival and departure times
+			  if (isDecreasing) {
+					// Swap arrival and departure X positions for decreasing direction
+						s.text(station.arrivalXPosition - 10, departureTimeYPosition + 15, new Date(departureTime).getMinutes()).attr({
+							"font-size": 10,
+							"text-anchor": "middle"
+					});
+					s.text(departureXPosition + 10, arrivalTimeYPosition -5, new Date(arrivalTime).getMinutes()).attr({
+						"font-size": 10,
+						"text-anchor": "middle"
+					});
+					trainPath.push({ x: departureXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+					trainPath.push({ x: trackXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 5 });
+					trainPath.push({ x: trackXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });
+					trainPath.push({ x: station.arrivalXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });
+			  } else {
+					s.text(station.arrivalXPosition - 10, arrivalTimeYPosition - 5, new Date(arrivalTime).getMinutes()).attr({
+						"font-size": 10,
+						"text-anchor": "middle"
+					});
+					s.text(departureXPosition + 10, departureTimeYPosition + 15, new Date(departureTime).getMinutes()).attr({
+						"font-size": 10,
+						"text-anchor": "middle"
+					});
+					trainPath.push({ x: station.arrivalXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 1 });
+					trainPath.push({ x: trackXPosition, y: arrivalTimeYPosition, colour: umlaufColor, width: 5 });
+					trainPath.push({ x: trackXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });
+					trainPath.push({ x: departureXPosition, y: departureTimeYPosition, colour: umlaufColor, width: 1 });
+
+			  }
+
+			  // Draw lines between arrival and departure at the same station
+			  if (previousX !== null && previousY !== null) {
+				//drawLine(previousX, previousY, trackXPosition, arrivalTimeYPosition, umlaufColor, 2);
+				//drawLine(trackXPosition, arrivalTimeYPosition, trackXPosition, departureTimeYPosition, umlaufColor, 2);
+			  }
+
+			  previousX = departureXPosition//trackXPosition;
+			  previousY = departureTimeYPosition;
+			}
+
+			// Save current position for next line segment
+			if (previousX !== null && previousY !== null) {
+			 // trainPath.push({ x: previousX, y: previousY, colour: umlaufColor, width: 1 });
+			}
+		  });
+
+		  // Draw the train path
+		  for (var i = 0; i < trainPath.length - 1; i++) {
+					drawLine(trainPath[i].x, trainPath[i].y, trainPath[i + 1].x, trainPath[i + 1].y, trainPath[i].colour, trainPath[i].width);
+		  }
+		});
+	  });
+}
+
+      // Calculate X positions and draw the axes and train movements
+      calculateXPositions();
+      drawYAxis();
+      drawXAxis();
+      drawTrainMovement();
+    }
+
+grist.onRecord(function(record) {
+  const verkehrstag = Math.floor((new Date(record.Verkehrstag)).getTime() / 1000);
+
+  const gleisePromise = grist.docApi.fetchTable('Gleise_in_Betriebsstellen');
+  const umlaufPromise = grist.docApi.fetchTable('Fahrplan_Umlaufe');
+  const fahrplanPromise = grist.docApi.fetchTable('Fahrplanzeile');
+
+  Promise.all([gleisePromise, umlaufPromise, fahrplanPromise])
+    .then(([gleiseData, umlaufData, fahrplanData]) => {
+      populateSelect(gleiseData);
+      populateUmlaufe(umlaufData);
+      populateTimetableData(fahrplanData, verkehrstag);
+
+      // After everything is populated, draw the chart
+      initializeChart();
+      //drawTrainMovement();  // Now trainTimetable will have the correct data
+    })
+    .catch(error => {
+      console.error('Error loading data:', error);
+    });
+});
+  </script>
+</body>
+</html>

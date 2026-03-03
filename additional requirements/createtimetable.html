@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Dates</title>
+	<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+	<script src="https://docs.getgrist.com/o/grist/js/widgets_api.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        #calendar {
+            max-width: 900px;
+            margin: 5px auto;
+            border-collapse: collapse;
+            text-align: center;
+			font-size:8px;
+        }
+
+        #calendar th, #calendar td {
+            padding: 5px;
+            border: 1px solid #ccc;
+        }
+
+        #calendar th {
+            background-color: #f0f0f0;
+        }
+
+        #calendar td {
+            cursor: pointer;
+        }
+        
+        #calendar td.selected {
+            background-color: red;
+        }
+        
+        .bold {
+            font-weight: bold;
+            background-color:lightblue;
+        }
+
+        .month-name {
+            font-weight: bold;
+            font-size: 18px;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <label for="start">Datum Start:</label>
+    <input type="date" id="start" name="start" value="2024-12-13">
+    <label for="end">Datum Ende:</label>
+    <input type="date" id="end" name="end" value="2025-12-14">
+    <button onclick="updateCalendar()">Kalender aktualisieren</button>
+    <button onclick="selectAllSaturdays()">Alle Samstage auswählen</button>
+    <button onclick="selectAllSundays()">Alle Sonntage auswählen</button>
+    <button onclick="deselectAllDates()">Alle gewählten Tage wieder abwählen</button>
+
+    <table id="calendar">
+        <thead>
+            <tr>
+                <th></th><th></th>
+                <th>Son</th>
+                <th>Mon</th>
+                <th>Dien</th>
+                <th>Mit</th>
+                <th>Do</th>
+                <th>Freit</th>
+                <th>Sam</th>
+                <th>Son</th>
+                <th>Mon</th>
+                <th>Dien</th>
+                <th>Mit</th>
+                <th>Do</th>
+                <th>Freit</th>
+                <th>Sam</th>
+                <th>Son</th>
+                <th>Mon</th>
+                <th>Dien</th>
+                <th>Mit</th>
+                <th>Do</th>
+                <th>Freit</th>
+                <th>Sam</th>
+               <th>Son</th>
+                <th>Mon</th>
+                <th>Dien</th>
+                <th>Mit</th>
+                <th>Do</th>
+                <th>Freit</th>
+                <th>Sam</th>
+                <th>Son</th>
+                <th>Mon</th>
+                <th>Dien</th>
+                <th>Mit</th>
+                <th>Do</th>
+                <th>Freit</th>
+                <th>Sam</th>
+                <th>Son</th>
+
+                
+            </tr>
+        </thead>
+        <tbody id="calendar-body">
+            <!-- Months will be inserted here -->
+        </tbody>
+    </table>
+    <label for="Zugart">Zugart</label>
+     <select id="zugart" name="zugart" onchange="">
+        <!-- Options will be dynamically added -->
+    </select>
+	<label for="Zugnummer">Zugnummer</label>
+     <input id="zugnummer" name="zugnummer" type=text>
+	<label for="EVU">EVU</label>
+    <select id="evu" name="evu" onchange="">
+        <!-- Options will be dynamically added -->
+    </select>
+<br><label for="Tfz">Triebfahrzeug</label>
+     <input id="tfz" name="tfz" type=text>
+<label for="Zuglast">Zuglast</label>
+     <input id="zuglast" name="zuglast" type=text>
+<label for="Zuglaenge">Zuglänge</label>
+     <input id="zuglaenge" name="zuglaenge" type=text>
+	
+	
+	<br>
+<label for="Bemerkungen">Bemerkungen</label>
+     <textarea rows = "5" cols = "60" name = "bemerkungenall" id="bemerkungenall">
+            
+         </textarea><br>
+	
+	<br><br>
+	
+     <label for="start">Start Betriebsstelle</label>
+     <select id="startstation" name="startstation" onchange="updateDestinationOptions();calculateTimetable()">
+    </select>
+    <br><br>
+    <label for="destination">Ziel Betriebsstelle</label>
+    <select id="destinationstation" name="destinationstation" onchange="calculateTimetable()">
+        <!-- Options will be dynamically updated based on the selected start station -->
+    </select> <br><br>
+	<label for="starttime">Abfahrtszeit</label>
+    <input type="time" id="starttime" name="starttime" onchange="calculateTimetable()">
+    
+	<label for="umlauf">Umlauf</label>
+	<select id="umlauf" name="umlauf" onchange="">
+        <!-- Options will be dynamically updated based on the selected start station -->
+    </select>
+    <table id="timetable" border=1>
+        <thead>
+            <tr>
+                <th>Station</th>
+                <th>Ankunft</th>
+                <th>Abfahrt</th>
+				<th>Gleis</th>
+				<th>Behandlung</th>
+				<th>Bemerkung</th>
+				<th>ZLB Auftrag</th>
+				<th>TUZ Schlüsselumlauf</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Timetable rows will be populated here -->
+        </tbody>
+    </table>
+	<button id="add-record-btn">Fahrplan speichern</button>
+
+    <script>
+		var filteredNames=null;
+		var filteredUUIDs=null
+		var UPdurations=null;
+		var DOWNdurations=null;
+		var UPdwelltimes=null;
+		var DOWNdwelltimes=null;
+		var UPStopPatterns=null;
+		var DOWNStopPatterns=null;
+		var UPZLBOrders=null;
+		var DOWNZLBOrders=null;
+		var UPZLBKeys=null;
+		var DOWNZLBKeys=null;
+		var ALLStopPatterns=null;
+		var AllTracks=null;
+		var AllEVU=null;
+		var AllZugart=null;
+	    var UPStopTracks=null;
+		var DOWNStopTracks=null;
+		var fplo=null;
+		var umlauefe=null;
+		
+document.addEventListener('DOMContentLoaded', function() {
+	 grist.ready();
+        //console.log("SAVE");
+			// Register the onRecord function to handle record changes
+		grist.onRecord(function(record) {
+			fplo=record;
+		});
+	
+	//Event handler to save timetable record
+	document.getElementById('add-record-btn').addEventListener('click', function() {
+    if (selectedDates.length == 0) {
+        alert('Es wurden keine Verkehrstage ausgewählt!');
+        return;
+    }
+
+    selectedDates.forEach(function(date) {
+        const time = timetableData[0].departure; // Assuming departureTimes is an array of strings representing times
+
+        // Combine the date with the time to form the full "Verkehrstag Abfahrtszeit" value
+        const fullDateTime = new Date(date);
+        const [hours, minutes] = time.split(':');
+        fullDateTime.setHours(hours);
+        fullDateTime.setMinutes(minutes);
+		const umlauf=Number(document.getElementById('umlauf').value);
+        const evu=Number(document.getElementById('evu').value);
+        const zugart=Number(document.getElementById('zugart').value);
+		const zugnummer=Number(document.getElementById('zugnummer').value);
+        const tfz=document.getElementById('tfz').value;
+        const zuglast=document.getElementById('zuglast').value;
+		const zuglaenge=document.getElementById('zuglaenge').value;
+		const bemerkungenall=document.getElementById('bemerkungenall').value;
+		// Add the main Fahrplan record
+        grist.docApi.applyUserActions([
+            ['AddRecord', 'Fahrplan', -1, {
+                'Zugnummer': zugnummer,
+			    'EVU': evu,
+                'Zugart': zugart,
+                'Fplo': fplo.id,
+				'Tfz':tfz,
+				'Zuglast':zuglast,
+				'Zuglaenge':zuglaenge,
+                'Bemerkung':bemerkungenall,
+				'Umlauf':umlauf,
+                'Start_Betriebsstelle': timetableData[0].stationID,
+                'Ziel_Betriebsstelle': timetableData[timetableData.length - 1].stationID,
+                'Verkehrstag': fullDateTime.toISOString() // Convert to ISO string for consistency
+            }]
+        ]).then(function(fahrplanResponse) {
+            const fahrplanId = fahrplanResponse.retValues[0]; // Get the Fahrplan ID from the response
+
+            // Process each timetable row for the selected date
+            timetableData.forEach(function(timetablerow) {
+                grist.docApi.applyUserActions([
+                    ['AddRecord', 'Fahrplanzeile', -1, {
+                        'Betriebsstelle': timetablerow.stationID,
+                        'Ankunft': timetablerow.arrival,
+                        'Abfahrt': timetablerow.departure,
+                        'Fahrplaner': fahrplanId, // Use the Fahrplan ID from the previous response
+                        'Haltart': parseInt(timetablerow.stopPattern),
+                        'Bemerkung': timetablerow.annotation,
+						'Gleis':parseInt(timetablerow.track),
+						'ZLBOrder': timetablerow.zlborder,
+						'ZLBKey': timetablerow.zlbkey
+                    }]
+                ]).catch(function(error) {
+                    console.error('Error adding Fahrplanzeile:', error);
+                    alert('Error adding Fahrplanzeile: ' + error.message);
+                });
+            });
+
+        }).catch(function(error) {
+            console.error('Error adding Fahrplan:', error);
+            alert('Error adding Fahrplan: ' + error.message);
+        });
+    });
+});
+
+	
+	//other work
+			var TracksData=grist.docApi.fetchTable('Gleise_in_Betriebsstellen');
+					// Assume `promise` is your promise object
+					TracksData.then(resolvedValue => {
+					  // `resolvedValue` is the object with your data from the "Element" table
+						console.log(resolvedValue);
+					  populateTracks(resolvedValue);
+
+
+					}).catch(error => {
+					  console.error('Error:', error);
+			});	
+	        var ZugartData=grist.docApi.fetchTable('Zugarten');
+					// Assume `promise` is your promise object
+					ZugartData.then(resolvedValue => {
+					  // `resolvedValue` is the object with your data from the "Element" table
+						//console.log(resolvedValue);
+					  populateZugart(resolvedValue);
+
+
+					}).catch(error => {
+					  console.error('Error:', error);
+			});	
+			var EVUData=grist.docApi.fetchTable('Lieferanten');
+			// Assume `promise` is your promise object
+			EVUData.then(resolvedValue => {
+				// `resolvedValue` is the object with your data from the "Element" table
+				console.log(resolvedValue);
+				populateEVU(resolvedValue);
+
+
+			}).catch(error => {
+				console.error('Error:', error);
+			});
+			var UmlaeufeData=grist.docApi.fetchTable('Fahrplan_Umlaufe');
+			// Assume `promise` is your promise object
+			UmlaeufeData.then(resolvedValue => {
+				// `resolvedValue` is the object with your data from the "Element" table
+				//console.log(resolvedValue);
+				populateSelectUmlaeufe(resolvedValue);
+
+
+			}).catch(error => {
+				console.error('Error:', error);
+			});	
+		    var ElementData=grist.docApi.fetchTable('Infrastruktur');
+			// Assume `promise` is your promise object
+			ElementData.then(resolvedValue => {
+			  // `resolvedValue` is the object with your data from the "Element" table
+				//console.log(resolvedValue);
+			  	populateSelect(resolvedValue);
+
+
+			}).catch(error => {
+			  console.error('Error:', error);
+			});	
+	
+			 var StopPatternsData=grist.docApi.fetchTable('Haltart');
+					// Assume `promise` is your promise object
+					StopPatternsData.then(resolvedValue => {
+					  // `resolvedValue` is the object with your data from the "Haltart" table
+						console.log(resolvedValue);
+					  populateStopPatterns(resolvedValue);
+
+
+					}).catch(error => {
+					  console.error('Error:', error);
+			});
+			
+		
+		function populateSelectUmlaeufe(data) {
+			const selectUmlaeufe = document.getElementById('umlauf');
+			selectUmlaeufe.innerHTML = '';
+
+			umlauefe= data.Umlaufbezeichnung.map((name, index) => ({
+				id: Number(data.id[index]), // Ensure id is correct
+				name: name,
+				color:data.Farbe[index]
+			}));
+		
+			umlauefe.forEach((name, index) => {
+				const option = document.createElement('option');
+				option.value = name.id; // Set the value to the ID
+				option.style="background-color: "+name.color+";"
+				option.textContent = name.name; // Set the text to the name
+				selectUmlaeufe.appendChild(option);
+				// If you need to add options to another select element (e.g., endStation), use the same approach:
+				// selectElementendStation.appendChild(option);
+			});
+		}
+	function populateTracks(data) {
+		ALLTracks = data.Gleis.map((name, index) => ({
+			id: Number(data.id[index]), // Ensure id is correct
+			betriebsstelle: data.Name_Betriebsstelle[index],
+			gleis: data.Gleis[index]
+		}));
+	}
+	function populateStopPatterns(data) {
+		ALLStopPatterns = data.Name_Haltart.map((name, index) => ({
+			id: Number(data.id[index]), // Ensure id is correct
+			name: name,
+			startOrEnd: data.Start_oder_Ziel_Haltart[index] // Add Start_oder_Ziel_Haltart value
+		}));
+	}
+	function populateZugart(data) {
+		ALLZugart = data.Name_Zugart.map((name, index) => ({
+			id: Number(data.id[index]), // Ensure id is correct
+			name: name
+		}));
+			
+		ALLZugart.forEach(function(zugart, zugartIndex) {
+
+			var optionElement = document.createElement('option');
+			optionElement.value = zugart.id; // Set the value attribute
+			optionElement.text = zugart.name; // Set the text displayed in the dropdown
+			//select.appendChild(optionElement);
+			document.getElementById('zugart').appendChild(optionElement);
+
+
+
+		});	
+	}
+	function populateEVU(data) {
+		ALLEVU = data.Name.map((name, index) => ({
+			id: Number(data.id[index]), // Ensure id is correct
+			name: name,
+			evu:data.EVU[index]
+		}));
+		ALLEVU.forEach(function(evu, evuIndex) {
+				if(evu.evu==true){
+					var optionElement = document.createElement('option');
+					optionElement.value = evu.id; // Set the value attribute
+					optionElement.text = evu.name; // Set the text displayed in the dropdown
+					//select.appendChild(optionElement);
+					document.getElementById('evu').appendChild(optionElement);
+				}
+
+
+			});
+
+	}
+	function populateSelect(data) {
+			
+		
+        const selectElementstartStation = document.getElementById('startstation');
+        const sortedData = data.Chain
+			  .map((chain, index) => {
+				// Dynamically construct an object for each row by iterating over all fields in `data`
+				const row = { chain }; // Include Chain for sorting
+				for (const key in data) {
+				  row[key] = data[key][index]; // Add each field dynamically
+				}
+				return row;
+			  })
+			  // Filter valid rows (if necessary)
+			  .filter(row => row.Ist_Betriebsstelle === true && row.Aktiv === true && row.isDeleted === false)
+			  // Sort rows by Chain
+			  .sort((a, b) => a.chain - b.chain);
+		const rebuiltData = {};
+		for (const key in data) {
+		  rebuiltData[key] = sortedData.map(row => row[key]);
+		}
+		data=rebuiltData;
+        // Clear any existing options (except the first default option)
+        selectElementstartStation.innerHTML = '';
+		//selectElementendStation.innerHTML = '<option value="">Ziel Betriebsstelle</option>';
+
+        // Filter names where TypeParent is 'Betriebsstelle'
+        //filteredNames = data.Name_Start.filter((_, index) => data.IstElementBetriebsstelle[index] === true);
+		
+		if (!data.Name_Start || !data.id || !data.Ist_Betriebsstelle) {
+			console.error('One or more arrays are missing in data.');
+			return;
+		}
+
+		// Create filtered data with ID and name
+		const filteredData = data.Name_Start
+			.map((name, index) => ({
+				id: Number(data.id[index]), // Ensure data.id is correct
+				name: name,
+				isBetriebsstelle: data.Ist_Betriebsstelle[index],
+				chain: data.Chain[index], // Ensure this is numeric
+				Aktiv: data.Aktiv[index], // Ensure boolean value
+				isDeleted: data.isDeleted[index],
+				Gleis_UP: data.Gleis_UP[index],
+				Gleis_DOWN: data.Gleis_DOWN[index] // Ensure boolean value
+			}))
+			.filter(item => item.isBetriebsstelle === true && item.Aktiv === true && item.isDeleted === false)
+			.sort((a, b) => a.chain - b.chain); // Sort by Chain in ascending order
+ // Ensure correct boolean filtering
+
+		// Debugging: log filtered data to check its content
+		console.log('Filtered Data:', filteredData);
+
+		filteredNames = filteredData.map(item => item.name);
+		filteredUUIDs = filteredData.map(item => item.id);
+		
+		
+		UPdurations=data.Duration_Direction_UP.filter((_, index) => data.Duration_Direction_UP[index] != null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false);		
+		UPdwelltimes=data.Direction_UP_Dwell_Time.filter((_, index) => data.Direction_UP_Dwell_Time[index] !=null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false);		
+		UPStopPatterns=data.STOPPATTERN_UP.filter((_, index) => data.STOPPATTERN_UP[index] !=null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false);
+		UPStopTracks=data.Gleis_UP.filter((_, index) => data.Gleis_UP[index] !=null && data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false);
+
+
+		DOWNdurations=data.Duration_Direction_DOWN.filter((_, index) => data.Duration_Direction_DOWN[index] !=null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false).reverse(); // Reverse the order;
+		DOWNdwelltimes=data.Direction_DOWN_Dwell_Time.filter((_, index) => data.Direction_DOWN_Dwell_Time[index] !=null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false).reverse(); // Reverse the order;
+		DOWNStopPatterns=data.STOPPATTERN_DOWN.filter((_, index) => data.STOPPATTERN_DOWN[index] !=null&&data.Ist_Betriebsstelle[index] === true && data.Aktiv[index]===true && data.isDeleted[index]===false); // Reverse the order;
+
+		DOWNStopTracks=data.Gleis_DOWN.filter((_, index) => data.Gleis_DOWN[index] !=null&&data.Ist_Betriebsstelle[index] === true&&data.Aktiv[index]===true&&data.isDeleted[index]===false); // Reverse the order;
+		
+		UPZLBOrders=data.Standard_Zuglaufmeldung_Aufsteigend.filter((_, index) => data.Standard_Zuglaufmeldung_Aufsteigend[index] !=null&&data.Ist_Betriebsstelle[index] === true&&data.Aktiv[index]===true&&data.isDeleted[index]===false);
+
+DOWNZLBOrders=data.Standard_Zuglaufmeldung_Absteigend.filter((_, index) => data.Standard_Zuglaufmeldung_Absteigend[index] !=null&&data.Ist_Betriebsstelle[index] === true&&data.Aktiv[index]===true&&data.isDeleted[index]===false);
+		
+		
+		UPZLBKeys=data.Standard_Schlusselumlauf_Aufsteigend.filter((_, index) => data.Standard_Schlusselumlauf_Aufsteigend[index] !=null&&data.Ist_Betriebsstelle[index] === true&&data.Aktiv[index]===true&&data.isDeleted[index]===false);
+
+		DOWNZLBKeys=data.Standard_Schlusselumlauf_Absteigend.filter((_, index) => data.Standard_Schlusselumlauf_Absteigend[index] !=null&&data.Ist_Betriebsstelle[index] === true&&data.Aktiv[index]===true&&data.isDeleted[index]===false);
+		
+        // Populate the select element with the filtered names
+        filteredNames.forEach((name, index) => {
+			const option = document.createElement('option');
+			option.value = filteredUUIDs[index]; // Set the value to the ID
+			option.textContent = name; // Set the text to the name
+			selectElementstartStation.appendChild(option);
+			// If you need to add options to another select element (e.g., endStation), use the same approach:
+			// selectElementendStation.appendChild(option);
+		});
+		updateDestinationOptions();
+		
+		
+      }
+ 			}			 )    					 
+
+        var selectedDates = [];
+
+        function updateCalendar() {
+        	
+        		var selectedDates=[];
+            var calendarBody = document.getElementById('calendar-body');
+            calendarBody.innerHTML = ''; // Clear previous content
+
+            var start = new Date(document.getElementById('start').value);
+            var end = new Date(document.getElementById('end').value);
+
+            var currentDate = new Date(start);
+            
+
+            while (currentDate <= end) {
+            var year = currentDate.getFullYear();
+			var month = currentDate.getMonth();
+			var monthName = currentDate.toLocaleString('default', { month: 'long' });
+			var daysInMonth = new Date(year, month + 1, 0).getDate(); // Get the number of days in the month
+
+		   // Add month name and days of the month row
+			var row = document.createElement('tr');
+			row.setAttribute('data-year', year); // Add data-year attribute
+			row.setAttribute('data-month', month + 1); // Add data-month attribute
+
+        // Add year column
+        var yearCell = document.createElement('td');
+        yearCell.textContent = year;
+        row.appendChild(yearCell);
+
+        var monthNameCell = document.createElement('td');
+        monthNameCell.textContent = monthName;
+        monthNameCell.classList.add('month-name');
+        row.appendChild(monthNameCell);
+        row.dataset.month = month + 1; // Store month number in a data attribute
+				row.dataset.year=year
+        // Add empty cells for days before the 1st of the month
+        var firstDayOfMonth = new Date(year, month, 1).getDay(); // Get the weekday (0-6) of the 1st day of the month
+	    if (firstDayOfMonth===-1){
+			firstDayOfMonth=6;
+		}
+        for (var i = 0; i < firstDayOfMonth; i++) {
+            var emptyCell = document.createElement('td');
+            row.appendChild(emptyCell);
+        }
+
+        // Add day cells for the month
+        for (var i = 1; i <= daysInMonth; i++) {
+            var dayCell = document.createElement('td');
+            dayCell.textContent = i;
+            dayCell.dataset.year = year; // Set data-year attribute
+    dayCell.dataset.month = month + 1; // Set data-month attribute
+            dayCell.addEventListener('click', toggleDateSelection);
+            row.appendChild(dayCell);
+
+            // Apply bold style to weekend days
+            var weekday = new Date(year, month, i).getDay();
+            if (weekday === 0 || weekday === 6) {
+                dayCell.classList.add('bold');
+            }
+        }
+
+                calendarBody.appendChild(row);
+
+                currentDate.setMonth(month + 1, 1); // Move to the next month
+                
+            }
+        }
+
+        function toggleDateSelection(event) {
+            var selectedCell = event.target;
+            var monthNumber = selectedCell.parentNode.dataset.month; // Access month number from data attribute
+            var yearNumber = selectedCell.parentNode.dataset.year; //Access year number from data attribute
+            var day = selectedCell.textContent;
+            
+            var selectedDate = new Date(yearNumber, monthNumber - 1, day); // Construct the date
+            
+            var selectedIndex = selectedDates.indexOf(new Date( selectedDate.getTime() + Math.abs(selectedDate.getTimezoneOffset()*60000) ).toISOString() );
+
+            if (selectedIndex === -1) {
+                // Date not selected, add to selected dates array and apply selected class
+                selectedDates.push(new Date( selectedDate.getTime() + Math.abs(selectedDate.getTimezoneOffset()*60000) ).toISOString() );
+                selectedCell.classList.add('selected');
+            } else {
+                // Date already selected, remove from selected dates array and remove selected class
+                selectedDates.splice(selectedIndex, 1);
+                selectedCell.classList.remove('selected');
+            }
+
+            console.log(selectedDates);
+        }
+        function getFirstDayOfMonth(year, month) {
+            // Calculate the first day of the month (0 for Sunday, 6 for Saturday)
+            return new Date(year, month, 1).getDay();
+        }
+        
+        
+        function selectAllSaturdays() {
+
+					var start = new Date(document.getElementById('start').value);
+					var end = new Date(document.getElementById('end').value);
+
+
+					// Iterate through each date within the preselected date range
+					while (start <= end) {
+
+						var year = start.getFullYear();
+						var month = start.getMonth();
+						var day = start.getDate();
+						var weekday = start.getDay(); // 0 for Sunday, 6 for Saturday
+
+						// If it's Saturday, select the date
+						if (weekday === 6) {
+							// Construct the date string in ISO format
+							var dateString = new Date(start.getTime() + Math.abs(start.getTimezoneOffset() * 60000)).toISOString();
+
+							// Check if the date is already selected
+							var selectedIndex = selectedDates.indexOf(dateString);
+							console.log(selectedIndex);
+
+							// If not already selected, add to the selected dates array and apply selected class
+							if (selectedIndex === -1) {
+								selectedDates.push(dateString);
+							}
+								// Find the corresponding cell in the calendar and add the selected class
+				var cell = document.querySelector("td[data-year=\"" + year + "\"][data-month=\"" + (month + 1) + "\"]:not(.month-name):nth-child(" + (day + 2 + new Date(year, month, 1).getDay()/*getFirstDayOfMonth(year, month)*/) + ")");
+
+								if (cell) {
+									cell.classList.add('selected');
+								}
+								else
+									console.log("keine Zelle gefunden");
+
+						}
+
+						// Move to the next day
+						start.setDate(start.getDate() + 1)
+					}
+
+			}
+		        function selectAllSundays() {
+
+					var start = new Date(document.getElementById('start').value);
+					var end = new Date(document.getElementById('end').value);
+
+
+					// Iterate through each date within the preselected date range
+					while (start <= end) {
+
+						var year = start.getFullYear();
+						var month = start.getMonth();
+						var day = start.getDate();
+						var weekday = start.getDay(); // 0 for Sunday, 6 for Saturday
+
+						// If it's Saturday, select the date
+						if (weekday === 0) {
+							// Construct the date string in ISO format
+							var dateString = new Date(start.getTime() + Math.abs(start.getTimezoneOffset() * 60000)).toISOString();
+
+							// Check if the date is already selected
+							var selectedIndex = selectedDates.indexOf(dateString);
+							console.log(selectedIndex);
+
+							// If not already selected, add to the selected dates array and apply selected class
+							if (selectedIndex === -1) {
+								selectedDates.push(dateString);
+							}
+								// Find the corresponding cell in the calendar and add the selected class
+				var cell = document.querySelector("td[data-year=\"" + year + "\"][data-month=\"" + (month + 1) + "\"]:not(.month-name):nth-child(" + (day + 2 + new Date(year, month, 1).getDay()/*getFirstDayOfMonth(year, month)*/) + ")");
+
+								if (cell) {
+									cell.classList.add('selected');
+								}
+								else
+									console.log("keine Zelle gefunden");
+
+						}
+
+						// Move to the next day
+						start.setDate(start.getDate() + 1)
+					}
+
+			}
+
+
+			function deselectAllDates() {
+				// Loop through each selected cell and remove the 'selected' class
+				var selectedCells = document.querySelectorAll('.selected');
+				selectedCells.forEach(function(cell) {
+					cell.classList.remove('selected');
+				});
+
+				// Clear the selectedDates array
+				selectedDates = [];
+			}
+
+       function updateDestinationOptions() {
+            var startStationSelect = document.getElementById('startstation');
+            var destinationStationSelect = document.getElementById('destinationstation');
+
+            // Clear the destination station select
+            destinationStationSelect.innerHTML = '';
+
+            // Loop through each option of the start station select
+            for (var i = 0; i < startStationSelect.options.length; i++) {
+                var option = startStationSelect.options[i];
+                if (!option.selected) { // Add the option only if it's not selected in the start station select
+                    var clonedOption = document.createElement('option');
+                    clonedOption.value = option.value;
+                    clonedOption.textContent = option.textContent;
+                    destinationStationSelect.appendChild(clonedOption);
+                }
+            }
+        }
+        
+        updateDestinationOptions();
+        
+        //var departureTimes;
+        //var arrivalTimes;
+		var timetableData;
+		
+		function calculateTimetable() {
+			var timetableBody = document.getElementById('timetable').getElementsByTagName('tbody')[0];
+			timetableBody.innerHTML = '';
+
+			timetableData = []; // Array to store timetable data with station IDs, departure, arrival times, and stop patterns and tracks
+
+			var startStationID = Number(document.getElementById('startstation').value);
+			var endStationID = Number(document.getElementById('destinationstation').value);
+			var startTime = document.getElementById('starttime').value;
+
+			var stations = filteredNames; // Names to display
+			var stationIDs = filteredUUIDs; // IDs to reference
+
+			var forwardDistances = UPdurations; // Time in minutes between each station (forward)
+			var forwardDwellTimes = UPdwelltimes; // Dwell times in minutes at each station (forward)
+			//var forwardStopPatterns = UPStopPatterns; // Stop patterns at each station (forward)
+
+			var reverseDistances = DOWNdurations; // Time in minutes between each station (reverse)
+			var reverseDwellTimes = DOWNdwelltimes; // Dwell times in minutes at each station (reverse)
+			var reverseStopPatterns = DOWNStopPatterns; // Stop patterns at each station (reverse)
+
+			var totalMinutes = 0;
+			var startIndex = Number(stationIDs.indexOf(startStationID));
+			var endIndex = Number(stationIDs.indexOf(endStationID));
+
+			if (startIndex < endIndex) {
+				// Normal order
+				for (let i = startIndex; i <= endIndex; i++) {
+					var stationID = stationIDs[i];
+					var stationName = stations[i];
+					var stopPattern = UPStopPatterns[i]; // Capture preselected stop pattern
+					var stopTrack = UPStopTracks[i];
+ 
+					if (i === startIndex) {
+						timetableData.push({ stationID, stationName, departure: startTime, arrival: "", stopPattern:stopPattern,track:stopTrack,zlborder:UPZLBOrders[i],zlbkey:UPZLBKeys[i]});
+					} else if (i === endIndex) {
+						totalMinutes += forwardDistances[i - 1];
+						timetableData.push({ stationID, stationName, departure: "", arrival: addMinutes(startTime, totalMinutes), stopPattern:stopPattern,track:stopTrack,zlborder:UPZLBOrders[i],zlbkey:UPZLBKeys[i] });
+					} else if (i>startIndex && i<endIndex) {
+						totalMinutes += forwardDistances[i - 1];
+						var arrivalTime = addMinutes(startTime, totalMinutes);
+						if (forwardDwellTimes[i - 1]) {
+							totalMinutes += forwardDwellTimes[i - 1];
+						}
+						var departureTime = addMinutes(startTime, totalMinutes);
+						timetableData.push({ stationID, stationName, departure: departureTime, arrival: arrivalTime, stopPattern:stopPattern,track:stopTrack,zlborder:UPZLBOrders[i],zlbkey:UPZLBKeys[i] });
+					}
+					
+				}
+			} else {
+				// Reverse order
+				totalMinutes = 0;
+				var k=0;
+				for (let i = startIndex; i >= endIndex; i--) {
+					var stationID = stationIDs[i];
+					var stationName = stations[i];
+					var stopPattern = DOWNStopPatterns[i]; // Capture preselected stop pattern for reverse
+					var stopTrack=DOWNStopTracks[i];
+					
+					if (i === startIndex) {
+						timetableData.push({ stationID, stationName, departure: startTime, arrival: "", stopPattern:stopPattern,track:stopTrack,zlborder:DOWNZLBOrders[i],zlbkey:DOWNZLBKeys[i] });
+					} else if (i === endIndex) {
+						totalMinutes += reverseDistances[startIndex -i-1];
+						timetableData.push({ stationID, stationName, departure: "", arrival: addMinutes(startTime, totalMinutes), stopPattern:stopPattern,track:stopTrack,zlborder:DOWNZLBOrders[i],zlbkey:DOWNZLBKeys[i] });
+					} else if (i>endIndex && i<startIndex){
+							totalMinutes += reverseDistances[startIndex -i-1 ];
+							var arrivalTime = addMinutes(startTime, totalMinutes);
+							if (reverseDwellTimes[startIndex +k -2]) {
+								totalMinutes += reverseDwellTimes[startIndex-i-1];
+							}
+							var departureTime = addMinutes(startTime, totalMinutes);
+							timetableData.push({ stationID, stationName, departure: departureTime, arrival: arrivalTime, stopPattern:stopPattern,track:stopTrack,zlborder:DOWNZLBOrders[i],zlbkey:DOWNZLBKeys[i] });
+						}
+					k++;
+				}
+			}
+				
+			// Populate the timetable table
+			timetableData.forEach((data, index) => {
+				var row = timetableBody.insertRow();
+				var stationCell = row.insertCell(0);
+				var arrivalTimeCell = row.insertCell(1);
+				var departureTimeCell = row.insertCell(2);
+				var StopTrackCell=row.insertCell(3);
+				var StopPatternCell = row.insertCell(4);
+				var AnnotationCell = row.insertCell(5);
+				var ZLBCell=row.insertCell(6);
+				var ZLBKeyCell=row.insertCell(7);
+
+				stationCell.textContent = data.stationName;
+
+				// Create input elements for arrival and departure times
+				if (data.arrival) {
+					var arrivalInput = document.createElement('input');
+					arrivalInput.type = 'time';
+					arrivalInput.value = data.arrival;
+					arrivalInput.addEventListener('change', (function (index) {
+						return function (event) {
+							var newTime = event.target.value;
+							handleArrivalTimeChange(index, newTime, timetableBody, forwardDwellTimes);
+						};
+					})(index));
+					arrivalTimeCell.appendChild(arrivalInput);
+				}
+
+				if (data.departure) {
+					var departureInput = document.createElement('input');
+					departureInput.type = 'time';
+					departureInput.value = data.departure;
+					departureInput.addEventListener('change', (function(index) {
+						return function(event) {
+							var newTime = event.target.value;
+							handleDepartureTimeChange(index, newTime, timetableBody, forwardDwellTimes);
+						};
+					})(index));
+					departureTimeCell.appendChild(departureInput);
+				}
+
+				var select = document.createElement('select');
+				ALLStopPatterns.forEach(function(pattern, patternIndex) {
+					var optionElement = document.createElement('option');
+					optionElement.value = pattern.id; // Set the value attribute
+					optionElement.text = pattern.name; // Set the text displayed in the dropdown
+					if(index===0 || index===timetableData.length-1){
+						if(pattern.startOrEnd===true){
+							optionElement.selected = true;
+						}			 
+					}
+					else if(pattern.id === data.stopPattern) {
+						// Set a preselected value
+						optionElement.selected = true;
+					}
+					
+					select.appendChild(optionElement);
+				});
+
+				select.addEventListener('change', (function(index) {
+					return function(event) {
+						var newPattern = event.target.value;
+						timetableData[index].stopPattern = newPattern; // Update stopPattern in timetableData
+					};
+				})(index));
+				StopPatternCell.appendChild(select);
+
+				//Track data
+				var select = document.createElement('select');
+				ALLTracks.forEach(function(track, trackIndex) {
+					if(data.stationName==track.betriebsstelle){
+						var optionElement = document.createElement('option');
+						optionElement.value = track.id; // Set the value attribute
+						optionElement.text = track.gleis; // Set the text displayed in the dropdown
+						if (startIndex < endIndex) {
+							// Normal order
+							UPStopTracks.forEach(tracker=>{
+								if(tracker==track.id){
+										optionElement.selected = true;
+								}
+							})								
+						}
+						else{
+							// Reverse order
+							DOWNStopTracks.forEach(tracker=>{
+								if(tracker==track.id){
+										optionElement.selected = true;
+								}
+							})		
+							
+						}
+
+						select.appendChild(optionElement);
+					}
+				});
+
+				select.addEventListener('change', (function(index) {
+					return function(event) {
+						var newTrack = event.target.value;
+						timetableData[index].track = newTrack; // Update Track in timetableData
+					};
+				})(index));
+				StopTrackCell.appendChild(select);
+				
+				//Annotation
+				var annotationInput = document.createElement('textarea');
+				annotationInput.setAttribute('rows', '2'); // Number of visible lines
+				annotationInput.setAttribute('cols', '50'); // Number of visible characters per line
+				AnnotationCell.appendChild(annotationInput);
+					// Add event listener to the annotationInput
+				annotationInput.addEventListener('input', function() {
+					var newAnnotation = annotationInput.value;
+					timetableData[index].annotation = newAnnotation; // Update annotation in timetableData
+        		});
+
+				//ZLB Order
+				var zlbInput = document.createElement('textarea');
+				zlbInput.setAttribute('rows', '2'); // Number of visible lines
+				zlbInput.setAttribute('cols', '20'); // Number of visible characters per line
+				zlbInput.value=timetableData[index].zlborder;
+				ZLBCell.appendChild(zlbInput);
+					// Add event listener to the annotationInput
+				zlbInput.addEventListener('input', function() {
+					var newZLBInput = zlbInput.value;
+					timetableData[index].zlborder = newZLBInput; // Update annotation in timetableData
+        		});
+				//ZLB Keys
+				var zlbkeyInput = document.createElement('textarea');
+				zlbkeyInput.setAttribute('rows', '2'); // Number of visible lines
+				zlbkeyInput.setAttribute('cols', '30'); // Number of visible characters per line
+				zlbkeyInput.value=timetableData[index].zlbkey;
+				ZLBKeyCell.appendChild(zlbkeyInput);
+					// Add event listener to the annotationInput
+				zlbkeyInput.addEventListener('input', function() {
+					var newZLBKeyInput = zlbkeyInput.value;
+					timetableData[index].zlbkey = newZLBKeyInput; // Update annotation in timetableData
+        		});
+			});
+
+			//console.log(timetableData); // Log the entire timetable data with IDs
+		}
+
+
+		function handleArrivalTimeChange(index, newTime, timetableBody, forwardDwellTimes) {
+			// Calculate the time difference between the original and new arrival time
+			var minutesDiff = getTimeDifference(timetableData[index].arrival, newTime);
+
+			// Update subsequent times if the arrival time changes
+			for (let i = index; i < timetableData.length; i++) {
+				var row = timetableBody.rows[i];
+				var arrivalInput = row.cells[1].querySelector('input[type="time"]');
+				var departureInput = row.cells[2].querySelector('input[type="time"]');
+
+				// Update the arrival time in the array and input field
+				var arr = addMinutes(timetableData[i].arrival, minutesDiff);
+				arrivalInput.value = arr;
+
+				// Update the departure time if not the last station
+				if (i < timetableData.length - 1) {
+					var originalDepartureTime = timetableData[i].departure;
+					var originalGap = getTimeDifference(timetableData[i].arrival, originalDepartureTime);
+					timetableData[i].departure = addMinutes(arr, originalGap);
+					departureInput.value = timetableData[i].departure;
+				}
+				timetableData[i].arrival=arr;
+			}
+		}
+		function handleDepartureTimeChange(index, newTime, timetableBody, forwardDwellTimes) {
+			// Calculate the time difference between the original and new departure time
+			var minutesDiff = getTimeDifference(timetableData[index].departure, newTime);
+
+			// Update the departure time in the array and input field
+			timetableData[index].departure = newTime;
+
+			// Update subsequent times if the departure time changes
+			for (let i = index + 1; i < timetableData.length; i++) {
+				var row = timetableBody.rows[i];
+				var arrivalInput = row.cells[1].querySelector('input[type="time"]');
+				var departureInput = row.cells[2].querySelector('input[type="time"]');
+
+				// Update the arrival time
+				var currentArrivalTime = timetableData[i].arrival;
+				var newArrivalTime = addMinutes(currentArrivalTime, minutesDiff);
+				timetableData[i].arrival = newArrivalTime;
+				arrivalInput.value = newArrivalTime;
+
+				// Update the departure time if not the last station
+				if (i < timetableData.length - 1) {
+					var newDepartureTime = addMinutes(newArrivalTime, forwardDwellTimes[i]);
+					timetableData[i].departure = newDepartureTime;
+					departureInput.value = newDepartureTime;
+				}
+			}
+		}
+
+function addMinutes(time, minutes) {
+    var [hours, mins] = time.split(':').map(Number);
+    var dt = new Date(0, 0, 0, hours, mins);
+    dt.setMinutes(dt.getMinutes() + minutes);
+    return dt.toLocaleTimeString('de-DE', { hour12: false, hour: '2-digit', minute: '2-digit' });
+}
+function getTimer(time){
+	var [hours, mins] = time.split(':').map(Number);
+	
+    var dt = new Date(0, 0, 0, hours, mins);
+	console.log("timer:"+time.split(':').map(Number));
+    return dt.toLocaleTimeString('de-DE', { hour12: false, hour: '2-digit', minute: '2-digit' });
+	
+}
+
+function getTimeDifference(time1, time2) {
+    var [hours1, mins1] = time1.split(':').map(Number);
+    var [hours2, mins2] = time2.split(':').map(Number);
+    return (hours2 * 60 + mins2) - (hours1 * 60 + mins1);
+}
+
+
+
+
+        
+    </script>
+</body>
+</html>

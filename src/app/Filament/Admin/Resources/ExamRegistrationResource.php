@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\ExamRegistrationResource\Pages;
+use App\Filament\Concerns\HasSubscriptionAccess;
+use App\Models\ExamRegistration;
+use App\Models\ExamRegistrationForm;
+use App\Models\ExamTypeSequence;
+use BackedEnum;
+use Filament\Actions;
+use Filament\Forms;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class ExamRegistrationResource extends Resource
+{
+    use HasSubscriptionAccess;
+
+    protected static ?string $model = ExamRegistration::class;
+
+    protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
+
+    protected static UnitEnum|string|null $navigationGroup = 'Exam Organization';
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
+    protected static ?int $navigationSort = 10;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Registration Information')
+                    ->schema([
+                        Forms\Components\Select::make('employee_id')
+                            ->relationship('employee', 'first_name')
+                            ->label('Candidate')
+                            ->required()
+                            ->searchable()
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->first_name.' '.$record->last_name),
+
+                        Forms\Components\Select::make('exam_type_id')
+                            ->relationship('examType', 'name')
+                            ->label('Exam Type')
+                            ->required()
+                            ->reactive(),
+
+                        Forms\Components\Select::make('exam_type_sequence_id')
+                            ->label('Exam Sequence')
+                            ->required()
+                            ->options(function (Get $get) {
+                                $examTypeId = $get('exam_type_id');
+                                if (! $examTypeId) {
+                                    return [];
+                                }
+
+                                return ExamTypeSequence::where('exam_type_id', $examTypeId)
+                                    ->active()
+                                    ->ordered()
+                                    ->pluck('name', 'id');
+                            })
+                            ->reactive(),
+
+                        Forms\Components\Select::make('exam_registration_form_id')
+                            ->label('Registration Form')
+                            ->required()
+                            ->options(function (Get $get) {
+                                $examTypeId = $get('exam_type_id');
+                                if (! $examTypeId) {
+                                    return [];
+                                }
+
+                                return ExamRegistrationForm::where('exam_type_id', $examTypeId)
+                                    ->active()
+                                    ->pluck('name', 'id');
+                            }),
+
+                        Forms\Components\Select::make('status')
+                            ->options([
+                                'draft' => 'Draft',
+                                'submitted' => 'Submitted',
+                                'approved' => 'Approved',
+                                'rejected' => 'Rejected',
+                                'scheduled' => 'Scheduled',
+                                'completed' => 'Completed',
+                            ])
+                            ->default('draft')
+                            ->required(),
+
+                        Forms\Components\DateTimePicker::make('scheduled_date')
+                            ->label('Scheduled Date')
+                            ->visible(fn (Get $get) => in_array($get('status'), ['scheduled', 'completed'])),
+                    ])
+                    ->columns(2),
+
+                Section::make('Form Responses')
+                    ->schema([
+                        Forms\Components\KeyValue::make('form_responses')
+                            ->label('Registration Form Data')
+                            ->addActionLabel('Add Field'),
+                    ])
+                    ->collapsed(),
+
+                Section::make('Approval')
+                    ->schema([
+                        Forms\Components\Select::make('approved_by_user_id')
+                            ->relationship('approvedBy', 'name')
+                            ->label('Approved By')
+                            ->disabled(),
+
+                        Forms\Components\DateTimePicker::make('approved_at')
+                            ->label('Approval Date')
+                            ->disabled(),
+
+                        Forms\Components\Textarea::make('rejection_reason')
+                            ->label('Rejection Reason')
+                            ->rows(3)
+                            ->visible(fn (Get $get) => $get('status') === 'rejected'),
+                    ])
+                    ->visible(fn (Get $get) => in_array($get('status'), ['approved', 'rejected']))
+                    ->columns(2),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('employee.first_name')
+                    ->label('Candidate')
+                    ->formatStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
+                    ->searchable(['employees.first_name', 'employees.last_name'])
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('examType.name')
+                    ->label('Exam Type')
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('examTypeSequence.name')
+                    ->label('Sequence')
+                    ->badge(),
+
+                Tables\Columns\TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'draft' => 'gray',
+                        'submitted' => 'warning',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        'scheduled' => 'info',
+                        'completed' => 'success',
+                        default => 'gray',
+                    }),
+
+                Tables\Columns\TextColumn::make('scheduled_date')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('status')
+                    ->options([
+                        'draft' => 'Draft',
+                        'submitted' => 'Submitted',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                        'scheduled' => 'Scheduled',
+                        'completed' => 'Completed',
+                    ]),
+
+                Tables\Filters\SelectFilter::make('exam_type_id')
+                    ->relationship('examType', 'name')
+                    ->label('Exam Type'),
+            ])
+            ->actions([
+                Actions\ViewAction::make(),
+                Actions\EditAction::make(),
+                Actions\Action::make('approve')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->action(function (ExamRegistration $record) {
+                        $service = app(\App\Services\ExamRegistrationService::class);
+                        $service->approveRegistration($record, auth()->id());
+                    })
+                    ->visible(fn (ExamRegistration $record) => $record->status === 'submitted'),
+                Actions\Action::make('reject')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->form([
+                        Forms\Components\Textarea::make('rejection_reason')
+                            ->required()
+                            ->label('Rejection Reason'),
+                    ])
+                    ->action(function (ExamRegistration $record, array $data) {
+                        $service = app(\App\Services\ExamRegistrationService::class);
+                        $service->rejectRegistration($record, auth()->id(), $data['rejection_reason']);
+                    })
+                    ->visible(fn (ExamRegistration $record) => $record->status === 'submitted'),
+            ])
+            ->bulkActions([
+                Actions\BulkActionGroup::make([
+                    Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListExamRegistrations::route('/'),
+            'create' => Pages\CreateExamRegistration::route('/create'),
+            'view' => Pages\ViewExamRegistration::route('/{record}'),
+            'edit' => Pages\EditExamRegistration::route('/{record}/edit'),
+        ];
+    }
+}

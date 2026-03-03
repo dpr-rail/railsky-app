@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diamond S Datenauswertung mit GPS-Daten</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.0/papaparse.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-3.0.1.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+  <style>
+    .chart-container {
+      width: 100%; /* Set a fixed width for the charts */
+      height: 800px; /* Set a fixed height for the charts */
+      margin: 20px auto; /* Center the charts */
+    }
+    
+    /* Styles für die Tabs */
+    .tab-container {
+      width: 100%;
+      margin-top: 20px;
+    }
+    
+    .tab-nav {
+      display: flex;
+      border-bottom: 1px solid #ccc;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    
+    .tab-button {
+      padding: 10px 15px;
+      background-color: #f1f1f1;
+      border: 1px solid #ccc;
+      border-bottom: none;
+      cursor: pointer;
+      margin-right: 2px;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+    
+    .tab-button.active {
+      background-color: white;
+      border-bottom: 1px solid white;
+      margin-bottom: -1px;
+    }
+    
+    .tab-content {
+      display: none;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-top: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Einstellungen Container */
+    .settings-container {
+      background-color: #f8f8f8;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    
+    .checkbox-group {
+      margin-top: 10px;
+    }
+    
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #2196F3;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    
+    .toggle-label {
+      display: inline-block;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-container">
+    <h2>Diamond S Datenauswertung mit GPS-Daten</h2>
+    
+    <div style="margin-bottom: 15px;">
+      <input type="file" id="csvFileInput" accept=".dat" multiple />
+      <button id="exportButton" style="margin-left: 10px;">Export Charts</button>
+    </div>
+    
+    <div class="checkbox-group">
+      <label><input type="checkbox" id="showSpurweite" checked>Spurweite</label>
+      <label><input type="checkbox" id="showVerwProm" checked>Verw1Prom and Verw2Prom</label>
+      <label><input type="checkbox" id="showRillen" checked>Rillenweiten</label>
+      <label><input type="checkbox" id="showMap" checked>Karte</label>
+    </div>
+    
+    <div style="margin-top: 15px;">
+      <label class="switch">
+        <input type="checkbox" id="viewModeToggle">
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-label">Dateien in separaten Tabs anzeigen</span>
+    </div>
+  </div>
+  
+  <!-- Single View Container (default) -->
+  <div id="singleViewContainer">
+    <div id="spurweiteChart" class="chart-container"></div>
+    <div id="verwPromChart" class="chart-container"></div>
+    <div id="rillenChart" class="chart-container"></div>
+    <div id="mapChart" class="chart-container"></div>
+  </div>
+  
+  <!-- Tabbed View Container -->
+  <div id="tabbedViewContainer" class="tab-container" style="display: none;">
+    <div class="tab-nav" id="fileTabsNav">
+      <!-- Tabs werden dynamisch hinzugefügt -->
+    </div>
+    <div id="fileTabsContent">
+      <!-- Tab-Inhalte werden dynamisch hinzugefügt -->
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('csvFileInput').addEventListener('change', handleFileSelect, false);
+    document.getElementById('exportButton').addEventListener('click', exportCharts);
+    document.getElementById('viewModeToggle').addEventListener('change', toggleViewMode);
+    
+    let chartData = {}; // Key: fileName, Value: data object
+    let activeFiles = []; // Liste der geladenen Dateien
+    let currentViewMode = 'single'; // 'single' oder 'tabbed'
+	let map = null;
+	let activeTabName="";
+    
+    // Toggle zwischen Single-View und Tabbed-View
+    function toggleViewMode() {
+      const isTabbedView = document.getElementById('viewModeToggle').checked;
+      currentViewMode = isTabbedView ? 'tabbed' : 'single';
+      
+      document.getElementById('singleViewContainer').style.display = isTabbedView ? 'none' : 'block';
+      document.getElementById('tabbedViewContainer').style.display = isTabbedView ? 'block' : 'none';
+      
+      // Nur neu rendern, wenn Dateien geladen sind
+      if (activeFiles.length > 0) {
+		  if (currentViewMode === 'tabbed') {
+			initializeTabs();
+		  }
+		  renderCharts();
+		}
+    }
+    
+    // Tabs initialisieren/aktualisieren
+    function initializeTabs() {
+      const tabsNav = document.getElementById('fileTabsNav');
+      const tabsContent = document.getElementById('fileTabsContent');
+      
+      // Leeren
+      tabsNav.innerHTML = '';
+      tabsContent.innerHTML = '';
+      
+      // Tabs erstellen
+      activeFiles.forEach((fileName, index) => {
+        // Tab Button
+        const tabButton = document.createElement('button');
+        tabButton.className = 'tab-button' + (index === 0 ? ' active' : '');
+        tabButton.textContent = fileName;
+        tabButton.onclick = () => activateTab(fileName);
+        tabsNav.appendChild(tabButton);
+        
+        // Tab Content
+        const tabContent = document.createElement('div');
+        tabContent.className = 'tab-content' + (index === 0 ? ' active' : '');
+        tabContent.id = `tab-${fileName}`;
+        
+        // Chart Container für diesen Tab
+        const spurweiteChart = document.createElement('div');
+        spurweiteChart.id = `spurweiteChart-${fileName}`;
+        spurweiteChart.className = 'chart-container';
+        
+        const verwPromChart = document.createElement('div');
+        verwPromChart.id = `verwPromChart-${fileName}`;
+        verwPromChart.className = 'chart-container';
+        
+        const rillenChart = document.createElement('div');
+        rillenChart.id = `rillenChart-${fileName}`;
+        rillenChart.className = 'chart-container';
+        
+        const mapChart = document.createElement('div');
+        mapChart.id = `mapChart-${fileName}`;
+        mapChart.className = 'chart-container';
+        
+        tabContent.appendChild(spurweiteChart);
+        tabContent.appendChild(verwPromChart);
+        tabContent.appendChild(rillenChart);
+        tabContent.appendChild(mapChart);
+        
+        tabsContent.appendChild(tabContent);
+		if(index===0){
+			activeTabName=fileName
+	  	}
+      });
+		const firstFileName = Object.keys(chartData)[0];
+		if (firstFileName) {
+		  activateTab(firstFileName);
+		}
+    }
+    
+    function activateTab(fileName) {
+	  // Alle Tab-Buttons deaktivieren
+	  document.querySelectorAll('.tab-button').forEach(button => {
+		button.classList.remove('active');
+	  });
+
+	  // Alle Tab-Inhalte ausblenden
+	  document.querySelectorAll('.tab-content').forEach(content => {
+		content.classList.remove('active');
+	  });
+
+	  // Ausgewählten Tab aktivieren
+	  const tabButtons = document.querySelectorAll('.tab-button');
+	  for (let button of tabButtons) {
+		if (button.textContent === fileName) {
+		  button.classList.add('active');
+		  break;
+		}
+	  }
+	  activeTabName=fileName;
+	  document.getElementById(`tab-${fileName}`).classList.add('active');
+
+	  // 🧠 Suche die zugehörigen Daten
+	  const fileData = chartData[fileName];
+	  if (fileData) {
+		// 🗺️ Render Map nur für diese Datei in richtigen Container
+		renderMapForData(fileData, `mapChart-${fileName}`);
+	  }
+	}
+
+
+    // Function to clean out the null character and other unwanted characters
+    function sanitizeGPSString(gpsString) {
+      return gpsString.replace(/\u0000/g, "").trim();  // Remove null characters
+    }
+    
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      
+      // Reset chartData if we're loading new files
+      if (files.length > 0) {
+        chartData = {};
+        activeFiles = [];
+      }
+      
+      // Process each file
+      for (let file of files) {
+        if (file) {
+          const fileName = file.name;
+          activeFiles.push(fileName);
+          
+          // Initialize data structure for this file
+          chartData[fileName] = {
+            coordinates: [],
+            entfernung: [],
+            spurweite: [],
+            verw1Prom: [],
+            verw2Prom: [],
+            linkerille: [],
+            rechterille: [],
+            ereignis: []
+          };
+          
+          const skipFirstNLines = 62;
+          
+          const options = {
+            encoding: "utf-8",
+            beforeFirstChunk: chunk => [...chunk.split('\n').slice(skipFirstNLines)].join('\n'),
+            header: true,
+            transformHeader: (header) => cleanHeader(header),
+            complete: function(results) {
+              results.data = results.data.map(row => {
+                // Sanitize each GPS value by removing null characters
+                if (row["GPS"]) {
+                  row["GPS"] = sanitizeGPSString(row["GPS"]);
+                }
+                return row;
+              });
+              results.data.pop();
+              fixMissingDistances(results.data); // Ensure no missing Entfernung_m values
+              interpolateGPS(results.data);
+              processCSVRow(results.data, fileName);
+              
+              // Wenn alle Dateien verarbeitet wurden, Charts rendern
+              if (Object.keys(chartData).length === files.length) {
+                if (currentViewMode === 'tabbed') {
+                  initializeTabs();
+                }
+                renderCharts();
+              }
+            }
+          };
+          
+          Papa.parse(file, options);
+        }
+      }
+    }
+
+    // Function to clean column names
+    function cleanHeader(header) {
+      return header.trim().replace(/\s+/g, "_").replace(/[()]/g, "");
+    }
+
+    // Function to safely parse numbers
+    function parseNumber(value, rowIndex = -1, columnName = "Unknown") {
+      try {
+        if (value === undefined || value === null) {
+          throw new Error(`Undefined or null value at row ${rowIndex}, column: ${columnName}`);
+        }
+        return parseFloat(value.replace(",", ".").trim()) || 0;
+      } catch (error) {
+        console.error(`🚨 Error parsing number at row ${rowIndex}, column ${columnName}:`, value);
+        return 0;
+      }
+    }
+
+    // Function to fix missing Entfernung_m values
+    function fixMissingDistances(data) {
+      for (let i = 1; i < data.length; i++) {
+        if (!data[i]["Entfernung_m"]) {
+          console.warn(`⚠ Warning: Missing Entfernung_m at row ${i}. Using previous row's value.`);
+          data[i]["Entfernung_m"] = data[i - 1]["Entfernung_m"];
+        }
+      }
+    }
+
+    // Function to calculate the distance between consecutive points
+    function calculateDistances(data) {
+      for (let i = 1; i < data.length; i++) {
+        const prevDistance = parseNumber(data[i - 1]["Entfernung_m"]);
+        const currentDistance = parseNumber(data[i]["Entfernung_m"]);
+        // Calculate the difference between consecutive distances
+        data[i]["distance_m"] = currentDistance - prevDistance;
+      }
+    }
+
+    // Function to interpolate and extrapolate GPS coordinates correctly along the line
+    function interpolateGPS(data) {
+      let knownPoints = [];
+
+      // Step 1: Identify known GPS points
+      data.forEach((row, index) => {
+        if (row["GPS"] && row["GPS"].trim() !== "0:0") {
+          knownPoints.push({
+            gps: row["GPS"].trim(),
+            dist: parseNumber(row["Entfernung_m"], index, "Entfernung_m")
+          });
+        }
+      });
+
+      // Step 2: Interpolate and extrapolate missing GPS points
+      for (let i = 0; i < data.length; i++) {
+        let currentDist = parseNumber(data[i]["Entfernung_m"], i, "Entfernung_m");
+
+        if (!data[i]["GPS"] || data[i]["GPS"].trim() === "0:0") {
+          let startPoint = null, endPoint = null;
+
+          // Find points for interpolation
+          for (let j = 0; j < knownPoints.length - 1; j++) {
+            if (knownPoints[j].dist <= currentDist && knownPoints[j + 1].dist >= currentDist) {
+              startPoint = knownPoints[j];
+              endPoint = knownPoints[j + 1];
+              break;
+            }
+          }
+
+          // If interpolation can be done
+          if (startPoint && endPoint) {
+            data[i]["GPS"] = interpolateGPSValues(
+              startPoint.gps, endPoint.gps, startPoint.dist, endPoint.dist, currentDist
+            );
+          } 
+          // Extrapolation: If the distance is beyond the last known point
+          else if (knownPoints.length > 1 && currentDist > knownPoints[knownPoints.length - 1].dist) {
+            let lastKnown = knownPoints[knownPoints.length - 1];
+            let secondLast = knownPoints[knownPoints.length - 2];
+
+            data[i]["GPS"] = extrapolateGPSValues(
+              secondLast.gps, lastKnown.gps, secondLast.dist, lastKnown.dist, currentDist
+            );
+          }
+        }
+      }
+    }
+
+    // Function to interpolate between two GPS coordinates along a straight line
+    function interpolateGPSValues(start, end, startDist, endDist, currentDist) {
+      const [lat1, lon1] = convertToDecimalDegrees(start);
+      const [lat2, lon2] = convertToDecimalDegrees(end);
+
+      const ratio = (currentDist - startDist) / (endDist - startDist);
+      const interpLat = lat1 + ratio * (lat2 - lat1);
+      const interpLon = lon1 + ratio * (lon2 - lon1);
+
+      return convertToDDMM(interpLat, interpLon);
+    }
+
+    // Extrapolate GPS points along the trajectory beyond the last known point
+    function extrapolateGPSValues(start, end, startDist, endDist, currentDist) {
+      let [lat1, lon1] = convertToDecimalDegrees(start);
+      let [lat2, lon2] = convertToDecimalDegrees(end);
+
+      let dLat = lat2 - lat1;
+      let dLon = lon2 - lon1;
+
+      let totalDist = endDist - startDist;
+      let extraDist = currentDist - endDist;
+
+      // Ensure the extrapolation continues in a straight trajectory
+      let ratio = extraDist / totalDist;
+      let extrapolatedLat = lat2 + dLat * ratio;
+      let extrapolatedLon = lon2 + dLon * ratio;
+
+      return convertToDDMM(extrapolatedLat, extrapolatedLon);
+    }
+
+    function convertToDMS(decimalDegrees, isLatitude = true) {
+      let direction = isLatitude ? (decimalDegrees >= 0 ? "N" : "S") : (decimalDegrees >= 0 ? "E" : "W");
+
+      let absDegrees = Math.abs(decimalDegrees);
+      let degrees = Math.floor(absDegrees);
+      let minutes = ((absDegrees - degrees) * 60).toFixed(4); // Keep high precision
+
+      // Ensure correct padding for longitude (needs 3 digits for degrees)
+      let degreeStr = isLatitude ? `${degrees}` : String(degrees).padStart(3, "0");
+
+      return `${direction}${degreeStr},${minutes.replace(".", ",")}`;
+    }
+
+    // Function to convert GPS format "N5030,9523:E01009,2161" to decimal degrees
+    function convertToDecimalDegrees(coord) {
+      let [latStr, lonStr] = coord.split(":");
+
+      // Convert Latitude
+      let latDeg = parseInt(latStr.substring(1, 3), 10);
+      let latMin = parseFloat(latStr.substring(3).replace(",", ".")) / 60;
+      let latDecimal = latDeg + latMin;
+      if (latStr[0] === "S") latDecimal *= -1; // Handle South
+
+      // Convert Longitude (Ensure leading zeros are retained)
+      let lonDeg = parseInt(lonStr.substring(1, 4), 10);
+      let lonMin = parseFloat(lonStr.substring(4).replace(",", ".")) / 60;
+      let lonDecimal = lonDeg + lonMin;
+      if (lonStr[0] === "W") lonDecimal *= -1; // Handle West
+
+      return [latDecimal, lonDecimal];
+    }
+
+    function convertToDDMM(lat, lon) {
+      function formatDDMM(value, isLatitude) {
+        let absVal = Math.abs(value);
+        let degrees = isLatitude ? Math.floor(absVal) : Math.floor(absVal); // Extract degrees
+        let minutes = (absVal - degrees) * 60;
+
+        // Correctly format degrees and minutes
+        let degStr = isLatitude
+          ? String(degrees).padStart(2, '0')  // 2-digit degrees for latitude
+          : String(degrees).padStart(3, '0'); // 3-digit degrees for longitude
+
+        let minStr = minutes.toFixed(4).replace(".", "").padStart(6, '0'); // Ensure proper formatting
+
+        return `${degStr}${minStr.substring(0, 2)},${minStr.substring(2)}`; // Correct comma placement
+      }
+
+      let latPrefix = lat >= 0 ? "N" : "S";
+      let lonPrefix = lon >= 0 ? "E" : "W";
+
+      return `${latPrefix}${formatDDMM(lat, true)}:${lonPrefix}${formatDDMM(lon, false)}`;
+    }
+
+    // Function to process CSV data
+    function processCSVRow(data, fileName) {
+      const baseVerw1 = 1.0;
+      const baseVerw2 = 3.0;
+
+      data.forEach((row, index) => {
+        const verw1 = parseNumber(row["Vw1_mm"], index, "Vw1_mm");
+        const verw2 = parseNumber(row["Vw2_mm"], index, "Vw2_mm");
+        const entfernung = parseNumber(row["Entfernung_m"], index, "Entfernung_m");
+        const spurweite = parseNumber(row["Sp_mm"], index, "Sp_mm");
+        const linkeRille = parseNumber(row["LR_mm"], index, "LR_mm");
+        const rechteRille = parseNumber(row["RR_mm"], index, "RR_mm");
+        const ereig = row["Ereignis"];
+        const gps1 = row["GPS"];
+
+        chartData[fileName].entfernung.push(entfernung / 1000);
+        chartData[fileName].spurweite.push(spurweite);
+        chartData[fileName].verw1Prom.push(verw1 / baseVerw1);
+        chartData[fileName].verw2Prom.push(verw2 / baseVerw2);
+        chartData[fileName].linkerille.push(linkeRille);
+        chartData[fileName].rechterille.push(-1 * rechteRille);
+        chartData[fileName].ereignis.push(ereig);
+        chartData[fileName].coordinates.push(gps1);
+      });
+    }
+
+    function renderCharts() {
+      if (currentViewMode === 'single') {
+        renderSingleViewCharts();
+		let combinedData=null;
+		combinedData = combineChartData(chartData);
+  		renderMapForData(combinedData, "mapChart");
+      } else {
+        renderTabbedViewCharts();
+  		renderMapForData(activeTabName, `mapChart-${activeTabName}`);
+      }
+    }
+
+    function renderSingleViewCharts() {
+      // Konfiguration für einzelne Ansicht (alle Dateien zusammen)
+      let combinedData = {
+        entfernung: [],
+        spurweite: [],
+        verw1Prom: [],
+        verw2Prom: [],
+        linkerille: [],
+        rechterille: [],
+        coordinates: []
+      };
+
+      // Daten aller Dateien kombinieren
+      activeFiles.forEach(fileName => {
+        const fileData = chartData[fileName];
+        
+        // Arrays für Daten dieser Datei zu kombiniertem Array hinzufügen
+        combinedData.entfernung = combinedData.entfernung.concat(fileData.entfernung);
+        combinedData.spurweite = combinedData.spurweite.concat(fileData.spurweite);
+        combinedData.verw1Prom = combinedData.verw1Prom.concat(fileData.verw1Prom);
+        combinedData.verw2Prom = combinedData.verw2Prom.concat(fileData.verw2Prom);
+        combinedData.linkerille = combinedData.linkerille.concat(fileData.linkerille);
+        combinedData.rechterille = combinedData.rechterille.concat(fileData.rechterille);
+        combinedData.coordinates = combinedData.coordinates.concat(fileData.coordinates);
+      });
+      
+      // Charts mit kombinierten Daten rendern
+      renderChartData(combinedData, 'spurweiteChart', 'verwPromChart', 'rillenChart', 'mapChart');
+    }
+
+    function renderTabbedViewCharts() {
+      // Für jeden Tab separate Charts rendern
+      activeFiles.forEach(fileName => {
+        const fileData = chartData[fileName];
+        renderChartData(
+          fileData, 
+          `spurweiteChart-${fileName}`, 
+          `verwPromChart-${fileName}`, 
+          `rillenChart-${fileName}`, 
+          `mapChart-${fileName}`
+        );
+      });
+    }
+
+    function renderChartData(data, spurweiteChartId, verwPromChartId, rillenChartId, mapChartId) {
+      const firstKm = data.entfernung[0] || 0;  // Handle case where there are no valid entries
+      const maxKm = Math.max(...data.entfernung); // Get the maximum value of entfernung
+      
+      // Spurweite Chart
+      Plotly.newPlot(spurweiteChartId, [{
+        x: data.entfernung,
+        y: data.spurweite,
+        mode: 'lines',
+        name: 'Spurweite (mm)',
+        line: { color: 'rgb(75, 192, 192)' }
+      }], {
+        title: 'Spurweite (mm)',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Spurweite (mm)', range: [1420, 1475] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 1430,
+          y1: 1430,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+
+      // Verw1Prom and Verw2Prom Chart
+      Plotly.newPlot(verwPromChartId, [
+        {
+          x: data.entfernung,
+          y: data.verw1Prom,
+          mode: 'lines',
+          name: 'Verwindung 1m in Promille',
+          line: { color: 'rgb(255, 99, 132)' }
+        },
+        {
+          x: data.entfernung,
+          y: data.verw2Prom,
+          mode: 'lines',
+          name: 'Verwindung 3m in Promille',
+          line: { color: 'rgb(54, 162, 235)' }
+        }
+      ], {
+        title: 'Verwindungen',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Promille', range: [0, 15] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 7,
+          y1: 7,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+
+      // Rillen Chart
+      Plotly.newPlot(rillenChartId, [
+        {
+          x: data.entfernung,
+          y: data.linkerille,
+          mode: 'lines',
+          name: 'Linke Rille (mm)',
+          line: { color: 'rgb(255, 99, 132)' }
+        },
+        {
+          x: data.entfernung,
+          y: data.rechterille,
+          mode: 'lines',
+          name: 'Rechte Rille (mm)',
+          line: { color: 'rgb(54, 162, 235)' }
+        }
+      ], {
+        title: 'Rillenweiten (mm)',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Rillenweiten (mm)', range: [-90, 90] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 50,
+          y1: 50,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        },{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: -50,
+          y1: -50,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+		
+						// Synchronize x-axis for all charts
+	  syncCharts('spurweiteChart', ['verwPromChart', 'rillenChart']);
+      syncCharts('verwPromChart', ['spurweiteChart', 'rillenChart']);
+      syncCharts('rillenChart', ['spurweiteChart', 'verwPromChart']);
+		
+	}
+	  
+		function renderMapForData(data, containerId = "mapChart") {
+		  // Destroy old map if it exists
+		  if (map) {
+			map.remove();
+		  }
+
+		  map = L.map(containerId, {
+			center: [52.52, 13.405],
+			zoom: 14,
+			maxZoom: 22
+		  });
+
+		  const osm = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+			attribution: '&copy; OpenStreetMap contributors',
+			maxZoom: 20
+		  }).addTo(map);
+
+		  const esriAerial = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+			attribution: "&copy; Esri &mdash; Maxar, Earthstar Geographics",
+			maxZoom: 22
+		  });
+
+		  const openRailwayMap = L.tileLayer("https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png", {
+			attribution: '&copy; OpenRailwayMap, OpenStreetMap contributors',
+			maxZoom: 19
+		  });
+
+		  const baseLayers = {
+			"OSM High-Res": osm,
+			"Luftbilder": esriAerial,
+			"OpenRailwayMap": openRailwayMap
+		  };
+
+		  L.control.layers(baseLayers).addTo(map);
+
+		  // Process coordinates
+		  const latLngs = data.coordinates.map((coord, index) => {
+			if (!coord || !coord.includes(":")) return null;
+
+			const [latRaw, lonRaw] = coord.split(":").map(v => v.replace(",", ".").replace(/[NEWS]/g, ""));
+			const lat = convertDDMMToDecimal(parseFloat(latRaw));
+			const lon = convertDDMMToDecimal(parseFloat(lonRaw));
+			const spurweite = parseFloat(data.spurweite[index]);
+
+			return { lat, lon, spurweite };
+		  }).filter(Boolean);
+
+		  // Bounds
+		  const bounds = latLngs.length
+			? L.latLngBounds(latLngs.map(p => [p.lat, p.lon]))
+			: L.latLngBounds([[52.5, 13.3], [52.6, 13.5]]); // Fallback Berlin
+
+		  map.fitBounds(bounds);
+
+		  // Add markers
+		  latLngs.forEach(({ lat, lon, spurweite }) => {
+			const color = getMarkerColor(spurweite);
+			L.circleMarker([lat, lon], {
+			  radius: 5,
+			  color: color,
+			  fillColor: color,
+			  fillOpacity: 0.8
+			}).addTo(map).bindPopup(`Spurweite: ${spurweite} mm`);
+		  });
+
+		  // Optional: Polyline
+		  const lineCoords = latLngs.map(p => [p.lat, p.lon]);
+		  L.polyline(lineCoords, { color: 'blue', weight: 2 }).addTo(map);
+		}
+
+	
+		// 📌 Function to determine color based on Spurweite_mm
+		function getMarkerColor(spurweite) {
+			if (spurweite < 1430 || spurweite > 1470) return "red";  // 🔴 Red if outside range
+			return "blue";  // 🔵 Blue if within range
+		}  
+	  
+	  
+	  
+    // Function to Convert DDMM.mmmm → Decimal Degrees
+    function convertDDMMToDecimal(ddmm) {
+      let dd = Math.floor(ddmm / 100);  // Extract degrees
+      let mm = ddmm % 100;              // Extract minutes
+      return dd + (mm / 60);            // Convert to decimal
+    }
+    
+    function getBoundsFromCoordinates(coordArray) {
+      let latitudes = [], longitudes = [];
+
+      coordArray.forEach(coord => {
+        if (coord && coord.includes(":")) {
+          let [lat, lon] = convertToDecimalDegrees(coord);
+          latitudes.push(lat);
+          longitudes.push(lon);
+        }
+      });
+
+      if (latitudes.length === 0 || longitudes.length === 0) {
+        // Fallback auf Berlin, wenn keine validen Koordinaten gefunden wurden
+        return [[52.5, 13.3], [52.6, 13.5]];
+      }
+
+      let minLat = Math.min(...latitudes);
+      let maxLat = Math.max(...latitudes);
+      let minLon = Math.min(...longitudes);
+      let maxLon = Math.max(...longitudes);
+
+      return [[minLat, minLon], [maxLat, maxLon]]; // Leaflet bounds format
+    }
+    
+    // Function to synchronize charts
+    function syncCharts(masterChartId, slaveChartIds) {
+      const masterChart = document.getElementById(masterChartId);
+      if (!masterChart) return;
+      
+      masterChart.on('plotly_relayout', (eventData) => {
+        const xaxisRange = eventData['xaxis.range[0]'] && eventData['xaxis.range[1]']
+          ? [eventData['xaxis.range[0]'], eventData['xaxis.range[1]']]
+          : null;
+
+        if (xaxisRange) {
+          slaveChartIds.forEach(slaveChartId => {
+            if (document.getElementById(slaveChartId)) {
+              Plotly.relayout(slaveChartId, { 'xaxis.range': xaxisRange });
+            }
+          });
+        }
+      });
+    }
+    function combineChartData(chartDataList) {
+	  let combined = null;
+		combined={
+		coordinates: [],
+		entfernung: [],
+		spurweite: [],
+		verw1Prom: [],
+		verw2Prom: [],
+		linkerille: [],
+		rechterille: [],
+		ereignis: []
+	  };
+
+	  Object.values(chartDataList).forEach(cd => {
+		Object.keys(combined).forEach(key => {
+		  if (Array.isArray(cd[key])) {
+			combined[key].push(...cd[key]);
+		  }
+		});
+	  });
+
+
+	  return combined;
+	}
+
+    function exportCharts() {
+      const isTabbedView = document.getElementById('viewModeToggle').checked;
+      
+      if (isTabbedView) {
+        // Export aktiven Tab
+        const activeTab = document.querySelector('.tab-content.active');
+        if (activeTab) {
+          const tabId = activeTab.id.replace('tab-', '');
+          exportChartsForFile(tabId);
+        }
+      } else {
+        // Export kombinierte Ansicht
+        exportChartsForSingleView();
+      }
+    }
+    
+    function exportChartsForSingleView() {
+      const firstKm = Math.min(...activeFiles.map(file => chartData[file].entfernung[0] || 0));
+      const maxKm = Math.max(...activeFiles.flatMap(file => chartData[file].entfernung));
+
+      // Define export options
+      const exportOptions = {
+        format: 'png', // PNG format
+        width: 5000, // Set desired width
+        height: 800, // Set desired height
+        scale: 10 // Increase scale for better quality
+      };
+
+      // Function to export a chart and reset its range
+      const exportChart = (chartId, filename) => {
+        // Temporarily set the xaxis range to cover the full extent
+        Plotly.relayout(chartId, { 'xaxis.range': [firstKm, maxKm] }).then(() => {
+          Plotly.toImage(chartId, exportOptions).then(function (url) {
+            downloadImage(url, filename);
+            // Restore original range after export
+            Plotly.relayout(chartId, { 'xaxis.range': [firstKm, Math.min(firstKm + 1, maxKm)] });
+          });
+        });
+      };
+
+      // Export each chart
+      exportChart('spurweiteChart', 'spurweite_chart.png');
+      exportChart('verwPromChart', 'verwProm_chart.png');
+      exportChart('rillenChart', 'rillen_chart.png');
+    }
+    
+    function exportChartsForFile(fileName) {
+      const fileData = chartData[fileName];
+      const firstKm = fileData.entfernung[0] || 0;
+      const maxKm = Math.max(...fileData.entfernung);
+
+      // Define export options
+      const exportOptions = {
+        format: 'png',
+        width: 5000,
+        height: 800,
+        scale: 10
+      };
+
+      // Function to export a chart and reset its range
+      const exportChart = (chartId, filename) => {
+        // Temporarily set the xaxis range to cover the full extent
+        Plotly.relayout(chartId, { 'xaxis.range': [firstKm, maxKm] }).then(() => {
+          Plotly.toImage(chartId, exportOptions).then(function (url) {
+            downloadImage(url, `${fileName}_${filename}`);
+            // Restore original range after export
+            Plotly.relayout(chartId, { 'xaxis.range': [firstKm, Math.min(firstKm + 1, maxKm)] });
+          });
+        });
+      };
+
+      // Export each chart for this file
+      exportChart(`spurweiteChart-${fileName}`, 'spurweite_chart.png');
+      exportChart(`verwPromChart-${fileName}`, 'verwProm_chart.png');
+      exportChart(`rillenChart-${fileName}`, 'rillen_chart.png');
+    }
+
+    // Function to trigger download
+    function downloadImage(url, filename) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
+

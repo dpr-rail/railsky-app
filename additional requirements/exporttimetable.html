@@ -1,0 +1,167 @@
+<html>
+<head>
+  <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js" integrity="sha512-yu5WG6ewBNKx8svICzUA01vozhmiQCVfzjzW40eCHJdsDRaOifh9hPlWBDex5b32gWCzawTp1F3FJz60ps6TnQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+</head>
+<body>
+  <style>table, th, td {
+  border: 1px solid black; border-collapse: collapse;width:100%;font-size:8px;
+}</style>
+<script>
+var fplo;
+var fpl = [];
+var html = "";
+var htmlfplo="";
+var htmlchanger = "";
+var gesamt = 0.0;
+
+grist.ready();
+
+grist.onRecord(function(record) {
+  fplo = record;
+  //document.getElementById('fploelement').innerHTML = fplo.Alle_Bfpl;
+
+  grist.docApi.fetchTable('Fahrplan')
+    .then(resolvedValue => {
+      populateFahrplan(resolvedValue, record);
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
+});
+
+function populateFahrplan(data, record) {
+  // Filter the data based on Fplo matching the record ID
+  const filteredData = data.Fplo
+    .map((name, index) => ({
+      id: name,
+      fplo: data.Fplo[index],
+      verkehrstag: data.Verkehrstag[index], // Date of the Verkehrstag
+      zugnummer: data.Zugnummer[index],     // Train number
+      abfahrtszeit: data.Abfahrtszeit[index], // Abfahrtszeit as datetime
+      fplheader: data.HtmlFplHeader[index], // HTML header for the row
+      fpl: data.HTML[index],                // HTML for the row
+      preis: data.Gesamtpreis[index]        // Price
+    }))
+    .filter(item => item.fplo == record.id); // Filter by the record's ID
+
+  // Group the data by Verkehrstag
+  const grouped = {};
+  filteredData.forEach(item => {
+    const tag = item.verkehrstag;
+    if (!grouped[tag]) {
+      grouped[tag] = [];
+    }
+    grouped[tag].push(item);
+  });
+
+  // Create table rows sorted by Abfahrtszeit (datetime)
+  let htmlRows = "";
+  const sortedDates = Object.keys(grouped).sort(); // Sort Verkehrstag dates
+
+  sortedDates.forEach(tag => {
+    const group = grouped[tag];
+
+    // Sort by Abfahrtszeit (datetime) for each group
+    group.sort((a, b) => {
+      const timeA = a.abfahrtszeit ? new Date(a.abfahrtszeit) : new Date(8640000000000000); // max date for fallback
+      const timeB = b.abfahrtszeit ? new Date(b.abfahrtszeit) : new Date(8640000000000000);
+      return timeA - timeB; // Sort ascending
+    });
+
+    // Now render the rows
+    group.forEach((item, index) => {
+      // Add Verkehrstag only for the first row of each group
+      const verkehrstagCell = index === 0 ? formatDate(item.verkehrstag) : "";
+
+
+      htmlRows += `<tr>
+        <td>${verkehrstagCell}</td> <!-- Only show date in the first row -->
+        ${item.fplheader}
+      </tr>`;
+    });
+  });
+
+  // Sum up prices for total
+  gesamt = filteredData.reduce((sum, item) => {
+    const preis = parseFloat(item.preis) || 0; // Ensure valid numeric value
+    return sum + preis;
+  }, 0);
+
+  // Render the full table with the grouped rows and sum
+  document.getElementById('fplelement').innerHTML =
+    "<table><thead><tr><th>Verkehrstag</th><th>Zugnummer</th><th>Start</th><th>Ziel</th><th>EVU</th><th>Tfz</th><th>Zuglast</th><th>Zuglänge</th><th>Bemerkungen</th><th>Trassenkilometer</th><th>Einzelpreis</th><th>Gesamtpreis</th></tr></thead>" +
+    htmlRows +
+    `<tr><td colspan="10"></td><td>Summe</td><td>${gesamt.toFixed(2)} €</td></tr></table>`;
+}
+
+async function fplo_zusammenstellen() {
+  try {
+    var concatenatedFpl = '';
+
+    // Fetch data from Grist
+    const tableData = await grist.docApi.fetchTable('Fahrplananordnung');
+    
+    const idIndex = tableData.id.indexOf(fplo.id);
+    if (idIndex !== -1) {
+      if (tableData['HTMLChanged'][idIndex] !== '') {
+        concatenatedFpl = tableData['HTMLChanged'][idIndex];
+      } else {
+        concatenatedFpl = tableData['Alle_Bfpl'][idIndex];
+      }
+    }
+  
+    //await new Promise(resolve => setTimeout(resolve, 100)); // wait 100ms
+    const html = '<!DOCTYPE html><html><head></head><body>' + concatenatedFpl + '</body></html>';
+
+    const opt = {
+      margin: 2,
+      filename: fplo.Dateiname,
+      html2canvas: { scale:2},
+      jsPDF: { unit: 'cm', format: 'a3', orientation: 'portrait' },
+      pagebreak: {avoid: 'tr',mode: 'avoid-all',after:"#pagebreak"}
+    };
+    
+    html2pdf().set(opt).from("<div width=100%>"+concatenatedFpl+"</div>").toPdf().get('pdf').then(function (pdf) {
+      //html2pdf().set(opt).from(html).toPdf().get('pdf').then(function (pdf) {
+      const totalPages = pdf.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(4);
+        pdf.setTextColor(100);
+        pdf.text(fplo.Dateiname + ', Seite ' + i + ' von ' + totalPages, (pdf.internal.pageSize.getWidth() / 2.3), (pdf.internal.pageSize.getHeight() - 0.2));
+      }
+    }).save().output(fplo.Dateiname);
+  } catch (e) {
+    console.error("Error in fplo_zusammenstellen:", e);
+  }
+}
+
+function formatDate(unixTimestamp) {
+  return new Intl.DateTimeFormat('de-DE', {
+    weekday: 'long',     // Remove this line if you don't want the weekday
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit'
+  }).format(new Date(unixTimestamp * 1000));
+}
+
+</script>
+  <div style="font-family: sans-serif; padding: 1em">
+    <h2>
+      Fplo nach Pdf exportieren
+    </h2>
+    <p>
+      <button onclick="fplo_zusammenstellen()">Fplo in pdf-Datei</button>
+      <div id="download-area"></div>
+    </p>  
+    <p>
+     <div id="fploelement">Bitte warten...</div>
+     <div id="fplelement"></div>
+    </p>
+
+  </div>
+</body>
+</html>

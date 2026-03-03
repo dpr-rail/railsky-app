@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV Parse and Plotly Chart</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.0/papaparse.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    .chart-container {
+      width: 100%; /* Set a fixed width for the charts */
+      height: 800px; /* Set a fixed height for the charts */
+      margin: 20px auto; /* Center the charts */
+    }
+  </style>
+</head>
+<body>
+  <input type="file" id="csvFileInput" accept=".dat" multiple />
+	<button id="exportButton">Export Charts</button>
+  <div>
+    <label><input type="checkbox" id="showSpurweite" checked>Spurweite</label>
+    <label><input type="checkbox" id="showVerwProm" checked>Verw1Prom and Verw2Prom</label>
+    <label><input type="checkbox" id="showRillen" checked>Rillenweiten</label>
+  </div>
+  
+  <div id="spurweiteChart" class="chart-container"></div>
+  <div id="verwPromChart" class="chart-container"></div>
+  <div id="rillenChart" class="chart-container"></div>
+
+  <script>
+    document.getElementById('csvFileInput').addEventListener('change', handleFileSelect, false);
+	document.getElementById('exportButton').addEventListener('click', exportCharts);
+    let chartData = {
+      entfernung: [],
+      spurweite: [],
+      verw1Prom: [],
+      verw2Prom: [],
+      linkerille: [],
+      rechterille: []
+    };
+
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      for (let file of files) {
+        if (file) {
+          const skipFirstNLines = 59;
+          const options = {
+            beforeFirstChunk: chunk => [...chunk.split('\n').slice(skipFirstNLines)].join('\n'),
+            header: true,
+            complete: function(results) {
+              processCSVRow(results.data);
+            }
+          };
+          Papa.parse(file, options);
+        }
+      }
+    }
+
+    function processCSVRow(data) {
+      const baseVerw1 = 1.0;  // Verw1 base value from row 53
+      const baseVerw2 = 3.0;  // Verw2 base value from row 59
+
+      data.forEach(row => {
+        const verw1 = parseFloat(row["Vw1 (mm)"]) || 0;
+        const verw2 = parseFloat(row["Vw2 (mm)"]) || 0;
+        const entfernung = parseFloat(row["Entfernung (m)"]) || 0;
+        const spurweite = parseFloat(row["Sp (mm)"]) || 0;
+        const linkeRille = parseFloat(row["LR (mm)"]) || 0;
+        const rechteRille = parseFloat(row["RR (mm)"]) || 0;
+
+        // Filter out rows where entfernung is 0
+        if (entfernung > 0 && spurweite>1200) {
+          const verw1Prom = verw1 / baseVerw1;
+          const verw2Prom = verw2 / baseVerw2;
+
+          chartData.entfernung.push(entfernung / 1000);  // Convert to kilometers
+          chartData.spurweite.push(spurweite);
+          chartData.verw1Prom.push(verw1Prom);
+          chartData.verw2Prom.push(verw2Prom);
+          chartData.linkerille.push(linkeRille);
+          chartData.rechterille.push(-1*rechteRille);
+        }
+      });
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const firstKm = chartData.entfernung[0] || 0;  // Handle case where there are no valid entries
+      const maxKm = Math.max(...chartData.entfernung); // Get the maximum value of entfernung
+      
+      // Spurweite Chart
+      Plotly.newPlot('spurweiteChart', [{
+        x: chartData.entfernung,
+        y: chartData.spurweite,
+        mode: 'lines',
+        name: 'Spurweite (mm)',
+        line: { color: 'rgb(75, 192, 192)' }
+      }], {
+        title: 'Spurweite (mm)',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Spurweite (mm)', range: [1420, 1475] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 1430,
+          y1: 1430,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+
+      // Verw1Prom and Verw2Prom Chart
+      Plotly.newPlot('verwPromChart', [
+        {
+          x: chartData.entfernung,
+          y: chartData.verw1Prom,
+          mode: 'lines',
+          name: 'Verwindung 1m in Promille',
+          line: { color: 'rgb(255, 99, 132)' }
+        },
+        {
+          x: chartData.entfernung,
+          y: chartData.verw2Prom,
+          mode: 'lines',
+          name: 'Verwindung 3m in Promille',
+          line: { color: 'rgb(54, 162, 235)' }
+        }
+      ], {
+        title: 'Verwindungen',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Promille', range: [0, 15] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 7,
+          y1: 7,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+
+      // Rillen Chart
+      Plotly.newPlot('rillenChart', [
+        {
+          x: chartData.entfernung,
+          y: chartData.linkerille,
+          mode: 'lines',
+          name: 'Linke Rille (mm)',
+          line: { color: 'rgb(255, 99, 132)' }
+        },
+        {
+          x: chartData.entfernung,
+          y: chartData.rechterille,
+          mode: 'lines',
+          name: 'Rechte Rille (mm)',
+          line: { color: 'rgb(54, 162, 235)' }
+        }
+      ], {
+        title: 'Rillenweiten (mm)',
+        xaxis: { 
+          title: 'Entfernung (km)',
+          range: [firstKm, Math.min(firstKm + 1, maxKm)]  // Set max range based on maxKm
+        },
+        yaxis: { title: 'Rillenweiten (mm)', range: [-90, 90] },
+        shapes: [{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: 50,
+          y1: 50,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        },{
+          type: 'line',
+          x0: firstKm,
+          x1: maxKm,
+          y0: -50,
+          y1: -50,
+          line: {
+            color: 'red',
+            width: 2,
+            dash: 'dashdot'
+          }
+        }],
+        showlegend: true,
+        dragmode: 'pan',
+        legend: {
+          orientation: 'h',  // Horizontal orientation
+          xanchor: 'center',
+          x: 0.5,
+          yanchor: 'bottom',
+          y: -0.2,
+          traceorder: 'normal',
+          font: {
+            size: 12,
+          },
+          bgcolor: 'rgba(255, 255, 255, 0.5)',
+          bordercolor: 'rgba(255, 255, 255, 0)',
+          borderwidth: 0
+        }
+      });
+
+      // Synchronize x-axis for all charts
+      syncCharts('spurweiteChart', ['verwPromChart', 'rillenChart']);
+      syncCharts('verwPromChart', ['spurweiteChart', 'rillenChart']);
+      syncCharts('rillenChart', ['spurweiteChart', 'verwPromChart']);
+    }
+
+    // Function to synchronize charts
+    function syncCharts(masterChartId, slaveChartIds) {
+      const masterChart = document.getElementById(masterChartId);
+      masterChart.on('plotly_relayout', (eventData) => {
+        const xaxisRange = eventData['xaxis.range[0]'] && eventData['xaxis.range[1]']
+          ? [eventData['xaxis.range[0]'], eventData['xaxis.range[1]']]
+          : null;
+
+        if (xaxisRange) {
+          slaveChartIds.forEach(slaveChartId => {
+            Plotly.relayout(slaveChartId, { 'xaxis.range': xaxisRange });
+          });
+        }
+      });
+    }
+	  
+		function exportCharts() {
+		  const firstKm = chartData.entfernung[0] || 0;  // Get the first value
+		  const maxKm = Math.max(...chartData.entfernung); // Get the maximum value of entfernung
+
+		  // Define export options
+		  const exportOptions = {
+			format: 'png', // PNG format
+			width: 5000, // Set desired width
+			height: 800, // Set desired height
+			scale: 10 // Increase scale for better quality
+		  };
+
+		  // Function to export a chart and reset its range
+		  const exportChart = (chartId, filename) => {
+			// Temporarily set the xaxis range to cover the full extent
+			Plotly.relayout(chartId, { 'xaxis.range': [firstKm, maxKm] }).then(() => {
+			  Plotly.toImage(chartId, exportOptions).then(function (url) {
+				downloadImage(url, filename);
+				// Restore original range after export
+				Plotly.relayout(chartId, { 'xaxis.range': [chartData.entfernung[0], Math.min(chartData.entfernung[0] + 1, maxKm)] });
+			  });
+			});
+		  };
+
+		  // Export each chart
+		  exportChart('spurweiteChart', 'spurweite_chart.png');
+		  exportChart('verwPromChart', 'verwProm_chart.png');
+		  exportChart('rillenChart', 'rillen_chart.png');
+		}
+
+		// Function to trigger download
+		function downloadImage(url, filename) {
+		  const link = document.createElement('a');
+		  link.href = url;
+		  link.download = filename;
+		  document.body.appendChild(link);
+		  link.click();
+		  document.body.removeChild(link);
+		}
+	
+  </script>
+</body>
+</html>
+
