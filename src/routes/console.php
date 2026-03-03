@@ -23,3 +23,8 @@ Schedule::command('prices:notify-upcoming --days=7')->weeklyOn(1, '09:00');
 // Check for expiring driver functions and suggest employment end reports
 Schedule::command('driver-functions:check-expiring --days=30')->dailyAt('08:00'); // 30 days warning
 Schedule::command('driver-functions:check-expiring --days=7')->dailyAt('08:00');  // 7 days warning
+
+// Infrastructure inspection management
+Schedule::command('inspections:generate')->daily();
+Schedule::command('inspections:notify-upcoming --days=7')->weeklyOn(1, '08:00');
+Schedule::command('inspections:notify-upcoming --days=1')->dailyAt('08:00');

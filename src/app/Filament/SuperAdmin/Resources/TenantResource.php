@@ -57,7 +57,7 @@ class TenantResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->components([
             Section::make(__('railsky.sections.basic_information'))
                 ->schema([
                     Grid::make(2)

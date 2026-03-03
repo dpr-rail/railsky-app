@@ -121,7 +121,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                                             ->label(Translation::getTranslation('railsky.fields.value', 'Wert'))
                                             ->state(function ($record) {
                                                 return match ($record->criteria_type) {
-                                                    'score' => "{$record->score} / {$record->max_score} (".number_format($record->getPercentageScore(), 1)."%)",
+                                                    'score' => "{$record->score} / {$record->max_score} (".number_format($record->getPercentageScore(), 1).'%)',
                                                     'checkbox' => $record->boolean_value ? '✓ Ja' : '✗ Nein',
                                                     'timestamp' => $record->timestamp_value?->format('d.m.Y H:i') ?? '-',
                                                     'checkbox_group', 'select_with_note' => implode(', ', $record->additional_data['selected_options'] ?? []),

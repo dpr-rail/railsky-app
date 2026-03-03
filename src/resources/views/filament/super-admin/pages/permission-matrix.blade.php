@@ -43,11 +43,9 @@
             </x-filament::card>
         @else
             {{-- Permission Matrix Table --}}
-            <div class="overflow-x-auto">
-                <div class="min-w-full align-middle">
-                    <x-filament::card class="p-0">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <x-filament::card class="p-0 overflow-hidden">
+                <div class="overflow-x-auto" style="max-width: 100%; overflow-x: scroll;">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700" style="table-layout: auto;">
                                 <thead class="bg-gray-50 dark:bg-gray-800/50">
                                     <tr>
                                         <th scope="col" class="sticky left-0 z-10 bg-gray-50 dark:bg-gray-800/50 px-4 py-2 text-left font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-300 dark:border-gray-600" style="font-size: 10px;">
@@ -232,11 +230,9 @@
                                         @endforeach
                                     @endforeach
                                 </tbody>
-                            </table>
-                        </div>
-                    </x-filament::card>
+                    </table>
                 </div>
-            </div>
+            </x-filament::card>
 
             {{-- Legend --}}
             <x-filament::card>

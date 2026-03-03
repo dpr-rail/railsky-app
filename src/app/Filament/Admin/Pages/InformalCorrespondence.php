@@ -31,17 +31,17 @@ class InformalCorrespondence extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'Informelle Korrespondenz';
+        return __('railsky.pages.informal_correspondence.navigation_label');
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Personalmanagement';
+        return __('railsky.navigation.groups.personnel_management');
     }
 
     public function getTitle(): string
     {
-        return 'Informelle Korrespondenz mit Behörden';
+        return __('railsky.pages.informal_correspondence.title');
     }
 
     public ?array $data = [];
@@ -56,11 +56,11 @@ class InformalCorrespondence extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema
-            ->schema([
-                Section::make('Neue Nachricht')
+            ->components([
+                Section::make(__('railsky.sections.new_message'))
                     ->schema([
                         Select::make('employee_id')
-                            ->label('Mitarbeiter')
+                            ->label(__('railsky.labels.employee'))
                             ->options(function () {
                                 return Employee::query()
                                     ->get()
@@ -78,7 +78,7 @@ class InformalCorrespondence extends Page implements HasForms
                             }),
 
                         Select::make('parent_id')
-                            ->label('Antwort auf')
+                            ->label(__('railsky.labels.reply_to'))
                             ->options(function (Get $get) {
                                 $employeeId = $get('employee_id');
                                 if (! $employeeId) {
@@ -93,22 +93,22 @@ class InformalCorrespondence extends Page implements HasForms
                                         $report->id => "[{$report->thread_id}] {$report->subject} ({$report->created_at->format('d.m.Y')})",
                                     ]);
                             })
-                            ->helperText('Lassen Sie dieses Feld leer, um eine neue Konversation zu starten.'),
+                            ->helperText(__('railsky.help.leave_empty_for_new_conversation')),
 
                         TextInput::make('subject')
-                            ->label('Betreff')
+                            ->label(__('railsky.labels.subject'))
                             ->required()
                             ->maxLength(255),
 
                         Textarea::make('body')
-                            ->label('Nachricht')
+                            ->label(__('railsky.labels.message'))
                             ->required()
                             ->rows(8),
 
                         Textarea::make('notes')
-                            ->label('Interne Notizen')
+                            ->label(__('railsky.labels.internal_notes'))
                             ->rows(3)
-                            ->helperText('Diese Notizen sind nur intern sichtbar und werden nicht in der E-Mail mitgesendet.'),
+                            ->helperText(__('railsky.help.internal_notes_not_in_email')),
                     ])
                     ->columns(1),
             ])
@@ -151,8 +151,8 @@ class InformalCorrespondence extends Page implements HasForms
 
             Notification::make()
                 ->success()
-                ->title('Nachricht erstellt')
-                ->body('Die informelle Korrespondenz wurde als Entwurf gespeichert.')
+                ->title(__('railsky.messages.message_created'))
+                ->body(__('railsky.messages.informal_correspondence_saved_as_draft'))
                 ->send();
 
             // Reset form
@@ -164,7 +164,7 @@ class InformalCorrespondence extends Page implements HasForms
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
-                ->title('Fehler')
+                ->title(__('railsky.messages.error'))
                 ->body($e->getMessage())
                 ->send();
         }
@@ -180,7 +180,7 @@ class InformalCorrespondence extends Page implements HasForms
     {
         return [
             \Filament\Actions\Action::make('create')
-                ->label('Als Entwurf speichern')
+                ->label(__('railsky.actions.save_as_draft'))
                 ->action('create')
                 ->color('primary'),
         ];

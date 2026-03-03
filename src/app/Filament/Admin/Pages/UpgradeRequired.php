@@ -31,7 +31,7 @@ class UpgradeRequired extends Page
         return null;
     }
 
-    public static function shouldRegisterNavigation(): bool
+    public static function shouldRegisterNavigation(array $parameters = []): bool
     {
         return false;
     }

@@ -151,6 +151,14 @@ Route::prefix('v1')
                 Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
                     ->get('/monitoring-event-templates', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'index']);
 
+                // Monitoring event start
+                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                    ->post('/monitoring-events/{id}/start', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'start']);
+
+                // Monitoring event draft update
+                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                    ->patch('/monitoring-events/{id}/draft', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'updateDraft']);
+
                 // Monitoring event completion
                 Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
                     ->post('/monitoring-events/{id}/complete', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'complete']);

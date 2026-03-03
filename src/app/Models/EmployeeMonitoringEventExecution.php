@@ -15,9 +15,13 @@ class EmployeeMonitoringEventExecution extends Model
 
     // Status constants
     const STATUS_ALLOCATED = 'allocated';
+
     const STATUS_SCHEDULED = 'scheduled';
+
     const STATUS_IN_PROGRESS = 'in_progress';
+
     const STATUS_COMPLETED = 'completed';
+
     const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
@@ -174,6 +178,7 @@ class EmployeeMonitoringEventExecution extends Model
         if ($employee) {
             return trim("{$employee->last_name}, {$employee->first_name}");
         }
+
         return null;
     }
 

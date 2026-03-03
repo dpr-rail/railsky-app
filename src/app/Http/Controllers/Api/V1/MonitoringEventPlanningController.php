@@ -29,6 +29,7 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Get employees that current user can plan events for",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="List of employees with matching functions"
@@ -43,14 +44,14 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
         }
 
         $currentEmployee = Employee::find($user->employee_id);
-        if (!$currentEmployee) {
+        if (! $currentEmployee) {
             return response()->json([
                 'message' => 'Employee not found',
             ], 404);
@@ -90,6 +91,7 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Get monitoring events that current user can plan",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="List of plannable monitoring events"
@@ -100,14 +102,14 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
         }
 
         $employee = Employee::find($user->employee_id);
-        if (!$employee) {
+        if (! $employee) {
             return response()->json([
                 'message' => 'Employee not found',
             ], 404);
@@ -156,15 +158,19 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Plan a monitoring event for an employee",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\RequestBody(
      *         required=true,
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="employee_id", type="integer", example=1),
      *             @OA\Property(property="monitoring_event_id", type="integer", example=1),
      *             @OA\Property(property="planned_date", type="string", format="date-time", example="2025-12-01 10:00:00"),
      *             @OA\Property(property="notes", type="string", example="Optional planning notes")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=201,
      *         description="Event successfully planned"
@@ -186,7 +192,7 @@ class MonitoringEventPlanningController extends Controller
 
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
@@ -213,7 +219,7 @@ class MonitoringEventPlanningController extends Controller
             ->where('can_plan', true)
             ->exists();
 
-        if (!$hasPermission) {
+        if (! $hasPermission) {
             return response()->json([
                 'message' => 'No permission to plan this event type',
             ], 403);
@@ -226,7 +232,7 @@ class MonitoringEventPlanningController extends Controller
                 ->where('can_plan_for_others', true)
                 ->exists();
 
-            if (!$canPlanForOthers) {
+            if (! $canPlanForOthers) {
                 return response()->json([
                     'message' => 'No permission to plan events for other employees',
                 ], 403);
@@ -237,9 +243,9 @@ class MonitoringEventPlanningController extends Controller
                 ->pluck('employee_function_id')
                 ->toArray();
 
-            $hasMatchingFunction = !empty(array_intersect($currentFunctionIds, $targetFunctionIds));
+            $hasMatchingFunction = ! empty(array_intersect($currentFunctionIds, $targetFunctionIds));
 
-            if (!$hasMatchingFunction) {
+            if (! $hasMatchingFunction) {
                 return response()->json([
                     'message' => 'Target employee does not have matching function',
                 ], 403);
@@ -309,6 +315,7 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Get events planned by current user",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="List of events planned by current user"
@@ -319,7 +326,7 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'data' => [],
                 'message' => 'User not linked to an employee',
@@ -348,6 +355,7 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Get allocated events without planned date",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Response(
      *         response=200,
      *         description="List of unplanned event executions"
@@ -358,14 +366,14 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
         }
 
         $employee = Employee::find($user->employee_id);
-        if (!$employee) {
+        if (! $employee) {
             return response()->json([
                 'message' => 'Employee not found',
             ], 404);
@@ -428,13 +436,16 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Get employees suitable to execute a specific event",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
      *         required=true,
      *         description="Employee Monitoring Event Execution ID",
+     *
      *         @OA\Schema(type="integer")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="List of suitable executors"
@@ -445,7 +456,7 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
@@ -463,6 +474,11 @@ class MonitoringEventPlanningController extends Controller
         // Get the event type to find who can execute it
         $eventTypeId = $execution->monitoringEvent->monitoring_event_type_id;
 
+        // Get current employee's function IDs
+        $currentFunctionIds = $currentEmployee->functionAssignments()
+            ->pluck('employee_function_id')
+            ->toArray();
+
         // Get function IDs that have can_execute permission for this event type
         $executorFunctionIds = \App\Models\FunctionMonitoringEventTypePermission::where('monitoring_event_type_id', $eventTypeId)
             ->where('can_execute', true)
@@ -476,17 +492,33 @@ class MonitoringEventPlanningController extends Controller
             ]);
         }
 
+        // Check if current employee can plan for others
+        $canPlanForOthers = FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $currentFunctionIds)
+            ->where('monitoring_event_type_id', $eventTypeId)
+            ->where('can_plan_for_others', true)
+            ->exists();
+
         // Get all employees with functions that can execute this event type
-        $suitableExecutors = Employee::whereHas('functionAssignments', function ($query) use ($executorFunctionIds) {
+        $allExecutors = Employee::whereHas('functionAssignments', function ($query) use ($executorFunctionIds) {
             $query->whereIn('employee_function_id', $executorFunctionIds);
         })
             ->with(['operationalDivision', 'deploymentLocation'])
             ->where('id', '!=', $targetEmployee->id) // Exclude target employee (can't execute own event)
             ->get();
 
+        // Filter executors based on can_plan_for_others permission
+        $suitableExecutors = $allExecutors;
+        if (! $canPlanForOthers) {
+            // Only return current employee if they can execute
+            $suitableExecutors = $allExecutors->filter(function ($executor) use ($currentEmployee) {
+                return $executor->id === $currentEmployee->id;
+            })->values();
+        }
+
         return response()->json([
             'data' => $suitableExecutors,
             'current_employee_id' => $currentEmployee->id,
+            'can_plan_for_others' => $canPlanForOthers,
         ]);
     }
 
@@ -498,21 +530,27 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Schedule a planned date for an allocated event",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
      *         required=true,
      *         description="Employee Monitoring Event Execution ID",
+     *
      *         @OA\Schema(type="integer")
      *     ),
+     *
      *     @OA\RequestBody(
      *         required=true,
+     *
      *         @OA\JsonContent(
+     *
      *             @OA\Property(property="planned_date", type="string", format="date-time", example="2025-12-01 10:00:00"),
      *             @OA\Property(property="executor_employee_id", type="integer", example=5, description="Optional: ID of employee who will execute the event. Defaults to current employee."),
      *             @OA\Property(property="notes", type="string", example="Optional planning notes")
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Event successfully scheduled"
@@ -533,7 +571,7 @@ class MonitoringEventPlanningController extends Controller
 
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
@@ -562,7 +600,7 @@ class MonitoringEventPlanningController extends Controller
             ->where('can_plan', true)
             ->exists();
 
-        if (!$hasPermission) {
+        if (! $hasPermission) {
             return response()->json([
                 'message' => 'No permission to plan this event type',
             ], 403);
@@ -574,24 +612,22 @@ class MonitoringEventPlanningController extends Controller
             ->pluck('employee_function_id')
             ->toArray();
 
-        $hasMatchingFunction = !empty(array_intersect($currentFunctionIds, $targetFunctionIds));
+        $hasMatchingFunction = ! empty(array_intersect($currentFunctionIds, $targetFunctionIds));
 
-        if (!$hasMatchingFunction) {
+        if (! $hasMatchingFunction) {
             return response()->json([
                 'message' => 'Target employee does not have matching function',
             ], 403);
         }
 
-        // Determine executor: provided executor_employee_id, current employee, or null (not assigned yet)
-        $executorEmployeeId = $request->has('executor_employee_id')
-            ? $request->executor_employee_id
-            : $currentEmployee->id;
+        // Determine executor: provided executor_employee_id or null (not assigned yet)
+        $executorEmployeeId = $request->input('executor_employee_id', null);
 
-        // If executor is different from current employee and not null, validate permissions
+        // If executor is provided and different from current employee, validate permissions
         if ($executorEmployeeId !== null && $executorEmployeeId !== $currentEmployee->id) {
             $executorEmployee = Employee::find($executorEmployeeId);
 
-            if (!$executorEmployee) {
+            if (! $executorEmployee) {
                 return response()->json([
                     'message' => 'Executor employee not found',
                 ], 404);
@@ -602,9 +638,9 @@ class MonitoringEventPlanningController extends Controller
                 ->pluck('employee_function_id')
                 ->toArray();
 
-            $executorHasMatchingFunction = !empty(array_intersect($executorFunctionIds, $targetFunctionIds));
+            $executorHasMatchingFunction = ! empty(array_intersect($executorFunctionIds, $targetFunctionIds));
 
-            if (!$executorHasMatchingFunction) {
+            if (! $executorHasMatchingFunction) {
                 return response()->json([
                     'message' => 'Executor does not have matching function with target employee',
                 ], 403);
@@ -616,7 +652,7 @@ class MonitoringEventPlanningController extends Controller
                 ->where('can_plan_for_others', true)
                 ->exists();
 
-            if (!$canAssignToOthers) {
+            if (! $canAssignToOthers) {
                 return response()->json([
                     'message' => 'No permission to assign events to other executors',
                 ], 403);
@@ -630,8 +666,8 @@ class MonitoringEventPlanningController extends Controller
 
         if ($request->notes) {
             $execution->notes = $execution->notes
-                ? $execution->notes . "\n\n[Planung] " . $request->notes
-                : "[Planung] " . $request->notes;
+                ? $execution->notes."\n\n[Planung] ".$request->notes
+                : '[Planung] '.$request->notes;
         }
 
         $execution->save();
@@ -678,13 +714,16 @@ class MonitoringEventPlanningController extends Controller
      *     tags={"Monitoring Event Planning"},
      *     summary="Remove planned date from a scheduled event (revert to allocated)",
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
      *         required=true,
      *         description="Employee Monitoring Event Execution ID",
+     *
      *         @OA\Schema(type="integer")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Event successfully unscheduled"
@@ -699,7 +738,7 @@ class MonitoringEventPlanningController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->employee_id) {
+        if (! $user->employee_id) {
             return response()->json([
                 'message' => 'User not linked to an employee',
             ], 401);
@@ -735,7 +774,7 @@ class MonitoringEventPlanningController extends Controller
             ->where('can_plan', true)
             ->exists();
 
-        if (!$hasPermission) {
+        if (! $hasPermission) {
             return response()->json([
                 'message' => 'No permission to unschedule this event type',
             ], 403);
@@ -746,8 +785,8 @@ class MonitoringEventPlanningController extends Controller
         $execution->planned_date = null;
         $execution->executor_employee_id = null;
         $execution->notes = $execution->notes
-            ? $execution->notes . "\n\n[Planung aufgehoben] von " . $currentEmployee->full_name
-            : "[Planung aufgehoben] von " . $currentEmployee->full_name;
+            ? $execution->notes."\n\n[Planung aufgehoben] von ".$currentEmployee->full_name
+            : '[Planung aufgehoben] von '.$currentEmployee->full_name;
         $execution->save();
 
         Log::info('Event unscheduled', [

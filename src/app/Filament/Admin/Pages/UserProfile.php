@@ -26,7 +26,7 @@ class UserProfile extends Page implements HasForms
 
     public function getTitle(): string
     {
-        return 'Mein Profil';
+        return __('railsky.pages.user_profile.title');
     }
 
     public static function getNavigationIcon(): string
@@ -36,10 +36,10 @@ class UserProfile extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'Mein Profil';
+        return __('railsky.pages.user_profile.navigation_label');
     }
 
-    public static function shouldRegisterNavigation(): bool
+    public static function shouldRegisterNavigation(array $parameters = []): bool
     {
         return true;
     }
@@ -62,21 +62,21 @@ class UserProfile extends Page implements HasForms
     {
         return $schema
             ->schema([
-                Section::make('Persönliche Informationen')
+                Section::make(__('railsky.pages.user_profile.personal_information'))
                     ->schema([
                         TextInput::make('name')
-                            ->label('Name')
+                            ->label(__('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
 
                         TextInput::make('email')
-                            ->label('E-Mail')
+                            ->label(__('railsky.fields.email'))
                             ->email()
                             ->required()
                             ->maxLength(255),
 
                         Select::make('timezone')
-                            ->label('Zeitzone')
+                            ->label(__('railsky.labels.timezone'))
                             ->options([
                                 'Europe/Berlin' => 'Europe/Berlin (MEZ)',
                                 'Europe/London' => 'Europe/London (GMT)',
@@ -85,7 +85,7 @@ class UserProfile extends Page implements HasForms
                             ->default('Europe/Berlin'),
 
                         Select::make('locale')
-                            ->label('Sprache')
+                            ->label(__('railsky.labels.language'))
                             ->options([
                                 'de' => 'Deutsch',
                                 'en' => 'English',
@@ -94,11 +94,11 @@ class UserProfile extends Page implements HasForms
                     ])
                     ->columns(2),
 
-                Section::make('Unterschrift')
-                    ->description('Ihre Unterschrift wird für Behördenmeldungen verwendet')
+                Section::make(__('railsky.pages.user_profile.signature'))
+                    ->description(__('railsky.pages.user_profile.signature_description'))
                     ->schema([
                         FileUpload::make('signature_path')
-                            ->label('Unterschrift hochladen')
+                            ->label(__('railsky.labels.upload_signature'))
                             ->image()
                             ->imageEditor()
                             ->imageEditorAspectRatios([
@@ -109,7 +109,7 @@ class UserProfile extends Page implements HasForms
                             ->maxSize(1024)
                             ->directory('signatures')
                             ->visibility('private')
-                            ->helperText('Bitte laden Sie ein Bild Ihrer Unterschrift hoch (PNG, JPG, max. 1 MB)')
+                            ->helperText(__('railsky.help.signature_upload'))
                             ->imagePreviewHeight('100')
                             ->panelLayout('compact'),
 
@@ -117,26 +117,26 @@ class UserProfile extends Page implements HasForms
                             ->content(function () {
                                 $user = Auth::user();
                                 if ($user->hasSignature()) {
-                                    return '✅ Unterschrift vorhanden';
+                                    return '✅ '.__('railsky.pages.user_profile.signature_available');
                                 }
 
-                                return '⚠️ Keine Unterschrift hochgeladen';
+                                return '⚠️ '.__('railsky.pages.user_profile.no_signature');
                             })
                             ->extraAttributes(['class' => 'text-sm']),
                     ])
                     ->columns(1),
 
-                Section::make('Passwort ändern')
+                Section::make(__('railsky.pages.user_profile.change_password'))
                     ->schema([
                         TextInput::make('current_password')
-                            ->label('Aktuelles Passwort')
+                            ->label(__('railsky.pages.user_profile.current_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
                             ->requiredWith('new_password'),
 
                         TextInput::make('new_password')
-                            ->label('Neues Passwort')
+                            ->label(__('railsky.pages.user_profile.new_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
@@ -144,7 +144,7 @@ class UserProfile extends Page implements HasForms
                             ->minLength(8),
 
                         TextInput::make('new_password_confirmation')
-                            ->label('Neues Passwort bestätigen')
+                            ->label(__('railsky.pages.user_profile.confirm_new_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
@@ -165,8 +165,8 @@ class UserProfile extends Page implements HasForms
             if (! Hash::check($data['current_password'], $user->password)) {
                 Notification::make()
                     ->danger()
-                    ->title('Fehler')
-                    ->body('Das aktuelle Passwort ist falsch.')
+                    ->title(__('railsky.messages.operation_failed'))
+                    ->body(__('railsky.pages.user_profile.wrong_password'))
                     ->send();
 
                 return;
@@ -192,8 +192,8 @@ class UserProfile extends Page implements HasForms
 
         Notification::make()
             ->success()
-            ->title('Profil aktualisiert')
-            ->body('Ihre Profilinformationen wurden erfolgreich gespeichert.')
+            ->title(__('railsky.pages.user_profile.profile_updated'))
+            ->body(__('railsky.pages.user_profile.profile_saved'))
             ->send();
     }
 
@@ -201,7 +201,7 @@ class UserProfile extends Page implements HasForms
     {
         return [
             Action::make('save')
-                ->label('Speichern')
+                ->label(__('railsky.common.save'))
                 ->action('save')
                 ->color('primary'),
         ];

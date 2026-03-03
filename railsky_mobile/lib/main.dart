@@ -129,6 +129,21 @@ class RailSkyApp extends ConsumerWidget {
         ),
       ),
       themeMode: ThemeMode.system,
+      // Global builder to handle system UI insets (navigation bar, notch, etc.)
+      builder: (context, child) {
+        final mediaQuery = MediaQuery.of(context);
+        final textScaleFactor = mediaQuery.textScaler.scale(1.0);
+
+        return MediaQuery(
+          // Ensure text scale factor doesn't exceed 1.3 (accessibility limit)
+          data: mediaQuery.copyWith(
+            textScaler: TextScaler.linear(
+              textScaleFactor.clamp(0.8, 1.3),
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       // TODO: Implement proper routing with go_router
       // The AuthCheckPage will decide which screen to show first.
       home: const AuthCheckPage(),

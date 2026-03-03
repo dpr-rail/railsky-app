@@ -543,6 +543,7 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="email", in="path", required=true, @OA\Schema(type="string", format="email")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Successful operation")
      * )
      */
@@ -566,7 +567,9 @@ class EmployeeNestedResourceController extends Controller
      *
      *     @OA\Parameter(name="email", in="path", required=true, @OA\Schema(type="string", format="email")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(type="object")),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -591,7 +594,9 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="email", in="path", required=true, @OA\Schema(type="string", format="email")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(type="object")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -616,6 +621,7 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="email", in="path", required=true, @OA\Schema(type="string", format="email")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
@@ -678,6 +684,7 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="personnelNumber", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Successful operation")
      * )
      */
@@ -700,7 +707,9 @@ class EmployeeNestedResourceController extends Controller
      *
      *     @OA\Parameter(name="personnelNumber", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(type="object")),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -724,7 +733,9 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="personnelNumber", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(type="object")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -748,6 +759,7 @@ class EmployeeNestedResourceController extends Controller
      *     @OA\Parameter(name="personnelNumber", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="resourceType", in="path", required=true, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
