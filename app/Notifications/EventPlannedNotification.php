@@ -19,8 +19,7 @@ class EventPlannedNotification extends Notification implements ShouldQueue
     public function __construct(
         public EmployeeMonitoringEventExecution $execution,
         public Employee $planner,
-    ) {
-    }
+    ) {}
 
     /**
      * Get the notification's delivery channels.
@@ -39,7 +38,7 @@ class EventPlannedNotification extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject('Neues Monitoring Event geplant')
-            ->line("Ein neues Monitoring Event wurde für Sie geplant.")
+            ->line('Ein neues Monitoring Event wurde für Sie geplant.')
             ->line("Event: {$this->execution->monitoringEvent->name}")
             ->line("Event-Typ: {$this->execution->monitoringEvent->monitoringEventType->name}")
             ->line("Geplant für: {$this->execution->planned_date->format('d.m.Y H:i')}")

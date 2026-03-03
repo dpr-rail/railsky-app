@@ -46,7 +46,7 @@ class TranslationResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->components([
             Section::make(__('railsky.sections.translation_details'))
                 ->schema([
                     Grid::make(2)

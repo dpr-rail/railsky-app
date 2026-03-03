@@ -21,20 +21,21 @@ class SystemSettings extends Page implements HasForms
 
     protected string $view = 'filament.pages.system-settings';
 
-    protected static ?string $navigationLabel = 'System-Einstellungen';
-
-    protected static ?string $title = 'System-Einstellungen';
-
     protected static ?int $navigationSort = 100;
 
     public static function getNavigationLabel(): string
     {
-        return __('System-Einstellungen');
+        return __('railsky.pages.system_settings.navigation_label');
+    }
+
+    public function getTitle(): string
+    {
+        return __('railsky.pages.system_settings.title');
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.groups.system_administration');
+        return __('railsky.navigation_groups.system_settings');
     }
 
     public ?array $data = [];
@@ -81,56 +82,56 @@ class SystemSettings extends Page implements HasForms
             ->schema([
                 Tabs::make('Settings')
                     ->tabs([
-                        Tabs\Tab::make('Stripe')
+                        Tabs\Tab::make(__('railsky.system_settings.stripe'))
                             ->icon('heroicon-o-credit-card')
                             ->schema([
-                                Section::make('Stripe API Credentials')
-                                    ->description('Configure your Stripe API keys. These will be encrypted in the database.')
+                                Section::make(__('railsky.sections.stripe_api_credentials'))
+                                    ->description(__('railsky.help.stripe_api_credentials'))
                                     ->schema([
                                         Forms\Components\Select::make('stripe_mode')
-                                            ->label('Mode')
+                                            ->label(__('railsky.labels.mode'))
                                             ->options([
-                                                'test' => 'Test Mode',
-                                                'live' => 'Live Mode',
+                                                'test' => __('railsky.options.stripe_mode.test'),
+                                                'live' => __('railsky.options.stripe_mode.live'),
                                             ])
                                             ->required()
                                             ->default('test')
                                             ->live()
-                                            ->helperText('Switch between test and live mode'),
+                                            ->helperText(__('railsky.help.stripe_mode')),
 
                                         Forms\Components\TextInput::make('stripe_publishable_key')
-                                            ->label('Publishable Key')
+                                            ->label(__('railsky.labels.publishable_key'))
                                             ->placeholder(fn ($get) => $get('stripe_mode') === 'test' ? 'pk_test_...' : 'pk_live_...')
-                                            ->helperText('Your Stripe publishable key (starts with pk_)')
+                                            ->helperText(__('railsky.help.stripe_publishable_key'))
                                             ->maxLength(255),
 
                                         Forms\Components\TextInput::make('stripe_secret_key')
-                                            ->label('Secret Key')
+                                            ->label(__('railsky.labels.secret_key'))
                                             ->placeholder(fn ($get) => $get('stripe_mode') === 'test' ? 'sk_test_...' : 'sk_live_...')
                                             ->password()
                                             ->revealable()
-                                            ->helperText('Your Stripe secret key (starts with sk_) - will be encrypted')
+                                            ->helperText(__('railsky.help.stripe_secret_key'))
                                             ->maxLength(255),
 
                                         Forms\Components\TextInput::make('stripe_webhook_secret')
-                                            ->label('Webhook Secret')
+                                            ->label(__('railsky.labels.webhook_secret'))
                                             ->placeholder('whsec_...')
                                             ->password()
                                             ->revealable()
-                                            ->helperText('Webhook signing secret for verifying Stripe events')
+                                            ->helperText(__('railsky.help.stripe_webhook_secret'))
                                             ->maxLength(255),
                                     ])->columns(2),
 
-                                Section::make('Webhook URL')
-                                    ->description('Configure this URL in your Stripe Dashboard')
+                                Section::make(__('railsky.sections.webhook_url'))
+                                    ->description(__('railsky.help.webhook_url'))
                                     ->schema([
                                         Forms\Components\Placeholder::make('webhook_url')
-                                            ->label('Webhook Endpoint')
+                                            ->label(__('railsky.labels.webhook_endpoint'))
                                             ->content(route('cashier.webhook')),
                                     ]),
 
-                                Section::make('Test Connection')
-                                    ->description('Test your Stripe API credentials before saving')
+                                Section::make(__('railsky.sections.test_connection'))
+                                    ->description(__('railsky.help.test_stripe_credentials'))
                                     ->schema([
                                         Forms\Components\Placeholder::make('test_stripe_button')
                                             ->label('')
@@ -143,135 +144,135 @@ class SystemSettings extends Page implements HasForms
                                                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                                                     </svg>
-                                                    Test Stripe Connection
+                                                    '.__('railsky.actions.test_stripe_connection').'
                                                 </button>
                                             ')),
                                     ]),
                             ]),
 
-                        Tabs\Tab::make('Payment')
+                        Tabs\Tab::make(__('railsky.system_settings.payment'))
                             ->icon('heroicon-o-banknotes')
                             ->schema([
-                                Section::make('Payment Methods')
+                                Section::make(__('railsky.sections.payment_methods'))
                                     ->schema([
                                         Forms\Components\CheckboxList::make('payment_methods')
-                                            ->label('Accepted Payment Methods')
+                                            ->label(__('railsky.labels.accepted_payment_methods'))
                                             ->options([
-                                                'card' => 'Credit Card',
-                                                'sepa_debit' => 'SEPA Direct Debit',
+                                                'card' => __('railsky.options.payment_method.card'),
+                                                'sepa_debit' => __('railsky.options.payment_method.sepa_debit'),
                                             ])
                                             ->default(['card', 'sepa_debit'])
                                             ->required()
-                                            ->helperText('Select which payment methods tenants can use'),
+                                            ->helperText(__('railsky.help.select_payment_methods')),
 
                                         Forms\Components\Toggle::make('allow_invoice_payment')
-                                            ->label('Allow Invoice Payment')
-                                            ->helperText('Allow tenants to pay via bank transfer (Rechnung)')
+                                            ->label(__('railsky.labels.allow_invoice_payment'))
+                                            ->helperText(__('railsky.help.allow_invoice_payment'))
                                             ->default(true),
                                     ]),
                             ]),
 
-                        Tabs\Tab::make('Invoices')
+                        Tabs\Tab::make(__('railsky.system_settings.invoices'))
                             ->icon('heroicon-o-document-text')
                             ->schema([
-                                Section::make('Invoice Configuration')
+                                Section::make(__('railsky.sections.invoice_configuration'))
                                     ->schema([
                                         Forms\Components\TextInput::make('invoice_prefix')
-                                            ->label('Invoice Prefix')
+                                            ->label(__('railsky.labels.invoice_prefix'))
                                             ->default('INV')
                                             ->required()
                                             ->maxLength(10)
-                                            ->helperText('Prefix for invoice numbers (e.g., INV-2025-0001)'),
+                                            ->helperText(__('railsky.help.invoice_prefix')),
 
                                         Forms\Components\TextInput::make('invoice_starting_number')
-                                            ->label('Starting Number')
+                                            ->label(__('railsky.labels.starting_number'))
                                             ->numeric()
                                             ->default(1)
                                             ->required()
-                                            ->helperText('First invoice number (will be incremented)'),
+                                            ->helperText(__('railsky.help.invoice_starting_number')),
 
                                         Forms\Components\TextInput::make('invoice_due_days')
-                                            ->label('Payment Due (Days)')
+                                            ->label(__('railsky.labels.payment_due_days'))
                                             ->numeric()
                                             ->default(14)
                                             ->required()
-                                            ->helperText('Number of days until invoice payment is due'),
+                                            ->helperText(__('railsky.help.invoice_due_days')),
                                     ])->columns(3),
                             ]),
 
-                        Tabs\Tab::make('Tax')
+                        Tabs\Tab::make(__('railsky.system_settings.tax'))
                             ->icon('heroicon-o-calculator')
                             ->schema([
-                                Section::make('Tax Configuration')
+                                Section::make(__('railsky.sections.tax_configuration'))
                                     ->schema([
                                         Forms\Components\Toggle::make('is_small_business')
-                                            ->label('Small Business (Kleinunternehmer)')
-                                            ->helperText('No VAT charged according to §19 UStG')
+                                            ->label(__('railsky.labels.small_business'))
+                                            ->helperText(__('railsky.help.small_business'))
                                             ->default(true)
                                             ->live(),
 
                                         Forms\Components\TextInput::make('tax_rate')
-                                            ->label('Tax Rate (%)')
+                                            ->label(__('railsky.labels.tax_rate'))
                                             ->numeric()
                                             ->default(0)
                                             ->step(0.01)
                                             ->disabled(fn ($get) => $get('is_small_business'))
-                                            ->helperText('VAT percentage (e.g., 19 for 19%)'),
+                                            ->helperText(__('railsky.help.tax_rate')),
 
                                         Forms\Components\TextInput::make('tax_name')
-                                            ->label('Tax Name')
+                                            ->label(__('railsky.labels.tax_name'))
                                             ->default('MwSt.')
                                             ->disabled(fn ($get) => $get('is_small_business'))
-                                            ->helperText('Display name for tax (e.g., MwSt., VAT)'),
+                                            ->helperText(__('railsky.help.tax_name')),
                                     ])->columns(2),
                             ]),
 
-                        Tabs\Tab::make('Email')
+                        Tabs\Tab::make(__('railsky.system_settings.email'))
                             ->icon('heroicon-o-envelope')
                             ->schema([
-                                Section::make('Billing Email Settings')
+                                Section::make(__('railsky.sections.billing_email_settings'))
                                     ->schema([
                                         Forms\Components\TextInput::make('billing_email_from')
-                                            ->label('From Email')
+                                            ->label(__('railsky.labels.from_email'))
                                             ->email()
                                             ->required()
                                             ->default(config('mail.from.address'))
-                                            ->helperText('Email address for billing emails'),
+                                            ->helperText(__('railsky.help.billing_email_from')),
 
                                         Forms\Components\TextInput::make('billing_email_from_name')
-                                            ->label('From Name')
+                                            ->label(__('railsky.labels.from_name'))
                                             ->required()
                                             ->default(config('mail.from.name'))
-                                            ->helperText('Sender name for billing emails'),
+                                            ->helperText(__('railsky.help.billing_email_from_name')),
                                     ])->columns(2),
                             ]),
 
-                        Tabs\Tab::make('Grace Period')
+                        Tabs\Tab::make(__('railsky.system_settings.grace_period'))
                             ->icon('heroicon-o-clock')
                             ->schema([
-                                Section::make('Payment Failure Handling')
-                                    ->description('Configure how the system handles payment failures')
+                                Section::make(__('railsky.sections.payment_failure_handling'))
+                                    ->description(__('railsky.help.payment_failure_handling'))
                                     ->schema([
                                         Forms\Components\TextInput::make('grace_period_days')
-                                            ->label('Grace Period (Days)')
+                                            ->label(__('railsky.labels.grace_period_days'))
                                             ->numeric()
                                             ->default(30)
                                             ->required()
-                                            ->helperText('Days before restricting access after payment failure'),
+                                            ->helperText(__('railsky.help.grace_period_days')),
 
                                         Forms\Components\TextInput::make('readonly_period_days')
-                                            ->label('Read-Only Period (Days)')
+                                            ->label(__('railsky.labels.read_only_period_days'))
                                             ->numeric()
                                             ->default(30)
                                             ->required()
-                                            ->helperText('Days of read-only access before complete deactivation'),
+                                            ->helperText(__('railsky.help.readonly_period_days')),
 
                                         Forms\Components\TextInput::make('reminder_days_before_expiry')
-                                            ->label('Reminder Before Expiry (Days)')
+                                            ->label(__('railsky.labels.reminder_days_before_expiry'))
                                             ->numeric()
                                             ->default(60)
                                             ->required()
-                                            ->helperText('Send renewal reminder X days before subscription expires'),
+                                            ->helperText(__('railsky.help.reminder_days_before_expiry')),
                                     ])->columns(3),
                             ]),
                     ])
@@ -284,7 +285,7 @@ class SystemSettings extends Page implements HasForms
     {
         return [
             Forms\Components\Actions\Action::make('save')
-                ->label('Einstellungen speichern')
+                ->label(__('railsky.pages.system_settings.save_settings'))
                 ->submit('save'),
         ];
     }
@@ -298,8 +299,8 @@ class SystemSettings extends Page implements HasForms
             if (empty($data['stripe_secret_key'])) {
                 Notification::make()
                     ->warning()
-                    ->title('Stripe Secret Key Required')
-                    ->body('Please enter a Stripe Secret Key before testing the connection.')
+                    ->title(__('railsky.messages.stripe_secret_key_required'))
+                    ->body(__('railsky.messages.enter_stripe_secret_key'))
                     ->send();
 
                 return;
@@ -314,30 +315,30 @@ class SystemSettings extends Page implements HasForms
             // Success notification with account details
             Notification::make()
                 ->success()
-                ->title('Stripe Connection Successful!')
-                ->body("Connected to Stripe account: {$account->business_profile->name} ({$account->email})")
+                ->title(__('railsky.messages.stripe_connection_successful'))
+                ->body(__('railsky.messages.connected_to_stripe_account', ['name' => $account->business_profile->name, 'email' => $account->email]))
                 ->duration(10000)
                 ->send();
 
         } catch (\Stripe\Exception\AuthenticationException $e) {
             Notification::make()
                 ->danger()
-                ->title('Authentication Failed')
-                ->body('Invalid Stripe API key. Please check your credentials.')
+                ->title(__('railsky.messages.authentication_failed'))
+                ->body(__('railsky.messages.invalid_stripe_api_key'))
                 ->duration(10000)
                 ->send();
         } catch (\Stripe\Exception\ApiConnectionException $e) {
             Notification::make()
                 ->danger()
-                ->title('Connection Failed')
-                ->body('Could not connect to Stripe. Please check your internet connection.')
+                ->title(__('railsky.messages.connection_failed'))
+                ->body(__('railsky.messages.could_not_connect_to_stripe'))
                 ->duration(10000)
                 ->send();
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
-                ->title('Test Failed')
-                ->body('Error: '.$e->getMessage())
+                ->title(__('railsky.messages.test_failed'))
+                ->body(__('railsky.messages.error').': '.$e->getMessage())
                 ->duration(10000)
                 ->send();
         }
@@ -378,8 +379,8 @@ class SystemSettings extends Page implements HasForms
 
         Notification::make()
             ->success()
-            ->title('Einstellungen gespeichert')
-            ->body('Alle System-Einstellungen wurden erfolgreich gespeichert.')
+            ->title(__('railsky.messages.settings_saved'))
+            ->body(__('railsky.messages.all_system_settings_saved'))
             ->send();
     }
 }

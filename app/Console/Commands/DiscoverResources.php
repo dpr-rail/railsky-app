@@ -41,9 +41,10 @@ class DiscoverResources extends Command
                 $relativePath = str_replace(['/', '.php'], ['\\', ''], $relativePath);
                 $className = 'App'.$relativePath;
 
-                // Skip if it's in a subfolder (Pages, RelationManagers, etc.)
-                if (str_contains($className, 'Resources\\Pages\\') ||
-                    str_contains($className, 'Resources\\RelationManagers\\')) {
+                // Skip if it's in any subfolder of a Resource (Pages, RelationManagers, etc.)
+                // Handles both flat Resources\Pages\ and nested Resources\SomeResource\Pages\
+                if (str_contains($className, '\\Pages\\') ||
+                    str_contains($className, '\\RelationManagers\\')) {
                     continue;
                 }
 
@@ -250,7 +251,7 @@ class DiscoverResources extends Command
 
     protected function isSystemResource(string $className): bool
     {
-        // System resources that don't require subscriptions
+        // System resources that don't require subscriptions (matched by exact short class name)
         $systemResources = [
             'TenantUserResource',
             'DesignThemeResource',
@@ -262,9 +263,31 @@ class DiscoverResources extends Command
             'Dashboard',
         ];
 
-        foreach ($systemResources as $systemResource) {
-            if (str_contains($className, $systemResource)) {
-                return true;
+        // Use exact short name matching to avoid false positives (e.g. InfInspectionDashboard)
+        try {
+            $shortName = (new \ReflectionClass($className))->getShortName();
+        } catch (\Exception $e) {
+            $shortName = class_basename($className);
+        }
+
+        if (in_array($shortName, $systemResources)) {
+            return true;
+        }
+
+        // Also skip system resource classification if class uses HasSubscriptionAccess
+        // with a non-null required module (explicitly subscription-gated)
+        if (class_exists($className)) {
+            $uses = class_uses_recursive($className);
+            if (isset($uses[\App\Filament\Concerns\HasSubscriptionAccess::class])) {
+                try {
+                    $requiredModule = (new \ReflectionClass($className))
+                        ->getStaticPropertyValue('requiredModule', null);
+                    if ($requiredModule !== null) {
+                        return false;
+                    }
+                } catch (\Exception $e) {
+                    // ignore
+                }
             }
         }
 

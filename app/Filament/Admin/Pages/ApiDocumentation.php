@@ -18,6 +18,7 @@ class ApiDocumentation extends Page
      * (checked dynamically via Permission Matrix in HasSubscriptionAccess trait)
      */
     protected static ?string $requiredModule = null; // Set dynamically
+
     protected static ?string $requiredFeature = null; // Set dynamically
 
     public static function getNavigationIcon(): ?string
@@ -53,7 +54,7 @@ class ApiDocumentation extends Page
     public function canAccessPersonnelApi(): bool
     {
         $tenant = tenant();
-        if (!$tenant) {
+        if (! $tenant) {
             return false;
         }
 
@@ -64,7 +65,7 @@ class ApiDocumentation extends Page
     public function canAccessInfrastructureApi(): bool
     {
         $tenant = tenant();
-        if (!$tenant) {
+        if (! $tenant) {
             return false;
         }
 
@@ -75,7 +76,7 @@ class ApiDocumentation extends Page
     public function hasApiKey(): bool
     {
         $tenant = tenant();
-        if (!$tenant) {
+        if (! $tenant) {
             return false;
         }
 

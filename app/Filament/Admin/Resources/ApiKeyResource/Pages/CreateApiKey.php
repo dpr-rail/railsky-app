@@ -59,6 +59,6 @@ class CreateApiKey extends CreateRecord
             ->body("**IMPORTANT**: Save this API key now. It won't be shown again.\n\n```\n{$plainTextKey}\n```")
             ->persistent()
             ->duration(null); // Never auto-dismiss
-            // Note: Notification actions removed - copy button available on view page
+        // Note: Notification actions removed - copy button available on view page
     }
 }

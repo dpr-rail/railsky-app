@@ -58,10 +58,10 @@ class OperatingUnitResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Betriebsstelle Details')
+                Section::make(__('railsky.sections.operating_unit_details'))
                     ->schema([
                         Forms\Components\Select::make('type')
-                            ->label('Typ')
+                            ->label(__('railsky.labels.type'))
                             ->required()
                             ->options(function () {
                                 $tenant = tenancy()->tenant;
@@ -72,13 +72,13 @@ class OperatingUnitResource extends Resource
                                 // Check Personnel Module
                                 $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
                                 if ($evuQuota['allowed']) {
-                                    $options['evu'] = "EVU Betriebsteil (Personalmanagement) - {$evuQuota['current']}/{$evuQuota['max']} genutzt";
+                                    $options['evu'] = __('railsky.options.operating_unit_type.evu_with_quota', ['current' => $evuQuota['current'], 'max' => $evuQuota['max']]);
                                 }
 
                                 // Check Infrastructure Module
                                 $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
                                 if ($eiuQuota['allowed']) {
-                                    $options['eiu'] = "EIU Strecke (Infrastrukturmanagement) - {$eiuQuota['current']}/{$eiuQuota['max']} genutzt";
+                                    $options['eiu'] = __('railsky.options.operating_unit_type.eiu_with_quota', ['current' => $eiuQuota['current'], 'max' => $eiuQuota['max']]);
                                 }
 
                                 return $options;
@@ -101,45 +101,45 @@ class OperatingUnitResource extends Resource
 
                                 return ! empty($messages)
                                     ? implode(' | ', $messages)
-                                    : 'Wählen Sie den Typ basierend auf dem gebuchten Modul';
+                                    : __('railsky.help.select_type_based_on_module');
                             })
                             ->disabled(fn ($record) => $record !== null), // Disable on edit
                         Forms\Components\TextInput::make('name')
-                            ->label('Name')
+                            ->label(__('railsky.labels.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->maxLength(10)
                             ->unique(ignoreRecord: true),
                         Forms\Components\Textarea::make('description')
-                            ->label('Beschreibung')
+                            ->label(__('railsky.labels.description'))
                             ->rows(3),
                         Forms\Components\Toggle::make('is_primary')
-                            ->label('Primärer Betriebsteil')
-                            ->helperText('Der erste Betriebsteil pro Modul')
+                            ->label(__('railsky.labels.primary_operating_unit'))
+                            ->helperText(__('railsky.help.first_operating_unit_per_module'))
                             ->default(false)
                             ->disabled(), // Cannot be manually set
                         Forms\Components\Select::make('status')
-                            ->label('Status')
+                            ->label(__('railsky.labels.status'))
                             ->options([
-                                'active' => 'Aktiv',
-                                'inactive' => 'Inaktiv',
+                                'active' => __('railsky.options.status.active'),
+                                'inactive' => __('railsky.options.status.inactive'),
                             ])
                             ->default('active'),
                     ])->columns(2),
 
-                Section::make('Adresse')
+                Section::make(__('railsky.sections.address'))
                     ->schema([
                         Forms\Components\TextInput::make('street')
-                            ->label('Straße'),
+                            ->label(__('railsky.labels.street')),
                         Forms\Components\TextInput::make('city')
-                            ->label('Stadt'),
+                            ->label(__('railsky.labels.city')),
                         Forms\Components\TextInput::make('postal_code')
-                            ->label('PLZ'),
+                            ->label(__('railsky.labels.postal_code')),
                         Forms\Components\TextInput::make('country')
-                            ->label('Land')
+                            ->label(__('railsky.labels.country'))
                             ->default('Germany'),
                     ])->columns(2),
             ]);
@@ -150,7 +150,7 @@ class OperatingUnitResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('type')
-                    ->label('Typ')
+                    ->label(__('railsky.labels.type'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'evu' => 'EVU',
                         'eiu' => 'EIU',
@@ -165,19 +165,19 @@ class OperatingUnitResource extends Resource
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Name')
+                    ->label(__('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_primary')
-                    ->label('Primär')
+                    ->label(__('railsky.labels.primary'))
                     ->boolean()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.labels.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
@@ -186,7 +186,7 @@ class OperatingUnitResource extends Resource
                     })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -194,10 +194,10 @@ class OperatingUnitResource extends Resource
             ->filters([
                 Tables\Filters\TrashedFilter::make(),
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label(__('railsky.labels.status'))
                     ->options([
-                        '1' => 'Aktiv',
-                        '0' => 'Inaktiv',
+                        '1' => __('railsky.options.status.active'),
+                        '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
             ->actions([

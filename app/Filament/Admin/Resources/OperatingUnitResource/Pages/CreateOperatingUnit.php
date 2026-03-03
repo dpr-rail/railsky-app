@@ -71,7 +71,7 @@ class CreateOperatingUnit extends CreateRecord
             ? implode(' | ', $helperMessages)
             : 'Wählen Sie den Typ basierend auf dem gebuchten Modul';
 
-        return $schema->schema([
+        return $schema->components([
             Section::make('Betriebsstelle Details')
                 ->schema([
                     Forms\Components\Select::make('type')

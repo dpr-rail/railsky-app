@@ -141,7 +141,7 @@ class EmployeeFieldConfigService
                     // IMPORTANT: Ensure field is always dehydrated even when not visible
                     // This prevents data loss when switching between functions
                     // EXCEPTION: FileUpload fields need special handling to prevent string/array conflicts
-                    if (method_exists($component, 'dehydrated') && !($component instanceof \Filament\Forms\Components\FileUpload)) {
+                    if (method_exists($component, 'dehydrated') && ! ($component instanceof \Filament\Forms\Components\FileUpload)) {
                         $component->dehydrated(true);
                     }
 

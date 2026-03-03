@@ -49,6 +49,22 @@ class DeploymentLocation extends Model
         return $this->hasMany(Employee::class);
     }
 
+    /**
+     * Get the route/location requirements for this deployment location
+     */
+    public function routeRequirements(): HasMany
+    {
+        return $this->hasMany(DeploymentLocationRouteRequirement::class);
+    }
+
+    /**
+     * Get the learning unit requirements for this deployment location
+     */
+    public function learningRequirements(): HasMany
+    {
+        return $this->hasMany(RouteLocationLearningRequirement::class);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

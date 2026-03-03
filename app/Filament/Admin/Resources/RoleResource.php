@@ -59,7 +59,7 @@ class RoleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->components([
             Section::make(__('railsky.sections.role_information'))
                 ->schema([
                     Grid::make(2)

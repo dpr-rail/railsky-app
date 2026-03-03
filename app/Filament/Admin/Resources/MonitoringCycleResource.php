@@ -57,23 +57,23 @@ class MonitoringCycleResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Überwachungszyklus Details')
+                Section::make(__('railsky.sections.monitoring_cycle_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label('Name')
+                            ->label(__('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->alphaDash(),
                         Forms\Components\Textarea::make('description')
-                            ->label('Beschreibung')
+                            ->label(__('railsky.fields.description'))
                             ->rows(3),
                         Forms\Components\TextInput::make('frequency_months')
-                            ->label('Häufigkeit (Monate)')
+                            ->label(__('railsky.labels.frequency_months'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
@@ -81,29 +81,29 @@ class MonitoringCycleResource extends Resource
                             ->default(12),
                     ])->columns(2),
 
-                Section::make('Konfiguration')
+                Section::make(__('railsky.sections.configuration'))
                     ->schema([
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Aktiv')
+                            ->label(__('railsky.fields.active'))
                             ->default(true),
                         Forms\Components\Toggle::make('requires_external_assessor')
-                            ->label('Externer Bewerter erforderlich'),
+                            ->label(__('railsky.labels.requires_external_assessor')),
                         Forms\Components\TextInput::make('notification_days_before')
-                            ->label('Benachrichtigung (Tage vorher)')
+                            ->label(__('railsky.labels.notification_days_before'))
                             ->numeric()
                             ->default(30),
                         Forms\Components\TextInput::make('min_score_threshold')
-                            ->label('Mindestpunktzahl')
+                            ->label(__('railsky.labels.min_score_threshold'))
                             ->numeric()
                             ->step(0.1)
                             ->default(0),
                         Forms\Components\TextInput::make('max_score_threshold')
-                            ->label('Maximalpunktzahl')
+                            ->label(__('railsky.labels.max_score_threshold'))
                             ->numeric()
                             ->step(0.1)
                             ->default(100),
                         Forms\Components\FileUpload::make('template_file')
-                            ->label('Vorlagendatei')
+                            ->label(__('railsky.labels.template_file'))
                             ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
                     ])->columns(2),
             ]);
@@ -114,37 +114,37 @@ class MonitoringCycleResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('frequency_months')
-                    ->label('Häufigkeit')
-                    ->suffix(' Monate')
+                    ->label(__('railsky.labels.frequency'))
+                    ->suffix(' '.__('railsky.labels.months'))
                     ->sortable(),
                 Tables\Columns\IconColumn::make('requires_external_assessor')
-                    ->label('Externer Bewerter')
+                    ->label(__('railsky.labels.external_assessor'))
                     ->boolean(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label('Aktiv'),
+                    ->label(__('railsky.fields.active')),
                 Tables\Columns\TextColumn::make('employeeMonitorings_count')
-                    ->label('Überwachungen')
+                    ->label(__('railsky.labels.monitorings'))
                     ->counts('employeeMonitorings'),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        '1' => 'Aktiv',
-                        '0' => 'Inaktiv',
+                        '1' => __('railsky.options.status.active'),
+                        '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
             ->actions([

@@ -59,29 +59,29 @@ class QualificationTypeResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Grunddaten')
+                Section::make(__('railsky.tabs.basic_data'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50),
                         Forms\Components\TextInput::make('name')
-                            ->label('Name (Englisch)')
+                            ->label(__('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
-                            ->label('Name (Deutsch)')
+                            ->label(__('railsky.labels.name_german'))
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label('Beschreibung')
+                            ->label(__('railsky.fields.description'))
                             ->rows(3),
                     ])->columns(2),
 
-                Section::make('Kategorisierung')
+                Section::make(__('railsky.sections.categorization'))
                     ->schema([
                         Forms\Components\Select::make('category')
-                            ->label('Kategorie')
+                            ->label(__('railsky.labels.category'))
                             ->options(QualificationType::CATEGORIES)
                             ->default('regular')
                             ->required()
@@ -92,27 +92,27 @@ class QualificationTypeResource extends Resource
                                 }
                             }),
                         Forms\Components\Select::make('additional_certificate_section')
-                            ->label('Zusatzbescheinigungsabschnitt')
+                            ->label(__('railsky.labels.additional_certificate_section'))
                             ->options(QualificationType::ADDITIONAL_CERTIFICATE_SECTIONS)
                             ->nullable()
                             ->visible(fn (callable $get) => $get('category') === 'additional_certificate')
                             ->helperText(__('railsky.help.certificate_section')),
                     ])->columns(2),
 
-                Section::make('Gültigkeit und Anforderungen')
+                Section::make(__('railsky.sections.validity_and_requirements'))
                     ->schema([
                         Forms\Components\TextInput::make('validity_months')
-                            ->label('Gültigkeitsdauer (Monate)')
+                            ->label(__('railsky.labels.validity_months'))
                             ->numeric()
                             ->helperText(__('railsky.help.renewal_months')),
                         Forms\Components\Toggle::make('requires_medical')
-                            ->label('Medizinische Untersuchung erforderlich')
+                            ->label(__('railsky.labels.requires_medical'))
                             ->default(false),
                         Forms\Components\Toggle::make('requires_exam')
-                            ->label('Prüfung erforderlich')
+                            ->label(__('railsky.labels.requires_exam'))
                             ->default(false),
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Aktiv')
+                            ->label(__('railsky.fields.active'))
                             ->default(true),
                     ])->columns(2),
             ]);
@@ -123,33 +123,33 @@ class QualificationTypeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de']),
                 Tables\Columns\BadgeColumn::make('category')
-                    ->label('Kategorie')
+                    ->label(__('railsky.labels.category'))
                     ->colors([
                         'secondary' => 'regular',
                         'primary' => 'additional_certificate',
                     ])
                     ->formatStateUsing(fn ($state) => QualificationType::CATEGORIES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('additional_certificate_section')
-                    ->label('Abschnitt')
+                    ->label(__('railsky.labels.section'))
                     ->formatStateUsing(fn ($state) => $state ? QualificationType::ADDITIONAL_CERTIFICATE_SECTIONS[$state] : '-')
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('validity_months')
-                    ->label('Gültigkeit (Monate)')
+                    ->label(__('railsky.labels.validity_months_short'))
                     ->numeric()
                     ->placeholder('-'),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label('Aktiv')
+                    ->label(__('railsky.fields.active'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -157,10 +157,10 @@ class QualificationTypeResource extends Resource
             ->filters([
                 Tables\Filters\TrashedFilter::make(),
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        '1' => 'Aktiv',
-                        '0' => 'Inaktiv',
+                        '1' => __('railsky.options.status.active'),
+                        '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
             ->actions([

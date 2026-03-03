@@ -20,7 +20,7 @@ return [
                 'feature' => null,
                 'operating_unit' => 'personnel_operating_unit',
             ],
-            
+
             // Event/Monitoring Management - Requires additional feature
             'employee_monitorings' => [
                 'feature' => 'monitoring_management',
@@ -30,13 +30,13 @@ return [
                 'feature' => 'monitoring_management',
                 'operating_unit' => 'personnel_operating_unit',
             ],
-            
+
             // Training Management - Billable feature
             'training_plans' => [
                 'feature' => 'training_management',
                 'operating_unit' => 'personnel_operating_unit',
             ],
-            
+
             // Exam Organization - Billable feature
             'exams' => [
                 'feature' => 'exam_organization',

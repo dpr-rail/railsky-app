@@ -64,6 +64,7 @@ class GenericPersonnelController extends Controller
      *
      *                 @OA\Items(
      *                     oneOf={
+     *
      *                         @OA\Schema(ref="#/components/schemas/EmployeeQualification"),
      *                         @OA\Schema(ref="#/components/schemas/DrivingLicense"),
      *                         @OA\Schema(ref="#/components/schemas/AdditionalCertificate"),
@@ -125,13 +126,14 @@ class GenericPersonnelController extends Controller
         $user = auth()->user();
 
         // User must be linked to an employee
-        if (!$user || !$user->employee_id) {
+        if (! $user || ! $user->employee_id) {
             \Log::info('API: User has no employee_id, returning empty monitoring events');
+
             return response()->json(['data' => []]);
         }
 
         $employee = \App\Models\Employee::find($user->employee_id);
-        if (!$employee) {
+        if (! $employee) {
             return response()->json(['data' => []]);
         }
 
@@ -140,8 +142,11 @@ class GenericPersonnelController extends Controller
             ->pluck('employee_function_id')
             ->toArray();
 
+        \Log::info('API: Employee function IDs', ['employee_id' => $employee->id, 'function_ids' => $functionIds]);
+
         if (empty($functionIds)) {
             \Log::info('API: Employee has no functions, returning empty monitoring events');
+
             return response()->json(['data' => []]);
         }
 
@@ -151,8 +156,11 @@ class GenericPersonnelController extends Controller
             ->pluck('monitoring_event_type_id')
             ->toArray();
 
+        \Log::info('API: Allowed event type IDs', ['event_type_ids' => $allowedEventTypeIds]);
+
         if (empty($allowedEventTypeIds)) {
             \Log::info('API: No event type permissions for employee functions, returning empty monitoring events');
+
             return response()->json(['data' => []]);
         }
 
@@ -161,17 +169,34 @@ class GenericPersonnelController extends Controller
             ->pluck('id')
             ->toArray();
 
-        // Query executions
-        $query = \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
-            ->where('status', '!=', 'completed');
+        \Log::info('API: Allowed monitoring event IDs', ['monitoring_event_ids' => $allowedMonitoringEventIds]);
+
+        // Query executions with icon from monitoring_event_types
+        // NOTE: We include completed events so the mobile app can see the full history
+        $query = \App\Models\EmployeeMonitoringEventExecution::query()
+            ->select('employee_monitoring_event_executions.*', 'monitoring_event_types.icon as event_type_icon')
+            ->leftJoin('monitoring_events', 'employee_monitoring_event_executions.monitoring_event_id', '=', 'monitoring_events.id')
+            ->leftJoin('monitoring_event_types', 'monitoring_events.monitoring_event_type_id', '=', 'monitoring_event_types.id')
+            ->whereIn('employee_monitoring_event_executions.monitoring_event_id', $allowedMonitoringEventIds)
+            ->with('criteriaResults'); // Load criteria results for each execution
 
         if ($since) {
-            $query->where('updated_at', '>', $since);
+            $query->where('employee_monitoring_event_executions.updated_at', '>', $since);
         }
 
         $executions = $query->get();
 
-        \Log::info('API: Returned ' . $executions->count() . ' monitoring event executions for employee ' . $employee->id);
+        \Log::info('API: Returned '.$executions->count().' monitoring event executions for employee '.$employee->id);
+
+        // Log criteria_results for debugging
+        if ($executions->count() > 0) {
+            $firstExec = $executions->first();
+            \Log::info('API: First execution has criteriaResults', [
+                'execution_id' => $firstExec->id,
+                'has_criteria_results' => $firstExec->criteriaResults !== null,
+                'criteria_count' => $firstExec->criteriaResults ? $firstExec->criteriaResults->count() : 0,
+            ]);
+        }
 
         return response()->json(['data' => $executions]);
     }
@@ -230,6 +255,7 @@ class GenericPersonnelController extends Controller
      *             @OA\Property(
      *                 property="data",
      *                 oneOf={
+     *
      *                     @OA\Schema(ref="#/components/schemas/EmployeeQualification"),
      *                     @OA\Schema(ref="#/components/schemas/DrivingLicense"),
      *                     @OA\Schema(ref="#/components/schemas/AdditionalCertificate"),
@@ -301,6 +327,7 @@ class GenericPersonnelController extends Controller
      *
      *         @OA\JsonContent(
      *             oneOf={
+     *
      *                 @OA\Schema(ref="#/components/schemas/EmployeeQualification"),
      *                 @OA\Schema(ref="#/components/schemas/DrivingLicense"),
      *                 @OA\Schema(ref="#/components/schemas/AdditionalCertificate"),
@@ -403,6 +430,7 @@ class GenericPersonnelController extends Controller
      *
      *         @OA\JsonContent(
      *             oneOf={
+     *
      *                 @OA\Schema(ref="#/components/schemas/EmployeeQualification"),
      *                 @OA\Schema(ref="#/components/schemas/DrivingLicense"),
      *                 @OA\Schema(ref="#/components/schemas/AdditionalCertificate"),
@@ -426,6 +454,7 @@ class GenericPersonnelController extends Controller
      *             @OA\Property(
      *                 property="data",
      *                 oneOf={
+     *
      *                     @OA\Schema(ref="#/components/schemas/EmployeeQualification"),
      *                     @OA\Schema(ref="#/components/schemas/DrivingLicense"),
      *                     @OA\Schema(ref="#/components/schemas/AdditionalCertificate"),
@@ -437,6 +466,7 @@ class GenericPersonnelController extends Controller
      *                     @OA\Schema(ref="#/components/schemas/ActionPlanTask")
      *                 }
      *             ),
+     *
      *             @OA\Property(property="message", type="string", example="Record updated successfully")
      *         )
      *     ),

@@ -8,17 +8,27 @@ use App\Models\ResourcePermission;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use UnitEnum;
 
 class PermissionMatrix extends Page
 {
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-table-cells';
 
-    protected static ?string $navigationLabel = 'Permission Matrix';
-
-    protected static UnitEnum|string|null $navigationGroup = 'System Settings';
-
     protected static ?int $navigationSort = 10;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.pages.permission_matrix.navigation_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation_groups.system_settings');
+    }
+
+    public function getTitle(): string
+    {
+        return __('railsky.pages.permission_matrix.title');
+    }
 
     protected string $view = 'filament.super-admin.pages.permission-matrix';
 
@@ -100,9 +110,19 @@ class PermissionMatrix extends Page
     {
         // Map features to their modules
         $featureToModule = [
-            'api_access' => 'personnel_module',
-            'training_management' => 'personnel_module',
-            'exam_organization' => 'personnel_module',
+            // Personnel Management Features
+            'personnel_api' => 'personal_management',
+            'training_management' => 'personal_management',
+            'exam_organization' => 'personal_management',
+            'evu_monitoring' => 'personal_management',
+            'evu_tf' => 'personal_management',
+            'evu_incidentmanagement' => 'personal_management',
+            // Infrastructure Management Features
+            'infrastructure_api' => 'infrastructure_module',
+            'inf_inspection_management' => 'infrastructure_module',
+            'inf_track_geometry' => 'infrastructure_module',
+            'inf_level_crossing' => 'infrastructure_module',
+            'inf_timetable_management' => 'infrastructure_module',
         ];
 
         return $featureToModule[$featureCode] ?? null;
@@ -119,8 +139,8 @@ class PermissionMatrix extends Page
 
             Notification::make()
                 ->warning()
-                ->title('Permission revoked')
-                ->body('Access revoked for this resource.')
+                ->title(__('railsky.pages.permission_matrix.permission_revoked'))
+                ->body(__('railsky.pages.permission_matrix.access_revoked'))
                 ->send();
         } else {
             // Grant permission
@@ -129,8 +149,8 @@ class PermissionMatrix extends Page
 
             Notification::make()
                 ->success()
-                ->title('Permission granted')
-                ->body('Access granted for this resource.')
+                ->title(__('railsky.pages.permission_matrix.permission_granted'))
+                ->body(__('railsky.pages.permission_matrix.access_granted'))
                 ->send();
         }
 
@@ -155,8 +175,8 @@ class PermissionMatrix extends Page
 
         Notification::make()
             ->success()
-            ->title('Bulk grant completed')
-            ->body("Granted access to {$count} resources for {$module->name}.")
+            ->title(__('railsky.pages.permission_matrix.bulk_grant_completed'))
+            ->body(__('railsky.pages.permission_matrix.granted_access_to', ['count' => $count, 'name' => $module->name]))
             ->send();
 
         $this->loadData();
@@ -174,8 +194,8 @@ class PermissionMatrix extends Page
 
         Notification::make()
             ->warning()
-            ->title('Bulk revoke completed')
-            ->body("Revoked access to {$count} resources for {$module->name}.")
+            ->title(__('railsky.pages.permission_matrix.bulk_revoke_completed'))
+            ->body(__('railsky.pages.permission_matrix.revoked_access_to', ['count' => $count, 'name' => $module->name]))
             ->send();
 
         $this->loadData();
@@ -186,10 +206,13 @@ class PermissionMatrix extends Page
         // Run the discovery command
         \Artisan::call('resources:discover');
 
+        // Clear all subscription/resource access caches so tenants see changes immediately
+        \Artisan::call('cache:clear');
+
         Notification::make()
             ->success()
-            ->title('Resources refreshed')
-            ->body('All Filament Resources and Pages have been rediscovered.')
+            ->title(__('railsky.pages.permission_matrix.resources_refreshed'))
+            ->body(__('railsky.pages.permission_matrix.all_resources_discovered'))
             ->send();
 
         $this->loadData();
