@@ -31,20 +31,40 @@ class AuthorityReportResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Personalmanagement';
+    protected static UnitEnum|string|null $navigationGroup = null;
 
-    protected static ?string $navigationLabel = 'Behördenmeldungen';
+    protected static ?string $navigationLabel = null;
 
     protected static ?int $navigationSort = 98;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.resources.authority_report.navigation_label');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.personnel_management');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('railsky.resources.authority_report.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('railsky.resources.authority_report.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->schema([
-                Section::make('Meldungsdetails')
+                Section::make(__('railsky.sections.report_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label('Mitarbeiter')
+                            ->label(__('railsky.labels.employee'))
                             ->relationship('employee', 'first_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->full_name)
                             ->searchable(['first_name', 'last_name'])
@@ -52,54 +72,54 @@ class AuthorityReportResource extends Resource
                             ->disabled(fn (?AuthorityReport $record) => $record !== null),
 
                         Forms\Components\Select::make('report_type')
-                            ->label('Meldungstyp')
+                            ->label(__('railsky.labels.report_type'))
                             ->options([
-                                AuthorityReport::TYPE_EMPLOYMENT_START => 'Aufnahme einer Beschäftigung',
-                                AuthorityReport::TYPE_EMPLOYMENT_END => 'Beendigung einer Beschäftigung',
-                                AuthorityReport::TYPE_COMPETENCE_CHECK => 'Überprüfung der Fachkenntnisse',
-                                AuthorityReport::TYPE_INFORMAL => 'Informelle Korrespondenz',
+                                AuthorityReport::TYPE_EMPLOYMENT_START => __('railsky.options.report_type.employment_start'),
+                                AuthorityReport::TYPE_EMPLOYMENT_END => __('railsky.options.report_type.employment_end'),
+                                AuthorityReport::TYPE_COMPETENCE_CHECK => __('railsky.options.report_type.competence_check'),
+                                AuthorityReport::TYPE_INFORMAL => __('railsky.options.report_type.informal'),
                             ])
                             ->required()
                             ->disabled(fn (?AuthorityReport $record) => $record !== null),
 
                         Forms\Components\TextInput::make('subject')
-                            ->label('Betreff')
+                            ->label(__('railsky.labels.subject'))
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Textarea::make('body')
-                            ->label('Nachricht')
+                            ->label(__('railsky.labels.message'))
                             ->rows(5)
                             ->visible(fn ($get) => $get('report_type') === AuthorityReport::TYPE_INFORMAL)
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Textarea::make('notes')
-                            ->label('Anmerkungen')
+                            ->label(__('railsky.labels.notes'))
                             ->rows(3)
-                            ->helperText('Diese Anmerkungen erscheinen auf der PDF und in der Email')
+                            ->helperText(__('railsky.help.notes_appear_on_pdf'))
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
                     ])
                     ->columns(1),
 
-                Section::make('Status')
+                Section::make(__('railsky.fields.status'))
                     ->schema([
                         Forms\Components\Placeholder::make('status_name')
-                            ->label('Status')
-                            ->content(fn (?AuthorityReport $record) => $record?->status_name ?? 'Entwurf'),
+                            ->label(__('railsky.fields.status'))
+                            ->content(fn (?AuthorityReport $record) => $record?->status_name ?? __('railsky.options.status.draft')),
 
                         Forms\Components\Placeholder::make('sent_at')
-                            ->label('Versendet am')
+                            ->label(__('railsky.labels.sent_at'))
                             ->content(fn (?AuthorityReport $record) => $record?->sent_at?->format('d.m.Y H:i') ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Placeholder::make('thread_id')
-                            ->label('Referenz-ID')
+                            ->label(__('railsky.labels.reference_id'))
                             ->content(fn (?AuthorityReport $record) => $record?->thread_id ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->thread_id),
 
                         Forms\Components\Placeholder::make('error_message')
-                            ->label('Fehlermeldung')
+                            ->label(__('railsky.labels.error_message'))
                             ->content(fn (?AuthorityReport $record) => $record?->error_message ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->status === AuthorityReport::STATUS_FAILED),
                     ])
@@ -113,12 +133,12 @@ class AuthorityReportResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label('Mitarbeiter')
+                    ->label(__('railsky.labels.employee'))
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('report_type_name')
-                    ->label('Typ')
+                    ->label(__('railsky.labels.type'))
                     ->badge()
                     ->color(fn (string $state, AuthorityReport $record) => match ($record->report_type) {
                         AuthorityReport::TYPE_EMPLOYMENT_START => 'success',
@@ -129,7 +149,7 @@ class AuthorityReportResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('status_name')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state, AuthorityReport $record) => match ($record->status) {
                         AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW => 'gray',
@@ -140,18 +160,18 @@ class AuthorityReportResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('sent_at')
-                    ->label('Versendet')
+                    ->label(__('railsky.labels.sent'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('retry_count')
-                    ->label('Versuche')
+                    ->label(__('railsky.labels.attempts'))
                     ->badge()
                     ->color('warning')
                     ->visible(fn (?AuthorityReport $record) => $record && $record->retry_count > 0)
@@ -159,28 +179,28 @@ class AuthorityReportResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('report_type')
-                    ->label('Meldungstyp')
+                    ->label(__('railsky.labels.report_type'))
                     ->options([
-                        AuthorityReport::TYPE_EMPLOYMENT_START => 'Aufnahme',
-                        AuthorityReport::TYPE_EMPLOYMENT_END => 'Beendigung',
-                        AuthorityReport::TYPE_COMPETENCE_CHECK => 'Überprüfung',
-                        AuthorityReport::TYPE_INFORMAL => 'Korrespondenz',
+                        AuthorityReport::TYPE_EMPLOYMENT_START => __('railsky.options.report_type.start_short'),
+                        AuthorityReport::TYPE_EMPLOYMENT_END => __('railsky.options.report_type.end_short'),
+                        AuthorityReport::TYPE_COMPETENCE_CHECK => __('railsky.options.report_type.check_short'),
+                        AuthorityReport::TYPE_INFORMAL => __('railsky.options.report_type.correspondence_short'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        AuthorityReport::STATUS_DRAFT => 'Entwurf',
-                        AuthorityReport::STATUS_PENDING_REVIEW => 'In Bearbeitung',
-                        AuthorityReport::STATUS_QUEUED => 'Wird versendet',
-                        AuthorityReport::STATUS_SENT => 'Versendet',
-                        AuthorityReport::STATUS_FAILED => 'Fehlgeschlagen',
+                        AuthorityReport::STATUS_DRAFT => __('railsky.options.status.draft'),
+                        AuthorityReport::STATUS_PENDING_REVIEW => __('railsky.options.status.pending_review'),
+                        AuthorityReport::STATUS_QUEUED => __('railsky.options.status.queued'),
+                        AuthorityReport::STATUS_SENT => __('railsky.options.status.sent'),
+                        AuthorityReport::STATUS_FAILED => __('railsky.options.status.failed'),
                     ]),
 
                 Tables\Filters\Filter::make('created_at')
                     ->form([
-                        Forms\Components\DatePicker::make('created_from')->label('Erstellt von'),
-                        Forms\Components\DatePicker::make('created_until')->label('Erstellt bis'),
+                        Forms\Components\DatePicker::make('created_from')->label(__('railsky.labels.created_from')),
+                        Forms\Components\DatePicker::make('created_until')->label(__('railsky.labels.created_until')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -198,26 +218,28 @@ class AuthorityReportResource extends Resource
                 Actions\ViewAction::make(),
 
                 Actions\Action::make('send')
-                    ->label('Absenden')
+                    ->label(__('railsky.actions.send'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalHeading('Meldung absenden')
-                    ->modalDescription(fn (AuthorityReport $record) => "Möchten Sie die Meldung für {$record->employee->full_name} wirklich an {$record->email_to} senden?"
-                    )
+                    ->modalHeading(__('railsky.modals.send_report'))
+                    ->modalDescription(fn (AuthorityReport $record) => __('railsky.modals.send_report_description', [
+                        'employee' => $record->employee->full_name,
+                        'email' => $record->email_to,
+                    ]))
                     ->action(function (AuthorityReport $record, AuthorityReportService $service) {
                         try {
                             $service->queueReport($record, Auth::user());
 
                             Notification::make()
                                 ->success()
-                                ->title('Meldung wird versendet')
-                                ->body('Die Meldung wurde in die Warteschlange eingereiht.')
+                                ->title(__('railsky.messages.report_being_sent'))
+                                ->body(__('railsky.messages.report_queued'))
                                 ->send();
                         } catch (\Exception $e) {
                             Notification::make()
                                 ->danger()
-                                ->title('Fehler beim Versenden')
+                                ->title(__('railsky.messages.send_error'))
                                 ->body($e->getMessage())
                                 ->send();
                         }
@@ -225,7 +247,7 @@ class AuthorityReportResource extends Resource
                     ->visible(fn (AuthorityReport $record) => $record->canSend()),
 
                 Actions\Action::make('preview_pdf')
-                    ->label('PDF Vorschau')
+                    ->label(__('railsky.actions.pdf_preview'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->action(function (AuthorityReport $record) {
@@ -241,7 +263,7 @@ class AuthorityReportResource extends Resource
                     ->visible(fn (AuthorityReport $record) => ! $record->is_sent && $record->is_formal),
 
                 Actions\Action::make('download_pdf')
-                    ->label('PDF herunterladen')
+                    ->label(__('railsky.actions.download_pdf'))
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('info')
                     ->url(fn (AuthorityReport $record) => route('authority-report.download-pdf', $record))

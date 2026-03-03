@@ -20,11 +20,15 @@ class FunctionMonitoringEventTypePermissionResource extends Resource
     use HasSubscriptionAccess;
 
     protected static ?string $model = FunctionMonitoringEventTypePermission::class;
-    protected static ?string $requiredModule = 'personnel_module';
+
+    protected static ?string $requiredModule = 'personal_management';
+
     protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
+
     protected static ?string $navigationLabel = 'Function Permissions';
+
     protected static ?int $navigationSort = 100;
 
     public static function getNavigationGroup(): ?string

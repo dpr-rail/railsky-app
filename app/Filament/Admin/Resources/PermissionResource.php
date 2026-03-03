@@ -58,7 +58,7 @@ class PermissionResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->components([
             Section::make(__('railsky.sections.permission_information'))
                 ->schema([
                     Grid::make(2)

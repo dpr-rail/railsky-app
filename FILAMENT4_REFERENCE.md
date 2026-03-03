@@ -80,23 +80,34 @@ class MyPage extends Page implements HasForms
 }
 ```
 
-### 4. Actions Import
+### 4. Actions Import (SEHR WICHTIG!)
 ```php
 // ❌ FALSCH - Vollständige Namespaces oder individuelle Imports
 use Filament\Tables\Actions\ViewAction;
 use Filament\Tables\Actions\EditAction;
+use Filament\Tables\Actions\Action;      // EXISTIERT NICHT IN FILAMENT 4!
+use Filament\Tables\Actions\BulkAction;  // EXISTIERT NICHT IN FILAMENT 4!
 \Filament\Tables\Actions\ViewAction::make()
+Tables\Actions\Action::make()            // FALSCH!
 
 // ✅ RICHTIG - Nur Actions-Namespace importieren
 use Filament\Actions;
 
-Actions\ViewAction::make()
+// In table()->actions([...]):
+Actions\Action::make('custom_action')    // Für eigene Actions
+Actions\ViewAction::make()               // Für Standard-Actions
 Actions\EditAction::make()
 Actions\DeleteAction::make()
+
+// In table()->bulkActions([...]):
 Actions\BulkActionGroup::make([
+    Actions\BulkAction::make('custom_bulk')  // Für eigene Bulk Actions
     Actions\DeleteBulkAction::make(),
 ])
 ```
+
+**MERKE**: `Filament\Tables\Actions\Action` und `Filament\Tables\Actions\BulkAction` existieren NICHT in Filament 4!
+Alle Actions kommen aus `Filament\Actions`.
 
 ### 5. Table Columns & Filters
 ```php
@@ -638,3 +649,106 @@ public function infolist(Schema $schema): Schema
 ### Error: "Call to undefined method schema()"
 → Schema verwendet `components()` statt `schema()`
 → Ändere `return $schema->schema([...])` zu `return $schema->components([...])`
+
+### 9. Get-Typ in Closures (WICHTIG!)
+
+```php
+// ❌ FALSCH - Alter Filament 3 Namespace
+use Filament\Forms;
+
+Forms\Components\TextInput::make('min')
+    ->visible(fn (Forms\Get $get) => $get('type') === 'likert');
+
+// ✅ RICHTIG - Filament 4 Namespace
+use Filament\Schemas\Components\Utilities\Get;
+
+Forms\Components\TextInput::make('min')
+    ->visible(fn (Get $get) => $get('type') === 'likert');
+```
+
+**Wichtig**: In Filament 4 wurde `Filament\Forms\Get` verschoben nach `Filament\Schemas\Components\Utilities\Get`.
+
+**Error: "Argument #1 ($get) must be of type Filament\Forms\Get, Filament\Schemas\Components\Utilities\Get given"**
+→ Ändere `Forms\Get` zu `Get` und importiere `use Filament\Schemas\Components\Utilities\Get;`
+
+**Anwendungsfälle**:
+- `->visible(fn (Get $get) => ...)` - Bedingte Sichtbarkeit
+- `->options(fn (Get $get) => ...)` - Dynamische Optionen
+- `->disabled(fn (Get $get) => ...)` - Bedingte Deaktivierung
+- `->reactive()` + `->afterStateUpdated(fn (Get $get) => ...)` - Reaktive Felder
+
+### 10. PostgreSQL JSON-Spalten und SELECT DISTINCT (WICHTIG!)
+
+PostgreSQL kann `json`-Spalten nicht mit dem Gleichheitsoperator vergleichen. Das führt zu Fehlern bei:
+- BelongsToMany-Relationen (SELECT DISTINCT)
+- AttachAction mit preloadRecordSelect()
+- Jeder Query, die DISTINCT auf einer Tabelle mit JSON-Spalten verwendet
+
+**Error: "could not identify an equality operator for type json"**
+
+#### ✅ BESTE LÖSUNG: JSON zu JSONB konvertieren
+
+PostgreSQL's `jsonb`-Typ unterstützt Gleichheitsoperatoren und funktioniert mit DISTINCT. Außerdem ist `jsonb` effizienter für Speicherung und Indizierung.
+
+```php
+// Migration erstellen:
+// database/migrations/personnel/2026_01_18_000001_change_json_to_jsonb_columns.php
+
+public function up(): void
+{
+    // JSON zu JSONB konvertieren
+    DB::statement('ALTER TABLE training_feedback_forms ALTER COLUMN schema TYPE jsonb USING schema::jsonb');
+}
+
+public function down(): void
+{
+    // Zurück zu JSON
+    DB::statement('ALTER TABLE training_feedback_forms ALTER COLUMN schema TYPE json USING schema::json');
+}
+```
+
+**Wichtig**: Das Laravel-Cast `'schema' => 'array'` oder `'schema' => 'json'` funktioniert identisch mit beiden PostgreSQL-Typen (json und jsonb).
+
+#### Alternative: Query-Anpassung (falls Migration nicht möglich)
+
+```php
+// ❌ FALSCH - SELECT DISTINCT * lädt alle Spalten (inkl. JSON)
+return $table
+    ->recordTitleAttribute('name')
+    ->columns([...]);
+
+// ✅ WORKAROUND - Explizit nur Nicht-JSON-Spalten selektieren
+return $table
+    ->recordTitleAttribute('name')
+    ->modifyQueryUsing(fn ($query) => $query->select([
+        'table_name.id',
+        'table_name.name',
+        'table_name.description',
+        'table_name.created_at',
+        // NICHT: 'table_name.schema' (JSON-Spalte!)
+    ]))
+    ->columns([...]);
+
+// ✅ WORKAROUND - Für AttachAction eigene Options verwenden
+Actions\AttachAction::make()
+    ->recordSelectOptionsQuery(fn ($query) => $query->select(['id', 'name']))
+    ->form(fn (Actions\AttachAction $action): array => [
+        $action->getRecordSelect()
+            ->options(fn () => Model::query()
+                ->whereNull('deleted_at')
+                ->pluck('name', 'id')
+            )
+            ->searchable(),
+    ])
+```
+
+**Betroffene Tabellen im Projekt (Migration bereits vorhanden):**
+- `training_feedback_forms` (Spalte: `schema`)
+- `training_feedback_responses` (Spalten: `responses`, `uploaded_files`, `bad_result_fields`)
+- `training_routes`, `training_route_sections`, `training_locations` (Spalte: `metadata`)
+- `exam_registration_forms`, `exam_assessment_forms` (Spalte: `schema`)
+- `exam_registrations`, `exam_assessments` (Spalten: `form_responses`, `uploaded_files`, etc.)
+- `exam_certificate_layouts` (Spalte: `layout_config`)
+- `exam_certificates` (Spalten: `included_assessments`, `certificate_data`)
+
+**Migration**: `database/migrations/personnel/2026_01_18_000001_change_json_to_jsonb_columns.php`

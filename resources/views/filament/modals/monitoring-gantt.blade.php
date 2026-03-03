@@ -71,8 +71,10 @@
                 $statusColor = match($event->status) {
                     'completed' => 'bg-green-500',
                     'in_progress' => 'bg-yellow-500',
+                    'scheduled' => 'bg-orange-500',
+                    'allocated' => 'bg-blue-500',
                     'cancelled' => 'bg-red-500',
-                    default => 'bg-blue-500'
+                    default => 'bg-gray-500'
                 };
                 $windowColor = 'bg-blue-100 border-blue-300 dark:bg-blue-900/30 dark:border-blue-600';
             @endphp

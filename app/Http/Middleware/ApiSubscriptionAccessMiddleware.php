@@ -62,7 +62,7 @@ class ApiSubscriptionAccessMiddleware
             // If API-Key is used, also check API-Key's module access
             if ($apiKey && ! $this->apiKeyHasResourceAccess($apiKey, $resourceIdentifier)) {
                 return $this->deniedResponse(
-                    "Access denied: API key does not have permission for this resource.",
+                    'Access denied: API key does not have permission for this resource.',
                     'API_KEY_FORBIDDEN'
                 );
             }
@@ -242,6 +242,7 @@ class ApiSubscriptionAccessMiddleware
 
         if ($currentCount >= $allowedQuantity) {
             $nextNumber = $currentCount + 1;
+
             return [
                 'allowed' => false,
                 'message' => "Operating unit quota exceeded. You have {$allowedQuantity} unit(s) but are trying to create number {$nextNumber}. Please upgrade your subscription.",

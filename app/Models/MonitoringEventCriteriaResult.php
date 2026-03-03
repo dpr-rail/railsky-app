@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MonitoringEventCriteriaResult extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
+
+    protected $connection = 'tenant';
 
     protected $fillable = [
-        'tenant_id',
         'employee_monitoring_event_execution_id',
         'criteria_name',
         'criteria_code',
@@ -33,11 +33,6 @@ class MonitoringEventCriteriaResult extends Model
         'boolean_value' => 'boolean',
         'additional_data' => 'array',
     ];
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function eventExecution(): BelongsTo
     {

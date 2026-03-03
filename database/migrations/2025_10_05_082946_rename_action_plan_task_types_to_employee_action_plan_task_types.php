@@ -26,7 +26,7 @@ return new class extends Migration
         }
 
         // Step 2: Rename the table (only if old table exists)
-        if (Schema::hasTable('action_plan_task_types') && !Schema::hasTable('employee_action_plan_task_types')) {
+        if (Schema::hasTable('action_plan_task_types') && ! Schema::hasTable('employee_action_plan_task_types')) {
             Schema::rename('action_plan_task_types', 'employee_action_plan_task_types');
         }
 
@@ -38,7 +38,7 @@ return new class extends Migration
                  AND constraint_name = 'employee_action_plan_tasks_action_plan_task_type_id_foreign'"
             );
 
-            if (!$constraintExists) {
+            if (! $constraintExists) {
                 Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
                     $table->foreign('action_plan_task_type_id')
                         ->references('id')

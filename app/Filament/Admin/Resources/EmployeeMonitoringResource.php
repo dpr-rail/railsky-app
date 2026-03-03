@@ -34,7 +34,7 @@ class EmployeeMonitoringResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
-    public static function canAccess(): bool
+    public static function canAccess(array $parameters = []): bool
     {
         // Allow access for users with HR, monitoring, or tenant admin permissions
         // Temporarily allow all authenticated users for testing
@@ -65,17 +65,17 @@ class EmployeeMonitoringResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Zyklus-Zuordnung')
-                    ->description('Weisen Sie einem Mitarbeiter einen Überwachungszyklus zu. Die Events werden automatisch angezeigt.')
+                Section::make(__('railsky.sections.cycle_assignment'))
+                    ->description(__('railsky.help.cycle_assignment_description'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label('Mitarbeiter')
+                            ->label(__('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
                         Forms\Components\Select::make('monitoring_cycle_id')
-                            ->label('Überwachungszyklus')
+                            ->label(__('railsky.labels.monitoring_cycle'))
                             ->relationship('monitoringCycle', 'name')
                             ->required()
                             ->reactive()
@@ -98,17 +98,17 @@ class EmployeeMonitoringResource extends Resource
                         Forms\Components\Hidden::make('monitoring_type')
                             ->default('cycle_based'),
                         Forms\Components\Select::make('status')
-                            ->label('Status')
+                            ->label(__('railsky.fields.status'))
                             ->options([
-                                'pending' => 'Ausstehend',
-                                'active' => 'Aktiv',
-                                'completed' => 'Abgeschlossen',
-                                'cancelled' => 'Storniert',
+                                'pending' => __('railsky.options.monitoring_status.pending'),
+                                'active' => __('railsky.options.monitoring_status.active'),
+                                'completed' => __('railsky.options.monitoring_status.completed'),
+                                'cancelled' => __('railsky.options.monitoring_status.cancelled'),
                             ])
                             ->default('pending')
                             ->required(),
                         Forms\Components\DatePicker::make('start_date')
-                            ->label('Startdatum')
+                            ->label(__('railsky.labels.start_date'))
                             ->default(now())
                             ->required()
                             ->reactive()
@@ -123,7 +123,7 @@ class EmployeeMonitoringResource extends Resource
                                 }
                             }),
                         Forms\Components\DatePicker::make('end_date')
-                            ->label('Enddatum (automatisch berechnet)')
+                            ->label(__('railsky.labels.end_date_auto_calculated'))
                             ->disabled()
                             ->dehydrated()
                             ->helperText(__('railsky.help.auto_calculated_end_date')),
@@ -139,7 +139,7 @@ class EmployeeMonitoringResource extends Resource
                             return new \Illuminate\Support\HtmlString('
                                 <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
                                     <p class="text-blue-800 dark:text-blue-200 text-sm">
-                                        💡 <strong>Tipp:</strong> Wählen Sie einen Überwachungszyklus aus, um eine Vorschau der automatisch erstellten Events zu sehen.
+                                        💡 <strong>'.__('railsky.labels.tip').':</strong> '.__('railsky.messages.select_monitoring_cycle_preview').'
                                     </p>
                                 </div>
                             ');
@@ -148,7 +148,7 @@ class EmployeeMonitoringResource extends Resource
                         // Load monitoring cycle and generate simplified preview
                         $monitoringCycle = \App\Models\MonitoringCycle::with('events.eventType')->find($monitoringCycleId);
                         if (! $monitoringCycle) {
-                            return new \Illuminate\Support\HtmlString('<p class="text-gray-500">Überwachungszyklus nicht gefunden.</p>');
+                            return new \Illuminate\Support\HtmlString('<p class="text-gray-500">'.__('railsky.messages.monitoring_cycle_not_found').'</p>');
                         }
 
                         $events = $monitoringCycle->events;
@@ -156,7 +156,7 @@ class EmployeeMonitoringResource extends Resource
                             return new \Illuminate\Support\HtmlString('
                                 <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
                                     <p class="text-yellow-800 dark:text-yellow-200 text-sm">
-                                        ⚠️ <strong>Hinweis:</strong> Diesem Überwachungszyklus sind noch keine Events zugeordnet.
+                                        ⚠️ <strong>'.__('railsky.labels.notice').':</strong> '.__('railsky.messages.no_events_in_cycle').'
                                     </p>
                                 </div>
                             ');
@@ -198,17 +198,17 @@ class EmployeeMonitoringResource extends Resource
 
                         $html = '
                             <div class="space-y-4">
-                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Geplante Events ('.count($timelineEvents).')</h3>
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">'.__('railsky.labels.planned_events').' ('.count($timelineEvents).')</h3>
 
                                 <div class="overflow-hidden border-2 border-gray-400 dark:border-gray-500 rounded-lg shadow-lg">
                                     <table class="min-w-full divide-y-2 divide-gray-400 dark:divide-gray-500">
                                         <thead class="bg-gray-50 dark:bg-gray-800">
                                             <tr>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Event</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Typ</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Fälligkeitsdatum</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">Zeitfenster</th>
-                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">'.__('railsky.labels.event').'</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">'.__('railsky.labels.type').'</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">'.__('railsky.labels.due_date').'</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r-2 border-gray-400">'.__('railsky.labels.time_window').'</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">'.__('railsky.fields.status').'</th>
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">';
@@ -216,7 +216,7 @@ class EmployeeMonitoringResource extends Resource
                         foreach ($timelineEvents as $timelineEvent) {
                             $event = $timelineEvent['event'];
                             $eventName = $event->name.($timelineEvent['occurrence'] > 1 ? ' ('.$timelineEvent['occurrence'].'.)' : '');
-                            $eventType = $event->eventType->name ?? 'Unbekannt';
+                            $eventType = $event->eventType->name ?? __('railsky.labels.unknown');
                             $dueDate = \Carbon\Carbon::parse($timelineEvent['dueDate'])->format('d.m.Y');
                             $windowStart = \Carbon\Carbon::parse($timelineEvent['windowStart'])->format('d.m.Y');
                             $windowEnd = \Carbon\Carbon::parse($timelineEvent['windowEnd'])->format('d.m.Y');
@@ -230,7 +230,7 @@ class EmployeeMonitoringResource extends Resource
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 border-r border-gray-200 dark:border-gray-700">'.$windowText.'</td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100">
-                                            Geplant
+                                            '.__('railsky.options.event_status.planned').'
                                         </span>
                                     </td>
                                 </tr>';
@@ -254,50 +254,50 @@ class EmployeeMonitoringResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label('Mitarbeiter Nr.')
+                    ->label(__('railsky.labels.employee_number'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('monitoringCycle.name')
-                    ->label('Zyklus')
+                    ->label(__('railsky.labels.cycle'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('monitoringCycle.frequency_months')
-                    ->label('Zyklus-Dauer')
-                    ->formatStateUsing(fn ($state) => $state ? "{$state} Monate" : '-'),
+                    ->label(__('railsky.labels.cycle_duration'))
+                    ->formatStateUsing(fn ($state) => $state ? "{$state} ".__('railsky.labels.months') : '-'),
                 Tables\Columns\SelectColumn::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        'pending' => 'Ausstehend',
-                        'active' => 'Aktiv',
-                        'completed' => 'Abgeschlossen',
-                        'cancelled' => 'Storniert',
+                        'pending' => __('railsky.options.monitoring_status.pending'),
+                        'active' => __('railsky.options.monitoring_status.active'),
+                        'completed' => __('railsky.options.monitoring_status.completed'),
+                        'cancelled' => __('railsky.options.monitoring_status.cancelled'),
                     ]),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label('Von')
+                    ->label(__('railsky.labels.from'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label('Bis')
+                    ->label(__('railsky.labels.to'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('performance_score')
-                    ->label('Bewertung')
+                    ->label(__('railsky.labels.score'))
                     ->numeric(decimalPlaces: 1)
                     ->suffix(' / 100'),
                 Tables\Columns\IconColumn::make('follow_up_required')
-                    ->label('Nachverfolgung')
+                    ->label(__('railsky.labels.follow_up'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('employee_id')
-                    ->label('Mitarbeiter')
+                    ->label(__('railsky.labels.employee'))
                     ->relationship('employee', 'last_name')
                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                     ->searchable(['first_name', 'last_name', 'employee_number'])
@@ -308,33 +308,33 @@ class EmployeeMonitoringResource extends Resource
                         }
                         $employee = \App\Models\Employee::find($data['value']);
 
-                        return $employee ? "Mitarbeiter: {$employee->full_name}" : null;
+                        return $employee ? __('railsky.labels.employee').": {$employee->full_name}" : null;
                     }),
                 Tables\Filters\SelectFilter::make('monitoring_type')
-                    ->label('Überwachungstyp')
+                    ->label(__('railsky.labels.monitoring_type'))
                     ->options([
-                        'performance' => 'Leistungsbeurteilung',
-                        'safety' => 'Sicherheitsüberwachung',
-                        'competency' => 'Kompetenzprüfung',
-                        'behavioral' => 'Verhaltensbeurteilung',
-                        'training' => 'Ausbildungsfortschritt',
-                        'medical' => 'Medizinische Überwachung',
+                        'performance' => __('railsky.options.monitoring_type.performance'),
+                        'safety' => __('railsky.options.monitoring_type.safety'),
+                        'competency' => __('railsky.options.monitoring_type.competency'),
+                        'behavioral' => __('railsky.options.monitoring_type.behavioral'),
+                        'training' => __('railsky.options.monitoring_type.training'),
+                        'medical' => __('railsky.options.monitoring_type.medical'),
                     ]),
                 Tables\Filters\SelectFilter::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        'scheduled' => 'Geplant',
-                        'in_progress' => 'In Bearbeitung',
-                        'pending_review' => 'Prüfung ausstehend',
-                        'completed' => 'Abgeschlossen',
-                        'cancelled' => 'Storniert',
+                        'scheduled' => __('railsky.options.event_status.scheduled'),
+                        'in_progress' => __('railsky.options.action_plan_status.in_progress'),
+                        'pending_review' => __('railsky.options.event_status.pending_review'),
+                        'completed' => __('railsky.options.monitoring_status.completed'),
+                        'cancelled' => __('railsky.options.monitoring_status.cancelled'),
                     ]),
                 Tables\Filters\Filter::make('overdue')
-                    ->label('Überfällig')
+                    ->label(__('railsky.labels.overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('end_date', '<', now())
                         ->whereNotIn('status', ['completed', 'cancelled'])),
                 Tables\Filters\Filter::make('follow_up_overdue')
-                    ->label('Nachverfolgung überfällig')
+                    ->label(__('railsky.labels.follow_up_overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('follow_up_required', true)
                         ->where('follow_up_date', '<', now())
                         ->where('status', '!=', 'completed')),
@@ -343,7 +343,7 @@ class EmployeeMonitoringResource extends Resource
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('manage_events')
-                    ->label('Events verwalten')
+                    ->label(__('railsky.actions.manage_events'))
                     ->icon('heroicon-o-calendar-days')
                     ->color('info')
                     ->url(fn (EmployeeMonitoring $record): string => static::getUrl('events', ['record' => $record->id])
@@ -515,31 +515,31 @@ class EmployeeMonitoringResource extends Resource
             // Window start description
             if ($event->scheduling_type === 'absolute') {
                 if ($event->absolute_window_start_month) {
-                    $description .= "Zeitfenster ab {$windowStart->format('d.m.Y')}";
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.from')." {$windowStart->format('d.m.Y')}";
                 } else {
-                    $description .= "Zeitfenster ab Fälligkeitsdatum ({$windowStart->format('d.m.Y')})";
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.from').' '.__('railsky.labels.due_date')." ({$windowStart->format('d.m.Y')})";
                 }
             } else {
                 // Relative event
                 if ($event->window_start_type === 'relative_days' && $event->window_start_days !== null) {
-                    $description .= "Zeitfenster ab Tag {$event->window_start_days}";
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.from').' '.__('railsky.labels.day')." {$event->window_start_days}";
                 } elseif ($event->window_start_type === 'absolute_date' && $event->window_start_absolute_month) {
-                    $description .= "Zeitfenster ab {$windowStart->format('d.m.Y')}";
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.from')." {$windowStart->format('d.m.Y')}";
                 } elseif ($event->due_after_days) {
-                    $description .= "Zeitfenster ab Tag {$event->due_after_days}";
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.from').' '.__('railsky.labels.day')." {$event->due_after_days}";
                 } else {
-                    $description .= 'Zeitfenster sofort';
+                    $description .= __('railsky.labels.time_window').' '.__('railsky.labels.immediately');
                 }
             }
 
             // Window end description
             if ($event->scheduling_type === 'absolute') {
-                $description .= " - bis {$windowEnd->format('d.m.Y')}";
+                $description .= ' - '.__('railsky.labels.until')." {$windowEnd->format('d.m.Y')}";
             } else {
                 if ($event->due_before_days) {
-                    $description .= " - bis {$event->due_before_days} Tage vor Ende";
+                    $description .= ' - '.__('railsky.labels.until')." {$event->due_before_days} ".__('railsky.labels.days_before_end');
                 } else {
-                    $description .= ' - bis Ende';
+                    $description .= ' - '.__('railsky.labels.until_end');
                 }
             }
 
@@ -547,7 +547,7 @@ class EmployeeMonitoringResource extends Resource
             if ($windowStart && $windowEnd) {
                 $durationDays = $windowStart->diffInDays($windowEnd);
                 if ($durationDays > 0) {
-                    $description .= " ({$durationDays} Tage)";
+                    $description .= " ({$durationDays} ".__('railsky.labels.days').')';
                 }
             }
 

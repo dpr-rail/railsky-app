@@ -55,96 +55,96 @@ class MonitoringEventResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Event Details')
+                Section::make(__('railsky.sections.event_details'))
                     ->schema([
                         Forms\Components\Select::make('monitoring_cycle_id')
-                            ->label('Monitoring Cycle')
+                            ->label(__('railsky.labels.monitoring_cycle'))
                             ->options(MonitoringCycle::pluck('name', 'id')->toArray())
                             ->required(),
                         Forms\Components\Select::make('monitoring_event_type_id')
-                            ->label('Event Type')
+                            ->label(__('railsky.labels.event_type'))
                             ->options(MonitoringEventType::pluck('name', 'id')->toArray())
                             ->required(),
                         Forms\Components\TextInput::make('name')
-                            ->label('Name')
+                            ->label(__('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label('Description')
+                            ->label(__('railsky.fields.description'))
                             ->rows(3),
                         Forms\Components\Toggle::make('is_mandatory')
-                            ->label('Mandatory')
+                            ->label(__('railsky.labels.mandatory'))
                             ->default(false),
                     ])->columns(2),
 
-                Section::make('Timing Configuration')
-                    ->description('Define when this event should be scheduled within the monitoring period')
+                Section::make(__('railsky.sections.timing_configuration'))
+                    ->description(__('railsky.help.timing_configuration_description'))
                     ->schema([
                         Forms\Components\Select::make('scheduling_type')
-                            ->label('Scheduling Type')
+                            ->label(__('railsky.labels.scheduling_type'))
                             ->options([
-                                'relative' => 'Relative to monitoring period',
-                                'absolute' => 'Fixed absolute date',
-                                'hybrid' => 'Absolute date with fallback',
+                                'relative' => __('railsky.options.scheduling_type.relative'),
+                                'absolute' => __('railsky.options.scheduling_type.absolute'),
+                                'hybrid' => __('railsky.options.scheduling_type.hybrid'),
                             ])
                             ->default('relative')
                             ->reactive(),
 
                         // Relative scheduling fields
                         Forms\Components\TextInput::make('due_after_days')
-                            ->label('Due Date - Earliest (Days)')
+                            ->label(__('railsky.labels.due_date_earliest'))
                             ->helperText(__('railsky.help.event_due_earliest'))
                             ->numeric()
                             ->minValue(0)
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid'])),
                         Forms\Components\TextInput::make('due_before_days')
-                            ->label('Due Date - Latest (Days)')
+                            ->label(__('railsky.labels.due_date_latest'))
                             ->helperText(__('railsky.help.event_completion_deadline'))
                             ->numeric()
                             ->minValue(0)
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid'])),
 
                         // Relative window start configuration
-                        Section::make('Time Window Start Configuration (Optional)')
-                            ->description('Define when the time window starts for this relative event. If not defined, uses earliest due date (due_after_days).')
+                        Section::make(__('railsky.sections.window_start_configuration'))
+                            ->description(__('railsky.help.window_start_configuration'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid']))
                             ->schema([
                                 Forms\Components\Select::make('window_start_type')
-                                    ->label('Window Start Type')
+                                    ->label(__('railsky.labels.window_start_type'))
                                     ->options([
-                                        'relative_days' => 'Relative to cycle start (days)',
-                                        'absolute_date' => 'Fixed absolute date',
+                                        'relative_days' => __('railsky.options.window_start_type.relative_days'),
+                                        'absolute_date' => __('railsky.options.window_start_type.absolute_date'),
                                     ])
                                     ->reactive(),
 
                                 Forms\Components\TextInput::make('window_start_days')
-                                    ->label('Window Start Days')
+                                    ->label(__('railsky.labels.window_start_days'))
                                     ->helperText(__('railsky.help.days_after_cycle_start'))
                                     ->numeric()
                                     ->minValue(0)
                                     ->visible(fn ($get) => $get('window_start_type') === 'relative_days'),
 
                                 Forms\Components\Select::make('window_start_absolute_month')
-                                    ->label('Window Start Month')
+                                    ->label(__('railsky.labels.window_start_month'))
                                     ->options([
-                                        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
-                                        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
+                                        1 => __('railsky.options.months.january'), 2 => __('railsky.options.months.february'), 3 => __('railsky.options.months.march'), 4 => __('railsky.options.months.april'),
+                                        5 => __('railsky.options.months.may'), 6 => __('railsky.options.months.june'), 7 => __('railsky.options.months.july'), 8 => __('railsky.options.months.august'),
+                                        9 => __('railsky.options.months.september'), 10 => __('railsky.options.months.october'), 11 => __('railsky.options.months.november'), 12 => __('railsky.options.months.december'),
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date')
                                     ->reactive(),
 
                                 Forms\Components\Select::make('window_start_absolute_day_type')
-                                    ->label('Window Start Date Type')
+                                    ->label(__('railsky.labels.window_start_date_type'))
                                     ->options([
-                                        'date' => 'Fixed date (e.g., 1st of month)',
-                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)',
+                                        'date' => __('railsky.options.date_type.fixed_date'),
+                                        'relative_weekday' => __('railsky.options.date_type.relative_weekday'),
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_month'))
                                     ->reactive(),
 
                                 Forms\Components\TextInput::make('window_start_absolute_day')
-                                    ->label('Window Start Day')
+                                    ->label(__('railsky.labels.window_start_day'))
                                     ->helperText(__('railsky.help.day_of_month'))
                                     ->numeric()
                                     ->minValue(1)
@@ -152,46 +152,46 @@ class MonitoringEventResource extends Resource
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_day_type') === 'date'),
 
                                 Forms\Components\Select::make('window_start_absolute_weekday')
-                                    ->label('Window Start Weekday')
+                                    ->label(__('railsky.labels.window_start_weekday'))
                                     ->options([
-                                        1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
+                                        1 => __('railsky.options.weekdays.monday'), 2 => __('railsky.options.weekdays.tuesday'), 3 => __('railsky.options.weekdays.wednesday'), 4 => __('railsky.options.weekdays.thursday'),
+                                        5 => __('railsky.options.weekdays.friday'), 6 => __('railsky.options.weekdays.saturday'), 7 => __('railsky.options.weekdays.sunday'),
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_day_type') === 'relative_weekday'),
 
                                 Forms\Components\Select::make('window_start_absolute_week_occurrence')
-                                    ->label('Window Start Week Occurrence')
+                                    ->label(__('railsky.labels.window_start_week_occurrence'))
                                     ->options([
-                                        1 => '1st occurrence',
-                                        2 => '2nd occurrence',
-                                        3 => '3rd occurrence',
-                                        4 => '4th occurrence',
-                                        -1 => 'Last occurrence',
+                                        1 => __('railsky.options.week_occurrence.first'),
+                                        2 => __('railsky.options.week_occurrence.second'),
+                                        3 => __('railsky.options.week_occurrence.third'),
+                                        4 => __('railsky.options.week_occurrence.fourth'),
+                                        -1 => __('railsky.options.week_occurrence.last'),
                                     ])
                                     ->visible(fn ($get) => $get('window_start_type') === 'absolute_date' && $get('window_start_absolute_day_type') === 'relative_weekday'),
                             ]),
 
                         // Absolute scheduling fields
                         Forms\Components\Select::make('absolute_month')
-                            ->label('Fixed Month')
+                            ->label(__('railsky.labels.fixed_month'))
                             ->options([
-                                1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
-                                5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
+                                1 => __('railsky.options.months.january'), 2 => __('railsky.options.months.february'), 3 => __('railsky.options.months.march'), 4 => __('railsky.options.months.april'),
+                                5 => __('railsky.options.months.may'), 6 => __('railsky.options.months.june'), 7 => __('railsky.options.months.july'), 8 => __('railsky.options.months.august'),
+                                9 => __('railsky.options.months.september'), 10 => __('railsky.options.months.october'), 11 => __('railsky.options.months.november'), 12 => __('railsky.options.months.december'),
                             ])
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid'])),
 
                         Forms\Components\Select::make('absolute_day_type')
-                            ->label('Date Type')
+                            ->label(__('railsky.labels.date_type'))
                             ->options([
-                                'date' => 'Fixed date (e.g., 15th of month)',
-                                'relative_weekday' => 'Relative weekday (e.g., 2nd Saturday)',
+                                'date' => __('railsky.options.date_type.fixed_date'),
+                                'relative_weekday' => __('railsky.options.date_type.relative_weekday'),
                             ])
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->reactive(),
 
                         Forms\Components\TextInput::make('absolute_day')
-                            ->label('Day of Month')
+                            ->label(__('railsky.labels.day_of_month'))
                             ->helperText(__('railsky.help.day_of_month'))
                             ->numeric()
                             ->minValue(1)
@@ -199,49 +199,49 @@ class MonitoringEventResource extends Resource
                             ->visible(fn ($get) => $get('absolute_day_type') === 'date'),
 
                         Forms\Components\Select::make('absolute_weekday')
-                            ->label('Weekday')
+                            ->label(__('railsky.labels.weekday'))
                             ->options([
-                                1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
+                                1 => __('railsky.options.weekdays.monday'), 2 => __('railsky.options.weekdays.tuesday'), 3 => __('railsky.options.weekdays.wednesday'), 4 => __('railsky.options.weekdays.thursday'),
+                                5 => __('railsky.options.weekdays.friday'), 6 => __('railsky.options.weekdays.saturday'), 7 => __('railsky.options.weekdays.sunday'),
                             ])
                             ->visible(fn ($get) => $get('absolute_day_type') === 'relative_weekday'),
 
                         Forms\Components\Select::make('absolute_week_occurrence')
-                            ->label('Week Occurrence')
+                            ->label(__('railsky.labels.week_occurrence'))
                             ->options([
-                                1 => '1st occurrence',
-                                2 => '2nd occurrence',
-                                3 => '3rd occurrence',
-                                4 => '4th occurrence',
-                                -1 => 'Last occurrence',
+                                1 => __('railsky.options.week_occurrence.first'),
+                                2 => __('railsky.options.week_occurrence.second'),
+                                3 => __('railsky.options.week_occurrence.third'),
+                                4 => __('railsky.options.week_occurrence.fourth'),
+                                -1 => __('railsky.options.week_occurrence.last'),
                             ])
                             ->visible(fn ($get) => $get('absolute_day_type') === 'relative_weekday'),
 
                         // Absolute window start fields
-                        Section::make('Time Window Start (Optional)')
-                            ->description('Define when the time window starts for this absolute event. If not defined, defaults to due date or relative timing.')
+                        Section::make(__('railsky.sections.time_window_start_optional'))
+                            ->description(__('railsky.help.time_window_start_description'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->schema([
                                 Forms\Components\Select::make('absolute_window_start_month')
-                                    ->label('Window Start Month')
+                                    ->label(__('railsky.labels.window_start_month'))
                                     ->options([
-                                        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
-                                        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-                                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
+                                        1 => __('railsky.options.months.january'), 2 => __('railsky.options.months.february'), 3 => __('railsky.options.months.march'), 4 => __('railsky.options.months.april'),
+                                        5 => __('railsky.options.months.may'), 6 => __('railsky.options.months.june'), 7 => __('railsky.options.months.july'), 8 => __('railsky.options.months.august'),
+                                        9 => __('railsky.options.months.september'), 10 => __('railsky.options.months.october'), 11 => __('railsky.options.months.november'), 12 => __('railsky.options.months.december'),
                                     ])
                                     ->reactive(),
 
                                 Forms\Components\Select::make('absolute_window_start_day_type')
-                                    ->label('Window Start Date Type')
+                                    ->label(__('railsky.labels.window_start_date_type'))
                                     ->options([
-                                        'date' => 'Fixed date (e.g., 1st of month)',
-                                        'relative_weekday' => 'Relative weekday (e.g., 1st Monday)',
+                                        'date' => __('railsky.options.date_type.fixed_date'),
+                                        'relative_weekday' => __('railsky.options.date_type.relative_weekday'),
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_month'))
                                     ->reactive(),
 
                                 Forms\Components\TextInput::make('absolute_window_start_day')
-                                    ->label('Window Start Day')
+                                    ->label(__('railsky.labels.window_start_day'))
                                     ->helperText(__('railsky.help.day_of_month'))
                                     ->numeric()
                                     ->minValue(1)
@@ -249,44 +249,44 @@ class MonitoringEventResource extends Resource
                                     ->visible(fn ($get) => $get('absolute_window_start_day_type') === 'date'),
 
                                 Forms\Components\Select::make('absolute_window_start_weekday')
-                                    ->label('Window Start Weekday')
+                                    ->label(__('railsky.labels.window_start_weekday'))
                                     ->options([
-                                        1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday',
-                                        5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday',
+                                        1 => __('railsky.options.weekdays.monday'), 2 => __('railsky.options.weekdays.tuesday'), 3 => __('railsky.options.weekdays.wednesday'), 4 => __('railsky.options.weekdays.thursday'),
+                                        5 => __('railsky.options.weekdays.friday'), 6 => __('railsky.options.weekdays.saturday'), 7 => __('railsky.options.weekdays.sunday'),
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_day_type') === 'relative_weekday'),
 
                                 Forms\Components\Select::make('absolute_window_start_week_occurrence')
-                                    ->label('Window Start Week Occurrence')
+                                    ->label(__('railsky.labels.window_start_week_occurrence'))
                                     ->options([
-                                        1 => '1st occurrence',
-                                        2 => '2nd occurrence',
-                                        3 => '3rd occurrence',
-                                        4 => '4th occurrence',
-                                        -1 => 'Last occurrence',
+                                        1 => __('railsky.options.week_occurrence.first'),
+                                        2 => __('railsky.options.week_occurrence.second'),
+                                        3 => __('railsky.options.week_occurrence.third'),
+                                        4 => __('railsky.options.week_occurrence.fourth'),
+                                        -1 => __('railsky.options.week_occurrence.last'),
                                     ])
                                     ->visible(fn ($get) => $get('absolute_window_start_day_type') === 'relative_weekday'),
                             ]),
 
                         // Recurrence settings
                         Forms\Components\Toggle::make('is_recurring')
-                            ->label('Recurring Event')
+                            ->label(__('railsky.labels.recurring_event'))
                             ->helperText(__('railsky.help.create_multiple_occurrences'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->reactive(),
 
                         Forms\Components\Select::make('recurrence_pattern')
-                            ->label('Recurrence Pattern')
+                            ->label(__('railsky.labels.recurrence_pattern'))
                             ->options([
-                                'yearly' => 'Yearly (same date/weekday each year)',
-                                'monthly' => 'Monthly (same date/weekday each month)',
-                                'custom' => 'Custom interval',
+                                'yearly' => __('railsky.options.recurrence_pattern.yearly'),
+                                'monthly' => __('railsky.options.recurrence_pattern.monthly'),
+                                'custom' => __('railsky.options.recurrence_pattern.custom'),
                             ])
                             ->default('yearly')
                             ->visible(fn ($get) => $get('is_recurring')),
 
                         Forms\Components\TextInput::make('max_occurrences')
-                            ->label('Maximum Occurrences')
+                            ->label(__('railsky.labels.max_occurrences'))
                             ->helperText(__('railsky.help.limit_occurrences'))
                             ->numeric()
                             ->minValue(1)
@@ -294,16 +294,16 @@ class MonitoringEventResource extends Resource
 
                         // Common fields
                         Forms\Components\TextInput::make('duration_minutes')
-                            ->label('Expected Duration (Minutes)')
+                            ->label(__('railsky.labels.expected_duration_minutes'))
                             ->helperText(__('railsky.help.expected_duration'))
                             ->numeric()
                             ->minValue(1),
                         Forms\Components\Toggle::make('allows_early_completion')
-                            ->label('Allow Early Completion')
+                            ->label(__('railsky.labels.allow_early_completion'))
                             ->helperText(__('railsky.help.early_completion_allowed'))
                             ->default(true),
                         Forms\Components\TextInput::make('reminder_days_before')
-                            ->label('Reminder (Days Before)')
+                            ->label(__('railsky.labels.reminder_days_before'))
                             ->helperText(__('railsky.help.reminder_days_before'))
                             ->numeric()
                             ->minValue(1),
@@ -424,15 +424,15 @@ class MonitoringEventResource extends Resource
                             ->defaultItems(0),
 
                         Forms\Components\Repeater::make('required_documentation')
-                            ->label('Required Documentation')
+                            ->label(__('railsky.labels.required_documentation'))
                             ->schema([
                                 Forms\Components\TextInput::make('document_type')
-                                    ->label('Document Type')
+                                    ->label(__('railsky.labels.document_type'))
                                     ->required(),
                                 Forms\Components\TextInput::make('description')
-                                    ->label('Description'),
+                                    ->label(__('railsky.fields.description')),
                                 Forms\Components\Toggle::make('is_mandatory')
-                                    ->label('Mandatory')
+                                    ->label(__('railsky.labels.mandatory'))
                                     ->default(true),
                             ])
                             ->columns(2)
@@ -446,38 +446,38 @@ class MonitoringEventResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('monitoringCycle.name')
-                    ->label('Monitoring Cycle')
+                    ->label(__('railsky.labels.monitoring_cycle'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('eventType.name')
-                    ->label('Event Type')
+                    ->label(__('railsky.labels.event_type'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_mandatory')
-                    ->label('Mandatory')
+                    ->label(__('railsky.labels.mandatory'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('time_window')
-                    ->label('Time Window')
+                    ->label(__('railsky.labels.time_window'))
                     ->getStateUsing(fn ($record) => $record->getTimeWindowDescription())
                     ->wrap(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Created At')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('monitoring_cycle_id')
-                    ->label('Monitoring Cycle')
+                    ->label(__('railsky.labels.monitoring_cycle'))
                     ->options(MonitoringCycle::pluck('name', 'id')->toArray()),
                 Tables\Filters\SelectFilter::make('monitoring_event_type_id')
-                    ->label('Event Type')
+                    ->label(__('railsky.labels.event_type'))
                     ->options(MonitoringEventType::pluck('name', 'id')->toArray()),
                 Tables\Filters\TernaryFilter::make('is_mandatory')
-                    ->label('Mandatory'),
+                    ->label(__('railsky.labels.mandatory')),
             ])
             ->actions([
                 Actions\ViewAction::make(),

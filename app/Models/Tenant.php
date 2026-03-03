@@ -108,6 +108,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'logo',
         'default_nationality_code',
         'design_theme_id',
+        'timetable_recipients',
+        'zlb_sms_settings',
     ];
 
     protected $casts = [
@@ -118,6 +120,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'has_personnel_module' => 'boolean',
         'has_api_access' => 'boolean',
         'theme_settings' => 'array',
+        'timetable_recipients' => 'array',
+        'zlb_sms_settings' => 'array',
     ];
 
     public function users()

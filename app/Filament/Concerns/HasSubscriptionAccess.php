@@ -18,11 +18,11 @@ trait HasSubscriptionAccess
     /**
      * Check if the current tenant can access this resource
      */
-    public static function canAccess(): bool
+    public static function canAccess(array $parameters = []): bool
     {
         // SuperAdmin panel bypasses all checks
         if (request()->is('super-admin/*')) {
-            return parent::canAccess();
+            return parent::canAccess($parameters);
         }
 
         // Check if user is authenticated
@@ -56,13 +56,13 @@ trait HasSubscriptionAccess
         }
 
         // For non-system resources, also check parent access (Policies, etc.)
-        return parent::canAccess();
+        return parent::canAccess($parameters);
     }
 
     /**
      * Determine if the resource should be registered in navigation
      */
-    public static function shouldRegisterNavigation(): bool
+    public static function shouldRegisterNavigation(array $parameters = []): bool
     {
         // SuperAdmin panel bypasses all checks
         if (request()->is('super-admin/*')) {

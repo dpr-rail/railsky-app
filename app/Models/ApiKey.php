@@ -78,7 +78,7 @@ class ApiKey extends Model
         ?string $notes = null
     ): array {
         // Generate random key with railsky prefix
-        $plainTextKey = 'rsk_' . Str::random(48); // rsk = railsky
+        $plainTextKey = 'rsk_'.Str::random(48); // rsk = railsky
 
         // Extract prefix for display/search
         $keyPrefix = substr($plainTextKey, 0, 12); // "rsk_" + 8 chars
@@ -127,6 +127,7 @@ class ApiKey extends Model
                 if ($candidate->expires_at && $candidate->expires_at->isPast()) {
                     return null;
                 }
+
                 return $candidate;
             }
         }
@@ -192,14 +193,16 @@ class ApiKey extends Model
             [$subnet, $mask] = explode('/', $pattern);
             $ipLong = ip2long($ip);
             $subnetLong = ip2long($subnet);
-            $maskLong = -1 << (32 - (int)$mask);
+            $maskLong = -1 << (32 - (int) $mask);
+
             return ($ipLong & $maskLong) === ($subnetLong & $maskLong);
         }
 
         // Wildcard matching (e.g., 192.168.*.*)
         $pattern = str_replace('.', '\.', $pattern);
         $pattern = str_replace('*', '.*', $pattern);
-        return preg_match('/^' . $pattern . '$/', $ip) === 1;
+
+        return preg_match('/^'.$pattern.'$/', $ip) === 1;
     }
 
     /**
@@ -216,7 +219,7 @@ class ApiKey extends Model
      */
     public function isValid(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -263,7 +266,7 @@ class ApiKey extends Model
         return match ($moduleCode) {
             'personnel_management', 'personal_management' => 'personnel_api',
             'infrastructure_management' => 'infrastructure_api',
-            default => $moduleCode . '_api',
+            default => $moduleCode.'_api',
         };
     }
 
@@ -273,7 +276,7 @@ class ApiKey extends Model
     public function isAuthorizedForModule(string $moduleCode): bool
     {
         // First check if key is configured for this module
-        if (!$this->hasModuleAccess($moduleCode)) {
+        if (! $this->hasModuleAccess($moduleCode)) {
             return false;
         }
 
@@ -294,7 +297,7 @@ class ApiKey extends Model
      */
     public function getMaskedKeyAttribute(): string
     {
-        return $this->key_prefix . str_repeat('*', 44);
+        return $this->key_prefix.str_repeat('*', 44);
     }
 
     /**
@@ -302,7 +305,7 @@ class ApiKey extends Model
      */
     public function isExpiringSoon(): bool
     {
-        if (!$this->expires_at) {
+        if (! $this->expires_at) {
             return false;
         }
 
@@ -314,7 +317,7 @@ class ApiKey extends Model
      */
     public function daysUntilExpiration(): ?int
     {
-        if (!$this->expires_at) {
+        if (! $this->expires_at) {
             return null;
         }
 

@@ -52,7 +52,7 @@ class BulkPermissionManagement extends Page implements HasForms
 
     public static function getNavigationLabel(): string
     {
-        return 'Bulk Permissions';
+        return __('railsky.pages.bulk_permission_management.title');
     }
 
     public function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
@@ -64,45 +64,45 @@ class BulkPermissionManagement extends Page implements HasForms
     protected function getFormSchema(): array
     {
         return [
-            Section::make('Function Selection')
-                ->description('Select the employee function to assign permissions to')
+            Section::make(__('railsky.sections.function_selection'))
+                ->description(__('railsky.help.select_employee_function'))
                 ->schema([
                     Select::make('employee_function_id')
-                        ->label('Employee Function')
+                        ->label(__('railsky.labels.employee_function'))
                         ->options(EmployeeFunction::all()->pluck('name', 'id'))
                         ->searchable()
                         ->required()
                         ->live(),
                 ]),
 
-            Section::make('Event Types')
-                ->description('Select all event types to apply permissions to')
+            Section::make(__('railsky.sections.event_types'))
+                ->description(__('railsky.help.select_event_types'))
                 ->schema([
                     CheckboxList::make('event_type_ids')
-                        ->label('Monitoring Event Types')
+                        ->label(__('railsky.labels.monitoring_event_types'))
                         ->options(MonitoringEventType::all()->pluck('name', 'id'))
                         ->columns(2)
                         ->searchable()
                         ->required(),
                 ]),
 
-            Section::make('Permissions')
-                ->description('Configure the permissions to apply')
+            Section::make(__('railsky.sections.permissions'))
+                ->description(__('railsky.help.configure_permissions'))
                 ->schema([
                     Toggle::make('can_view')
-                        ->label('Can View Events')
+                        ->label(__('railsky.labels.can_view_events'))
                         ->default(true)
                         ->inline(false),
                     Toggle::make('can_execute')
-                        ->label('Can Execute Events')
+                        ->label(__('railsky.labels.can_execute_events'))
                         ->default(true)
                         ->inline(false),
                     Toggle::make('can_plan')
-                        ->label('Can Plan Events')
+                        ->label(__('railsky.labels.can_plan_events'))
                         ->default(false)
                         ->inline(false),
                     Toggle::make('can_plan_for_others')
-                        ->label('Can Plan for Others')
+                        ->label(__('railsky.labels.can_plan_for_others'))
                         ->default(false)
                         ->inline(false),
                 ])
@@ -124,15 +124,15 @@ class BulkPermissionManagement extends Page implements HasForms
     {
         return [
             Action::make('apply')
-                ->label('Apply Permissions')
+                ->label(__('railsky.actions.apply_permissions'))
                 ->action('applyPermissions')
                 ->requiresConfirmation()
-                ->modalHeading('Apply Bulk Permissions')
-                ->modalDescription('This will create or update permissions for the selected function and event types. Existing permissions will be updated.')
-                ->modalSubmitActionLabel('Apply'),
+                ->modalHeading(__('railsky.modals.apply_bulk_permissions'))
+                ->modalDescription(__('railsky.modals.apply_bulk_permissions_description'))
+                ->modalSubmitActionLabel(__('railsky.actions.apply')),
 
             Action::make('preview')
-                ->label('Preview Changes')
+                ->label(__('railsky.actions.preview_changes'))
                 ->action('previewChanges')
                 ->color('gray'),
         ];
@@ -144,7 +144,7 @@ class BulkPermissionManagement extends Page implements HasForms
 
         if (empty($data['event_type_ids'])) {
             Notification::make()
-                ->title('No event types selected')
+                ->title(__('railsky.messages.no_event_types_selected'))
                 ->danger()
                 ->send();
 
@@ -180,8 +180,8 @@ class BulkPermissionManagement extends Page implements HasForms
             DB::commit();
 
             Notification::make()
-                ->title('Permissions Applied Successfully')
-                ->body("Created: {$created}, Updated: {$updated}")
+                ->title(__('railsky.messages.permissions_applied_successfully'))
+                ->body(__('railsky.messages.created_updated', ['created' => $created, 'updated' => $updated]))
                 ->success()
                 ->send();
 
@@ -199,7 +199,7 @@ class BulkPermissionManagement extends Page implements HasForms
             DB::rollBack();
 
             Notification::make()
-                ->title('Error Applying Permissions')
+                ->title(__('railsky.messages.error_applying_permissions'))
                 ->body($e->getMessage())
                 ->danger()
                 ->send();
@@ -212,7 +212,7 @@ class BulkPermissionManagement extends Page implements HasForms
 
         if (empty($data['event_type_ids'])) {
             Notification::make()
-                ->title('No event types selected')
+                ->title(__('railsky.messages.no_event_types_selected'))
                 ->warning()
                 ->send();
 
@@ -226,18 +226,21 @@ class BulkPermissionManagement extends Page implements HasForms
             ->whereIn('monitoring_event_type_id', $data['event_type_ids'])
             ->count();
 
-        $message = "Function: {$function->name}\n";
-        $message .= "Event Types: ".count($eventTypes)."\n";
-        $message .= "Existing Permissions: {$existing}\n";
-        $message .= "New Permissions: ".(count($eventTypes) - $existing)."\n\n";
-        $message .= "Permissions:\n";
-        $message .= "- View: ".(($data['can_view'] ?? true) ? 'Yes' : 'No')."\n";
-        $message .= "- Execute: ".(($data['can_execute'] ?? true) ? 'Yes' : 'No')."\n";
-        $message .= "- Plan: ".(($data['can_plan'] ?? false) ? 'Yes' : 'No')."\n";
-        $message .= "- Plan for Others: ".(($data['can_plan_for_others'] ?? false) ? 'Yes' : 'No');
+        $yes = __('railsky.common.yes');
+        $no = __('railsky.common.no');
+
+        $message = __('railsky.labels.function').": {$function->name}\n";
+        $message .= __('railsky.labels.event_types').': '.count($eventTypes)."\n";
+        $message .= __('railsky.labels.existing_permissions').": {$existing}\n";
+        $message .= __('railsky.labels.new_permissions').': '.(count($eventTypes) - $existing)."\n\n";
+        $message .= __('railsky.labels.permissions').":\n";
+        $message .= '- '.__('railsky.labels.view').': '.(($data['can_view'] ?? true) ? $yes : $no)."\n";
+        $message .= '- '.__('railsky.labels.execute').': '.(($data['can_execute'] ?? true) ? $yes : $no)."\n";
+        $message .= '- '.__('railsky.labels.plan').': '.(($data['can_plan'] ?? false) ? $yes : $no)."\n";
+        $message .= '- '.__('railsky.labels.plan_for_others').': '.(($data['can_plan_for_others'] ?? false) ? $yes : $no);
 
         Notification::make()
-            ->title('Preview: '.count($eventTypes).' Event Types')
+            ->title(__('railsky.messages.preview_event_types', ['count' => count($eventTypes)]))
             ->body($message)
             ->info()
             ->duration(10000)

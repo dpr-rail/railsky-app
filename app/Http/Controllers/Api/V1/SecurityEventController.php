@@ -17,9 +17,11 @@ class SecurityEventController extends Controller
      *     operationId="listSecurityEvents",
      *     tags={"Security Events"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(name="status_id", in="query", description="Filter by status", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="severity_level_id", in="query", description="Filter by severity", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="assigned_to_me", in="query", description="Show only events assigned to me", @OA\Schema(type="boolean")),
+     *
      *     @OA\Response(response=200, description="Successful operation"),
      *     @OA\Response(response=403, description="No active subscription")
      * )
@@ -78,7 +80,9 @@ class SecurityEventController extends Controller
      *     operationId="getSecurityEvent",
      *     tags={"Security Events"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, description="Security Event ID", @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Successful operation"),
      *     @OA\Response(response=403, description="Unauthorized or no subscription"),
      *     @OA\Response(response=404, description="Security event not found")
@@ -117,8 +121,10 @@ class SecurityEventController extends Controller
      *     operationId="createSecurityEvent",
      *     tags={"Security Events"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(
      *         required={"title","description","event_type_id","severity_level_id","occurrence_date","location"},
+     *
      *         @OA\Property(property="title", type="string"),
      *         @OA\Property(property="description", type="string"),
      *         @OA\Property(property="event_type_id", type="integer"),
@@ -127,6 +133,7 @@ class SecurityEventController extends Controller
      *         @OA\Property(property="location", type="string"),
      *         @OA\Property(property="csm_classification", type="string")
      *     )),
+     *
      *     @OA\Response(response=201, description="Security event created"),
      *     @OA\Response(response=422, description="Validation error")
      * )
@@ -201,12 +208,16 @@ class SecurityEventController extends Controller
      *     operationId="updateSecurityEvent",
      *     tags={"Security Events"},
      *     security={{"sanctum":{}}},
+     *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent(
+     *
      *         @OA\Property(property="investigation_findings", type="string"),
      *         @OA\Property(property="corrective_actions", type="string"),
      *         @OA\Property(property="event_status_id", type="integer")
      *     )),
+     *
      *     @OA\Response(response=200, description="Security event updated"),
      *     @OA\Response(response=403, description="Unauthorized")
      * )

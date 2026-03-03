@@ -7,8 +7,6 @@ use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Split;
-use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -56,7 +54,7 @@ class ViewApiKey extends ViewRecord
 
                                 TextEntry::make('key_prefix')
                                     ->label('Key Prefix')
-                                    ->formatStateUsing(fn (string $state): string => $state . '...')
+                                    ->formatStateUsing(fn (string $state): string => $state.'...')
                                     ->badge()
                                     ->color('gray'),
 
@@ -88,6 +86,7 @@ class ViewApiKey extends ViewRecord
                                 // Map codes to names
                                 return collect($state)->map(function ($code) {
                                     $item = \App\Models\BillableItem::where('code', $code)->first();
+
                                     return $item ? $item->name : $code;
                                 })->join(', ');
                             })
@@ -98,13 +97,12 @@ class ViewApiKey extends ViewRecord
                             ->label('API Permissions')
                             ->listWithLineBreaks()
                             ->bulleted()
-                            ->formatStateUsing(fn ($state): string =>
-                                collect($state)->map(fn ($perm) => match ($perm) {
-                                    'read' => '📖 Read (GET)',
-                                    'write' => '✏️ Write (POST, PUT)',
-                                    'delete' => '🗑️ Delete (DELETE)',
-                                    default => $perm,
-                                })->join(', ')
+                            ->formatStateUsing(fn ($state): string => collect($state)->map(fn ($perm) => match ($perm) {
+                                'read' => '📖 Read (GET)',
+                                'write' => '✏️ Write (POST, PUT)',
+                                'delete' => '🗑️ Delete (DELETE)',
+                                default => $perm,
+                            })->join(', ')
                             )
                             ->badge()
                             ->color('success'),
@@ -116,8 +114,7 @@ class ViewApiKey extends ViewRecord
                             ->label('IP Whitelist')
                             ->listWithLineBreaks()
                             ->bulleted()
-                            ->formatStateUsing(fn ($state): string =>
-                                empty($state) ? '🌐 All IPs allowed' : implode(', ', $state)
+                            ->formatStateUsing(fn ($state): string => empty($state) ? '🌐 All IPs allowed' : implode(', ', $state)
                             )
                             ->badge()
                             ->color(fn ($state): string => empty($state) ? 'warning' : 'success'),
@@ -128,7 +125,7 @@ class ViewApiKey extends ViewRecord
                             ->placeholder('Never expires')
                             ->badge()
                             ->color(function ($state) {
-                                if (!$state) {
+                                if (! $state) {
                                     return 'gray';
                                 }
                                 if ($state->isPast()) {
@@ -137,6 +134,7 @@ class ViewApiKey extends ViewRecord
                                 if ($state->diffInDays(now()) <= 30) {
                                     return 'warning';
                                 }
+
                                 return 'success';
                             }),
                     ]),
@@ -174,7 +172,7 @@ class ViewApiKey extends ViewRecord
                             ->placeholder('No notes')
                             ->columnSpanFull(),
                     ])
-                    ->visible(fn ($record): bool => !empty($record->notes)),
+                    ->visible(fn ($record): bool => ! empty($record->notes)),
             ]);
     }
 }

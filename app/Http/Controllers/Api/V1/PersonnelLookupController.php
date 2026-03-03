@@ -318,6 +318,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(required=true, @OA\JsonContent(required={"name"})),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -337,6 +338,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(required=true, @OA\JsonContent(required={"name"})),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -356,6 +358,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(required=true, @OA\JsonContent(required={"name"})),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -375,6 +378,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(required=true, @OA\JsonContent(required={"name"})),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -394,6 +398,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(required=true, @OA\JsonContent(required={"name"})),
+     *
      *     @OA\Response(response=201, description="Created successfully")
      * )
      */
@@ -415,7 +420,9 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\RequestBody(required=true, @OA\JsonContent()),
+     *
      *     @OA\Response(response=200, description="Updated successfully"),
      *     @OA\Response(response=404, description="Not found")
      * )
@@ -440,6 +447,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -463,6 +471,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -486,6 +495,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -509,6 +519,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -532,6 +543,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Updated successfully")
      * )
      */
@@ -557,6 +569,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully"),
      *     @OA\Response(response=404, description="Not found")
      * )
@@ -581,6 +594,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
@@ -604,6 +618,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
@@ -627,6 +642,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
@@ -650,6 +666,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
@@ -673,6 +690,7 @@ class PersonnelLookupController extends Controller
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *
      *     @OA\Response(response=200, description="Deleted successfully")
      * )
      */
