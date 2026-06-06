@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\InfInspectionChecklist;
 use App\Models\InfInspectionCycle;
 use App\Models\InfInspectionExecution;
 use Illuminate\Support\Facades\Log;
@@ -63,6 +64,11 @@ class InfInspectionGeneratorService
             return ['generated' => $generated, 'skipped' => $skipped];
         }
 
+        $checklist = InfInspectionChecklist::where('element_type_id', $cycle->element_type_id)
+            ->active()
+            ->orderBy('sort_order')
+            ->first();
+
         $elements = $cycle->getTargetElements();
 
         foreach ($elements as $element) {
@@ -80,6 +86,7 @@ class InfInspectionGeneratorService
                     'element_id' => $element->id,
                     'inspection_event_id' => $item['event']->id,
                     'inspection_cycle_id' => $cycle->id,
+                    'checklist_id' => $checklist?->id,
                     'planned_date' => $item['planned_date']->toDateString(),
                     'window_start_date' => $item['window_start_date']->toDateString(),
                     'window_end_date' => $item['window_end_date']->toDateString(),

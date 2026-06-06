@@ -16,6 +16,19 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <style>
         .leaflet-container { font-family: inherit; }
+        /* Fullscreen styles for schematic view */
+        .schematic-view:fullscreen,
+        .schematic-view:-webkit-full-screen,
+        .schematic-view:-moz-full-screen {
+            display: flex !important;
+            flex-direction: column !important;
+            background: white !important;
+        }
+        .schematic-view:fullscreen .flex-1,
+        .schematic-view:-webkit-full-screen .flex-1 {
+            flex: 1 !important;
+            min-height: 0 !important;
+        }
         .element-marker {
             display: flex;
             align-items: center;
@@ -698,7 +711,7 @@
                         </div>
 
                     {{-- Schematic View (VzG-Style) --}}
-                    <div x-show="mapMode === 'schematic'" x-cloak class="absolute inset-0 flex flex-col bg-white dark:bg-gray-900"
+                    <div x-show="mapMode === 'schematic'" x-cloak class="schematic-view absolute inset-0 flex flex-col bg-white dark:bg-gray-900"
                          wire:ignore.self
                          x-ref="schematicContainer"
                          x-data="schematicView()"
@@ -1150,22 +1163,24 @@
                 containerHeight: 300,
 
                 init() {
-                    console.log('schematicView init called');
-
                     this.updateContainerSize();
+
+                    // ResizeObserver fires reliably when container size changes (incl. fullscreen)
+                    if (window.ResizeObserver && this.$refs.container) {
+                        this._resizeObserver = new ResizeObserver(() => {
+                            this.updateContainerSize();
+                            if (this.currentMapData) this.renderSvg();
+                        });
+                        this._resizeObserver.observe(this.$refs.container);
+                    }
+
                     window.addEventListener('resize', () => {
                         this.updateContainerSize();
                         if (this.currentMapData) this.renderSvg();
                     });
 
-                    // Listen for fullscreen changes
                     document.addEventListener('fullscreenchange', () => {
                         this.isFullscreen = !!document.fullscreenElement;
-                        console.log('Fullscreen changed:', this.isFullscreen);
-                        setTimeout(() => {
-                            this.updateContainerSize();
-                            if (this.currentMapData) this.renderSvg();
-                        }, 100);
                     });
                 },
 
@@ -1182,52 +1197,17 @@
                 },
 
                 toggleFullscreen() {
-                    console.log('toggleFullscreen called, current state:', this.isFullscreen);
-                    const container = this.$el;
-
-                    if (!container) {
-                        console.error('No container found for fullscreen');
-                        return;
-                    }
-
                     if (!this.isFullscreen) {
-                        // Store original styles
-                        this._originalStyles = {
-                            position: container.style.position,
-                            inset: container.style.inset,
-                            zIndex: container.style.zIndex,
-                            width: container.style.width,
-                            height: container.style.height
-                        };
-
-                        // Apply fullscreen styles manually for better control
-                        container.style.position = 'fixed';
-                        container.style.inset = '0';
-                        container.style.zIndex = '99999';
-                        container.style.width = '100vw';
-                        container.style.height = '100vh';
-                        this.isFullscreen = true;
-
-                        // Re-render after applying styles
-                        setTimeout(() => {
-                            this.updateContainerSize();
-                            this.renderSvg();
-                        }, 50);
+                        // Ensure element is visible before requesting fullscreen
+                        // (x-show should already have it visible in schematic mode)
+                        this.$el.style.display = 'flex';
+                        this.$el.requestFullscreen().catch(err => {
+                            console.warn('Fullscreen request failed:', err);
+                            this.$el.style.display = '';
+                        });
                     } else {
-                        // Restore original styles
-                        if (this._originalStyles) {
-                            container.style.position = this._originalStyles.position || '';
-                            container.style.inset = this._originalStyles.inset || '';
-                            container.style.zIndex = this._originalStyles.zIndex || '';
-                            container.style.width = this._originalStyles.width || '';
-                            container.style.height = this._originalStyles.height || '';
-                        }
-                        this.isFullscreen = false;
-
-                        setTimeout(() => {
-                            this.updateContainerSize();
-                            this.renderSvg();
-                        }, 50);
+                        document.exitFullscreen();
+                        this.$el.style.display = '';
                     }
                 },
 
@@ -1373,10 +1353,55 @@
                     return this.viewKmMin + (relativeX / usableWidth) * this.kmVisible;
                 },
 
-                getElementY(index) {
-                    const baseOffset = this.svgHeight * 0.25;
-                    const stagger = (index % 5) * (this.svgHeight * 0.05);
-                    return this.trackY - baseOffset - stagger;
+                // Returns the y coordinate for a side-mounted element.
+                // rowIdx = 0 is nearest to track, higher = further away.
+                // ROW_SPACING must match the value used in renderElements.
+                getElementY(element, rowIdx, _unused, sideOverride = null) {
+                    let side = sideOverride ?? element.schematic_side;
+                    if (!side) {
+                        const f = element.schematic_facing;
+                        if (f === 'normal')  side = 'left';
+                        else if (f === 'reverse') side = 'right';
+                        else side = 'right';
+                    }
+                    const above = side !== 'right';
+                    const ROW_SPACING = 38; // px between row baselines (matches renderElements)
+                    const baseOffset = 24;  // px gap from track to first row baseline
+                    const offset = baseOffset + rowIdx * ROW_SPACING;
+                    return above
+                        ? this.trackY - offset
+                        : this.trackY + offset;
+                },
+
+                // Parse SVG string and return inner elements as a DOM fragment translated/scaled.
+                // If valueOverride is set, replaces the first purely-numeric <text> content in the SVG.
+                buildSvgSymbol(svgString, targetHeight, valueOverride = null) {
+                    const parser = new DOMParser();
+                    const svgDoc = parser.parseFromString(svgString, 'image/svg+xml');
+                    const svgEl = svgDoc.documentElement;
+
+                    // Substitute value into first numeric text node (e.g. "60" placeholder in Lf7)
+                    if (valueOverride !== null) {
+                        const textEls = svgEl.querySelectorAll('text');
+                        for (const t of textEls) {
+                            if (/^\d+$/.test(t.textContent.trim())) {
+                                t.textContent = String(valueOverride);
+                                break;
+                            }
+                        }
+                    }
+
+                    const vb = (svgEl.getAttribute('viewBox') || '0 0 20 30').split(/\s+/).map(Number);
+                    const [, , vbW, vbH] = vb;
+                    const scale = targetHeight / vbH;
+                    const scaledW = vbW * scale;
+                    const g = this.createSvgElement('g', {
+                        transform: `translate(${-scaledW / 2}, 0) scale(${scale})`
+                    });
+                    Array.from(svgEl.children).forEach(child => {
+                        g.appendChild(document.importNode(child, true));
+                    });
+                    return { group: g, width: scaledW, height: targetHeight };
                 },
 
                 getMarkerStep() {
@@ -1488,24 +1513,13 @@
                         if (x >= this.padding && x <= this.viewBoxWidth - this.padding) {
                             const g = this.createSvgElement('g');
 
-                            const line = this.createSvgElement('line', {
-                                x1: x,
-                                x2: x,
-                                y1: this.trackY + 20,
-                                y2: this.trackY + 30,
-                                stroke: '#9ca3af',
-                                'stroke-width': 1
-                            });
-                            g.appendChild(line);
-
+                            // Label at the top, horizontal
                             const text = this.createSvgElement('text', {
-                                x: x,
-                                y: this.trackY + 45,
+                                x: x, y: 22,
                                 'text-anchor': 'middle',
-                                class: 'fill-gray-500',
-                                style: 'font-size: 11px;'
+                                style: 'font-size: 11px; fill: #374151;'
                             });
-                            text.textContent = km.toFixed(1);
+                            text.textContent = 'km ' + km.toFixed(3);
                             g.appendChild(text);
 
                             group.appendChild(g);
@@ -1565,78 +1579,182 @@
 
                     // Filter to point elements within visible range
                     const elements = (this.currentMapData?.elements || []).filter(e => {
-                        if (e.km_to && e.km_to !== e.km_from) return false; // Skip linear elements
+                        if (e.km_to && e.km_to !== e.km_from) return false;
                         const km = parseFloat(e.km_from);
                         return km >= this.viewKmMin && km <= this.viewKmMax;
                     });
 
-                    console.log('Rendering elements:', elements.length, 'in range', this.viewKmMin, '-', this.viewKmMax);
+                    const SYMBOL_H = 32;  // height for side-mounted symbols
+                    const CROSS_H  = 40;  // total height for crossing symbols (above + below track)
+                    const LABEL_GAP = 11;
 
-                    elements.forEach((element, index) => {
+                    // Row-occupancy collision avoidance for side-mounted elements.
+                    // Each side tracks which x-intervals are occupied per row.
+                    // A new element is placed in the lowest row where its x-interval is free.
+                    const SYMBOL_H = 32;
+                    const ELEM_HALF_W = SYMBOL_H / 2 + 6; // half-width incl. label margin
+                    const rowOccupancy = { above: {}, below: {} };
+
+                    const placeElement = (x, above) => {
+                        const occ = rowOccupancy[above ? 'above' : 'below'];
+                        const x1 = x - ELEM_HALF_W, x2 = x + ELEM_HALF_W;
+                        for (let row = 0; row < 20; row++) {
+                            if (!occ[row]) occ[row] = [];
+                            const conflicts = occ[row].some(([a, b]) => x2 > a && x1 < b);
+                            if (!conflicts) { occ[row].push([x1, x2]); return row; }
+                        }
+                        return 0;
+                    };
+
+                    elements.forEach((element) => {
+                        // Derive side from direction_validity when not explicitly set:
+                        // 'normal' (ascending/RI)  → right side of track → below axis
+                        // 'reverse' (descending/GeRi) → left side of track → above axis
+                        const facing = element.schematic_facing; // 'normal' | 'reverse' | 'both' | null
+                        let side = element.schematic_side;
+                        if ((side === null || side === '') && facing === 'normal')  side = 'left';
+                        if ((side === null || side === '') && facing === 'reverse') side = 'right';
+                        const crossing = side === null || side === '';
+                        const above = !crossing && side !== 'right'; // left = above; right = below
                         const x = this.kmToX(parseFloat(element.km_from));
-                        const y = this.getElementY(index);
-
                         const g = this.createSvgElement('g', {
-                            class: 'element-group cursor-pointer',
-                            transform: `translate(${x}, ${y})`,
+                            class: 'element-group',
                             style: 'cursor: pointer;'
                         });
 
-                        // Connection line to track
-                        const connLine = this.createSvgElement('line', {
-                            x1: 0,
-                            y1: this.trackY - y,
-                            x2: 0,
-                            y2: 0,
-                            stroke: '#d1d5db',
-                            'stroke-width': 1,
-                            'stroke-dasharray': '2,2'
-                        });
-                        g.appendChild(connLine);
+                        if (crossing) {
+                            // Crossing elements (BÜ, Brücke, Durchlass): draw centered on track
+                            // Translate so y=0 is at top of crossing zone (trackY - CROSS_H/2)
+                            const crossY = this.trackY - CROSS_H / 2;
+                            g.setAttribute('transform', `translate(${x}, ${crossY})`);
 
-                        // Circle marker
-                        const circle = this.createSvgElement('circle', {
-                            r: 10,
-                            fill: element.color || '#3b82f6',
-                            stroke: 'white',
-                            'stroke-width': 2
-                        });
-                        g.appendChild(circle);
+                            if (element.schematic_svg) {
+                                try {
+                                    const { group: sym } = this.buildSvgSymbol(
+                                        element.schematic_svg, CROSS_H, element.schematic_value ?? null);
+                                    g.appendChild(sym);
+                                } catch (e) {
+                                    g.appendChild(this.createSvgElement('line', {
+                                        x1: 0, y1: 0, x2: 0, y2: CROSS_H,
+                                        stroke: element.color || '#3b82f6', 'stroke-width': 2
+                                    }));
+                                }
+                            } else {
+                                g.appendChild(this.createSvgElement('line', {
+                                    x1: 0, y1: 0, x2: 0, y2: CROSS_H,
+                                    stroke: element.color || '#3b82f6', 'stroke-width': 2
+                                }));
+                            }
+                            // Label above crossing
+                            const lbl = this.createSvgElement('text', {
+                                x: 4, y: -3,
+                                style: 'font-size: 8px; font-weight: 500; fill: #374151;'
+                            });
+                            lbl.textContent = element.name || element.code || '';
+                            g.appendChild(lbl);
 
-                        // Code text inside circle
-                        const codeText = this.createSvgElement('text', {
-                            x: 0,
-                            y: 4,
-                            'text-anchor': 'middle',
-                            fill: 'white',
-                            style: 'font-size: 8px; font-weight: bold; pointer-events: none;'
-                        });
-                        codeText.textContent = (element.code || '?').substring(0, 2);
-                        g.appendChild(codeText);
+                        } else {
+                            // Side-mounted elements (signals, signs, platforms…)
+                            const rowIdx = placeElement(x, above);
+                            const y = this.getElementY(element, rowIdx, 0, side);
+                            g.setAttribute('transform', `translate(${x}, ${y})`);
 
-                        // Label below
-                        const labelText = this.createSvgElement('text', {
-                            x: 0,
-                            y: 22,
-                            'text-anchor': 'middle',
-                            class: 'fill-gray-700',
-                            style: 'font-size: 9px; font-weight: 500;'
-                        });
-                        labelText.textContent = element.code || element.name || '';
-                        g.appendChild(labelText);
+                            // Connection line from symbol edge to track
+                            // For rotated symbols the symbol centre is at (0, SYMBOL_H/2);
+                            // we still draw the dashed tie-line along the local y-axis.
+                            const connY0 = above ? SYMBOL_H : 0;
+                            const connY1 = this.trackY - y;
+                            g.appendChild(this.createSvgElement('line', {
+                                x1: 0, y1: connY0, x2: 0, y2: connY1,
+                                stroke: '#9ca3af', 'stroke-width': 0.8, 'stroke-dasharray': '2,2'
+                            }));
 
-                        // Km label
-                        const kmText = this.createSvgElement('text', {
-                            x: 0,
-                            y: 32,
-                            'text-anchor': 'middle',
-                            class: 'fill-gray-400',
-                            style: 'font-size: 8px;'
-                        });
-                        kmText.textContent = parseFloat(element.km_from).toFixed(3);
-                        g.appendChild(kmText);
+                            // --- Signal orientation ---
+                            // SVG symbols are stored upright (mast at bottom, face at top).
+                            // In the Streckenband the symbol must lie parallel to the track,
+                            // rotated around the symbol centre (0, SYMBOL_H/2).
+                            //   direction_validity = 'normal'  → train from left → face left  → rotate -90°
+                            //   direction_validity = 'reverse' → train from right → face right → rotate +90°
+                            //   null / 'both' / no attribute   → no rotation (upright, e.g. milepost)
+                            // `facing` already set at forEach scope from schematic_facing
+                            let symRotDeg = 0;
+                            if (facing === 'normal')  symRotDeg = -90;
+                            if (facing === 'reverse') symRotDeg =  90;
 
-                        // Click handler
+                            // Symbol
+                            if (element.schematic_svg) {
+                                try {
+                                    const { group: sym } = this.buildSvgSymbol(
+                                        element.schematic_svg, SYMBOL_H, element.schematic_value ?? null);
+                                    if (symRotDeg !== 0) {
+                                        const cx = 0;
+                                        const cy = SYMBOL_H / 2;
+                                        const existing = sym.getAttribute('transform') || '';
+                                        sym.setAttribute('transform',
+                                            `${existing} rotate(${symRotDeg}, ${cx}, ${cy})`);
+                                    }
+                                    g.appendChild(sym);
+                                } catch (e) {
+                                    g.appendChild(this.createSvgElement('circle', {
+                                        r: 8, fill: element.color || '#3b82f6',
+                                        stroke: 'white', 'stroke-width': 1.5
+                                    }));
+                                }
+                            } else {
+                                g.appendChild(this.createSvgElement('circle', {
+                                    cx: 0, cy: SYMBOL_H / 2,
+                                    r: 8, fill: element.color || '#3b82f6',
+                                    stroke: 'white', 'stroke-width': 1.5
+                                }));
+                            }
+
+                            // Labels: rotated or horizontal depending on element type setting
+                            if (element.schematic_label_rotated) {
+                                // Rotated 90° parallel to track, flowing away from it
+                                // Above: translate(4, 0) rotate(-90)  → flows upward
+                                // Below: translate(4, SYMBOL_H) rotate(90) → flows downward
+                                const nameTransform = above
+                                    ? `translate(4, 0) rotate(-90)`
+                                    : `translate(4, ${SYMBOL_H}) rotate(90)`;
+                                const labelText = this.createSvgElement('text', {
+                                    transform: nameTransform,
+                                    'text-anchor': 'start',
+                                    style: 'font-size: 8px; font-weight: 500; fill: #374151;'
+                                });
+                                labelText.textContent = element.name || element.code || '';
+                                g.appendChild(labelText);
+
+                                // km label — 11 px offset perpendicular → appears beside name
+                                const kmTransform = above
+                                    ? `translate(4, 11) rotate(-90)`
+                                    : `translate(4, ${SYMBOL_H + 11}) rotate(90)`;
+                                const kmText = this.createSvgElement('text', {
+                                    transform: kmTransform,
+                                    'text-anchor': 'start',
+                                    style: 'font-size: 7px; fill: #9ca3af;'
+                                });
+                                kmText.textContent = 'km ' + parseFloat(element.km_from).toFixed(3);
+                                g.appendChild(kmText);
+                            } else {
+                                // Horizontal labels (mileposts, stations, etc.)
+                                const labelY = above ? -LABEL_GAP + 4 : SYMBOL_H + LABEL_GAP;
+                                const labelText = this.createSvgElement('text', {
+                                    x: 0, y: labelY, 'text-anchor': 'middle',
+                                    style: 'font-size: 8px; font-weight: 500; fill: #374151;'
+                                });
+                                labelText.textContent = element.name || element.code || '';
+                                g.appendChild(labelText);
+
+                                const kmY = above ? -LABEL_GAP - 5 : SYMBOL_H + LABEL_GAP + 9;
+                                const kmText = this.createSvgElement('text', {
+                                    x: 0, y: kmY, 'text-anchor': 'middle',
+                                    style: 'font-size: 7px; fill: #9ca3af;'
+                                });
+                                kmText.textContent = parseFloat(element.km_from).toFixed(3);
+                                g.appendChild(kmText);
+                            }
+                        }
+
                         g.addEventListener('click', (e) => {
                             e.stopPropagation();
                             window.dispatchEvent(new CustomEvent('select-map-element', {
@@ -1654,53 +1772,169 @@
 
                     group.innerHTML = '';
 
-                    // Filter to linear elements that overlap visible range
                     const elements = (this.currentMapData?.elements || []).filter(e => {
-                        if (!e.km_to || e.km_to === e.km_from) return false; // Skip point elements
+                        if (!e.km_to || e.km_to === e.km_from) return false;
                         const kmFrom = parseFloat(e.km_from);
                         const kmTo = parseFloat(e.km_to);
                         return kmTo >= this.viewKmMin && kmFrom <= this.viewKmMax;
                     });
 
+                    const LINEAR_H  = 12;  // height of side-mounted strips
+                    const CROSS_H   = 40;  // height of crossing symbols (through track)
+                    const TRACK_GAP = 4;   // gap between track and side strips
+
+                    // Separate crossing elements (null side) from side-mounted elements
+                    const crossingElements = [], aboveLayers = [], belowLayers = [];
+
                     elements.forEach(element => {
-                        const kmFrom = Math.max(parseFloat(element.km_from), this.viewKmMin);
-                        const kmTo = Math.min(parseFloat(element.km_to), this.viewKmMax);
-                        const x1 = this.kmToX(kmFrom);
-                        const x2 = this.kmToX(kmTo);
+                        let side = element.schematic_side;
+                        const f = element.schematic_facing;
+                        if ((side === null || side === '') && f === 'normal')  side = 'left';
+                        if ((side === null || side === '') && f === 'reverse') side = 'right';
+                        if (side === null || side === '') {
+                            crossingElements.push(element);
+                        } else {
+                            const above = side !== 'right'; // left = above; right = below
+                            if (above) aboveLayers.push(element); else belowLayers.push(element);
+                        }
+                    });
 
-                        const g = this.createSvgElement('g', {
-                            class: 'linear-element cursor-pointer',
-                            style: 'cursor: pointer;'
-                        });
+                    // Crossing elements: continuous vertical line(s) through the track.
+                    // For point elements: one line at km_from.
+                    // For linear elements (e.g. Brücke with km_to): two lines (portals) at start and end.
+                    // Label collision avoidance: track occupied x-ranges and alternate label rows.
+                    const CHAR_PX   = 5.5;  // approx pixel width per character at 8px font
+                    const LBL_ROW_H = 10;   // vertical step between label rows
+                    const topY    = this.trackY - CROSS_H / 2;
+                    const bottomY = this.trackY + CROSS_H / 2;
+                    // rows[row] = rightmost used x so far
+                    const labelRows = [topY - 4, topY - 4 - LBL_ROW_H, topY - 4 - 2 * LBL_ROW_H];
 
-                        const rect = this.createSvgElement('rect', {
-                            x: x1,
-                            y: this.trackY + 15,
-                            width: Math.max(x2 - x1, 4),
-                            height: 8,
-                            fill: element.color || '#3b82f6',
-                            rx: 2
-                        });
-                        g.appendChild(rect);
+                    const drawCrossingLine = (parentG, xPos, color) => {
+                        parentG.appendChild(this.createSvgElement('line', {
+                            x1: xPos, y1: topY, x2: xPos, y2: bottomY,
+                            stroke: color, 'stroke-width': 2.5
+                        }));
+                    };
 
-                        const text = this.createSvgElement('text', {
-                            x: (x1 + x2) / 2,
-                            y: this.trackY + 35,
-                            'text-anchor': 'middle',
-                            class: 'fill-gray-600',
-                            style: 'font-size: 8px;'
+                    crossingElements.forEach(element => {
+                        const kmFrom  = parseFloat(element.km_from);
+                        const kmTo    = element.km_to ? parseFloat(element.km_to) : null;
+                        const color   = element.color || 'blue';
+                        const label   = element.name || element.code || '';
+                        const labelW  = label.length * CHAR_PX + 4;
+
+                        const g = this.createSvgElement('g', { class: 'linear-element crossing', style: 'cursor:pointer;' });
+
+                        // Draw vertical line(s)
+                        if (kmFrom >= this.viewKmMin && kmFrom <= this.viewKmMax) {
+                            drawCrossingLine(g, this.kmToX(kmFrom), color);
+                        }
+                        if (kmTo !== null && kmTo <= this.viewKmMax && kmTo > kmFrom) {
+                            const x2 = this.kmToX(kmTo);
+                            const x1 = this.kmToX(kmFrom);
+                            if (x2 > x1 + 3) drawCrossingLine(g, x2, color);
+                        }
+
+                        // Place label: find lowest row whose right edge doesn't overlap
+                        const labelX  = this.kmToX(kmFrom) + 3;
+                        let rowIdx = 0;
+                        for (let r = 0; r < labelRows.length; r++) {
+                            // labelRows stores the rightmost used X in each row
+                            // We reuse the array index as a right-edge tracker
+                            // Actually store as objects: {y, rightX}
+                        }
+                        // Simpler: use labelRows as array of {y, rightX}
+                        if (!this._crossLabelRows) {
+                            this._crossLabelRows = labelRows.map(y => ({ y, rightX: -Infinity }));
+                        }
+                        let chosenRow = this._crossLabelRows[0];
+                        for (const row of this._crossLabelRows) {
+                            if (labelX > row.rightX + 2) { chosenRow = row; break; }
+                            if (row.rightX < chosenRow.rightX) chosenRow = row;
+                        }
+                        chosenRow.rightX = labelX + labelW;
+
+                        const lbl = this.createSvgElement('text', {
+                            x: labelX, y: chosenRow.y,
+                            style: 'font-size: 8px; fill: #4b5563;'
                         });
-                        text.textContent = element.code || element.name || '';
-                        g.appendChild(text);
+                        lbl.textContent = label;
+                        g.appendChild(lbl);
 
                         g.addEventListener('click', () => {
-                            window.dispatchEvent(new CustomEvent('select-map-element', {
-                                detail: { id: element.id }
-                            }));
+                            window.dispatchEvent(new CustomEvent('select-map-element', { detail: { id: element.id } }));
                         });
-
                         group.appendChild(g);
                     });
+                    // Reset row tracker after render
+                    this._crossLabelRows = null;
+
+                    // Side-mounted linear elements (Bahnsteig, Tunnel etc.)
+                    // ldb = left = above track; rdb = right = below track
+                    const renderLinear = (list, above) => {
+                        list.forEach((element, layerIdx) => {
+                            const kmFromClip = Math.max(parseFloat(element.km_from), this.viewKmMin);
+                            const kmToClip   = Math.min(parseFloat(element.km_to),   this.viewKmMax);
+                            const x1 = this.kmToX(kmFromClip);
+                            const x2 = this.kmToX(kmToClip);
+                            const w  = Math.max(x2 - x1, 4);
+
+                            const layerOffset = layerIdx * (LINEAR_H + 2);
+                            const stripY = above
+                                ? this.trackY - TRACK_GAP - LINEAR_H - layerOffset
+                                : this.trackY + TRACK_GAP + layerOffset;
+
+                            const g = this.createSvgElement('g', { class: 'linear-element', style: 'cursor: pointer;' });
+
+                            if (element.schematic_start_svg && element.schematic_end_svg && element.schematic_middle_svg) {
+                                try {
+                                    const SEG = 20;
+                                    const clipG = this.createSvgElement('g', { transform: `translate(${x1}, ${stripY})` });
+                                    const { group: startSym, width: sw } = this.buildSvgSymbol(element.schematic_start_svg, LINEAR_H);
+                                    clipG.appendChild(startSym);
+                                    const midW = Math.max(0, w - sw * 2);
+                                    const tiles = Math.ceil(midW / SEG);
+                                    const { group: midSym, width: mw } = this.buildSvgSymbol(element.schematic_middle_svg, LINEAR_H);
+                                    for (let t = 0; t < tiles; t++) {
+                                        const tile = midSym.cloneNode(true);
+                                        tile.setAttribute('transform', `translate(${sw + t * mw}, 0)`);
+                                        clipG.appendChild(tile);
+                                    }
+                                    const { group: endSym, width: ew } = this.buildSvgSymbol(element.schematic_end_svg, LINEAR_H);
+                                    endSym.setAttribute('transform', `translate(${w - ew}, 0)`);
+                                    clipG.appendChild(endSym);
+                                    g.appendChild(clipG);
+                                } catch (e) {
+                                    g.appendChild(this.createSvgElement('rect', {
+                                        x: x1, y: stripY, width: w, height: LINEAR_H,
+                                        fill: element.color || '#3b82f6', rx: 2
+                                    }));
+                                }
+                            } else {
+                                g.appendChild(this.createSvgElement('rect', {
+                                    x: x1, y: stripY, width: w, height: LINEAR_H,
+                                    fill: element.color || '#3b82f6', rx: 2
+                                }));
+                            }
+
+                            const labelY = above ? stripY - 3 : stripY + LINEAR_H + 9;
+                            const text = this.createSvgElement('text', {
+                                x: (x1 + x2) / 2, y: labelY, 'text-anchor': 'middle',
+                                style: 'font-size: 8px; fill: #4b5563;'
+                            });
+                            text.textContent = element.name || element.code || '';
+                            g.appendChild(text);
+
+                            g.addEventListener('click', () => {
+                                window.dispatchEvent(new CustomEvent('select-map-element', { detail: { id: element.id } }));
+                            });
+                            group.appendChild(g);
+                        });
+                    };
+
+                    renderLinear(aboveLayers, true);
+                    renderLinear(belowLayers, false);
                 },
 
                 // Zoom functions - kmVisible controls how many km are visible

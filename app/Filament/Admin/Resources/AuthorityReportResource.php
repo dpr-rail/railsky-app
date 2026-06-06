@@ -17,11 +17,12 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use UnitEnum;
 
 class AuthorityReportResource extends Resource
 {
     use HasSubscriptionAccess;
+
+    protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = AuthorityReport::class;
 
@@ -30,8 +31,6 @@ class AuthorityReportResource extends Resource
     protected static ?string $requiredFeature = 'personal_drivermanagement';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
-
-    protected static UnitEnum|string|null $navigationGroup = null;
 
     protected static ?string $navigationLabel = null;
 

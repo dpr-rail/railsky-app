@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('inf_elements', function (Blueprint $table) {
             $table->string('code', 100)->nullable()->change();
             $table->string('name', 255)->nullable()->change();

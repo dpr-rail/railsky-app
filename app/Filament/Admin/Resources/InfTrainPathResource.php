@@ -38,6 +38,8 @@ class InfTrainPathResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfTrainPath::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';
@@ -47,6 +49,8 @@ class InfTrainPathResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
     protected static ?int $navigationSort = 30;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function getNavigationLabel(): string
     {
@@ -108,7 +112,7 @@ class InfTrainPathResource extends Resource
                     ->label('Bestellung')
                     ->options(fn (Get $get) => $get('railway_operator_id')
                         ? InfTrainPathOrder::where('railway_operator_id', $get('railway_operator_id'))
-                            ->whereIn('status', [InfTrainPathOrder::STATUS_DRAFT, InfTrainPathOrder::STATUS_REQUESTED])
+                            ->whereIn('status', [InfTrainPathOrder::STATUS_OPEN, InfTrainPathOrder::STATUS_OFFERED, InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED])
                             ->pluck('title', 'id')
                         : [])
                     ->searchable()->nullable(),
@@ -166,6 +170,10 @@ class InfTrainPathResource extends Resource
 
                                     return;
                                 }
+
+                                // Preserve existing per-station edits so they survive recalculation
+                                $existingByStation = collect(json_decode($get('stops_json') ?? '[]', true) ?: [])
+                                    ->keyBy('element_id');
 
                                 $line = app(InfLineAccessService::class)->getActiveLine();
                                 if (! $line) {
@@ -405,13 +413,15 @@ class InfTrainPathResource extends Resource
                                         'element_id' => $station->id,
                                         'arrival_time' => $arrival,
                                         'departure_time' => $departure,
-                                        'stop_type_id' => $default?->stop_type_id ? (string) $default->stop_type_id : null,
+                                        'stop_type_id' => $existingByStation->has((string) $station->id)
+                                            ? ($existingByStation->get((string) $station->id)['stop_type_id'] ?? null)
+                                            : ($default?->stop_type_id ? (string) $default->stop_type_id : null),
                                         'zlm_text' => $zlmText,
                                         'schluessel_umlauf' => $skParts ? implode(', ', $skParts) : null,
                                         'platform' => $default?->default_platform,
                                         'track_element_id' => $defaultTrackId ?: null,
                                         'vor_trapeztafel' => false,
-                                        'bemerkung' => null,
+                                        'bemerkung' => $existingByStation->get((string) $station->id)['bemerkung'] ?? null,
                                         'sort_order' => $idx + 1,
                                     ];
                                 }
@@ -441,7 +451,7 @@ class InfTrainPathResource extends Resource
                                 $livewire->dispatch('stopsCalculated', json: $json);
                             })
                     ),
-            ])->hidden(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\EditInfTrainPath),
+            ]),
 
             // "Konflikte prüfen" button directly above the stops table.
             // Uses the same 2-step event approach as auto-opening: store data → dispatch event → listener mounts modal.
@@ -616,8 +626,8 @@ class InfTrainPathResource extends Resource
                         'danger' => ['rejected', 'cancelled'],
                     ])
                     ->formatStateUsing(fn ($state) => match ($state) {
-                        'draft' => 'Entwurf',
-                        'requested' => 'Angefragt',
+                        'draft' => 'In Bearbeitung',
+                        'requested' => 'Beantragt',
                         'confirmed' => 'Bestätigt',
                         'rejected' => 'Abgelehnt',
                         'cancelled' => 'Storniert',
@@ -632,8 +642,8 @@ class InfTrainPathResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Entwurf',
-                        'requested' => 'Angefragt',
+                        'draft' => 'In Bearbeitung',
+                        'requested' => 'Beantragt',
                         'confirmed' => 'Bestätigt',
                         'rejected' => 'Abgelehnt',
                         'cancelled' => 'Storniert',

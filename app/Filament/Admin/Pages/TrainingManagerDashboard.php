@@ -19,6 +19,8 @@ class TrainingManagerDashboard extends Page implements HasTable
 {
     use HasSubscriptionAccess, InteractsWithTable;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-chart-bar';
 
     protected string $view = 'filament.admin.pages.training-manager-dashboard';
@@ -46,6 +48,10 @@ class TrainingManagerDashboard extends Page implements HasTable
 
     public static function shouldRegisterNavigation(array $parameters = []): bool
     {
+        if (current_module_context() !== 'personnel') {
+            return false;
+        }
+
         return static::canAccess();
     }
 

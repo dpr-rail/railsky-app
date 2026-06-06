@@ -25,6 +25,8 @@ class ZlbBookPage extends Page
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $requiredModule = 'infrastructure_module';
 
     protected static ?string $requiredFeature = 'inf_train_control';
@@ -72,6 +74,10 @@ class ZlbBookPage extends Page
 
     public bool $showRemarkModal = false;
 
+    public bool $showLogModal = false;
+
+    public ?int $logEntryId = null;
+
     // --- Active entry/station context ---
     public ?int $activeEntryId = null;
 
@@ -80,15 +86,24 @@ class ZlbBookPage extends Page
     public string $activeMessageType = 'Fe';
 
     // --- Message modal fields ---
-    public int $messageHour;
-
-    public int $messageMinute;
+    public string $messageTime = '';     // HH:MM format for type="time" input
 
     public string $messageNotes = '';
 
     public string $messageArt = '';       // For 'sonstige' type: free-text Meldungsart
 
     public string $activeTrackCode = ''; // Optional track selection for multi-track stations
+
+    // --- Ril408 modal fields ---
+    public bool $showRil408Modal = false;
+
+    public ?int $ril408EntryId = null;
+
+    public string $ril408Column = '';   // 'annahme' | 'gem_abfahrt' | 'abfahrt' | 'rueckmeldung'
+
+    public ?int $ril408StationConfigId = null;
+
+    public string $ril408Time = '';     // single time input for the selected column
 
     // --- Section lock form ---
     public string $lockType = 'Ereignis';
@@ -110,7 +125,6 @@ class ZlbBookPage extends Page
     public function getConfigurations()
     {
         return ZlbConfiguration::active()
-            ->where('tenant_id', tenancy()->tenant->id)
             ->with('infLine')
             ->get();
     }
@@ -146,24 +160,25 @@ class ZlbBookPage extends Page
 
     public function mount(): void
     {
-        $this->messageHour = now()->hour;
-        $this->messageMinute = now()->minute;
+        $this->messageTime = now()->format('H:i');
 
         $configs = $this->getConfigurations();
+        $activeLine = app(InfLineAccessService::class)->getActiveLine();
 
-        if ($configs->count() === 1) {
-            $this->selectedConfigurationId = $configs->first()->id;
-            $this->loadOrCreateTodaysBook();
-        } elseif ($configs->count() > 1) {
-            $activeLine = app(InfLineAccessService::class)->getActiveLine();
-            if ($activeLine) {
-                $matching = $configs->firstWhere('inf_line_id', $activeLine->id);
-                if ($matching) {
-                    $this->selectedConfigurationId = $matching->id;
-                    $this->loadOrCreateTodaysBook();
-                }
+        // Prefer config matching the globally active line
+        if ($activeLine) {
+            $matching = $configs->firstWhere('inf_line_id', $activeLine->id);
+            if ($matching) {
+                $this->selectedConfigurationId = $matching->id;
             }
         }
+
+        if (! $this->selectedConfigurationId && $configs->count() === 1) {
+            $this->selectedConfigurationId = $configs->first()->id;
+        }
+
+        // Only LOAD an existing book — never create an empty one on page load
+        $this->loadExistingBook();
     }
 
     // ========================================
@@ -175,10 +190,11 @@ class ZlbBookPage extends Page
         $this->selectedConfigurationId = $configId;
         $this->selectedBookId = null;
         $this->cancelRouteSelection();
-        $this->loadOrCreateTodaysBook();
+        $this->loadExistingBook();
     }
 
-    public function loadOrCreateTodaysBook(): void
+    /** Load today's book if it already exists (never create an empty one). */
+    public function loadExistingBook(): void
     {
         $config = $this->getSelectedConfiguration();
         if (! $config) {
@@ -187,21 +203,35 @@ class ZlbBookPage extends Page
 
         $book = ZlbBook::where('zlb_configuration_id', $config->id)
             ->where('date', today())
-            ->where('tenant_id', tenancy()->tenant->id)
+            ->first();
+
+        $this->selectedBookId = $book?->id;
+    }
+
+    /** Create today's book on first train entry if it doesn't exist yet. */
+    private function getOrCreateTodaysBook(): ?ZlbBook
+    {
+        $config = $this->getSelectedConfiguration();
+        if (! $config) {
+            return null;
+        }
+
+        $book = ZlbBook::where('zlb_configuration_id', $config->id)
+            ->where('date', today())
             ->first();
 
         if (! $book) {
             $book = ZlbBook::create([
-                'tenant_id' => tenancy()->tenant->id,
                 'zlb_configuration_id' => $config->id,
                 'date' => today(),
                 'zugleiter_user_id' => Auth::id(),
                 'started_at' => now(),
                 'status' => 'open',
             ]);
+            $this->selectedBookId = $book->id;
         }
 
-        $this->selectedBookId = $book->id;
+        return $book;
     }
 
     // ========================================
@@ -266,7 +296,7 @@ class ZlbBookPage extends Page
             'newTrainNumber' => 'required|string|max:20',
         ]);
 
-        $book = $this->getSelectedBook();
+        $book = $this->getOrCreateTodaysBook();
         if (! $book) {
             return;
         }
@@ -321,8 +351,7 @@ class ZlbBookPage extends Page
         $this->activeEntryId = $entryId;
         $this->activeStationConfigId = $stationConfigId;
         $this->activeMessageType = $type;
-        $this->messageHour = now()->hour;
-        $this->messageMinute = now()->minute;
+        $this->messageTime = now()->format('H:i');
         $this->messageNotes = '';
         $this->messageArt = '';
         $this->activeTrackCode = $trackCode;   // pre-set from clicked track row
@@ -334,9 +363,10 @@ class ZlbBookPage extends Page
     public function saveMessage(): void
     {
         $this->validate([
-            'messageHour' => 'required|integer|between:0,23',
-            'messageMinute' => 'required|integer|between:0,59',
+            'messageTime' => 'required|regex:/^\d{1,2}:\d{2}$/',
         ]);
+
+        [$messageHour, $messageMinute] = array_map('intval', explode(':', $this->messageTime));
 
         $book = $this->getSelectedBook();
         if (! $book) {
@@ -345,6 +375,7 @@ class ZlbBookPage extends Page
 
         // Resolve actual message type: 'zlm' → look up code from InfZuglaufmeldungType
         $messageType = $this->activeMessageType;
+        $zlmIsStationRelease = false;
         if ($messageType === 'zlm') {
             if (! $this->zlmTypeId) {
                 Notification::make()
@@ -359,6 +390,7 @@ class ZlbBookPage extends Page
                 return;
             }
             $messageType = $zlmType->code;
+            $zlmIsStationRelease = (bool) ($zlmType->is_station_release ?? false);
         }
 
         // Check explicit section lock for Fe
@@ -393,8 +425,8 @@ class ZlbBookPage extends Page
             'zlb_station_config_id' => $this->activeStationConfigId,
             'message_type' => $messageType,
             'track_code' => $this->activeTrackCode ?: null,
-            'time_hour' => $this->messageHour,
-            'time_minute' => $this->messageMinute,
+            'time_hour' => $messageHour,
+            'time_minute' => $messageMinute,
             'recorded_by_user_id' => Auth::id(),
             'notes' => $this->messageNotes ?: null,
             'created_at' => now(),
@@ -422,7 +454,7 @@ class ZlbBookPage extends Page
         //   towards higher sort_order was traversed inbound).
         // ----------------------------------------------------------------
         $entry = ZlbEntry::find($this->activeEntryId);
-        if ($entry && ($messageType === 'Fe' || $messageType === 'Ak')) {
+        if ($entry && ($messageType === 'Fe' || $messageType === 'Ak' || $messageType === 'Vm' || $zlmIsStationRelease)) {
             $config = $this->getSelectedConfiguration();
             $allStations = $config->stationConfigs->sortBy('sort_order')->values();
             $currentSt = $allStations->firstWhere('id', $this->activeStationConfigId);
@@ -454,6 +486,14 @@ class ZlbBookPage extends Page
                         $entry->markSectionsFreeThroughStation($allStations, $currentSt->sort_order);
                     } else {
                         // Free all sections at or after this station (inbound arrived from higher so)
+                        $entry->markSectionsFreeFromStation($allStations, $currentSt->sort_order);
+                    }
+                } elseif ($messageType === 'Vm' || $zlmIsStationRelease) {
+                    // Vm / ZLM with is_station_release (e.g. Abstellmeldung):
+                    // free sections up through this station, station itself also freed
+                    if ($entry->isOutbound()) {
+                        $entry->markSectionsFreeThroughStation($allStations, $currentSt->sort_order);
+                    } else {
                         $entry->markSectionsFreeFromStation($allStations, $currentSt->sort_order);
                     }
                 }
@@ -584,6 +624,94 @@ class ZlbBookPage extends Page
     {
         $this->commandEntryId = $entryId;
         $this->showCommandModal = true;
+    }
+
+    #[\Livewire\Attributes\On('close-command-modal')]
+    public function closeCommandModal(): void
+    {
+        $this->showCommandModal = false;
+        $this->commandEntryId = null;
+    }
+
+    // ========================================
+    // Ril408 Modal
+    // ========================================
+
+    /**
+     * Open the Ril408 time-entry modal for a single column.
+     *
+     * @param  string  $column  'annahme' | 'gem_abfahrt' | 'abfahrt' | 'rueckmeldung'
+     */
+    public function openRil408Modal(int $entryId, string $column, int $stationConfigId = 0): void
+    {
+        $this->ril408EntryId = $entryId;
+        $this->ril408Column = $column;
+        $this->ril408StationConfigId = $stationConfigId ?: null;
+        $this->ril408Time = now()->format('H:i');
+
+        // Pre-fill with existing value if already set
+        $entry = ZlbEntry::with('ril408Entries')->find($entryId);
+        $ril408 = $entry?->ril408Entries->first();
+        if ($ril408) {
+            $this->ril408Time = match ($column) {
+                'annahme' => $ril408->annahme_h !== null
+                    ? sprintf('%02d:%02d', $ril408->annahme_h, $ril408->annahme_m ?? 0) : now()->format('H:i'),
+                'gem_abfahrt' => $ril408->gemeldete_abfahrt_h !== null
+                    ? sprintf('%02d:%02d', $ril408->gemeldete_abfahrt_h, $ril408->gemeldete_abfahrt_m ?? 0) : now()->format('H:i'),
+                'abfahrt' => $ril408->abfahrt_h !== null
+                    ? sprintf('%02d:%02d', $ril408->abfahrt_h, $ril408->abfahrt_m ?? 0) : now()->format('H:i'),
+                'rueckmeldung' => $ril408->rueckmeldung_h !== null
+                    ? sprintf('%02d:%02d', $ril408->rueckmeldung_h, $ril408->rueckmeldung_m ?? 0) : now()->format('H:i'),
+                default => now()->format('H:i'),
+            };
+        }
+
+        $this->showRil408Modal = true;
+    }
+
+    public function saveRil408(): void
+    {
+        $this->validate(['ril408Time' => 'required|regex:/^\d{1,2}:\d{2}$/']);
+
+        $entry = ZlbEntry::with('ril408Entries')->find($this->ril408EntryId);
+        if (! $entry) {
+            return;
+        }
+
+        [$h, $m] = array_map('intval', explode(':', $this->ril408Time));
+
+        $data = match ($this->ril408Column) {
+            'annahme' => ['annahme_h' => $h, 'annahme_m' => $m],
+            'gem_abfahrt' => ['gemeldete_abfahrt_h' => $h, 'gemeldete_abfahrt_m' => $m],
+            'abfahrt' => ['abfahrt_h' => $h, 'abfahrt_m' => $m],
+            'rueckmeldung' => ['rueckmeldung_h' => $h, 'rueckmeldung_m' => $m],
+            default => [],
+        };
+
+        if (empty($data)) {
+            return;
+        }
+
+        $ril408 = $entry->ril408Entries->first();
+        if ($ril408) {
+            $ril408->update($data);
+        } else {
+            \App\Models\ZlbEntryRil408::create(array_merge($data, [
+                'zlb_entry_id' => $entry->id,
+                'zlb_station_config_id' => $this->ril408StationConfigId,
+                'side' => 'left',
+            ]));
+        }
+
+        $this->showRil408Modal = false;
+
+        Notification::make()->success()->title(__('railsky.zlb.messages.message_saved'))->send();
+    }
+
+    public function openLogModal(int $entryId): void
+    {
+        $this->logEntryId = $entryId;
+        $this->showLogModal = true;
     }
 
     // ========================================

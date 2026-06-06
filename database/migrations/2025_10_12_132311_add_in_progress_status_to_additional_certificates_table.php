@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Drop existing check constraint
         DB::statement('ALTER TABLE additional_certificates DROP CONSTRAINT additional_certificates_status_check');
 

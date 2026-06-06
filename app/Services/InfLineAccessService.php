@@ -98,11 +98,13 @@ class InfLineAccessService
             return collect();
         }
 
-        $cacheKey = "user_{$user->id}_accessible_lines";
+        $isAdmin = $this->isInfrastructureAdmin($user);
+        $cacheKey = $isAdmin
+            ? 'inf_lines_all_active'
+            : "user_{$user->id}_accessible_lines";
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($user) {
-            // Check if user is an infrastructure admin (has access to all lines)
-            if ($this->isInfrastructureAdmin($user)) {
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($user, $isAdmin) {
+            if ($isAdmin) {
                 return InfLine::active()->orderBy('code')->get();
             }
 
@@ -198,14 +200,17 @@ class InfLineAccessService
             return false;
         }
 
-        // Check if user has the infrastructure_admin role
-        // This integrates with Spatie Laravel-Permission if used
+        // tenant_admin and super_admin always have full access
+        if (in_array($user->user_type, ['tenant_admin', 'super_admin'])) {
+            return true;
+        }
+
+        // Spatie role check for regular users
         if (method_exists($user, 'hasRole')) {
             return $user->hasRole('infrastructure_admin');
         }
 
-        // Fallback: tenant admin has full access
-        return $user->user_type === 'tenant_admin';
+        return false;
     }
 
     /**

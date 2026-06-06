@@ -29,6 +29,8 @@ class EventStatusResource extends Resource
 
     protected static ?string $requiredFeature = null;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-check-circle';
 
     protected static ?string $navigationLabel = null;

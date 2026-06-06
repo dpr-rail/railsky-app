@@ -24,6 +24,13 @@ class OperationalDivisionResource extends Resource
 
     protected static ?string $requiredFeature = null;
 
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function shouldRegisterNavigation(array $parameters = []): bool
+    {
+        return false;
+    }
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
     protected static ?string $navigationLabel = null;

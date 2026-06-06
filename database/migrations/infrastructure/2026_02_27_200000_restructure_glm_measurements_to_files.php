@@ -62,30 +62,37 @@ return new class extends Migration
             $table->index('status');
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_measurement_files IS 'GLM measurement file - one .dat file per logical measurement campaign. Infrastructure module. Feature: inf_track_geometry.'");
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+
+        if (! $isSqlite) {
+            DB::statement("COMMENT ON TABLE inf_glm_measurement_files IS 'GLM measurement file - one .dat file per logical measurement campaign. Infrastructure module. Feature: inf_track_geometry.'");
+        }
 
         // ================================================================
         // 2. Data migration: create one file per existing measurement
         //    Include ALL measurements (even soft-deleted) so that rows
         //    belonging to them can still be linked.
+        //    Skipped on SQLite (no existing data in tests; NOW() not available).
         // ================================================================
-        DB::statement('
-            INSERT INTO inf_glm_measurement_files
-                (measurement_id, import_model_id, file_name, file_path, sort_order,
-                 km_from, km_to, km_correction_offset, km_correction_from_row,
-                 km_correction_direction, status, row_count, imported_by_id,
-                 created_at, updated_at, deleted_at)
-            SELECT
-                id, import_model_id, file_name, file_path, 0,
-                km_from, km_to,
-                COALESCE(km_correction_offset, 0.0),
-                km_correction_from_row,
-                km_correction_direction,
-                status, row_count, imported_by_id,
-                created_at, NOW(),
-                deleted_at
-            FROM inf_glm_measurements
-        ');
+        if (! $isSqlite) {
+            DB::statement('
+                INSERT INTO inf_glm_measurement_files
+                    (measurement_id, import_model_id, file_name, file_path, sort_order,
+                     km_from, km_to, km_correction_offset, km_correction_from_row,
+                     km_correction_direction, status, row_count, imported_by_id,
+                     created_at, updated_at, deleted_at)
+                SELECT
+                    id, import_model_id, file_name, file_path, 0,
+                    km_from, km_to,
+                    COALESCE(km_correction_offset, 0.0),
+                    km_correction_from_row,
+                    km_correction_direction,
+                    status, row_count, imported_by_id,
+                    created_at, NOW(),
+                    deleted_at
+                FROM inf_glm_measurements
+            ');
+        }
 
         // ================================================================
         // 3. Add measurement_file_id (nullable first for data migration)
@@ -98,26 +105,29 @@ return new class extends Migration
 
         // ================================================================
         // 4. Populate measurement_file_id from the migrated files
+        //    UPDATE...FROM is PostgreSQL syntax; skipped on SQLite (no rows).
         // ================================================================
-        DB::statement('
-            UPDATE inf_glm_measurement_rows r
-            SET measurement_file_id = f.id
-            FROM inf_glm_measurement_files f
-            WHERE f.measurement_id = r.measurement_id
-        ');
+        if (! $isSqlite) {
+            DB::statement('
+                UPDATE inf_glm_measurement_rows r
+                SET measurement_file_id = f.id
+                FROM inf_glm_measurement_files f
+                WHERE f.measurement_id = r.measurement_id
+            ');
 
-        // ================================================================
-        // 4b. Delete any orphaned rows (measurement no longer exists at all)
-        // ================================================================
-        DB::statement('
-            DELETE FROM inf_glm_measurement_rows
-            WHERE measurement_file_id IS NULL
-        ');
+            // ================================================================
+            // 4b. Delete any orphaned rows (measurement no longer exists at all)
+            // ================================================================
+            DB::statement('
+                DELETE FROM inf_glm_measurement_rows
+                WHERE measurement_file_id IS NULL
+            ');
 
-        // ================================================================
-        // 5. Make measurement_file_id NOT NULL and add FK constraint
-        // ================================================================
-        DB::statement('ALTER TABLE inf_glm_measurement_rows ALTER COLUMN measurement_file_id SET NOT NULL');
+            // ================================================================
+            // 5. Make measurement_file_id NOT NULL (PostgreSQL only)
+            // ================================================================
+            DB::statement('ALTER TABLE inf_glm_measurement_rows ALTER COLUMN measurement_file_id SET NOT NULL');
+        }
 
         Schema::table('inf_glm_measurement_rows', function (Blueprint $table) {
             $table->foreign('measurement_file_id')
@@ -133,6 +143,7 @@ return new class extends Migration
             // Drop composite indexes that reference measurement_id
             $table->dropIndex(['measurement_id', 'distance']);
             $table->dropIndex(['measurement_id', 'row_number']);
+            $table->dropIndex('glm_rows_events_idx');
             // Drop FK
             $table->dropForeign(['measurement_id']);
             // Drop column
@@ -189,14 +200,16 @@ return new class extends Migration
             $table->unsignedBigInteger('measurement_id')->nullable()->after('id');
         });
 
-        DB::statement('
-            UPDATE inf_glm_measurement_rows r
-            SET measurement_id = f.measurement_id
-            FROM inf_glm_measurement_files f
-            WHERE f.id = r.measurement_file_id
-        ');
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement('
+                UPDATE inf_glm_measurement_rows r
+                SET measurement_id = f.measurement_id
+                FROM inf_glm_measurement_files f
+                WHERE f.id = r.measurement_file_id
+            ');
 
-        DB::statement('ALTER TABLE inf_glm_measurement_rows ALTER COLUMN measurement_id SET NOT NULL');
+            DB::statement('ALTER TABLE inf_glm_measurement_rows ALTER COLUMN measurement_id SET NOT NULL');
+        }
 
         Schema::table('inf_glm_measurement_rows', function (Blueprint $table) {
             $table->foreign('measurement_id')

@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class SubscriptionItem extends Model
 {
-    use CentralConnection, HasFactory;
+    use Auditable, CentralConnection, HasFactory;
 
     protected $fillable = [
         'tenant_id',

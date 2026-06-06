@@ -31,6 +31,8 @@ class ZlbConfigurationResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_train_control';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?int $navigationSort = 50;
 
     public static function getNavigationIcon(): string|BackedEnum|null

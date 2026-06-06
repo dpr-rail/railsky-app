@@ -16,6 +16,8 @@ class SpeedChartViewPage extends Page
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $slug = 'speed-chart-view';
 
     protected static ?string $requiredModule = 'infrastructure_module';

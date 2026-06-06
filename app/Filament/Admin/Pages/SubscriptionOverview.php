@@ -12,6 +12,8 @@ class SubscriptionOverview extends Page
 
     protected static ?int $navigationSort = 9;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-clipboard-document-list';

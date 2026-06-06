@@ -4,12 +4,16 @@ namespace Tests\Unit;
 
 use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
+use App\Models\AuthorityReportSetting;
 use App\Models\Employee;
+use App\Models\EmployeeFunction;
+use App\Models\EmployeeFunctionAssignment;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AuthorityReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class AuthorityReportServiceTest extends TestCase
@@ -24,16 +28,46 @@ class AuthorityReportServiceTest extends TestCase
 
     protected Employee $employee;
 
+    protected EmployeeFunction $driverFunction;
+
+    protected EmployeeFunctionAssignment $driverAssignment;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        Queue::fake();
+
         $this->service = app(AuthorityReportService::class);
 
-        // Create test tenant and user
         $this->tenant = Tenant::factory()->create();
         $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
         $this->employee = Employee::factory()->create(['tenant_id' => $this->tenant->id]);
+
+        // Create driver function (Tf-function) required by employment reports
+        $this->driverFunction = EmployeeFunction::create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Train Driver',
+            'code' => 'TF-'.$this->tenant->id,
+            'is_driver_function' => true,
+        ]);
+
+        // Create active function assignment
+        $this->driverAssignment = EmployeeFunctionAssignment::create([
+            'tenant_id' => $this->tenant->id,
+            'employee_id' => $this->employee->id,
+            'employee_function_id' => $this->driverFunction->id,
+            'assigned_at' => now()->subYear(),
+            'is_active' => true,
+            'is_primary' => true,
+        ]);
+
+        // Create authority report settings
+        AuthorityReportSetting::create([
+            'authority_email' => 'authority@example.com',
+            'competence_check_interval_months' => 12,
+            'retention_period_years' => 10,
+        ]);
     }
 
     public function test_creates_employment_start_draft(): void
@@ -58,7 +92,18 @@ class AuthorityReportServiceTest extends TestCase
 
     public function test_creates_employment_end_draft(): void
     {
-        $report = $this->service->createEmploymentEndDraft($this->employee);
+        // Mark the existing assignment as ended
+        $endedAssignment = EmployeeFunctionAssignment::create([
+            'tenant_id' => $this->tenant->id,
+            'employee_id' => $this->employee->id,
+            'employee_function_id' => $this->driverFunction->id,
+            'assigned_at' => now()->subYears(2),
+            'valid_until' => now()->subMonth(),
+            'is_active' => false,
+            'is_primary' => false,
+        ]);
+
+        $report = $this->service->createEmploymentEndDraft($endedAssignment);
 
         $this->assertInstanceOf(AuthorityReport::class, $report);
         $this->assertEquals(AuthorityReport::TYPE_EMPLOYMENT_END, $report->report_type);
@@ -68,11 +113,24 @@ class AuthorityReportServiceTest extends TestCase
 
     public function test_creates_competence_check_draft(): void
     {
+        // Need a valid certificate for the employee
+        AdditionalCertificate::factory()->create([
+            'employee_id' => $this->employee->id,
+            'status' => 'valid',
+        ]);
+
+        // Need a completed monitoring event execution linked to this employee
+        $monitoring = \App\Models\EmployeeMonitoring::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'employee_id' => $this->employee->id,
+        ]);
+
         $execution = EmployeeMonitoringEventExecution::factory()->create([
+            'employee_monitoring_id' => $monitoring->id,
             'status' => 'completed',
         ]);
 
-        $report = $this->service->createCompetenceCheckDraft($this->employee, $execution);
+        $report = $this->service->createCompetenceCheckDraft($execution);
 
         $this->assertInstanceOf(AuthorityReport::class, $report);
         $this->assertEquals(AuthorityReport::TYPE_COMPETENCE_CHECK, $report->report_type);
@@ -101,6 +159,7 @@ class AuthorityReportServiceTest extends TestCase
     {
         $report = AuthorityReport::factory()->create([
             'tenant_id' => $this->tenant->id,
+            'report_type' => AuthorityReport::TYPE_INFORMAL,
             'status' => AuthorityReport::STATUS_DRAFT,
         ]);
 

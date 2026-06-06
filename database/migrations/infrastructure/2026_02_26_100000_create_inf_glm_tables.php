@@ -50,7 +50,9 @@ return new class extends Migration
             $table->index('is_active');
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_import_models IS 'GLM import model configuration. Infrastructure module. Feature: inf_track_geometry.'");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("COMMENT ON TABLE inf_glm_import_models IS 'GLM import model configuration. Infrastructure module. Feature: inf_track_geometry.'");
+        }
 
         // ================================================================
         // inf_glm_sensors — Sensor channel definitions per import model
@@ -71,7 +73,9 @@ return new class extends Migration
             $table->unique(['import_model_id', 'code']);
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_sensors IS 'Sensor channel definitions per GLM import model. Infrastructure module. Feature: inf_track_geometry.'");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("COMMENT ON TABLE inf_glm_sensors IS 'Sensor channel definitions per GLM import model. Infrastructure module. Feature: inf_track_geometry.'");
+        }
 
         // ================================================================
         // inf_glm_sensor_thresholds — Threshold bands per sensor
@@ -92,7 +96,9 @@ return new class extends Migration
             $table->index('sensor_id');
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_sensor_thresholds IS 'Threshold bands per GLM sensor. Infrastructure module. Feature: inf_track_geometry.'");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("COMMENT ON TABLE inf_glm_sensor_thresholds IS 'Threshold bands per GLM sensor. Infrastructure module. Feature: inf_track_geometry.'");
+        }
 
         // ================================================================
         // inf_glm_measurements — One measurement run per import
@@ -136,7 +142,9 @@ return new class extends Migration
             $table->index('status');
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_measurements IS 'GLM measurement run (one import per measurement). Infrastructure module. Feature: inf_track_geometry.'");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("COMMENT ON TABLE inf_glm_measurements IS 'GLM measurement run (one import per measurement). Infrastructure module. Feature: inf_track_geometry.'");
+        }
 
         // ================================================================
         // inf_glm_measurement_rows — Individual data rows (potentially millions)
@@ -166,7 +174,9 @@ return new class extends Migration
             $table->index(['measurement_id', 'row_number']);
         });
 
-        DB::statement("COMMENT ON TABLE inf_glm_measurement_rows IS 'Individual measurement data rows. Infrastructure module. Feature: inf_track_geometry.'");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("COMMENT ON TABLE inf_glm_measurement_rows IS 'Individual measurement data rows. Infrastructure module. Feature: inf_track_geometry.'");
+        }
     }
 
     public function down(): void

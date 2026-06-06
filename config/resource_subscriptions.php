@@ -301,6 +301,12 @@ return [
             'feature' => 'inf_train_control',
         ],
 
+        // BÜV NE – Bahnübergangs-Verwaltung — Feature: inf_level_crossing
+        'InfLevelCrossingResource' => [
+            'module' => 'infrastructure_module',
+            'feature' => 'inf_level_crossing',
+        ],
+
         // System Resources - no subscription required
         'TenantUserResource' => [
             'module' => null,
@@ -384,6 +390,12 @@ return [
         'ZlbTelephoneBookPage' => [
             'module' => 'infrastructure_module',
             'feature' => 'inf_train_control',
+        ],
+
+        // BÜV NE Pages — Feature: inf_level_crossing
+        'InfLevelCrossingVerzeichnisPage' => [
+            'module' => 'infrastructure_module',
+            'feature' => 'inf_level_crossing',
         ],
     ],
 ];

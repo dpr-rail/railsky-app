@@ -23,7 +23,9 @@ class LearningUnitTypeResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Training Management';
+    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 3;
 

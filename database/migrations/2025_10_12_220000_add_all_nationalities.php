@@ -10,6 +10,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip for SQLite (testing environment) - nationalities table not created on SQLite
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Add all remaining countries (alphabetically by code)
         // We already have the most common ones, now adding all others
         $nationalities = [
@@ -299,6 +304,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Delete all nationalities added in this migration (sort_order >= 1000)
         DB::table('nationalities')->where('sort_order', '>=', 1000)->delete();
     }

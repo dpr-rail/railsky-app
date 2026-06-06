@@ -30,6 +30,8 @@ class SuspensionReasonResource extends Resource
 
     protected static ?string $requiredFeature = null;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
 
     protected static ?string $navigationLabel = null;

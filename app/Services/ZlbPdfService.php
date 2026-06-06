@@ -36,7 +36,7 @@ class ZlbPdfService
                 'entries' => $book->entries,
             ])->setPaper('A3', 'landscape');
 
-            $directory = "zlb/{$book->tenant_id}/{$book->date->format('Y/m')}";
+            $directory = "zlb/{$book->date->format('Y/m')}";
             $filename = "zugmeldebuch_{$book->date->format('Y-m-d')}_buch{$book->id}.pdf";
             $path = "{$directory}/{$filename}";
 
@@ -46,7 +46,6 @@ class ZlbPdfService
 
             Log::info('ZLB PDF generated', [
                 'book_id' => $book->id,
-                'tenant_id' => $book->tenant_id,
                 'path' => $path,
             ]);
 

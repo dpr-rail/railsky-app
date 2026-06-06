@@ -11,8 +11,6 @@ class CreateSuspensionReason extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = current_tenant_id();
-
         return $data;
     }
 }

@@ -39,6 +39,11 @@ class InformalCorrespondence extends Page implements HasForms
         return __('railsky.navigation.groups.personnel_management');
     }
 
+    public static function shouldRegisterNavigation(array $parameters = []): bool
+    {
+        return current_module_context() === 'personnel';
+    }
+
     public function getTitle(): string
     {
         return __('railsky.pages.informal_correspondence.title');

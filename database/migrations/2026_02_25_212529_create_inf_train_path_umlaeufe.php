@@ -8,6 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('inf_train_paths')) {
+            return;
+        }
         Schema::create('inf_train_path_umlaeufe', function (Blueprint $table) {
             $table->id();
             $table->foreignId('line_id')->constrained('inf_lines')->cascadeOnDelete();
@@ -29,6 +32,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (! Schema::hasTable('inf_train_paths')) {
+            return;
+        }
         Schema::table('inf_train_paths', function (Blueprint $table) {
             $table->dropForeignIdFor(\App\Models\InfTrainPathUmlauf::class, 'umlauf_id');
             $table->dropColumn('umlauf_id');

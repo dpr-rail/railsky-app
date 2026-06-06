@@ -13,6 +13,8 @@ class ApiDocumentation extends Page
 
     protected static ?int $navigationSort = 91;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     /**
      * API Documentation requires api_access feature OR personnel_module
      * (checked dynamically via Permission Matrix in HasSubscriptionAccess trait)

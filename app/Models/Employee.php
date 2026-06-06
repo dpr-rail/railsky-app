@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,9 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
 {
-    use HasFactory, SoftDeletes;
+    use Auditable, HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'tenant_id',
         'user_id',
         'operational_division_id',
         'deployment_location_id',
@@ -71,7 +73,11 @@ class Employee extends Model
     ];
 
     // Relationships
-    // No tenant relationship needed - using multi-database tenancy
+    // tenant() queries the central-DB Tenant record; needed by commands that run outside tenant context.
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
 
     public function user(): BelongsTo
     {

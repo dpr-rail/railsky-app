@@ -22,6 +22,8 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = EmployeeMonitoringEventExecution::class;
 
     protected static ?string $requiredModule = 'personal_management';

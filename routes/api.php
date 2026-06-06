@@ -18,6 +18,12 @@ Route::prefix('v1')->group(function () {
     // Auth endpoints
     Route::post('/auth/login', [\App\Http\Controllers\Api\V1\AuthController::class, 'login']);
     Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken']);
+
+    // TrassenFlix webhook receiver (authenticated via shared secret in TrassenFlixWebhookMiddleware)
+    Route::post('/trassenflix/webhook/{tenant}',
+        [\App\Http\Controllers\Api\V1\TrassenFlixWebhookController::class, 'receive'])
+        ->middleware('trassenflix.webhook')
+        ->name('api.trassenflix.webhook');
 });
 
 // Protected routes (Sanctum authentication + Device Binding + Rate Limiting)
@@ -34,6 +40,39 @@ Route::prefix('v1')
         Route::post('/auth/logout-all', [\App\Http\Controllers\Api\V1\AuthController::class, 'logoutAll']);
         Route::post('/auth/refresh', [\App\Http\Controllers\Api\V1\AuthController::class, 'refresh']);
         Route::get('/auth/me', [\App\Http\Controllers\Api\V1\AuthController::class, 'me']);
+
+        // User module list — Flutter module selector
+        Route::get('/user/modules', [\App\Http\Controllers\Api\V1\AuthController::class, 'modules']);
+
+        // Infrastructure Module API (Flutter App) — no api_access feature required, just module subscription
+        Route::prefix('infrastructure')
+            ->middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,inf_elements'])
+            ->group(function () {
+                Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncInitial']);
+                Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncDelta']);
+
+                Route::get('/lines', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'lines']);
+
+                Route::get('/elements', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'elements']);
+                Route::get('/elements/{id}', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'elementDetail'])
+                    ->where('id', '[0-9]+');
+
+                Route::get('/inspections', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'inspections']);
+                Route::post('/inspections/{id}/execute', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'executeInspection'])
+                    ->where('id', '[0-9]+');
+
+                Route::get('/defects', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'defects']);
+                Route::post('/defects', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'createDefect']);
+                Route::patch('/defects/{id}', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'updateDefect'])
+                    ->where('id', '[0-9]+');
+
+                Route::get('/executions/{id}/checklist', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'executionChecklist'])
+                    ->where('id', '[0-9]+');
+                Route::post('/executions/{id}/checklist/results', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'saveChecklistResults'])
+                    ->where('id', '[0-9]+');
+                Route::post('/executions/{id}/complete', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'completeExecution'])
+                    ->where('id', '[0-9]+');
+            });
 
         // Sync endpoints (Flutter App) - Require personnel_module, NO api_access feature needed
         Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employees'])

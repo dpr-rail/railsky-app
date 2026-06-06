@@ -9,6 +9,11 @@ use Filament\Widgets\Widget;
 
 class EmployeeSearchWidget extends Widget
 {
+    public static function canView(): bool
+    {
+        return current_module_context() === 'personnel';
+    }
+
     protected int|string|array $columnSpan = 'full';
 
     public string $last_name = '';

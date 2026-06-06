@@ -25,6 +25,8 @@ class QualificationResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = EmployeeQualification::class;
 
     protected static ?string $requiredModule = 'personal_management';

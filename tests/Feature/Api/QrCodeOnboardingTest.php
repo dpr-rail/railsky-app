@@ -75,7 +75,7 @@ describe('QR-Code Onboarding Token Exchange', function () {
             ->where('token', hash('sha256', $oneTimeToken))
             ->first();
 
-        expect($tokenRecord->used)->toBeTrue();
+        expect($tokenRecord->used)->toBeTruthy(); // SQLite returns 1, PostgreSQL returns true
         expect($tokenRecord->used_by_device_id)->toBe($deviceId);
         expect($tokenRecord->used_at)->not->toBeNull();
 

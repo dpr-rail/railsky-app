@@ -11,7 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Drop the competency_types table as data has been migrated to qualification_types
+        // In SQLite (test env): the migration that updates employee_qualifications to reference
+        // qualification_types instead of competency_types skips SQLite. Dropping competency_types
+        // here would leave a dangling FK on employee_qualifications, causing any DELETE on that
+        // table (even cascaded ones) to fail with "no such table". Keep the table as a stub.
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::dropIfExists('competency_types');
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class InfLine extends Model
 {
-    use HasFactory, SoftDeletes;
+    use Auditable, HasFactory, SoftDeletes;
 
     protected $table = 'inf_lines';
 
@@ -32,6 +33,7 @@ class InfLine extends Model
         'begins_in_op_id',
         'ends_in_op_id',
         'is_active',
+        'trassenflix_route_id',
     ];
 
     protected $casts = [
