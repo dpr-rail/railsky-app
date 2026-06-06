@@ -64,15 +64,7 @@ class NotifyUpcomingPriceChanges extends Command
 
             foreach ($affectedTenants as $tenant) {
                 try {
-                    // Get all tenant admins
-                    $admins = $tenant->users()->whereHas('roles', function ($query) {
-                        $query->where('name', 'LIKE', '%admin%');
-                    })->get();
-
-                    if ($admins->isEmpty()) {
-                        // Fall back to all users if no admins found
-                        $admins = $tenant->users;
-                    }
+                    $admins = $tenant->getAdminsOrFallback();
 
                     foreach ($admins as $admin) {
                         $admin->notify(new UpcomingPriceChangeNotification(

@@ -17,6 +17,8 @@ class MedicalExaminationTypeResource extends Resource
 {
     protected static ?string $model = MedicalExaminationType::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?string $navigationLabel = null;

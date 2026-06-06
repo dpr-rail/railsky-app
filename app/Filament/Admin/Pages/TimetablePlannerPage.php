@@ -27,6 +27,8 @@ class TimetablePlannerPage extends Page
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $requiredModule = 'infrastructure_module';
 
     protected static ?string $requiredFeature = 'inf_timetable_management';

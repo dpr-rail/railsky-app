@@ -19,13 +19,12 @@ class SuperAdminSeeder extends Seeder
             ['name' => 'super-admin', 'guard_name' => 'web']
         );
 
-        // Create SuperAdmin user (tenant_id = null for super admins)
+        // Create SuperAdmin user (no tenant association)
         $superAdmin = User::firstOrCreate(
             ['email' => 'superadmin@railsky.app'],
             [
                 'name' => 'Super Administrator',
                 'password' => Hash::make('SuperSecure123!'), // Change in production!
-                'tenant_id' => null, // No tenant for super admin
                 'user_type' => 'super_admin',
                 'is_active' => true,
                 'email_verified_at' => now(),

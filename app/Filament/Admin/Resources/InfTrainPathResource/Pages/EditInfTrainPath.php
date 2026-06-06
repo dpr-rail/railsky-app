@@ -2,10 +2,12 @@
 
 namespace App\Filament\Admin\Resources\InfTrainPathResource\Pages;
 
+use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfElement;
 use App\Models\InfLineSection;
 use App\Models\InfTrainPath;
+use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathUmlauf;
 use App\Services\InfLineAccessService;
 use Filament\Actions;
@@ -35,6 +37,28 @@ class EditInfTrainPath extends EditRecord
      * Get $get → makeGetUtility() → BelongsToContainer recursion in Filament 4.
      */
     public array $conflictResolutionOptions = [];
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        $orderId = $this->getRecord()->order_id;
+        if ($orderId) {
+            $order = InfTrainPathOrder::find($orderId);
+            if ($order && in_array($order->status, [
+                InfTrainPathOrder::STATUS_CONFIRMED,
+                InfTrainPathOrder::STATUS_REJECTED,
+                InfTrainPathOrder::STATUS_CANCELLED,
+            ])) {
+                Notification::make()
+                    ->warning()
+                    ->title('Bearbeitung gesperrt')
+                    ->body('Trassen können nicht bearbeitet werden, wenn die Bestellung bestätigt, abgelehnt oder storniert ist.')
+                    ->send();
+                $this->redirect(InfTrainPathOrderResource::getUrl('edit', ['record' => $orderId]));
+            }
+        }
+    }
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
@@ -70,6 +94,15 @@ class EditInfTrainPath extends EditRecord
             ->values()
             ->toArray();
         $data['stops_json'] = json_encode($stops);
+
+        // Pre-fill Von/Bis/Abfahrt from existing stops so "Laufweg berechnen" works on edit
+        if (! empty($stops)) {
+            $first = $stops[0];
+            $last = $stops[count($stops) - 1];
+            $data['from_station_id'] = $first['element_id'] ?: null;
+            $data['to_station_id'] = $last['element_id'] ?: null;
+            $data['initial_departure_time'] = $first['departure_time'] ?: null;
+        }
 
         return $data;
     }
@@ -277,6 +310,52 @@ class EditInfTrainPath extends EditRecord
         return $options;
     }
 
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getSaveFormAction(),
+
+            Actions\Action::make('save_and_process')
+                ->label('Speichern und auf bearbeitet setzen')
+                ->icon('heroicon-o-check-badge')
+                ->color('success')
+                ->action(function () {
+                    $this->save();
+                    $this->getRecord()->update(['is_processed' => true]);
+                    $this->redirectToNextOrOrder();
+                }),
+
+            $this->getCancelFormAction(),
+        ];
+    }
+
+    private function redirectToNextOrOrder(): void
+    {
+        $record = $this->getRecord();
+        $orderId = $record->order_id;
+
+        if ($orderId) {
+            $next = InfTrainPath::where('order_id', $orderId)
+                ->where('id', '!=', $record->id)
+                ->where('is_processed', false)
+                ->whereNotIn('status', [InfTrainPath::STATUS_REJECTED, InfTrainPath::STATUS_CANCELLED])
+                ->orderBy('train_number')
+                ->first();
+
+            if ($next) {
+                $this->redirect(InfTrainPathResource::getUrl('edit', ['record' => $next->id]));
+
+                return;
+            }
+
+            $this->redirect(InfTrainPathOrderResource::getUrl('edit', ['record' => $orderId]));
+
+            return;
+        }
+
+        $this->redirect(InfTrainPathResource::getUrl('index'));
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -390,6 +469,48 @@ class EditInfTrainPath extends EditRecord
                             return;
                         }
                     }
+                }),
+
+            Actions\Action::make('reopen_trasse')
+                ->label('Erneut überarbeiten')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalHeading('Trasse erneut öffnen')
+                ->modalDescription('Die Trasse wird auf "Angefragt" zurückgesetzt und als nicht bearbeitet markiert.')
+                ->visible(fn () => $this->getRecord()->status === InfTrainPath::STATUS_REJECTED)
+                ->action(function () {
+                    $this->getRecord()->update([
+                        'status' => InfTrainPath::STATUS_REQUESTED,
+                        'is_processed' => false,
+                    ]);
+                    Notification::make()->success()->title('Trasse erneut zur Bearbeitung geöffnet')->send();
+                }),
+
+            Actions\Action::make('reject_trasse')
+                ->label('Ablehnen')
+                ->icon('heroicon-o-x-circle')
+                ->color('danger')
+                ->form([
+                    Forms\Components\Textarea::make('comment')
+                        ->label('Ablehnungsgrund')
+                        ->required()
+                        ->rows(3)
+                        ->maxLength(500),
+                ])
+                ->visible(fn () => ! in_array($this->getRecord()->status, [
+                    InfTrainPath::STATUS_REJECTED,
+                    InfTrainPath::STATUS_CANCELLED,
+                    InfTrainPath::STATUS_CONFIRMED,
+                ]))
+                ->action(function (array $data) {
+                    $this->getRecord()->update([
+                        'status' => InfTrainPath::STATUS_REJECTED,
+                        'rejected_reason' => $data['comment'],
+                        'is_processed' => true,
+                    ]);
+                    Notification::make()->success()->title('Trasse abgelehnt')->send();
+                    $this->redirectToNextOrOrder();
                 }),
 
             Actions\DeleteAction::make(),

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\ActionPlanTaskTypes\Schemas;
 
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -14,9 +13,6 @@ class ActionPlanTaskTypeForm
     {
         return $schema
             ->components([
-                Select::make('tenant_id')
-                    ->relationship('tenant', 'name')
-                    ->required(),
                 TextInput::make('code')
                     ->required(),
                 TextInput::make('name')

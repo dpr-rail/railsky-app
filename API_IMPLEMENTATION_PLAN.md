@@ -1,7 +1,13 @@
 # API-Implementierung für RailSky - Multi-Tenant Architecture
 
-> **Status**: Geplant für späteren Zeitpunkt
-> **Letzte Aktualisierung**: 2025-10-18
+> **Status (2026-05-11): PHASEN 1, 1.5, 2 IMPLEMENTIERT**
+> Phasen 1 (Foundation & Auth), 1.5 (QR-Code Onboarding) und 2 (REST API Personnel) sind vollständig implementiert.
+> Vorhandene Endpoints (Code-Scan bestätigt): Auth (login/logout/refresh/me), exchange-onboarding-token,
+> Device-Binding, Sync (initial/delta/upload), Personnel CRUD mit allen Nested Resources, Lookup-Endpoints.
+> Phase 3 (Swagger): zu prüfen ob bereits integriert.
+> Phase 4 (GraphQL): optional/offen.
+> Infrastructure API-Endpoints: noch nicht in `routes/api.php` vorhanden — benötigt für Flutter Infrastrukturmodul.
+> **Letzte Aktualisierung**: 2026-05-11
 > **Multi-Tenancy**: Separate Datenbank pro Tenant
 
 ## Übersicht

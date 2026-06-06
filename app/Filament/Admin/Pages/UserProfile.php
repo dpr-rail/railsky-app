@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Helpers\QrEncryption;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -14,7 +15,9 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserProfile extends Page implements HasForms
 {
@@ -41,10 +44,14 @@ class UserProfile extends Page implements HasForms
 
     public static function shouldRegisterNavigation(array $parameters = []): bool
     {
-        return true;
+        return false;
     }
 
     public ?array $data = [];
+
+    public ?string $qrCodeSvg = null;
+
+    public ?string $expiresAt = null;
 
     public function mount(): void
     {
@@ -195,6 +202,64 @@ class UserProfile extends Page implements HasForms
             ->title(__('railsky.pages.user_profile.profile_updated'))
             ->body(__('railsky.pages.user_profile.profile_saved'))
             ->send();
+    }
+
+    public function generateQrCode(): void
+    {
+        $user = Auth::user();
+        $tenant = tenant();
+
+        if (! $user || ! $tenant) {
+            \Filament\Notifications\Notification::make()->danger()->title('User oder Tenant nicht gefunden')->send();
+
+            return;
+        }
+
+        $oneTimeToken = Str::random(64);
+        $expiresAt = now()->addMinutes(5);
+        $this->expiresAt = $expiresAt->toIso8601String();
+
+        try {
+            DB::connection('central')->table('onboarding_tokens')->insert([
+                'tenant_id' => $tenant->id,
+                'user_id' => $user->id,
+                'token' => hash('sha256', $oneTimeToken),
+                'expires_at' => $expiresAt,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to create onboarding token', ['error' => $e->getMessage()]);
+            \Filament\Notifications\Notification::make()->danger()->title('QR-Code-Generierung fehlgeschlagen. Prüfen Sie die Logs.')->send();
+
+            return;
+        }
+
+        $payload = [
+            'tenant_subdomain' => (string) $tenant->id,
+            'one_time_token' => $oneTimeToken,
+            'user_id' => $user->id,
+            'expires_at' => $this->expiresAt,
+            'api_version' => 'v1',
+        ];
+
+        try {
+            $encryptedPayload = QrEncryption::encrypt($payload);
+        } catch (\Exception $e) {
+            \Filament\Notifications\Notification::make()->danger()->title('Verschlüsselung fehlgeschlagen: '.$e->getMessage())->send();
+
+            return;
+        }
+
+        $this->qrCodeSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(300)->margin(2)->errorCorrection('M')->format('svg')->generate($encryptedPayload);
+
+        \Filament\Notifications\Notification::make()->success()->title('QR-Code generiert! Innerhalb von 5 Minuten scannen.')->send();
+    }
+
+    public function clearQrCode(): void
+    {
+        $this->qrCodeSvg = null;
+        $this->expiresAt = null;
     }
 
     protected function getFormActions(): array

@@ -1,8 +1,27 @@
 # RailSky Flutter App - Implementation Plan (v2.0 - Multi-Tenancy + BSI Security)
 
+> **STATUS (2026-05-11): PHASEN 1–8 IMPLEMENTIERT — PHASEN 9, 10 AUSSTEHEND**
+>
+> | Phase | Inhalt | Status |
+> |-------|--------|--------|
+> | 1 | Project Setup & Architecture | ✅ IMPLEMENTIERT |
+> | 2 | QR-Code Onboarding & Multi-Tenant Auth | ✅ IMPLEMENTIERT |
+> | 3 | Secure Offline Storage & Sync | ✅ IMPLEMENTIERT |
+> | 4 | UI Components & Theming | ✅ IMPLEMENTIERT |
+> | 5 | Personnel Dashboard | ✅ IMPLEMENTIERT |
+> | 6 | Employee Details & Monitoring | ✅ IMPLEMENTIERT |
+> | 7 | Event Execution with Encrypted Signature | ✅ IMPLEMENTIERT |
+> | 8 | Background Sync & Security | ✅ IMPLEMENTIERT |
+> | 9 | Security Testing & Optimization | ⏳ AUSSTEHEND |
+> | 10 | Deployment & Documentation | ⏳ AUSSTEHEND |
+> | 11 | Infrastrukturmodul | ⏳ NICHT BEGONNEN — siehe unten |
+>
+> Modulauswahl: `ModuleSelectorScreen` und Drawer-Switching vorhanden.
+> `module_provider.dart` hardcodiert aber nur Personnel — Infrastructure muss aktiviert werden.
+
 **Version:** 2.0
-**Updated:** 2025-10-24
-**Scope:** Personnel Management Module (Android, iOS, Web)
+**Updated:** 2026-05-11 (ursprünglich 2025-10-24)
+**Scope:** Personnel Management Module + Infrastructure Module (Android, iOS, Web)
 **Security:** BSI-TR-03185 Compliant
 **Multi-Tenancy:** Separate DB per Tenant
 
@@ -2074,9 +2093,128 @@ void main() {
 
 ---
 
+---
+
+## Phase 11: Infrastrukturmanagement-Modul (NICHT BEGONNEN)
+
+> **Voraussetzung:** Backend-API-Endpoints für Infrastructure noch nicht in `routes/api.php` — müssen zuerst angelegt werden.
+> **Aufwand gesamt:** 50–72 h (Backend-API: 8–12 h + Flutter: 40–60 h)
+
+### Anforderungen (aus `INFRASTRUCTURE_MANAGEMENT_REQUIREMENTS.md` Abschnitt 11)
+
+**Offline-fähig (lesen + schreiben):**
+- Infrastruktur-Elemente der zugewiesenen Strecken (Liste + Detail)
+- Anstehende Prüfungen durchführen (wie Monitoring Events im Personal-Modul)
+- Mängel erfassen: Foto + automatische GPS-Position
+  - Verknüpfung mit Element ODER freie GPS-Standortangabe
+
+**Nur online:**
+- Kartenansicht mit Elementen
+- VzG/Langsamfahrstellen anzeigen
+
+**Nicht mobile:**
+- Langsamfahrstellen anlegen/ändern
+- Neue Elemente anlegen
+
+### Modulauswahl — Änderungen
+
+**`module_provider.dart` — Zeile ~69 (hardcodiert auf Personnel):**
+Muss auf Backend-Subscription-API umgestellt werden:
+```dart
+// GET /api/v1/user/modules → ['personnel_module', 'infrastructure_module']
+// AppModule.fromCode(code) → enum lookup
+```
+
+**Dashboard-Routing nach Modul:**
+```dart
+switch (currentModule) {
+  case AppModule.personnel:    return const PersonnelDashboardScreen();
+  case AppModule.infrastructure: return const InfDashboardScreen();  // neu
+}
+```
+
+### Ordnerstruktur (nach Personal-Modul-Muster)
+
+```
+railsky_mobile/lib/features/infrastructure/
+├── data/
+│   ├── datasources/
+│   │   ├── infrastructure_remote_datasource.dart
+│   │   └── infrastructure_local_datasource.dart    # Isar
+│   ├── models/                                     # @collection Isar-Modelle
+│   │   ├── inf_line_model.dart
+│   │   ├── inf_element_model.dart
+│   │   ├── inf_inspection_execution_model.dart
+│   │   └── inf_defect_model.dart
+│   └── repositories/
+│       └── infrastructure_repository_impl.dart
+├── domain/
+│   ├── repositories/
+│   │   └── infrastructure_repository.dart
+│   └── usecases/
+│       ├── get_assigned_lines.dart
+│       ├── execute_inspection.dart
+│       └── capture_defect.dart
+└── presentation/
+    ├── pages/
+    │   ├── inf_dashboard_page.dart          # Prüfungen + Mängel Übersicht
+    │   ├── inf_element_list_page.dart
+    │   ├── inf_element_detail_page.dart
+    │   ├── inf_inspection_page.dart         # Analog zu MonitoringEventExecutionPage
+    │   └── inf_defect_form_page.dart        # GPS + Foto
+    ├── providers/
+    │   ├── inf_element_provider.dart
+    │   ├── inf_inspection_provider.dart
+    │   └── inf_defect_provider.dart
+    └── widgets/
+        ├── inf_inspection_criteria_widget.dart
+        ├── inf_defect_photo_widget.dart
+        └── inf_map_widget.dart              # Online only
+```
+
+### Implementierungsschritte
+
+**Phase A: Backend-API (8–12 h)**
+- [ ] Infrastructure API Routes in `routes/api.php` anlegen
+- [ ] `InfrastructureApiController` erstellen (Middleware: auth, device-binding, subscription)
+- [ ] Sync-Payload: Elemente + Prüfungen + Mängel der zugewiesenen Strecken
+- [ ] `GET /api/v1/user/modules` Endpoint — gibt aktive Module aus Subscription zurück
+- [ ] Endpoints: sync/initial, sync/delta, elements, inspections/{id}/execute, defects
+
+**Phase B: Modulauswahl + Isar-Modelle (10–15 h)**
+- [ ] `module_provider.dart`: availableModules aus Backend-API statt hardcodiert
+- [ ] Isar-Modelle: InfLine, InfElement, InfInspectionExecution, InfDefect
+  - Pflichtfelder: `hasLocalChanges`, `lastSyncedAt`, `needsUpload`
+- [ ] Remote + Local Datasources
+- [ ] Sync-Provider um Infrastructure-Typen erweitern
+
+**Phase C: Prüfungen durchführen (12–16 h)**
+- [ ] `InfInspectionPage` analog zu `MonitoringEventExecutionPage`
+- [ ] Prüfkriterien dynamisch aus JSONB rendern (gleicher Mechanismus wie Monitoring)
+- [ ] Status-Workflow: allocated → in_progress → completed
+- [ ] Foto-Anhang pro Prüfschritt + Offline-Queue
+
+**Phase D: Mängelerfassung (10–14 h)**
+- [ ] `InfDefectFormPage` mit GPS-Capture (automatisch beim Öffnen)
+- [ ] Kamera-Integration: Foto aufnehmen, Preview, mehrere Fotos
+- [ ] Element-Verknüpfung: Suche aus Offline-Daten ODER freie GPS-Eingabe
+- [ ] Automatische Kilometrierung aus GPS-Position
+- [ ] Offline-Queue: Fotos + Daten nach Reconnect hochladen
+
+**Phase E: Dashboard + Navigation (5–8 h)**
+- [ ] `InfDashboardPage`: Prüfungen heute/überfällig + offene Mängel
+- [ ] Drawer-Switch: Infrastructure ↔ Personnel
+- [ ] Routing + Navigation im Infrastructure-Modul
+
+**Phase F: Tests (5–7 h)**
+- [ ] Unit Tests: Isar-Modelle, GPS-Parsing, Sync-Logic
+- [ ] Widget Tests: DefectForm, InspectionPage, Criteria-Widget
+
+---
+
 **Plan Version:** 2.0 (Multi-Tenancy + BSI Security)
-**Ready for implementation:** ✅
-**Estimated total time:** 95-130 hours
+**Ready for implementation:** ✅ Phasen 1–8 fertig
+**Estimated total time:** 95-130 h (Phasen 1–10) + 50–72 h (Phase 11 Infrastructure)
 **Platforms:** Android, iOS, Web
 **State Management:** Riverpod
 **Offline DB:** Isar (AES-256 Encrypted)

@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
 use App\Models\Tenant;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class AuthorityReportFactory extends Factory
@@ -14,14 +13,9 @@ class AuthorityReportFactory extends Factory
 
     public function definition(): array
     {
-        $tenant = Tenant::factory()->create();
-        $employee = Employee::factory()->create(['tenant_id' => $tenant->id]);
-        $user = User::factory()->create(['tenant_id' => $tenant->id]);
-
         return [
-            'tenant_id' => $tenant->id,
-            'employee_id' => $employee->id,
-            'created_by_user_id' => $user->id,
+            'tenant_id' => Tenant::factory(),
+            'employee_id' => Employee::factory(),
             'report_type' => $this->faker->randomElement([
                 AuthorityReport::TYPE_EMPLOYMENT_START,
                 AuthorityReport::TYPE_EMPLOYMENT_END,
@@ -29,6 +23,7 @@ class AuthorityReportFactory extends Factory
                 AuthorityReport::TYPE_INFORMAL,
             ]),
             'status' => AuthorityReport::STATUS_DRAFT,
+            'direction' => AuthorityReport::DIRECTION_OUTGOING,
             'subject' => $this->faker->sentence(),
             'body' => $this->faker->paragraph(),
             'email_from' => $this->faker->email(),
@@ -36,59 +31,44 @@ class AuthorityReportFactory extends Factory
         ];
     }
 
-    public function employmentStart()
+    public function employmentStart(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'report_type' => AuthorityReport::TYPE_EMPLOYMENT_START,
-        ]);
+        return $this->state(['report_type' => AuthorityReport::TYPE_EMPLOYMENT_START]);
     }
 
-    public function employmentEnd()
+    public function employmentEnd(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'report_type' => AuthorityReport::TYPE_EMPLOYMENT_END,
-        ]);
+        return $this->state(['report_type' => AuthorityReport::TYPE_EMPLOYMENT_END]);
     }
 
-    public function competenceCheck()
+    public function competenceCheck(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'report_type' => AuthorityReport::TYPE_COMPETENCE_CHECK,
-        ]);
+        return $this->state(['report_type' => AuthorityReport::TYPE_COMPETENCE_CHECK]);
     }
 
-    public function informal()
+    public function informal(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'report_type' => AuthorityReport::TYPE_INFORMAL,
-        ]);
+        return $this->state(['report_type' => AuthorityReport::TYPE_INFORMAL]);
     }
 
-    public function draft()
+    public function draft(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'status' => AuthorityReport::STATUS_DRAFT,
-        ]);
+        return $this->state(['status' => AuthorityReport::STATUS_DRAFT]);
     }
 
-    public function queued()
+    public function queued(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'status' => AuthorityReport::STATUS_QUEUED,
-        ]);
+        return $this->state(['status' => AuthorityReport::STATUS_QUEUED]);
     }
 
-    public function sent()
+    public function sent(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'status' => AuthorityReport::STATUS_SENT,
-            'sent_at' => now(),
-        ]);
+        return $this->state(['status' => AuthorityReport::STATUS_SENT, 'sent_at' => now()]);
     }
 
-    public function failed()
+    public function failed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state([
             'status' => AuthorityReport::STATUS_FAILED,
             'error_message' => $this->faker->sentence(),
         ]);

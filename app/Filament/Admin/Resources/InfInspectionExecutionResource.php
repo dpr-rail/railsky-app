@@ -6,6 +6,8 @@ use App\Filament\Admin\Resources\InfInspectionExecutionResource\Pages;
 use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
+use App\Models\InfInspectionChecklistItem;
+use App\Models\InfInspectionChecklistResult;
 use App\Models\InfInspectionCriteriaResult;
 use App\Models\InfInspectionExecution;
 use App\Models\Translation;
@@ -18,15 +20,19 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 
 class InfInspectionExecutionResource extends Resource
 {
     use HasSubscriptionAccess;
+
+    protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfInspectionExecution::class;
 
@@ -497,6 +503,88 @@ class InfInspectionExecutionResource extends Resource
                 ->collapsible();
         }
 
+        // Checklist section
+        $record->loadMissing([
+            'checklist.items.inspectionEvents',
+            'checklistResults',
+            'element.children.elementType.inspectionChecklists.items.inspectionEvents',
+        ]);
+
+        $checklist = $record->checklist;
+        if ($checklist) {
+            $eventId = $record->inspection_event_id;
+            $existingResults = $record->checklistResults->keyBy(
+                fn ($r) => "{$r->checklist_item_id}_{$r->element_id}"
+            );
+
+            $checklistSections = [];
+
+            // Parent element items
+            $parentItems = $checklist->items->filter(fn ($item) => $item->inspectionEvents->isEmpty()
+                || $item->inspectionEvents->contains('id', $eventId)
+            );
+
+            if ($parentItems->isNotEmpty()) {
+                $parentFields = [];
+                foreach ($parentItems as $item) {
+                    $parentFields = array_merge(
+                        $parentFields,
+                        static::buildChecklistItemFields($item, $record->element_id, $existingResults, $record->id)
+                    );
+                }
+                $checklistSections[] = Section::make($record->element->display_name ?? $record->element->name)
+                    ->schema($parentFields)
+                    ->collapsible();
+            }
+
+            // Child sections per element type
+            if ($record->element->children->isNotEmpty()) {
+                $childrenByType = $record->element->children->groupBy('element_type_id');
+
+                foreach ($childrenByType as $typeId => $children) {
+                    $firstChild = $children->first();
+                    $childChecklist = $firstChild->elementType->inspectionChecklists->first();
+
+                    if (! $childChecklist) {
+                        continue;
+                    }
+
+                    $childItems = $childChecklist->items->filter(fn ($item) => $item->inspectionEvents->isEmpty()
+                        || $item->inspectionEvents->contains('id', $eventId)
+                    );
+
+                    if ($childItems->isEmpty()) {
+                        continue;
+                    }
+
+                    $instanceSections = [];
+                    foreach ($children as $child) {
+                        $childFields = [];
+                        foreach ($childItems as $item) {
+                            $childFields = array_merge(
+                                $childFields,
+                                static::buildChecklistItemFields($item, $child->id, $existingResults, $record->id)
+                            );
+                        }
+                        $instanceSections[] = Section::make($child->display_name ?? $child->name)
+                            ->schema($childFields)
+                            ->collapsible();
+                    }
+
+                    $typeName = $firstChild->elementType->name_de ?? $firstChild->elementType->name_en ?? '';
+                    $checklistSections[] = Section::make("{$typeName} ({$children->count()}×)")
+                        ->schema($instanceSections)
+                        ->collapsible();
+                }
+            }
+
+            if (! empty($checklistSections)) {
+                $formFields[] = Section::make('Checkliste: '.$checklist->name)
+                    ->schema($checklistSections)
+                    ->collapsible();
+            }
+        }
+
         // Result section
         $formFields[] = Section::make(__('railsky.inspection.sections.result'))
             ->schema([
@@ -591,6 +679,77 @@ class InfInspectionExecutionResource extends Resource
             }
         }
 
+        // Save checklist results
+        $record->loadMissing(['element']);
+        foreach ($data as $key => $value) {
+            if (! str_starts_with($key, 'cl_') || ! is_array($value)) {
+                continue;
+            }
+
+            $itemId = (int) ($value['__item_id'] ?? 0);
+            $elementId = (int) ($value['__element_id'] ?? 0);
+
+            if (! $itemId || ! $elementId) {
+                continue;
+            }
+
+            $item = InfInspectionChecklistItem::find($itemId);
+            if (! $item) {
+                continue;
+            }
+
+            $measStatus = null;
+            if ($item->item_type === InfInspectionChecklistItem::TYPE_MEASUREMENT
+                && isset($value['measurement_value']) && $value['measurement_value'] !== '') {
+                $measStatus = $item->computeMeasurementStatus((float) $value['measurement_value']);
+            }
+
+            $result = InfInspectionChecklistResult::updateOrCreate(
+                [
+                    'inspection_execution_id' => $record->id,
+                    'checklist_item_id' => $itemId,
+                    'element_id' => $elementId,
+                ],
+                [
+                    'result' => $item->item_type === InfInspectionChecklistItem::TYPE_CHECK
+                        ? ($value['result'] ?? null) : null,
+                    'measurement_value' => $item->item_type === InfInspectionChecklistItem::TYPE_MEASUREMENT
+                        ? (isset($value['measurement_value']) && $value['measurement_value'] !== ''
+                            ? $value['measurement_value'] : null) : null,
+                    'measurement_status' => $measStatus,
+                    'comment' => $value['comment'] ?? null,
+                    'photos' => $value['photos'] ?? null,
+                ]
+            );
+
+            // Auto-create defect for NOK check items or SRLIM measurement
+            $shouldCreateDefect =
+                ($item->item_type === InfInspectionChecklistItem::TYPE_CHECK
+                    && $result->result === InfInspectionChecklistResult::RESULT_NOK)
+                || ($item->item_type === InfInspectionChecklistItem::TYPE_MEASUREMENT
+                    && $measStatus === InfInspectionChecklistResult::STATUS_SRLIM);
+
+            if ($shouldCreateDefect && $result->auto_defect_id === null) {
+                $defectTitle = $item->item_type === InfInspectionChecklistItem::TYPE_CHECK
+                    ? 'NOK: '.$item->name
+                    : 'SRLIM-Überschreitung: '.$item->name;
+
+                $defect = InfDefect::create([
+                    'element_id' => $record->element_id,
+                    'line_id' => $record->element->line_id,
+                    'inspection_execution_id' => $record->id,
+                    'title' => $defectTitle,
+                    'description' => $result->comment,
+                    'photos' => $result->photos,
+                    'severity' => InfDefect::SEVERITY_MAJOR,
+                    'status' => InfDefect::STATUS_OPEN,
+                    'reported_by_id' => auth()->id(),
+                ]);
+
+                $result->update(['auto_defect_id' => $defect->id]);
+            }
+        }
+
         $updateData = [
             'executor_id' => $data['executor_id'] ?? $record->executor_id,
             'executed_at' => $data['executed_at'] ?? $record->executed_at,
@@ -659,6 +818,167 @@ class InfInspectionExecutionResource extends Resource
                 '5' => '5 - '.Translation::getTranslation('railsky.likert.5.5', 'Stimme vollständig zu'),
             ],
         };
+    }
+
+    protected static function buildChecklistItemFields(
+        InfInspectionChecklistItem $item,
+        int $elementId,
+        \Illuminate\Support\Collection $existingResults,
+        int $executionId
+    ): array {
+        $key = "cl_{$item->id}_{$elementId}";
+        $existing = $existingResults->get("{$item->id}_{$elementId}");
+
+        $fields = [
+            Forms\Components\Hidden::make("{$key}.__item_id")->default($item->id)->dehydrated(true),
+            Forms\Components\Hidden::make("{$key}.__element_id")->default($elementId)->dehydrated(true),
+        ];
+
+        if ($item->item_type === InfInspectionChecklistItem::TYPE_CHECK) {
+            $fields[] = Forms\Components\Radio::make("{$key}.result")
+                ->label($item->name.($item->description ? ' – '.$item->description : '').($item->is_required ? ' *' : ''))
+                ->options([
+                    InfInspectionChecklistResult::RESULT_OK => __('railsky.inspection.options.check_result.ok'),
+                    InfInspectionChecklistResult::RESULT_NOK => __('railsky.inspection.options.check_result.nok'),
+                    InfInspectionChecklistResult::RESULT_NA => __('railsky.inspection.options.check_result.not_applicable'),
+                ])
+                ->default($existing?->result)
+                ->inline()
+                ->required($item->is_required);
+        } else {
+            // Static threshold info
+            $thresholdHtml = static::buildThresholdTable($item);
+            if ($thresholdHtml) {
+                $fields[] = Forms\Components\Placeholder::make("{$key}.__thresholds")
+                    ->label(__('railsky.inspection.labels.threshold_table'))
+                    ->content(new HtmlString($thresholdHtml));
+            }
+
+            // History of last 5 measurements for this element+item
+            $historyHtml = static::buildHistoryTable($item, $elementId, $executionId);
+            if ($historyHtml) {
+                $fields[] = Forms\Components\Placeholder::make("{$key}.__history")
+                    ->label(__('railsky.inspection.labels.history'))
+                    ->content(new HtmlString($historyHtml));
+            }
+
+            $unitDisplay = $item->unit === 'custom'
+                ? ($item->unit_label ?: '')
+                : ($item->unit ?: '');
+
+            $fields[] = Forms\Components\TextInput::make("{$key}.measurement_value")
+                ->label($item->name.($item->is_required ? ' *' : '').($unitDisplay ? " ({$unitDisplay})" : ''))
+                ->numeric()
+                ->step(1 / (10 ** max(0, $item->decimal_places)))
+                ->default($existing?->measurement_value !== null ? (float) $existing->measurement_value : null)
+                ->live(onBlur: true)
+                ->required($item->is_required);
+
+            $fields[] = Forms\Components\Placeholder::make("{$key}.__status")
+                ->label(__('railsky.fields.status'))
+                ->content(function (Get $get) use ($item, $key): HtmlString {
+                    $val = $get("{$key}.measurement_value");
+                    if ($val === null || $val === '') {
+                        return new HtmlString('<span class="text-gray-400">—</span>');
+                    }
+                    $status = $item->computeMeasurementStatus((float) $val);
+                    [$css, $label] = match ($status) {
+                        'ok' => ['bg-green-100 text-green-800', 'OK'],
+                        'sr100' => ['bg-yellow-100 text-yellow-800', 'SR100'],
+                        'srlim' => ['bg-red-100 text-red-800', 'SRLIM'],
+                    };
+
+                    return new HtmlString(
+                        "<span class=\"inline-flex px-2 py-1 rounded text-sm font-medium {$css}\">{$label}</span>"
+                    );
+                });
+        }
+
+        if ($item->allows_comment) {
+            $fields[] = Forms\Components\Textarea::make("{$key}.comment")
+                ->label(__('railsky.labels.notes'))
+                ->default($existing?->comment)
+                ->rows(2);
+        }
+
+        if ($item->allows_photo) {
+            $fields[] = Forms\Components\FileUpload::make("{$key}.photos")
+                ->label(__('railsky.inspection.labels.photos'))
+                ->multiple()
+                ->image()
+                ->directory('inspection-checklist-photos')
+                ->default($existing?->photos ?? []);
+        }
+
+        return $fields;
+    }
+
+    protected static function buildThresholdTable(InfInspectionChecklistItem $item): string
+    {
+        $rows = [];
+
+        if ($item->sr100_lower !== null || $item->sr100_upper !== null) {
+            $lower = $item->sr100_lower !== null ? number_format((float) $item->sr100_lower, $item->decimal_places) : '—';
+            $upper = $item->sr100_upper !== null ? number_format((float) $item->sr100_upper, $item->decimal_places) : '—';
+            $rows[] = '<tr class="bg-yellow-50"><td class="px-2 py-1 font-medium text-yellow-800">SR100</td>'
+                ."<td class=\"px-2 py-1\">{$lower}</td><td class=\"px-2 py-1\">{$upper}</td></tr>";
+        }
+
+        if ($item->srlim_lower !== null || $item->srlim_upper !== null) {
+            $lower = $item->srlim_lower !== null ? number_format((float) $item->srlim_lower, $item->decimal_places) : '—';
+            $upper = $item->srlim_upper !== null ? number_format((float) $item->srlim_upper, $item->decimal_places) : '—';
+            $rows[] = '<tr class="bg-red-50"><td class="px-2 py-1 font-medium text-red-800">SRLIM</td>'
+                ."<td class=\"px-2 py-1\">{$lower}</td><td class=\"px-2 py-1\">{$upper}</td></tr>";
+        }
+
+        if (empty($rows)) {
+            return '';
+        }
+
+        return '<table class="text-xs border-collapse w-full">'
+            .'<thead><tr><th class="px-2 py-1 text-left">Schwelle</th>'
+            .'<th class="px-2 py-1 text-left">Untergrenze</th>'
+            .'<th class="px-2 py-1 text-left">Obergrenze</th></tr></thead>'
+            .'<tbody>'.implode('', $rows).'</tbody></table>';
+    }
+
+    protected static function buildHistoryTable(InfInspectionChecklistItem $item, int $elementId, int $currentExecutionId): string
+    {
+        $history = InfInspectionChecklistResult::whereHas('inspectionExecution',
+            fn ($q) => $q->where('element_id', $elementId)->where('id', '!=', $currentExecutionId)
+        )
+            ->where('checklist_item_id', $item->id)
+            ->whereNotNull('measurement_value')
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->with('inspectionExecution')
+            ->get();
+
+        if ($history->isEmpty()) {
+            return '';
+        }
+
+        $rows = $history->map(function ($r) use ($item) {
+            $date = $r->inspectionExecution?->executed_at?->format('d.m.Y') ?? '—';
+            $val = number_format((float) $r->measurement_value, $item->decimal_places);
+            $statusCss = match ($r->measurement_status) {
+                'ok' => 'text-green-700',
+                'sr100' => 'text-yellow-700 font-medium',
+                'srlim' => 'text-red-700 font-bold',
+                default => 'text-gray-500',
+            };
+            $statusLabel = strtoupper($r->measurement_status ?? '—');
+
+            return "<tr><td class=\"px-2 py-1\">{$date}</td>"
+                ."<td class=\"px-2 py-1\">{$val}</td>"
+                ."<td class=\"px-2 py-1 {$statusCss}\">{$statusLabel}</td></tr>";
+        })->implode('');
+
+        return '<table class="text-xs border-collapse w-full">'
+            .'<thead><tr><th class="px-2 py-1 text-left">Datum</th>'
+            .'<th class="px-2 py-1 text-left">Wert</th>'
+            .'<th class="px-2 py-1 text-left">Status</th></tr></thead>'
+            .'<tbody>'.$rows.'</tbody></table>';
     }
 
     /**

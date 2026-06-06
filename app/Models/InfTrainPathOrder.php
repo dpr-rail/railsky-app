@@ -17,15 +17,17 @@ class InfTrainPathOrder extends Model
 
     protected $table = 'inf_train_path_orders';
 
-    const STATUS_DRAFT = 'draft';
+    const STATUS_OPEN = 'open';
 
-    const STATUS_REQUESTED = 'requested';
+    const STATUS_OFFERED = 'offered';
 
     const STATUS_CONFIRMED = 'confirmed';
 
     const STATUS_PARTIALLY_CONFIRMED = 'partially_confirmed';
 
     const STATUS_REJECTED = 'rejected';
+
+    const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'line_id',
@@ -37,11 +39,16 @@ class InfTrainPathOrder extends Model
         'confirmed_at',
         'notes',
         'created_by_id',
+        'trassenflix_order_id',
+        'trassenflix_source',
+        'trassenflix_no_offer',
     ];
 
     protected $casts = [
         'requested_at' => 'datetime',
         'confirmed_at' => 'datetime',
+        'trassenflix_source' => 'boolean',
+        'trassenflix_no_offer' => 'boolean',
     ];
 
     // ========================================
@@ -97,20 +104,39 @@ class InfTrainPathOrder extends Model
     private static function generateOrderNumber(): string
     {
         $year = now()->format('Y');
-        $count = static::whereYear('created_at', $year)->count() + 1;
+        $prefix = "BO-{$year}-";
 
-        return "BO-{$year}-".str_pad($count, 4, '0', STR_PAD_LEFT);
+        $last = static::withTrashed()->where('order_number', 'like', $prefix.'%')
+            ->orderByRaw('LENGTH(order_number) DESC, order_number DESC')
+            ->value('order_number');
+
+        $num = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix.str_pad($num, 4, '0', STR_PAD_LEFT);
     }
 
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
-            self::STATUS_DRAFT => __('railsky.timetable.order_status.draft'),
-            self::STATUS_REQUESTED => __('railsky.timetable.order_status.requested'),
-            self::STATUS_CONFIRMED => __('railsky.timetable.order_status.confirmed'),
-            self::STATUS_PARTIALLY_CONFIRMED => __('railsky.timetable.order_status.partially_confirmed'),
-            self::STATUS_REJECTED => __('railsky.timetable.order_status.rejected'),
+            self::STATUS_OPEN => 'In Bearbeitung',
+            self::STATUS_OFFERED => 'Angeboten',
+            self::STATUS_PARTIALLY_CONFIRMED => 'Teilbestätigt',
+            self::STATUS_CONFIRMED => 'Bestätigt',
+            self::STATUS_REJECTED => 'Abgelehnt',
+            self::STATUS_CANCELLED => 'Storniert',
             default => $this->status,
         };
+    }
+
+    public static function getStatusOptions(): array
+    {
+        return [
+            self::STATUS_OPEN => 'In Bearbeitung',
+            self::STATUS_OFFERED => 'Angeboten',
+            self::STATUS_PARTIALLY_CONFIRMED => 'Teilbestätigt',
+            self::STATUS_CONFIRMED => 'Bestätigt',
+            self::STATUS_REJECTED => 'Abgelehnt',
+            self::STATUS_CANCELLED => 'Storniert',
+        ];
     }
 }

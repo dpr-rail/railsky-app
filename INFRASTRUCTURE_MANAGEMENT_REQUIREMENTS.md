@@ -1,6 +1,20 @@
 # Infrastruktur-Modul - Anforderungen und Implementierungsplan
 
-## Status: Anforderungserhebung abgeschlossen
+## Status (2026-05-11)
+
+> **Backend (Laravel/Filament): ~85% IMPLEMENTIERT**
+> - 46 Eloquent Models (`Inf*.php`), 39 Filament Resources, 56 Migrations
+> - Alle 13 Hauptmodule im Backend vorhanden
+> - Subscription-Gating integriert (`infrastructure_module`, `inf_inspection_management`, `inf_level_crossing` etc.)
+>
+> **Flutter Mobile App: 0% — NICHT BEGONNEN**
+> - `AppModule.infrastructure` im Enum definiert, aber deaktiviert
+> - `module_provider.dart` hardcodiert nur `[AppModule.personnel]`
+> - Kein Feature-Ordner `lib/features/infrastructure/` vorhanden
+> - Vollständiger Implementierungsplan: `FLUTTER_APP_IMPLEMENTATION_PLAN.md` Phase 11
+> - Nächste Schritte: Backend-API-Endpoints → Isar-Modelle → Datasources → Screens
+>
+> **Anforderungserhebung: abgeschlossen**
 
 ---
 

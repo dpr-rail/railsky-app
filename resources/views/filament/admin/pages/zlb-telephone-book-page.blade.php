@@ -3,36 +3,44 @@
     @php
         $configurations = $this->getConfigurations();
         $configuration  = $this->getSelectedConfiguration();
-        $book           = $this->getSelectedBook();
 
-        // Only staffed stations are relevant for Betriebsstelle selection
-        $staffedStations = $configuration
-            ? $configuration->stationConfigs->filter(fn ($s) => $s->is_staffed)->values()
-            : collect();
+        // Use staffed stations; if none are marked staffed, fall back to all stations
+        $allStations    = $configuration ? $configuration->stationConfigs->values() : collect();
+        $staffed        = $allStations->filter(fn ($s) => $s->is_staffed);
+        $staffedStations = $staffed->isNotEmpty() ? $staffed->values() : $allStations;
+
+        $entries        = $this->getDisplayEntries();
     @endphp
 
     <div class="space-y-4">
 
+        {{-- ===== NO CONFIG ===== --}}
+        @if(!$configuration && $configurations->isEmpty())
+            <div class="py-12 text-center text-gray-500 dark:text-gray-400">
+                <x-heroicon-o-phone class="mx-auto h-10 w-10 mb-3 text-gray-300 dark:text-gray-600" />
+                <p class="font-medium">{{ __('railsky.zlb.messages.no_configuration') }}</p>
+                <p class="text-sm mt-1">{{ __('railsky.zlb.messages.no_configuration_hint') }}</p>
+            </div>
+        @elseif(!$configuration && $configurations->isNotEmpty())
+            <div class="py-12 text-center text-gray-500 dark:text-gray-400">
+                <x-heroicon-o-map-pin class="mx-auto h-10 w-10 mb-3 text-gray-300 dark:text-gray-600" />
+                <p class="font-medium">{{ __('railsky.zlb.messages.no_config_for_active_line') }}</p>
+                <p class="text-sm mt-1">{{ __('railsky.zlb.messages.no_config_for_active_line_hint') }}</p>
+            </div>
+        @else
+
         {{-- ===== PAGE HEADER ===== --}}
         <div class="flex items-center gap-4 flex-wrap">
 
-            {{-- Configuration: shown as label when single, selector when multiple --}}
-            @if($configurations->count() > 1)
-                <select wire:change="selectConfiguration($event.target.value)"
-                        class="border rounded px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-600">
-                    <option value="">{{ __('railsky.zlb.labels.select_configuration') }}</option>
-                    @foreach($configurations as $config)
-                        <option value="{{ $config->id }}" {{ $this->selectedConfigurationId == $config->id ? 'selected' : '' }}>
-                            {{ $config->name }}
-                        </option>
-                    @endforeach
-                </select>
-            @elseif($configurations->count() === 1)
-                <span class="font-semibold text-sm">{{ $configurations->first()->name }}</span>
+            {{-- Config name (read-only — line is set globally) --}}
+            @if($configuration)
+                <span class="font-semibold text-sm text-gray-700 dark:text-gray-300">
+                    {{ $configuration->name }}
+                </span>
             @endif
 
-            {{-- Betriebsstelle: only shown when multiple staffed stations exist --}}
-            @if($configuration && $staffedStations->count() > 1)
+            {{-- Station selector: only when multiple stations --}}
+            @if($staffedStations->count() > 1)
                 <select wire:change="selectStation($event.target.value)"
                         class="border rounded px-3 py-2 text-sm dark:bg-gray-800 dark:border-gray-600">
                     <option value="">{{ __('railsky.zlb.labels.select_station') }}</option>
@@ -42,23 +50,14 @@
                         </option>
                     @endforeach
                 </select>
-            @elseif($configuration && $staffedStations->count() === 1)
-                {{-- Single staffed station: auto-selected, shown as label --}}
+            @elseif($staffedStations->count() === 1)
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                     {{ $staffedStations->first()->station_name }}
                 </span>
             @endif
 
-            {{-- Book date badge --}}
-            @if($book)
-                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium
-                    bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                    ● {{ $book->date->format('d.m.Y') }}
-                </span>
-            @endif
-
-            {{-- + Neuer Eintrag button --}}
-            @if($book)
+            {{-- + Neuer Eintrag button (available as soon as station is selected) --}}
+            @if($this->selectedStationConfigId)
                 <div class="ml-auto">
                     <button wire:click="openEntryForm"
                             class="px-3 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
@@ -69,7 +68,7 @@
         </div>
 
         {{-- ===== ENTRY FORM ===== --}}
-        @if($showEntryForm && $book)
+        @if($showEntryForm && $this->selectedStationConfigId)
             <div class="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-5 shadow-sm">
                 <h3 class="font-semibold mb-4 text-sm">{{ __('railsky.zlb.forms.new_telephone_entry') }}</h3>
 
@@ -141,35 +140,71 @@
             </div>
         @endif
 
-        {{-- ===== ENTRIES TABLE ===== --}}
-        @if($book)
+        {{-- ===== SELECT STATION PROMPT ===== --}}
+        @if($staffedStations->count() > 1 && !$this->selectedStationConfigId)
+            <div class="py-10 text-center text-gray-500">
+                {{ __('railsky.zlb.messages.select_station') }}
+            </div>
+        @elseif($this->selectedStationConfigId)
+
+            {{-- ===== FILTER TOOLBAR ===== --}}
+            <div class="flex items-center gap-3 flex-wrap text-sm">
+
+                {{-- Toggle invalidated --}}
+                <button wire:click="toggleInvalidated"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs font-medium transition-colors
+                            {{ $showAllInvalidated
+                                ? 'bg-amber-100 border-amber-300 text-amber-800 dark:bg-amber-900/30 dark:border-amber-700 dark:text-amber-300'
+                                : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400' }}">
+                    <x-heroicon-o-eye class="h-3.5 w-3.5" />
+                    {{ $showAllInvalidated ? 'Alle ungültigen ausblenden' : 'Ungültige Einträge anzeigen' }}
+                </button>
+
+                {{-- Date range filter --}}
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-500">von</span>
+                    <input wire:model.live="filterFrom" type="date"
+                           class="border rounded px-2 py-1 text-xs dark:bg-gray-800 dark:border-gray-600">
+                    <span class="text-xs text-gray-500">bis</span>
+                    <input wire:model.live="filterTo" type="date"
+                           class="border rounded px-2 py-1 text-xs dark:bg-gray-800 dark:border-gray-600">
+                    @if($filterFrom || $filterTo)
+                        <button wire:click="clearDateFilter"
+                                class="text-xs text-red-500 hover:text-red-700 underline">
+                            × Filter zurücksetzen
+                        </button>
+                    @endif
+                </div>
+
+                <span class="ml-auto text-xs text-gray-400">
+                    {{ $entries->count() }} Einträge
+                </span>
+            </div>
+
+            {{-- ===== ENTRIES TABLE ===== --}}
             <div class="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg shadow overflow-hidden">
                 <table class="min-w-full text-sm border-collapse">
                     <thead class="bg-gray-100 dark:bg-gray-700 text-xs">
                         <tr class="border-b dark:border-gray-600">
-                            {{-- Column 1: Wortlaut des Gesprächs --}}
+                            <th class="px-3 py-2 text-left font-semibold border-r dark:border-gray-600 w-20">Datum</th>
                             <th class="px-3 py-2 text-left font-semibold border-r dark:border-gray-600">
                                 {{ __('railsky.zlb.labels.wortlaut') }}
                             </th>
-                            {{-- Column 2: Abgabe durch --}}
                             <th class="px-3 py-2 text-left font-semibold border-r dark:border-gray-600 w-40">
                                 {{ __('railsky.zlb.labels.abgabe_durch') }}
                             </th>
-                            {{-- Column 3: Zeit (U / M sub-columns) --}}
                             <th colspan="2" class="px-3 py-2 text-center font-semibold border-r dark:border-gray-600 w-20">
                                 {{ __('railsky.zlb.labels.time') }}
                             </th>
-                            {{-- Column 4: Annahme durch --}}
                             <th class="px-3 py-2 text-left font-semibold border-r dark:border-gray-600 w-40">
                                 {{ __('railsky.zlb.labels.annahme_durch') }}
                             </th>
-                            {{-- Actions --}}
                             <th class="px-2 py-2 text-center font-semibold w-24">
                                 {{ __('railsky.labels.actions') }}
                             </th>
                         </tr>
-                        {{-- Zeit sub-column labels U / M --}}
                         <tr class="border-b dark:border-gray-600 text-gray-500 dark:text-gray-400">
+                            <th class="border-r dark:border-gray-600"></th>
                             <th class="border-r dark:border-gray-600"></th>
                             <th class="border-r dark:border-gray-600"></th>
                             <th class="px-2 py-0.5 text-center font-normal border-r dark:border-gray-600 w-10">U</th>
@@ -179,9 +214,22 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y dark:divide-gray-700">
-                        @forelse($book->entries->sortBy('sequence_number') as $entry)
+
+                        @php $lastDate = null; @endphp
+
+                        @forelse($entries as $entry)
+                            @php $entryDate = $entry->telephoneBook->date->format('d.m.Y'); @endphp
+
                             <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50
-                                {{ $entry->isInvalidated() ? 'opacity-40' : '' }}">
+                                {{ $entry->isInvalidated() ? 'opacity-50' : '' }}">
+
+                                {{-- Date (only shown when it changes) --}}
+                                <td class="px-3 py-2 border-r dark:border-gray-600 text-xs text-gray-500 whitespace-nowrap">
+                                    @if($entryDate !== $lastDate)
+                                        {{ $entryDate }}
+                                        @php $lastDate = $entryDate; @endphp
+                                    @endif
+                                </td>
 
                                 {{-- Wortlaut --}}
                                 <td class="px-3 py-2 border-r dark:border-gray-600 max-w-sm">
@@ -247,7 +295,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+                                <td colspan="7" class="py-10 text-center text-gray-400 text-sm">
                                     {{ __('railsky.zlb.messages.no_telephone_entries') }}
                                 </td>
                             </tr>
@@ -256,15 +304,9 @@
                 </table>
             </div>
 
-        @elseif($configuration && $staffedStations->count() > 1 && !$this->selectedStationConfigId)
-            <div class="py-10 text-center text-gray-500">
-                {{ __('railsky.zlb.messages.select_station') }}
-            </div>
-        @elseif(!$configuration)
-            <div class="py-10 text-center text-gray-500">
-                {{ __('railsky.zlb.messages.select_configuration') }}
-            </div>
-        @endif
+        @endif {{-- selectedStationConfigId --}}
+
+        @endif {{-- config found --}}
 
     </div>
 

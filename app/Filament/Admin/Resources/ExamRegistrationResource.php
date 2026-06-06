@@ -16,21 +16,25 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ExamRegistrationResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = ExamRegistration::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Exam Organization';
-
     protected static ?string $requiredModule = 'personal_management';
 
     protected static ?string $requiredFeature = 'exam_organization';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.exam_organization');
+    }
 
     protected static ?int $navigationSort = 10;
 

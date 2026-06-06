@@ -13,6 +13,11 @@ trait HasSubscriptionAccess
      * protected static ?string $requiredFeature = null;
      *
      * NEW: Access is now controlled via the dynamic Permission Matrix in Super-Admin Panel
+     *
+     * Module context: set to 'personnel' or 'infrastructure' to only show this
+     * resource/page when the user has switched to that module context.
+     * Null (or not defined) means always show (regardless of module context).
+     * Define in each resource/page: protected static ?string $navigationModule = 'personnel';
      */
 
     /**
@@ -72,6 +77,21 @@ trait HasSubscriptionAccess
         // Check if user is authenticated
         if (! Auth::check()) {
             return false;
+        }
+
+        // Filter by module context (personnel vs. infrastructure sidebar).
+        // $navigationModule is defined per-class (not in this trait to avoid redeclaration conflicts).
+        if (property_exists(static::class, 'navigationModule')) {
+            $module = static::$navigationModule ?? null;
+            if ($module !== null) {
+                try {
+                    if (current_module_context() !== $module) {
+                        return false;
+                    }
+                } catch (\Throwable) {
+                    // Fall through — show item if context check fails
+                }
+            }
         }
 
         $tenant = current_tenant();

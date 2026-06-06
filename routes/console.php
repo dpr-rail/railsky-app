@@ -20,9 +20,17 @@ Schedule::command('prices:notify-upcoming --days=30')->weeklyOn(1, '09:00');
 // Reminder notification (7 days before)
 Schedule::command('prices:notify-upcoming --days=7')->weeklyOn(1, '09:00');
 
+// Notify tenant admins about expiring subscriptions
+Schedule::command('subscriptions:notify-expiring --days=60')->weeklyOn(1, '09:00');
+Schedule::command('subscriptions:notify-expiring --days=30')->weeklyOn(1, '09:00');
+Schedule::command('subscriptions:notify-expiring --days=7')->weeklyOn(1, '09:00');
+
 // Check for expiring driver functions and suggest employment end reports
 Schedule::command('driver-functions:check-expiring --days=30')->dailyAt('08:00'); // 30 days warning
 Schedule::command('driver-functions:check-expiring --days=7')->dailyAt('08:00');  // 7 days warning
+
+// TrassenFlix: Bestellungen alle 5 Minuten abholen (Pull-Alternative zu Webhooks)
+Schedule::command('trassenflix:pull-orders')->everyFiveMinutes();
 
 // Infrastructure inspection management
 Schedule::command('inspections:generate')->daily();

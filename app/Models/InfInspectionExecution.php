@@ -42,6 +42,7 @@ class InfInspectionExecution extends Model
         'element_id',
         'inspection_event_id',
         'inspection_cycle_id',
+        'checklist_id',
         'planned_date',
         'window_start_date',
         'window_end_date',
@@ -97,6 +98,16 @@ class InfInspectionExecution extends Model
     public function defects(): HasMany
     {
         return $this->hasMany(InfDefect::class, 'inspection_execution_id');
+    }
+
+    public function checklist(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(InfInspectionChecklist::class, 'checklist_id');
+    }
+
+    public function checklistResults(): HasMany
+    {
+        return $this->hasMany(InfInspectionChecklistResult::class, 'inspection_execution_id');
     }
 
     // ========================================

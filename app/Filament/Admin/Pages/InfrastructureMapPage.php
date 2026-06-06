@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\BelongsToInfrastructureModule;
 use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
 use App\Models\InfElement;
@@ -14,6 +15,8 @@ use Illuminate\Support\Collection;
 
 class InfrastructureMapPage extends Page
 {
+    use BelongsToInfrastructureModule;
+
     protected static ?int $navigationSort = 10;
 
     protected string $view = 'filament.admin.pages.infrastructure-map-page';
@@ -514,6 +517,23 @@ class InfrastructureMapPage extends Page
                 'lng' => $element->longitude ? (float) $element->longitude : null,
                 'svg' => $element->elementType->symbol_map_svg ?? null,
                 'schematic_svg' => $element->elementType->schematic_point_svg ?? null,
+                'schematic_start_svg' => $element->elementType->schematic_start_svg ?? null,
+                'schematic_middle_svg' => $element->elementType->schematic_middle_svg ?? null,
+                'schematic_end_svg' => $element->elementType->schematic_end_svg ?? null,
+                'schematic_side' => $element->schematic_side_override,
+                'schematic_label_rotated' => (bool) ($element->elementType->schematic_label_rotated ?? false),
+                'schematic_facing' => $element->attributeValues
+                    ->first(fn ($v) => $v->attribute?->attribute_code === 'direction_validity')
+                    ?->value_string,
+                'schematic_value' => $element->elementType->schematic_value_attribute
+                    ? ($element->attributeValues
+                        ->first(fn ($v) => $v->attribute?->attribute_code === $element->elementType->schematic_value_attribute)
+                        ?->value_integer
+                        ?? $element->attributeValues
+                            ->first(fn ($v) => $v->attribute?->attribute_code === $element->elementType->schematic_value_attribute)
+                            ?->value_decimal
+                        ?? null)
+                    : null,
                 'attributes' => $element->attributeValues
                     ->filter(fn ($v) => $v->attribute?->show_in_map_popup ?? false)
                     ->mapWithKeys(fn ($v) => [$v->attribute->label => $v->display_value])

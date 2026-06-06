@@ -5,10 +5,12 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\InfTrainPathOrderResource\Pages;
 use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfRailwayOperator;
+use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
 use App\Models\InfTrainPathOrder;
 use App\Services\InfBuchfahrplanPdfService;
 use App\Services\InfLineAccessService;
+use App\Services\TrassenFlixSyncService;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Actions;
@@ -25,6 +27,8 @@ use Illuminate\Support\HtmlString;
 class InfTrainPathOrderResource extends Resource
 {
     use HasSubscriptionAccess;
+
+    protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfTrainPathOrder::class;
 
@@ -59,6 +63,22 @@ class InfTrainPathOrderResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->schema([
+            // TrassenFlix import notice
+            Forms\Components\Placeholder::make('trassenflix_notice')
+                ->label('')
+                ->content(fn ($record) => $record?->trassenflix_source
+                    ? new HtmlString(
+                        '<div class="rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-800">'
+                        .'<strong>TrassenFlix-Bestellung #'.$record->trassenflix_order_id.'</strong> — '
+                        .'Nur Abfahrts- und Ankunftshalt wurden importiert. '
+                        .'Bitte Zwischenhalte und Abfahrtszeiten bei den Trassen ergänzen.'
+                        .'</div>'
+                    )
+                    : ''
+                )
+                ->visible(fn ($record) => (bool) $record?->trassenflix_source)
+                ->columnSpanFull(),
+
             Section::make('Bestellung')->schema([
                 Forms\Components\Select::make('railway_operator_id')
                     ->label('EVU-Kunde')
@@ -102,22 +122,49 @@ class InfTrainPathOrderResource extends Resource
                 Tables\Columns\TextColumn::make('trainPaths_count')
                     ->label('Trassen')
                     ->counts('trainPaths'),
+                Tables\Columns\IconColumn::make('trassenflix_source')
+                    ->label('TF')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-arrows-right-left')
+                    ->falseIcon('')
+                    ->trueColor('warning')
+                    ->tooltip('Bestellung aus TrassenFlix-Webshop'),
                 Tables\Columns\BadgeColumn::make('status')
                     ->label('Status')
                     ->colors([
-                        'gray' => 'draft',
-                        'warning' => 'requested',
-                        'success' => 'confirmed',
+                        'info' => 'open',
+                        'warning' => 'offered',
                         'primary' => 'partially_confirmed',
-                        'danger' => 'rejected',
+                        'success' => 'confirmed',
+                        'danger' => ['rejected', 'cancelled'],
                     ])
                     ->formatStateUsing(fn ($state) => match ($state) {
-                        'draft' => 'Entwurf',
-                        'requested' => 'Angefragt',
+                        'open' => 'In Bearbeitung',
+                        'offered' => 'Angeboten',
                         'confirmed' => 'Bestätigt',
                         'partially_confirmed' => 'Teilbestätigt',
                         'rejected' => 'Abgelehnt',
+                        'cancelled' => 'Storniert',
                         default => $state,
+                    }),
+                Tables\Columns\TextColumn::make('processing_progress')
+                    ->label('Bearb.')
+                    ->getStateUsing(function (InfTrainPathOrder $record): string {
+                        $total = $record->trainPaths()
+                            ->whereNotIn('status', [InfTrainPath::STATUS_REJECTED, InfTrainPath::STATUS_CANCELLED])
+                            ->count();
+                        $processed = $record->trainPaths()
+                            ->whereNotIn('status', [InfTrainPath::STATUS_REJECTED, InfTrainPath::STATUS_CANCELLED])
+                            ->where('is_processed', true)
+                            ->count();
+
+                        return $total === 0 ? '—' : "{$processed}/{$total}";
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => match (true) {
+                        $state === '—' => 'gray',
+                        str_contains($state, '/') && explode('/', $state)[0] === explode('/', $state)[1] => 'success',
+                        default => 'warning',
                     }),
                 Tables\Columns\TextColumn::make('requested_at')->label('Angefragt am')->dateTime()->toggleable(),
                 Tables\Columns\TextColumn::make('confirmed_at')->label('Bestätigt am')->dateTime()->toggleable(),
@@ -126,38 +173,155 @@ class InfTrainPathOrderResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Entwurf',
-                        'requested' => 'Angefragt',
+                        'open' => 'In Bearbeitung',
+                        'offered' => 'Angeboten',
                         'confirmed' => 'Bestätigt',
                         'partially_confirmed' => 'Teilbestätigt',
                         'rejected' => 'Abgelehnt',
+                        'cancelled' => 'Storniert',
                     ]),
+                Tables\Filters\TernaryFilter::make('trassenflix_source')
+                    ->label('TrassenFlix-Bestellungen')
+                    ->trueLabel('Nur TrassenFlix')
+                    ->falseLabel('Nur intern'),
             ])
             ->actions([
-                Actions\Action::make('request')
-                    ->label('Anfragen')
+                Actions\Action::make('push_buchfahrplan')
+                    ->label(fn (InfTrainPathOrder $record) => $record->trassenflix_no_offer
+                        ? 'Buchfahrplan senden (Auslieferung)'
+                        : 'Buchfahrplan senden (Angebot)')
                     ->icon('heroicon-o-paper-airplane')
-                    ->color('warning')
-                    ->visible(fn (InfTrainPathOrder $record) => $record->status === InfTrainPathOrder::STATUS_DRAFT)
-                    ->action(function (InfTrainPathOrder $record) {
-                        $record->update([
-                            'status' => InfTrainPathOrder::STATUS_REQUESTED,
-                            'requested_at' => now(),
-                        ]);
-                        Notification::make()->success()->title('Bestellung angefragt')->send();
+                    ->color('info')
+                    ->visible(fn (InfTrainPathOrder $record) => $record->trassenflix_source
+                        && $record->trassenflix_order_id
+                        && in_array($record->status, [
+                            InfTrainPathOrder::STATUS_OPEN,
+                            InfTrainPathOrder::STATUS_OFFERED,
+                            InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED,
+                        ])
+                        && static::allTrassenProcessed($record))
+                    ->modalHeading('Buchfahrplan an TrassenFlix senden')
+                    ->form([
+                        Forms\Components\Textarea::make('comment')
+                            ->label('Kommentar für den Kunden (optional)')
+                            ->rows(3)
+                            ->maxLength(500),
+                    ])
+                    ->action(function (InfTrainPathOrder $record, array $data) {
+                        if (! empty($data['comment'])) {
+                            $record->update(['notes' => $data['comment']]);
+                        }
+
+                        $error = app(TrassenFlixSyncService::class)->pushBuchfahrplan($record);
+                        if ($error) {
+                            Notification::make()->danger()->title('Übertragung fehlgeschlagen')->body($error)->send();
+
+                            return;
+                        }
+
+                        if ($record->trassenflix_no_offer) {
+                            $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
+                            Notification::make()->success()->title('Buchfahrplan gesendet — Bestellung ausgeliefert')->send();
+                        } else {
+                            $record->update(['status' => InfTrainPathOrder::STATUS_OFFERED]);
+                            Notification::make()->success()->title('Buchfahrplan gesendet — Angebot übermittelt')->send();
+                        }
                     }),
                 Actions\Action::make('confirm')
                     ->label('Bestätigen')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(fn (InfTrainPathOrder $record) => $record->status === InfTrainPathOrder::STATUS_REQUESTED)
+                    ->visible(fn (InfTrainPathOrder $record) => $record->status === InfTrainPathOrder::STATUS_OPEN
+                        && ! $record->trassenflix_source)
+                    ->requiresConfirmation()
                     ->action(function (InfTrainPathOrder $record) {
-                        $record->update([
-                            'status' => InfTrainPathOrder::STATUS_CONFIRMED,
-                            'confirmed_at' => now(),
-                        ]);
+                        $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
                         Notification::make()->success()->title('Bestellung bestätigt')->send();
                     }),
+                Actions\Action::make('reopen')
+                    ->label('Wiedereröffnen')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('warning')
+                    ->visible(fn (InfTrainPathOrder $record) => in_array($record->status, [
+                        InfTrainPathOrder::STATUS_CANCELLED,
+                        InfTrainPathOrder::STATUS_REJECTED,
+                    ]))
+                    ->requiresConfirmation()
+                    ->modalHeading('Bestellung wiedereröffnen')
+                    ->modalDescription('Die Bestellung wird auf "In Bearbeitung" zurückgesetzt.')
+                    ->form([
+                        Forms\Components\Textarea::make('comment')
+                            ->label('Kommentar (optional)')
+                            ->rows(2)
+                            ->maxLength(500),
+                    ])
+                    ->action(function (InfTrainPathOrder $record, array $data) {
+                        if (! empty($data['comment'])) {
+                            $record->update(['notes' => $data['comment']]);
+                        }
+                        $record->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
+                        if ($record->trassenflix_source && $record->trassenflix_order_id) {
+                            app(TrassenFlixSyncService::class)->reopenInTrassenFlix($record);
+                        }
+                        Notification::make()->success()->title('Bestellung wiedereröffnet')->send();
+                    }),
+                Actions\Action::make('reject_order')
+                    ->label('Ablehnen')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->form([
+                        Forms\Components\Textarea::make('comment')
+                            ->label('Ablehnungsgrund')
+                            ->required()
+                            ->rows(3)
+                            ->maxLength(500),
+                    ])
+                    ->visible(fn (InfTrainPathOrder $record) => $record->status === InfTrainPathOrder::STATUS_OPEN)
+                    ->action(function (InfTrainPathOrder $record, array $data) {
+                        $record->update(['notes' => $data['comment']]);
+                        $record->trainPaths()->update(['status' => InfTrainPath::STATUS_REJECTED]);
+                        $record->update(['status' => InfTrainPathOrder::STATUS_REJECTED]);
+                        Notification::make()->success()->title('Bestellung abgelehnt')->send();
+                    }),
+                Actions\Action::make('cancel_order')
+                    ->label('Stornieren')
+                    ->icon('heroicon-o-no-symbol')
+                    ->color('danger')
+                    ->modalHeading('Bestellung stornieren')
+                    ->form([
+                        Forms\Components\Textarea::make('comment')
+                            ->label('Stornierungsgrund (optional)')
+                            ->rows(3)
+                            ->maxLength(500),
+                    ])
+                    ->visible(fn (InfTrainPathOrder $record) => in_array($record->status, [
+                        InfTrainPathOrder::STATUS_CONFIRMED,
+                        InfTrainPathOrder::STATUS_OFFERED,
+                        InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED,
+                    ]))
+                    ->action(function (InfTrainPathOrder $record, array $data) {
+                        if (! empty($data['comment'])) {
+                            $record->update(['notes' => $data['comment']]);
+                        }
+                        $record->update(['status' => InfTrainPathOrder::STATUS_CANCELLED]);
+                        Notification::make()->success()->title('Bestellung storniert')->send();
+                    }),
+                Actions\Action::make('add_trasse')
+                    ->label('Neue Trasse')
+                    ->icon('heroicon-o-plus-circle')
+                    ->color('success')
+                    ->visible(fn (InfTrainPathOrder $record) => ! in_array($record->status, [
+                        InfTrainPathOrder::STATUS_CONFIRMED,
+                        InfTrainPathOrder::STATUS_REJECTED,
+                        InfTrainPathOrder::STATUS_CANCELLED,
+                    ]) && ($record->trainPaths()->doesntExist()
+                        || $record->trainPaths()
+                            ->whereHas('operatingDays', fn ($q) => $q->where('operating_date', '>=', today()))
+                            ->exists()))
+                    ->url(fn (InfTrainPathOrder $record) => InfTrainPathResource::getUrl('create', [
+                        'order_id' => $record->id,
+                        'railway_operator_id' => $record->railway_operator_id,
+                    ])),
                 Actions\Action::make('export')
                     ->label('Buchfahrplan exportieren')
                     ->icon('heroicon-o-document-arrow-down')
@@ -190,8 +354,8 @@ class InfTrainPathOrderResource extends Resource
                             ->unique()
                             ->sort()
                             ->mapWithKeys(fn ($d) => [
-                            $d => Carbon::parse($d)->translatedFormat('D, d.m.Y'),
-                        ])
+                                $d => Carbon::parse($d)->translatedFormat('D, d.m.Y'),
+                            ])
                             ->toArray();
 
                         return [
@@ -328,5 +492,13 @@ class InfTrainPathOrderResource extends Resource
             'create' => Pages\CreateInfTrainPathOrder::route('/create'),
             'edit' => Pages\EditInfTrainPathOrder::route('/{record}/edit'),
         ];
+    }
+
+    public static function allTrassenProcessed(InfTrainPathOrder $record): bool
+    {
+        $active = $record->trainPaths()
+            ->whereNotIn('status', [InfTrainPath::STATUS_REJECTED, InfTrainPath::STATUS_CANCELLED]);
+
+        return $active->exists() && $active->where('is_processed', false)->doesntExist();
     }
 }

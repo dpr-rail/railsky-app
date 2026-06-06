@@ -1,5 +1,12 @@
 # Exam Organization System - Implementation Plan (Phase 2)
 
+> **STATUS (2026-05-11): WEITGEHEND IMPLEMENTIERT**
+> Phasen 1–5 abgeschlossen. Phase 6 (Notifications) teilweise. Phase 7 (Testing) teilweise.
+> Vorhandene Klassen (Code-Scan bestätigt):
+> - Services: `ExamCertificateService`, `ExamSessionService`, `ExamAssessmentService`, `ExamRegistrationService`
+> - Resources: `ExamType`, `ExamSession`, `ExamRegistration`, `ExamAssessment`, `ExamCertificate`
+> - Pages: `CandidateDashboard`, `ExaminerDashboard`, `ExamOrganizationManagerDashboard`
+
 **Version:** 1.0
 **Created:** 2025-10-18
 **Scope:** Prüfungsorganisation (Exam Organization)

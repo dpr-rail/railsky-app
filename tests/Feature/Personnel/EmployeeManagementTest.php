@@ -30,6 +30,7 @@ beforeEach(function () {
 
     // Create operational division
     $this->division = OperationalDivision::create([
+        'tenant_id' => $this->tenant->id,
         'name' => 'Headquarters',
         'code' => 'HQ',
         'type' => 'eiu',
@@ -164,6 +165,7 @@ it('employees can be filtered by operational division', function () {
 
     // Create second division
     $secondDivision = OperationalDivision::create([
+        'tenant_id' => $this->tenant->id,
         'name' => 'Branch Office',
         'code' => 'BRANCH',
         'type' => 'evu',
@@ -233,6 +235,7 @@ it('tenant can only see their own employees', function () {
     // Create another tenant and employee
     $otherTenant = createTenant();
     $otherDivision = OperationalDivision::create([
+        'tenant_id' => $otherTenant->id,
         'name' => 'Other Division',
         'code' => 'OTHER',
         'type' => 'eiu',

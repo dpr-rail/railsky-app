@@ -15,9 +15,12 @@ class ExamSession extends Model
 
     protected $fillable = [
         'exam_registration_id',
+        'exam_type_id',
         'scheduled_date',
         'location',
         'status',
+        'notes',
+        'created_by_user_id',
     ];
 
     protected $casts = [

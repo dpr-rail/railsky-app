@@ -25,6 +25,8 @@ class SecurityEventResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = SecurityEvent::class;
 
     protected static ?string $requiredModule = 'personal_management';

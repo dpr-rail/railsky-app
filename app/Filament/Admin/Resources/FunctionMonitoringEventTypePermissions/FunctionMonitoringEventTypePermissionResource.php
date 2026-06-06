@@ -25,6 +25,8 @@ class FunctionMonitoringEventTypePermissionResource extends Resource
 
     protected static ?string $requiredFeature = null;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static ?string $navigationLabel = 'Function Permissions';

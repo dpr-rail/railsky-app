@@ -28,6 +28,8 @@ class MedicalExaminationResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = MedicalExamination::class;
 
     protected static ?string $requiredModule = 'personal_management';

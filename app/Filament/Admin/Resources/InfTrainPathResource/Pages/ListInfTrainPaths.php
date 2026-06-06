@@ -5,9 +5,12 @@ namespace App\Filament\Admin\Resources\InfTrainPathResource\Pages;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
+use App\Models\Tenant;
 use App\Services\InfLineAccessService;
+use App\Services\TrassenFlixSyncService;
 use Carbon\Carbon;
 use Filament\Actions;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 
 class ListInfTrainPaths extends ListRecords
@@ -81,6 +84,52 @@ class ListInfTrainPaths extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [
+            Actions\Action::make('pull_trassenflix')
+                ->label('TrassenFlix-Bestellungen abholen')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('warning')
+                ->action(function () {
+                    $tenant = Tenant::find(tenancy()->tenant?->id);
+                    if (! $tenant) {
+                        Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
+
+                        return;
+                    }
+
+                    $settings = $tenant->trassenflix_settings ?? [];
+                    $since = $settings['last_pull_at'] ?? null;
+
+                    $result = app(TrassenFlixSyncService::class)->pullForTenant($tenant, $since);
+
+                    if ($result['error']) {
+                        Notification::make()
+                            ->danger()
+                            ->title('TrassenFlix-Fehler')
+                            ->body($result['error'])
+                            ->send();
+
+                        return;
+                    }
+
+                    $body = "Neu importiert: {$result['imported']}";
+                    if ($result['cancelled'] > 0) {
+                        $body .= " | Storniert: {$result['cancelled']}";
+                    }
+                    if ($result['imported'] === 0 && $result['cancelled'] === 0) {
+                        $body = 'Keine neuen Bestellungen vorhanden.';
+                    }
+
+                    Notification::make()
+                        ->success()
+                        ->title('TrassenFlix synchronisiert')
+                        ->body($body)
+                        ->send();
+
+                    $this->redirect(request()->header('Referer'));
+                }),
+
+            Actions\CreateAction::make(),
+        ];
     }
 }

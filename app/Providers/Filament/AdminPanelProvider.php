@@ -3,11 +3,13 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Admin\Pages\BulkPermissionManagement;
+use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
 use App\Filament\Admin\Pages\Marketplace;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Filament\Admin\Resources\ApiKeyResource;
+use App\Filament\Admin\Resources\AuditLogResource;
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Filament\Admin\Resources\AuthorityReportSettingResource;
 use App\Filament\Admin\Resources\DeploymentLocationResource;
@@ -38,11 +40,12 @@ use App\Filament\Admin\Resources\InfElementResource;
 use App\Filament\Admin\Resources\InfElementTypeResource;
 use App\Filament\Admin\Resources\InfGlmImportModelResource;
 use App\Filament\Admin\Resources\InfGlmMeasurementResource;
+use App\Filament\Admin\Resources\InfInspectionChecklistResource;
 use App\Filament\Admin\Resources\InfInspectionCycleResource;
 use App\Filament\Admin\Resources\InfInspectionExecutionResource;
 use App\Filament\Admin\Resources\InfLineResource;
-use App\Filament\Admin\Resources\InfLineSectionResource;
 // Training Management Resources
+use App\Filament\Admin\Resources\InfLineSectionResource;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource;
 use App\Filament\Admin\Resources\InfSectionKeyResource;
 use App\Filament\Admin\Resources\InfSpeedChartVersionResource;
@@ -50,27 +53,27 @@ use App\Filament\Admin\Resources\InfSpeedRestrictionResource;
 use App\Filament\Admin\Resources\InfStopTypeResource;
 use App\Filament\Admin\Resources\InfTimetableLocationMessageResource;
 use App\Filament\Admin\Resources\InfTimetablePriceResource;
-use App\Filament\Admin\Resources\InfTimetableStopDefaultResource;
 // Exam Organization Resources
+use App\Filament\Admin\Resources\InfTimetableStopDefaultResource;
 use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Filament\Admin\Resources\InfTravelTimeResource;
 use App\Filament\Admin\Resources\InfZuglaufmeldungTypeResource;
-use App\Filament\Admin\Resources\InvoiceResource;
 // Infrastructure Management Resources
+use App\Filament\Admin\Resources\InvoiceResource;
 use App\Filament\Admin\Resources\LanguageSkillResource;
 use App\Filament\Admin\Resources\LearningUnitTypeResource;
 use App\Filament\Admin\Resources\MedicalExaminationResource;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
-use App\Filament\Admin\Resources\MonitoringCycleResource;
 // Infrastructure Inspection Management Resources
+use App\Filament\Admin\Resources\MonitoringCycleResource;
 use App\Filament\Admin\Resources\MonitoringEventResource;
 use App\Filament\Admin\Resources\MonitoringEventTypeResource;
 use App\Filament\Admin\Resources\OperationalDivisionResource;
-use App\Filament\Admin\Resources\PermissionResource;
 // Email Log Resource
-use App\Filament\Admin\Resources\ProfessionalExperienceTypeResource;
+use App\Filament\Admin\Resources\PermissionResource;
 // Infrastructure Timetable Management Resources
+use App\Filament\Admin\Resources\ProfessionalExperienceTypeResource;
 use App\Filament\Admin\Resources\QualificationResource;
 use App\Filament\Admin\Resources\QualificationTypeResource;
 use App\Filament\Admin\Resources\RoleResource;
@@ -81,21 +84,20 @@ use App\Filament\Admin\Resources\TenantUserResource;
 use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Filament\Admin\Resources\TrainingContentTypeResource;
 use App\Filament\Admin\Resources\TrainingFeedbackFormResource;
-use App\Filament\Admin\Resources\TrainingLocationResource;
 // Track Geometry Measurement (GLM) Resources
+use App\Filament\Admin\Resources\TrainingLocationResource;
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource;
 use App\Filament\Admin\Resources\TrainingRouteResource;
 use App\Filament\Admin\Widgets\EmployeeSearchWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
 use App\Filament\Admin\Widgets\PersonnelStatsWidget;
-use App\Services\InfLineAccessService;
-use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -149,6 +151,7 @@ class AdminPanelProvider extends PanelProvider
 
                 // System & API
                 ApiKeyResource::class,
+                AuditLogResource::class,
 
                 // Master Data (Stammdaten)
                 EmployeeFunctionResource::class,
@@ -192,6 +195,7 @@ class AdminPanelProvider extends PanelProvider
                 InfSpeedChartVersionResource::class,
                 // Inspection Management
                 InfInspectionCycleResource::class,
+                InfInspectionChecklistResource::class,
                 InfInspectionExecutionResource::class,
                 InfDefectResource::class,
                 InfDefectSeverityTypeResource::class,
@@ -214,6 +218,8 @@ class AdminPanelProvider extends PanelProvider
                 EmailLogResource::class,
                 // Zugleitbetrieb (Train Control)
                 \App\Filament\Admin\Resources\ZlbConfigurationResource::class,
+                // BÜV NE – Bahnübergangs-Verwaltung
+                \App\Filament\Admin\Resources\InfLevelCrossingResource::class,
             ])
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
             ->pages([
@@ -221,6 +227,9 @@ class AdminPanelProvider extends PanelProvider
                 EmployeeOnboardingWizard::class,
                 Marketplace::class,
                 BulkPermissionManagement::class,
+                \App\Filament\Admin\Pages\InfBuVneWizardPage::class,
+                \App\Filament\Admin\Pages\InfLevelCrossingVerzeichnisPage::class,
+                \App\Filament\Admin\Pages\InfBuVneRouteOptimizationPage::class,
             ])
             ->widgets([
                 EmployeeSearchWidget::class,
@@ -251,17 +260,53 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->sidebarCollapsibleOnDesktop()
-            ->userMenuItems($this->getLineMenuItems())
+            ->userMenuItems([
+                MenuItem::make()
+                    ->label(__('railsky.pages.user_profile.navigation_label'))
+                    ->url(fn (): string => route('filament.admin.pages.user-profile'))
+                    ->icon('heroicon-o-user-circle'),
+            ])
             ->navigationGroups([
-                __('railsky.navigation.groups.personnel_management'),
-                'Training Management',
-                'Exam Organization',
-                __('railsky.navigation.groups.infrastructure'),
-                __('railsky.infrastructure.navigation.inspection_management'),
-                __('railsky.navigation.groups.administration'),
-                'Billing',
-                __('railsky.navigation.groups.master_data'),
-                __('railsky.navigation.groups.reports'),
+                // ── Personnel module groups ─────────────────────────────────
+                NavigationGroup::make('personnel_management')
+                    ->label(__('railsky.navigation.groups.personnel_management'))
+                    ->icon('heroicon-o-users'),
+                NavigationGroup::make('monitoring_events')
+                    ->label(__('railsky.navigation.groups.monitoring_events'))
+                    ->icon('heroicon-o-eye'),
+                NavigationGroup::make('training')
+                    ->label(__('railsky.navigation.groups.training'))
+                    ->icon('heroicon-o-academic-cap'),
+                NavigationGroup::make('exam_organization')
+                    ->label(__('railsky.navigation.groups.exam_organization'))
+                    ->icon('heroicon-o-clipboard-document-check'),
+                // ── Infrastructure module groups ────────────────────────────
+                NavigationGroup::make('infrastructure')
+                    ->label(__('railsky.navigation.groups.infrastructure'))
+                    ->icon('heroicon-o-building-office-2'),
+                NavigationGroup::make('inspections')
+                    ->label(__('railsky.navigation.groups.inspections'))
+                    ->icon('heroicon-o-magnifying-glass'),
+                NavigationGroup::make('level_crossings')
+                    ->label(__('railsky.navigation.groups.level_crossings'))
+                    ->icon('heroicon-o-x-mark'),
+                NavigationGroup::make('timetable')
+                    ->label(__('railsky.navigation.groups.timetable'))
+                    ->icon('heroicon-o-clock'),
+                NavigationGroup::make('zlb')
+                    ->label(__('railsky.navigation.groups.zlb'))
+                    ->icon('heroicon-o-signal'),
+                NavigationGroup::make('track_geometry')
+                    ->label(__('railsky.navigation.groups.track_geometry'))
+                    ->icon('heroicon-o-chart-bar'),
+                NavigationGroup::make('infrastructure_settings')
+                    ->label(__('railsky.navigation.groups.settings_infrastructure'))
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->collapsed(),
+                // ── Always visible ──────────────────────────────────────────
+                NavigationGroup::make('administration')
+                    ->label(__('railsky.navigation.groups.administration'))
+                    ->icon('heroicon-o-cog'),
             ])
             ->renderHook(
                 'panels::scripts.before',
@@ -360,6 +405,10 @@ class AdminPanelProvider extends PanelProvider
                 JS
             )
             ->renderHook(
+                'panels::topbar.end',
+                fn (): \Illuminate\Contracts\View\View => view('filament.components.topbar-actions')
+            )
+            ->renderHook(
                 'panels::global-search.after',
                 fn (): \Illuminate\Contracts\View\View => view('filament.components.active-line-display')
             )
@@ -373,115 +422,6 @@ class AdminPanelProvider extends PanelProvider
                 'panels::styles.before',
                 fn (): string => $this->getThemeStyles()
             );
-    }
-
-    protected function getLineMenuItems(): array
-    {
-        // Build line items dynamically using closures for visibility
-        $items = [];
-
-        // We need to return Actions that will be evaluated at render time
-        // Create placeholder actions that check visibility via closures
-        for ($i = 0; $i < 10; $i++) {
-            $index = $i;
-            $items[] = Action::make('line_'.$i)
-                ->label(function () use ($index): string {
-                    $lines = $this->getCachedAccessibleLines();
-                    if (isset($lines[$index])) {
-                        $line = $lines[$index];
-                        $activeLine = $this->getCachedActiveLine();
-                        $isActive = $activeLine && $activeLine->id === $line->id;
-
-                        return ($isActive ? '● ' : '○ ').$line->code.' - '.$line->name;
-                    }
-
-                    return '';
-                })
-                ->icon(function () use ($index): string {
-                    $lines = $this->getCachedAccessibleLines();
-                    if (isset($lines[$index])) {
-                        $line = $lines[$index];
-                        $activeLine = $this->getCachedActiveLine();
-                        $isActive = $activeLine && $activeLine->id === $line->id;
-
-                        return $isActive ? 'heroicon-s-check-circle' : 'heroicon-o-map-pin';
-                    }
-
-                    return 'heroicon-o-map-pin';
-                })
-                ->color(function () use ($index): string {
-                    $lines = $this->getCachedAccessibleLines();
-                    if (isset($lines[$index])) {
-                        $line = $lines[$index];
-                        $activeLine = $this->getCachedActiveLine();
-                        $isActive = $activeLine && $activeLine->id === $line->id;
-
-                        return $isActive ? 'success' : 'gray';
-                    }
-
-                    return 'gray';
-                })
-                ->visible(function () use ($index): bool {
-                    $lines = $this->getCachedAccessibleLines();
-
-                    return isset($lines[$index]);
-                })
-                ->url(function () use ($index): string {
-                    $lines = $this->getCachedAccessibleLines();
-                    if (isset($lines[$index])) {
-                        return '/admin/select-active-line/'.$lines[$index]->id;
-                    }
-
-                    return '#';
-                });
-        }
-
-        return $items;
-    }
-
-    protected ?array $cachedAccessibleLines = null;
-
-    protected mixed $cachedActiveLine = false;
-
-    protected function getCachedAccessibleLines(): array
-    {
-        if ($this->cachedAccessibleLines === null) {
-            try {
-                if (auth()->check() && tenancy()->initialized) {
-                    $tenant = tenancy()->tenant;
-                    if ($tenant && $tenant->hasModule('infrastructure_module')) {
-                        $lineAccessService = app(InfLineAccessService::class);
-                        $this->cachedAccessibleLines = $lineAccessService->getAccessibleLines()->values()->all();
-                    } else {
-                        $this->cachedAccessibleLines = [];
-                    }
-                } else {
-                    $this->cachedAccessibleLines = [];
-                }
-            } catch (\Exception $e) {
-                $this->cachedAccessibleLines = [];
-            }
-        }
-
-        return $this->cachedAccessibleLines;
-    }
-
-    protected function getCachedActiveLine()
-    {
-        if ($this->cachedActiveLine === false) {
-            try {
-                if (auth()->check() && tenancy()->initialized) {
-                    $lineAccessService = app(InfLineAccessService::class);
-                    $this->cachedActiveLine = $lineAccessService->getActiveLine();
-                } else {
-                    $this->cachedActiveLine = null;
-                }
-            } catch (\Exception $e) {
-                $this->cachedActiveLine = null;
-            }
-        }
-
-        return $this->cachedActiveLine;
     }
 
     protected function getThemeColors(): array

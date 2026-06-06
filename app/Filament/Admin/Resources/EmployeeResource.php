@@ -29,6 +29,8 @@ class EmployeeResource extends Resource
     use HasEmployeeAccessControl;
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = Employee::class;
 
     protected static ?string $requiredModule = 'personal_management';
