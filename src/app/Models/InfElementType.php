@@ -131,6 +131,11 @@ class InfElementType extends Model
         return $this->hasMany(InfInspectionCycle::class, 'element_type_id');
     }
 
+    public function inspectionChecklists(): HasMany
+    {
+        return $this->hasMany(InfInspectionChecklist::class, 'element_type_id')->orderBy('sort_order');
+    }
+
     // ========================================
     // Scopes
     // ========================================

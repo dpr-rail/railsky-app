@@ -3,11 +3,15 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Models\Tenant;
+use App\Services\TrassenFlixSyncService;
+use App\Services\ZlbSmsService;
+use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions as SchemaActions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -18,6 +22,8 @@ class TenantSettings extends Page implements HasForms
     protected string $view = 'filament.pages.tenant-settings';
 
     protected static ?int $navigationSort = 100;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     public ?array $data = [];
 
@@ -47,6 +53,7 @@ class TenantSettings extends Page implements HasForms
         $tenant = tenancy()->tenant;
 
         $zlbSms = $tenant->zlb_sms_settings ?? [];
+        $tfSettings = $tenant->trassenflix_settings ?? [];
 
         $this->form->fill([
             'name' => $tenant->name,
@@ -68,6 +75,14 @@ class TenantSettings extends Page implements HasForms
             'zlb_sms_pin_length' => $zlbSms['pin_length'] ?? 6,
             'zlb_sms_pin_validity' => $zlbSms['pin_validity_minutes'] ?? 15,
             'zlb_sms_custom_endpoint' => $zlbSms['custom_endpoint'] ?? null,
+            'zlb_sms_yeastar_host' => $zlbSms['yeastar_host'] ?? null,
+            'zlb_sms_yeastar_http_port' => $zlbSms['yeastar_http_port'] ?? 88,
+            'zlb_sms_yeastar_gsm_port' => $zlbSms['yeastar_gsm_port'] ?? 1,
+            // TrassenFlix settings
+            'trassenflix_url' => $tfSettings['url'] ?? null,
+            'trassenflix_api_token' => $tfSettings['api_token'] ?? null,
+            'trassenflix_admin_token' => $tfSettings['admin_token'] ?? null,
+            'trassenflix_webhook_secret' => $tfSettings['webhook_secret'] ?? null,
             // Don't fill logo field to avoid loading issues
         ]);
     }
@@ -220,6 +235,8 @@ class TenantSettings extends Page implements HasForms
                                 'vonage' => 'Vonage (Nexmo)',
                                 'sipgate' => 'sipgate',
                                 'seven' => 'seven.io',
+                                'yeastar_tg100' => 'Yeastar TG 100 (HTTP CGI, Port 80/88)',
+                                'yeastar_tg100_ami' => 'Yeastar TG 100 (AMI, Port 5038)',
                                 'custom' => __('railsky.zlb.settings.sms_provider_custom'),
                             ])
                             ->default('twilio')
@@ -228,14 +245,20 @@ class TenantSettings extends Page implements HasForms
                             ->helperText(__('railsky.zlb.settings.sms_provider_help')),
 
                         Forms\Components\TextInput::make('zlb_sms_api_key')
-                            ->label(__('railsky.zlb.settings.sms_api_key'))
+                            ->label(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100'
+                                ? __('railsky.zlb.settings.sms_yeastar_login')
+                                : __('railsky.zlb.settings.sms_api_key'))
                             ->password()
                             ->revealable()
                             ->maxLength(255)
-                            ->helperText(__('railsky.zlb.settings.sms_api_key_help')),
+                            ->helperText(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100'
+                                ? __('railsky.zlb.settings.sms_yeastar_login_help')
+                                : __('railsky.zlb.settings.sms_api_key_help')),
 
                         Forms\Components\TextInput::make('zlb_sms_api_secret')
-                            ->label(__('railsky.zlb.settings.sms_api_secret'))
+                            ->label(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100'
+                                ? __('railsky.zlb.settings.sms_yeastar_password')
+                                : __('railsky.zlb.settings.sms_api_secret'))
                             ->password()
                             ->revealable()
                             ->maxLength(255),
@@ -245,7 +268,33 @@ class TenantSettings extends Page implements HasForms
                             ->tel()
                             ->maxLength(30)
                             ->placeholder('+49...')
+                            ->visible(fn ($get) => $get('zlb_sms_provider') !== 'yeastar_tg100')
                             ->helperText(__('railsky.zlb.settings.sms_sender_number_help')),
+
+                        Forms\Components\TextInput::make('zlb_sms_yeastar_host')
+                            ->label(__('railsky.zlb.settings.sms_yeastar_host'))
+                            ->maxLength(255)
+                            ->placeholder('192.168.1.100')
+                            ->visible(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100')
+                            ->helperText(__('railsky.zlb.settings.sms_yeastar_host_help')),
+
+                        Forms\Components\TextInput::make('zlb_sms_yeastar_http_port')
+                            ->label(__('railsky.zlb.settings.sms_yeastar_http_port'))
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(65535)
+                            ->default(88)
+                            ->visible(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100')
+                            ->helperText(__('railsky.zlb.settings.sms_yeastar_http_port_help')),
+
+                        Forms\Components\TextInput::make('zlb_sms_yeastar_gsm_port')
+                            ->label(__('railsky.zlb.settings.sms_yeastar_gsm_port'))
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(8)
+                            ->default(1)
+                            ->visible(fn ($get) => $get('zlb_sms_provider') === 'yeastar_tg100')
+                            ->helperText(__('railsky.zlb.settings.sms_yeastar_gsm_port_help')),
 
                         Forms\Components\TextInput::make('zlb_sms_custom_endpoint')
                             ->label(__('railsky.zlb.settings.sms_custom_endpoint'))
@@ -273,9 +322,79 @@ class TenantSettings extends Page implements HasForms
                             ->required()
                             ->suffix(__('railsky.zlb.settings.minutes'))
                             ->helperText(__('railsky.zlb.settings.sms_pin_validity_help')),
+
+                        SchemaActions::make([
+                            Actions\Action::make('test_sms')
+                                ->label('Test-SMS senden')
+                                ->icon('heroicon-o-paper-airplane')
+                                ->color('info')
+                                ->form([
+                                    Forms\Components\TextInput::make('test_phone')
+                                        ->label('Testempfänger (Telefonnummer)')
+                                        ->tel()
+                                        ->required()
+                                        ->placeholder('+49...')
+                                        ->helperText('An diese Nummer wird eine Test-SMS mit einem Beispiel-PIN gesendet.'),
+                                ])
+                                ->modalHeading('Test-SMS senden')
+                                ->modalDescription('Die aktuellen (auch noch nicht gespeicherten) Einstellungen werden für den Test verwendet.')
+                                ->modalSubmitActionLabel('SMS senden')
+                                ->action(fn (array $data) => $this->sendTestSms($data['test_phone'])),
+                        ])->columnSpanFull(),
                     ])
                     ->columns(2)
                     ->visible(fn () => tenancy()->tenant?->hasFeature('inf_train_control')),
+
+                Section::make('TrassenFlix-Integration')
+                    ->description('Verbindung zum TrassenFlix Trassenbuchungs-Webshop. Railsky ist die führende Quelle für Stammdaten (Strecken, Betriebsstellen, EVU-Kunden).')
+                    ->icon('heroicon-o-arrows-right-left')
+                    ->schema([
+                        Forms\Components\TextInput::make('trassenflix_url')
+                            ->label('TrassenFlix URL')
+                            ->url()
+                            ->maxLength(500)
+                            ->placeholder('https://trassen.example.com')
+                            ->helperText('Basis-URL des TrassenFlix-Systems ohne abschließenden Schrägstrich.'),
+
+                        Forms\Components\TextInput::make('trassenflix_api_token')
+                            ->label('Planner-API-Token')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(255)
+                            ->helperText('Token eines TrassenFlix-Planers – wird für Status-Updates und Datei-Sync verwendet.'),
+
+                        Forms\Components\TextInput::make('trassenflix_admin_token')
+                            ->label('Admin-Token (Stammdaten-Sync)')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(255)
+                            ->helperText('Muss mit RAILSKY_ADMIN_TOKEN in TrassenFlix/includes/config.php übereinstimmen.'),
+
+                        Forms\Components\TextInput::make('trassenflix_webhook_secret')
+                            ->label('Webhook-Secret')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(255)
+                            ->helperText('Bearer-Token den TrassenFlix bei Webhook-Aufrufen senden muss. In TrassenFlix unter Admin → Webhooks konfigurieren.'),
+
+                        Forms\Components\Placeholder::make('trassenflix_webhook_url')
+                            ->label('Railsky Webhook-URL für TrassenFlix')
+                            ->content(fn () => url('/api/v1/trassenflix/webhook/'.tenancy()->tenant?->id))
+                            ->helperText('Diese URL in TrassenFlix Admin → Webhooks eintragen (Methode: POST, alle Events aktivieren).'),
+
+                        SchemaActions::make([
+                            Actions\Action::make('sync_master_data')
+                                ->label('Stammdaten nach TrassenFlix synchronisieren')
+                                ->icon('heroicon-o-arrow-up-tray')
+                                ->color('warning')
+                                ->requiresConfirmation()
+                                ->modalHeading('Stammdaten synchronisieren?')
+                                ->modalDescription('Alle InfLines (Strecken), InfElements (Betriebsstellen) und InfRailwayOperators (EVU-Kunden) werden nach TrassenFlix übertragen. Bereits vorhandene Einträge werden aktualisiert.')
+                                ->action(fn () => $this->syncMasterDataToTrassenFlix()),
+                        ])->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->visible(fn () => tenancy()->tenant?->hasModule('infrastructure_module')),
             ])
             ->statePath('data');
     }
@@ -301,14 +420,29 @@ class TenantSettings extends Page implements HasForms
             'pin_length' => (int) ($data['zlb_sms_pin_length'] ?? 6),
             'pin_validity_minutes' => (int) ($data['zlb_sms_pin_validity'] ?? 15),
             'custom_endpoint' => $data['zlb_sms_custom_endpoint'] ?? null,
+            'yeastar_host' => $data['zlb_sms_yeastar_host'] ?? null,
+            'yeastar_http_port' => (int) ($data['zlb_sms_yeastar_http_port'] ?? 88),
+            'yeastar_gsm_port' => (int) ($data['zlb_sms_yeastar_gsm_port'] ?? 1),
         ];
 
         // Remove individual ZLB keys from main data array
-        foreach (['zlb_sms_provider', 'zlb_sms_api_key', 'zlb_sms_api_secret', 'zlb_sms_sender_number', 'zlb_sms_pin_length', 'zlb_sms_pin_validity', 'zlb_sms_custom_endpoint'] as $key) {
+        foreach (['zlb_sms_provider', 'zlb_sms_api_key', 'zlb_sms_api_secret', 'zlb_sms_sender_number', 'zlb_sms_pin_length', 'zlb_sms_pin_validity', 'zlb_sms_custom_endpoint', 'zlb_sms_yeastar_host', 'zlb_sms_yeastar_http_port', 'zlb_sms_yeastar_gsm_port'] as $key) {
             unset($data[$key]);
         }
 
         $data['zlb_sms_settings'] = $zlbSmsSettings;
+
+        // Extract and repack TrassenFlix settings
+        $trassenflixSettings = [
+            'url' => $data['trassenflix_url'] ?? null,
+            'api_token' => $data['trassenflix_api_token'] ?? null,
+            'admin_token' => $data['trassenflix_admin_token'] ?? null,
+            'webhook_secret' => $data['trassenflix_webhook_secret'] ?? null,
+        ];
+        foreach (['trassenflix_url', 'trassenflix_api_token', 'trassenflix_admin_token', 'trassenflix_webhook_secret'] as $key) {
+            unset($data[$key]);
+        }
+        $data['trassenflix_settings'] = $trassenflixSettings;
 
         $tenant->update($data);
 
@@ -318,10 +452,98 @@ class TenantSettings extends Page implements HasForms
             ->send();
     }
 
+    public function syncMasterDataToTrassenFlix(): void
+    {
+        $tenant = tenancy()->tenant;
+        $settings = $tenant->trassenflix_settings ?? [];
+
+        if (empty($settings['url']) || empty($settings['admin_token'])) {
+            Notification::make()
+                ->danger()
+                ->title('TrassenFlix nicht konfiguriert')
+                ->body('Bitte TrassenFlix-URL und Admin-Token speichern.')
+                ->send();
+
+            return;
+        }
+
+        try {
+            $result = app(TrassenFlixSyncService::class)->syncAllMasterData($tenant);
+
+            Notification::make()
+                ->success()
+                ->title('Stammdaten synchronisiert')
+                ->body(sprintf(
+                    '%d EVU-Kunden, %d Strecken, %d Betriebsstellen übertragen.',
+                    $result['companies'],
+                    $result['routes'],
+                    $result['locations']
+                ))
+                ->send();
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->danger()
+                ->title('Synchronisation fehlgeschlagen')
+                ->body($e->getMessage())
+                ->persistent()
+                ->send();
+        }
+    }
+
+    public function sendTestSms(string $testPhone): void
+    {
+        $formData = $this->data;
+
+        $config = [
+            'provider' => $formData['zlb_sms_provider'] ?? null,
+            'api_key' => $formData['zlb_sms_api_key'] ?? null,
+            'api_secret' => $formData['zlb_sms_api_secret'] ?? null,
+            'sender_number' => $formData['zlb_sms_sender_number'] ?? null,
+            'pin_length' => (int) ($formData['zlb_sms_pin_length'] ?? 6),
+            'pin_validity_minutes' => (int) ($formData['zlb_sms_pin_validity'] ?? 15),
+            'custom_endpoint' => $formData['zlb_sms_custom_endpoint'] ?? null,
+            'yeastar_host' => $formData['zlb_sms_yeastar_host'] ?? null,
+            'yeastar_http_port' => (int) ($formData['zlb_sms_yeastar_http_port'] ?? 88),
+            'yeastar_gsm_port' => (int) ($formData['zlb_sms_yeastar_gsm_port'] ?? 1),
+        ];
+
+        $smsService = ZlbSmsService::fromRawConfig(tenancy()->tenant, $config);
+
+        if (! $smsService->isConfigured()) {
+            Notification::make()
+                ->danger()
+                ->title('SMS nicht konfiguriert')
+                ->body('Bitte Provider, API-Key und alle erforderlichen Felder ausfüllen.')
+                ->send();
+
+            return;
+        }
+
+        $pinLength = $smsService->getPinLength();
+        $testPin = str_pad((string) random_int(0, (int) str_repeat('9', $pinLength)), $pinLength, '0', STR_PAD_LEFT);
+
+        $sent = $smsService->sendPin($testPhone, $testPin, 'TEST');
+
+        if ($sent) {
+            Notification::make()
+                ->success()
+                ->title('Test-SMS erfolgreich gesendet')
+                ->body("PIN {$testPin} wurde an {$testPhone} gesendet.")
+                ->send();
+        } else {
+            Notification::make()
+                ->danger()
+                ->title('Test-SMS fehlgeschlagen')
+                ->body($smsService->getLastError() ?? 'Unbekannter Fehler.')
+                ->persistent()
+                ->send();
+        }
+    }
+
     protected function getFormActions(): array
     {
         return [
-            Forms\Components\Actions\Action::make('save')
+            Actions\Action::make('save')
                 ->label(__('railsky.common.save'))
                 ->submit('save'),
         ];

@@ -23,7 +23,9 @@ class ProfessionalExperienceTypeResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Training Management';
+    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 2;
 

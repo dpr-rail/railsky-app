@@ -81,15 +81,20 @@ class OperatingUnitQuotaService
             'sslmode' => 'prefer',
         ]]);
 
-        $type = $moduleCode === 'personal_management' ? 'evu' : 'eiu';
+        $type = $moduleCode === 'personnel_module' ? 'evu' : 'eiu';
 
-        $count = DB::connection('tenant_temp')
-            ->table('operational_divisions')
-            ->where('type', $type)
-            ->whereNull('deleted_at')
-            ->count();
+        try {
+            $count = DB::connection('tenant_temp')
+                ->table('operational_divisions')
+                ->where('type', $type)
+                ->whereNull('deleted_at')
+                ->count();
 
-        DB::purge('tenant_temp');
+            DB::purge('tenant_temp');
+        } catch (\Throwable) {
+            DB::purge('tenant_temp');
+            $count = 0;
+        }
 
         return $count;
     }
@@ -100,8 +105,8 @@ class OperatingUnitQuotaService
     private function getOperatingUnitCodeForModule(string $moduleCode): ?string
     {
         $mapping = [
-            'personal_management' => 'personal_operatingunit',
-            'infrastructure_management' => 'infrastructure_route',
+            'personnel_module' => 'personal_operatingunit',
+            'infrastructure_module' => 'infrastructure_route',
         ];
 
         return $mapping[$moduleCode] ?? null;
@@ -113,8 +118,8 @@ class OperatingUnitQuotaService
     public function getOperatingUnitTypeForModule(string $moduleCode): ?string
     {
         $mapping = [
-            'personal_management' => 'evu',
-            'infrastructure_management' => 'eiu',
+            'personnel_module' => 'evu',
+            'infrastructure_module' => 'eiu',
         ];
 
         return $mapping[$moduleCode] ?? null;

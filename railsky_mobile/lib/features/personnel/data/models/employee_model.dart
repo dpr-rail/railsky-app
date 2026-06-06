@@ -125,10 +125,10 @@ extension EmployeeModelX on EmployeeModel {
       ..employmentStartDate = json['hire_date'] as String? // API uses hire_date
       ..employmentEndDate = json['termination_date'] as String? // API uses termination_date
       ..employmentStatus = json['employment_status'] as String? ?? 'active'
-      ..operatingUnitId = json['operating_unit_id'] as int?
+      ..operatingUnitId = json['operational_division_id'] as int?
       ..operatingUnitName = json['operating_unit_name'] as String?
-      ..divisionId = json['division_id'] as int?
-      ..divisionName = json['division_name'] as String?
+      ..divisionId = json['operational_division_id'] as int?
+      ..divisionName = json['operating_unit_name'] as String?
       ..isActive = json['is_active'] as bool? ?? true
       ..photoUrl = json['photo_path'] as String? // API uses photo_path
       ..photoBase64 = json['photo_base64'] as String? // Base64 encoded photo

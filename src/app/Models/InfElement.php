@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class InfElement extends Model
 {
-    use HasFactory, SoftDeletes;
+    use Auditable, HasFactory, SoftDeletes;
 
     protected $table = 'inf_elements';
 
@@ -39,6 +40,7 @@ class InfElement extends Model
         'external_owner_name',
         'allows_crossing',
         'allows_overtaking',
+        'trassenflix_location_id',
     ];
 
     protected $casts = [

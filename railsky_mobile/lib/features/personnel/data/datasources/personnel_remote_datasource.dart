@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:retrofit/retrofit.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/network/dio_client.dart';
@@ -13,11 +12,13 @@ PersonnelRemoteDatasource personnelRemoteDatasource(
   return PersonnelRemoteDatasource(ref.watch(dioProvider));
 }
 
-@RestApi()
-abstract class PersonnelRemoteDatasource {
-  factory PersonnelRemoteDatasource(Dio dio, {String baseUrl}) =
-      _PersonnelRemoteDatasource;
+class PersonnelRemoteDatasource {
+  final Dio _dio;
 
-  @GET('/api/v1/sync/initial')
-  Future<SyncPayloadModel> getInitialSyncData();
+  PersonnelRemoteDatasource(this._dio);
+
+  Future<SyncPayloadModel> getInitialSyncData() async {
+    final response = await _dio.get('/api/v1/sync/initial');
+    return SyncPayloadModel.fromJson(response.data as Map<String, dynamic>);
+  }
 }

@@ -30,7 +30,7 @@
             @endif
         </div>
 
-        @if($book)
+        @if($configuration)
             <div class="flex gap-2">
                 @if(!$selectingRoute)
                     <button wire:click="enterRouteSelection"
@@ -88,11 +88,138 @@
     @endif
 
     {{-- =============================================
+         SECTION STATUS HEADER (sticky summary row)
+         ============================================= --}}
+    @if($configuration && $stations->count() > 0)
+        @php
+            // Preload tracks for overview (outside main book block)
+            $overviewTracks = [];
+            foreach ($stations as $_st) {
+                $overviewTracks[$_st->id] = $_st->getTracks();
+            }
+
+            // Aggregate occupied sections and which train occupies them across all entries
+            $secStatus    = [];  // stationConfigId → 'free' | 'occupied' | 'locked'
+            $secTrain     = [];  // stationConfigId → train_number
+            $trackOccupied = []; // stationConfigId → [track_code => train_number]
+
+            if ($book) {
+                foreach ($book->entries as $_e) {
+                    $ov = $_e->section_status_overview ?? [];
+                    foreach ($stations as $_st) {
+                        if (($ov[$_st->id] ?? 'free') === 'occupied' && ($secStatus[$_st->id] ?? 'free') !== 'occupied') {
+                            $secStatus[$_st->id] = 'occupied';
+                            $secTrain[$_st->id]  = $_e->train_number;
+                        }
+                        // Track-level occupancy: find Fe/Ak message with track_code for this station
+                        if (($ov[$_st->id] ?? 'free') === 'occupied') {
+                            $tc = $_e->messages
+                                ->where('zlb_station_config_id', $_st->id)
+                                ->whereIn('message_type', ['Fe'])
+                                ->sortByDesc('id')
+                                ->first()?->track_code;
+                            if ($tc) {
+                                $trackOccupied[$_st->id][$tc] = $_e->train_number;
+                            }
+                        }
+                    }
+                }
+                // Section locks override to 'locked'
+                foreach ($book->getActiveSectionLocks() as $_lock) {
+                    $secStatus[$_lock->zlb_station_config_id] = 'locked';
+                }
+            }
+            // Trains in transit: have occupied sections
+            $trainsInTransit = $book
+                ? $book->entries->filter(fn($_e) => collect($_e->section_status_overview ?? [])->contains('occupied'))
+                : collect();
+        @endphp
+        <div class="sticky top-0 z-20 rounded-lg border dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
+            {{-- Header row --}}
+            <div class="px-4 py-2 border-b dark:border-gray-700 flex items-center gap-3 flex-wrap">
+                <span class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Streckenübersicht</span>
+                @if($trainsInTransit->isNotEmpty())
+                    <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                        {{ $trainsInTransit->count() }} Zug{{ $trainsInTransit->count() !== 1 ? 'züge' : '' }} unterwegs
+                    </span>
+                @else
+                    <span class="text-xs text-green-600 dark:text-green-400">Strecke frei</span>
+                @endif
+            </div>
+            {{-- Station/section cells --}}
+            <div class="flex items-stretch overflow-x-auto min-h-[3rem]">
+                @foreach($stations as $i => $st)
+                    @php
+                        $state = $secStatus[$st->id] ?? 'free';
+                        $train = $secTrain[$st->id] ?? null;
+                        $isLast = $i === $stations->count() - 1;
+                    @endphp
+                    {{-- Section bar before station (not before first) --}}
+                    @if($i > 0)
+                        <div class="flex-1 flex items-center justify-center relative
+                            {{ $state === 'occupied' ? 'bg-red-500' : ($state === 'locked' ? 'bg-yellow-400' : 'bg-green-100 dark:bg-green-900/30') }}"
+                            style="min-width:48px">
+                            @if($state === 'occupied')
+                                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-white opacity-70"></div>
+                                <span class="relative text-[10px] font-bold text-white z-10">{{ $train }}</span>
+                            @elseif($state === 'locked')
+                                <span class="text-[10px] font-bold text-yellow-900">⛔</span>
+                            @endif
+                        </div>
+                    @endif
+                    {{-- Station node --}}
+                    @php
+                        $stTracks = $overviewTracks[$st->id] ?? collect();
+                        $stOccupiedTracks = $trackOccupied[$st->id] ?? [];
+                    @endphp
+                    <div class="flex flex-col items-center justify-center px-2 py-1
+                        border-l border-r dark:border-gray-700 {{ $i === 0 ? 'border-l-0' : '' }} {{ $isLast ? 'border-r-0' : '' }}"
+                        style="min-width:{{ $stTracks->count() > 1 ? max(70, $stTracks->count() * 24) : 60 }}px">
+                        @if($stTracks->count() > 1)
+                            {{-- Multi-track: show one dot per track --}}
+                            <div class="flex gap-1 mb-0.5 items-end">
+                                @foreach($stTracks as $_tr)
+                                    @php
+                                        $trOcc = isset($stOccupiedTracks[$_tr->code]);
+                                        $trLocked = $state === 'locked';
+                                    @endphp
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-2.5 h-2.5 rounded-sm border
+                                            {{ $trOcc ? 'bg-red-500 border-red-600' : ($trLocked ? 'bg-yellow-400 border-yellow-500' : 'bg-green-400 border-green-500') }}"
+                                            title="{{ $_tr->code }}{{ $trOcc ? ': ' . ($stOccupiedTracks[$_tr->code]) : '' }}">
+                                        </div>
+                                        <span class="text-[9px] text-gray-500 dark:text-gray-400 leading-none mt-0.5">{{ $_tr->code }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            {{-- Single track: one dot --}}
+                            <div class="w-3 h-3 rounded-full border-2 mb-0.5
+                                {{ $state === 'occupied' ? 'bg-red-500 border-red-600' : ($state === 'locked' ? 'bg-yellow-400 border-yellow-500' : 'bg-green-400 border-green-500') }}">
+                            </div>
+                        @endif
+                        <span class="text-[10px] text-gray-600 dark:text-gray-400 text-center leading-tight whitespace-nowrap">
+                            {{ $st->station_name }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    {{-- =============================================
          MAIN ZUGMELDEBUCH TABLE
          ============================================= --}}
-    @if($configuration && $book)
+    {{-- No book yet today and not selecting: show empty prompt --}}
+    @if($configuration && !$book && !$selectingRoute)
+        <div class="py-10 text-center text-gray-400 dark:text-gray-500 text-sm">
+            {{ __('railsky.zlb.messages.no_entries') }}
+        </div>
+    @endif
+
+    @if($configuration && ($book || $selectingRoute))
         @php
-            $entries       = $book->entries;
+            $entries       = $book?->entries ?? collect();
             // Preload tracks for all stations once (avoids N+1 per entry row)
             $stationTracks = [];
             foreach ($stations as $_st) {
@@ -117,14 +244,20 @@
             }
         @endphp
 
-        <div class="overflow-x-auto rounded-lg border dark:border-gray-700 shadow">
+        <div class="overflow-auto rounded-lg border dark:border-gray-700 shadow" style="max-height: calc(100vh - 18rem)">
             <table class="min-w-full text-xs border-collapse">
 
                 {{-- ====== 3-ROW TABLE HEADER ====== --}}
-                <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200">
+                <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 sticky top-0 z-10">
 
                     {{-- ----- HEADER ROW 1: Group labels ----- --}}
                     <tr class="border-b dark:border-gray-600">
+
+                        {{-- Datum (rowspan=3) --}}
+                        <th rowspan="3"
+                            class="px-1 py-1 border-r dark:border-gray-600 font-semibold text-left min-w-[3.5rem] align-middle text-[10px]">
+                            {{ __('railsky.zlb.labels.date') }}
+                        </th>
 
                         {{-- Zugnummer (rowspan=3) --}}
                         <th rowspan="3"
@@ -173,10 +306,13 @@
                             @endphp
 
                             {{-- Narrow section bar column before each station (rowspan=3 spans all 3 header rows) --}}
+                            {{-- Skip first section bar when Ril408 group is present (no gap between group and first station) --}}
+                            @if(!($hasRil408 && $loop->first))
                             <th rowspan="3"
                                 class="w-4 p-0 border-r dark:border-gray-600 align-middle
                                        {{ $sectionIsZmb ? 'bg-amber-100 dark:bg-amber-900/40' : 'bg-gray-300 dark:bg-gray-600' }}">
                             </th>
+                            @endif
 
                             {{-- Station name header --}}
                             <th colspan="{{ $stationCols }}"
@@ -217,8 +353,8 @@
 
                         @if($hasRil408)
                             <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">Annahme</th>
-                            <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">Abgemeldet</th>
-                            <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">Fahrerlaubnis</th>
+                            <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">gem. Abfahrt</th>
+                            <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">Abfahrt (Abm.)</th>
                             <th colspan="2" class="px-1 py-0.5 border-r dark:border-gray-600 text-center bg-amber-50/60 dark:bg-amber-900/10">Rückmeldung</th>
                         @endif
 
@@ -299,13 +435,14 @@
                         {{-- Pre-compute section state per station for this entry --}}
                         @php
                             $sectionState    = []; // null | 'occupied' | 'locked' | 'free'
+                            $trainAtStation  = []; // true when Ak received but no Vm yet (physically at station)
                             $entryOverview   = $entry->section_status_overview ?? [];
                             foreach ($stations as $st) {
                                 $occ    = $entry->isSectionOccupied($st->id);
                                 $locked = $book->isSectionLocked($st->id);
                                 $hasAkOrVe = $entry->messages
                                     ->where('zlb_station_config_id', $st->id)
-                                    ->whereIn('message_type', ['Ak', 'Ve'])
+                                    ->whereIn('message_type', ['Ak', 'Ve', 'Vm'])
                                     ->isNotEmpty();
                                 // Also treat as 'free' when overview explicitly records 'free'
                                 // (covers inbound train start station where no Ak is received there)
@@ -313,9 +450,36 @@
                                 $sectionState[$st->id] = $locked
                                     ? 'locked'
                                     : ($occ ? 'occupied' : (($hasAkOrVe || $overviewFree) ? 'free' : null));
+                                // trainAtStation: Ak arrived but no Vm/Abst yet → station cell stays occupied
+                                $hasAkHere = $entry->messages
+                                    ->where('zlb_station_config_id', $st->id)
+                                    ->where('message_type', 'Ak')
+                                    ->isNotEmpty();
+                                $hasVmHerePre = $entry->messages
+                                    ->where('zlb_station_config_id', $st->id)
+                                    ->where('message_type', 'Vm')
+                                    ->isNotEmpty();
+                                $trainAtStation[$st->id] = $hasAkHere && !$hasVmHerePre;
                             }
                             // Fe suppression: while any section is occupied, no further Fe allowed
                             $hasActiveFeSection = in_array('occupied', $sectionState);
+
+                            // Zlm restriction: furthest station with Ak or Vm (progress marker)
+                            $progressSortOrder = null;
+                            foreach ($stations as $_s) {
+                                $hasProgress = $entry->messages
+                                    ->where('zlb_station_config_id', $_s->id)
+                                    ->whereIn('message_type', ['Ak', 'Vm'])
+                                    ->isNotEmpty();
+                                if ($hasProgress) {
+                                    $so = $_s->sort_order;
+                                    if ($entry->isOutbound()) {
+                                        if ($progressSortOrder === null || $so > $progressSortOrder) $progressSortOrder = $so;
+                                    } else {
+                                        if ($progressSortOrder === null || $so < $progressSortOrder) $progressSortOrder = $so;
+                                    }
+                                }
+                            }
 
                             // Wave line for Row C (white sine wave on green background)
                             // url() has no quotes so Blade {{ }} escaping doesn't break it
@@ -328,6 +492,17 @@
                         {{-- -------- ROW A: Besetzungszeile (occupation / signal line) -------- --}}
                         <tr class="border-t border-gray-200 dark:border-gray-700 h-8">
 
+                            {{-- Datum cell (rowspan=3) --}}
+                            <td rowspan="3"
+                                class="px-1 border-r dark:border-gray-600 text-[10px] whitespace-nowrap align-middle">
+                                @php
+                                    $bookDate = $book->date;
+                                    $weekdays = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+                                    $weekdayShort = $weekdays[$bookDate->dayOfWeekIso - 1];
+                                @endphp
+                                {{ $weekdayShort }} {{ $bookDate->format('d.m.') }}
+                            </td>
+
                             {{-- Train number cell (rowspan=3) --}}
                             <td rowspan="3"
                                 class="px-2 py-0.5 border-r dark:border-gray-600 font-bold text-sm align-middle whitespace-nowrap">
@@ -335,6 +510,12 @@
                                 @if($entry->is_carryover)
                                     <span class="text-xs text-gray-400 font-normal">(Ü)</span>
                                 @endif
+                                <a href="{{ route('filament.admin.pages.zlb-telephone-book-page') }}"
+                                   target="_blank"
+                                   title="Fernsprechbuch öffnen"
+                                   class="block mt-1 text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">
+                                    <x-heroicon-o-phone class="h-3.5 w-3.5 mx-auto" />
+                                </a>
                             </td>
 
                             {{-- Ril408: empty placeholder in Row A --}}
@@ -370,10 +551,20 @@
                                         default               => '',
                                     };
 
-                                    // Station cell: in occupied zone when any adjacent section is occupied.
+                                    // Station cell: in occupied zone when any adjacent section is occupied,
+                                    // OR when train is physically at station (Ak received, no Vm yet).
                                     $nextSt      = $stations->get($loop->index + 1);
                                     $nextState   = $nextSt ? ($sectionState[$nextSt->id] ?? null) : null;
-                                    $stOccupied  = ($state === 'occupied' || $nextState === 'occupied');
+                                    $hasVmHere   = $entry->messages
+                                        ->where('zlb_station_config_id', $station->id)
+                                        ->where('message_type', 'Vm')
+                                        ->isNotEmpty();
+                                    // Vm explicitly frees the station cell even if adjacent sections still look occupied
+                                    $stOccupied  = !$hasVmHere && (
+                                        ($trainAtStation[$station->id] ?? false)
+                                        || $state === 'occupied'
+                                        || $nextState === 'occupied'
+                                    );
                                     $stLocked    = ($state === 'locked'   || $nextState === 'locked');
 
                                     $stStyle = match(true) {
@@ -406,6 +597,8 @@
                                     }
                                 @endphp
                                 {{-- Section bar: colored background + white center line when occupied --}}
+                                {{-- Skip for first station when Ril408 group is present (avoids extra blank column) --}}
+                                @if(!($hasRil408 && $loop->first))
                                 <td class="w-4 p-0 border-r dark:border-gray-600 align-middle" style="{{ $secStyle }}">
                                     @if($state === 'locked')
                                         <div class="flex items-center justify-center h-full">
@@ -415,6 +608,7 @@
                                         <div style="height:3px;background:white;width:100%;"></div>
                                     @endif
                                 </td>
+                                @endif
 
                                 {{-- Station cell in Row A: Belegtlinie runs through the used track only.
                                      Single-track: full cell colored + white center line.
@@ -479,40 +673,82 @@
                             <td rowspan="3"
                                 class="px-1 border-l dark:border-gray-600 max-w-[7rem] align-top pt-0.5 text-gray-600 dark:text-gray-400">
                                 @foreach($entry->remarks as $remark)
-                                    <p class="text-[10px] truncate leading-tight" title="{{ $remark->remark_text }}">{{ $remark->remark_text }}</p>
+                                    <p class="text-[10px] truncate leading-tight" title="{{ $remark->remark_text }}">
+                                        <span class="text-gray-400">{{ $remark->created_at->format('H:i') }}</span>
+                                        {{ $remark->remark_text }}
+                                    </p>
                                 @endforeach
                             </td>
 
                             {{-- Actions (rowspan=3) --}}
                             <td rowspan="3"
                                 class="px-1 border-l dark:border-gray-600 align-middle">
-                                @if($book->isOpen())
-                                    <div class="flex flex-col gap-0.5">
+                                <div class="flex flex-col gap-0.5">
+                                    <button wire:click="openLogModal({{ $entry->id }})"
+                                            class="px-1 py-0.5 text-[10px] bg-blue-100 dark:bg-blue-900/30 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50"
+                                            title="Meldungsprotokoll">🗒️</button>
+                                    @if($book->isOpen())
                                         <button wire:click="openRemarkModal({{ $entry->id }})"
                                                 class="px-1 py-0.5 text-[10px] bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
                                                 title="{{ __('railsky.zlb.actions.add_remark') }}">📝</button>
                                         <button wire:click="openCommandModal({{ $entry->id }})"
                                                 class="px-1 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-900/30 rounded hover:bg-amber-200"
                                                 title="{{ __('railsky.zlb.actions.zlb_command') }}">📋</button>
-                                    </div>
-                                @endif
+                                    @endif
+                                </div>
                             </td>
                         </tr>
 
                         {{-- -------- ROW B: Dateneingabe (message times + buttons) -------- --}}
                         <tr class="bg-white dark:bg-gray-900 h-6">
 
-                            {{-- Ril408 data cells --}}
+                            {{-- Ril408 data cells — each column has its own +ZM button with column identifier --}}
                             @if($hasRil408)
                                 @php $ril408 = $entry->ril408Entries->first(); @endphp
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->annahme_h !== null ? sprintf('%02d', $ril408->annahme_h) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->annahme_m !== null ? sprintf('%02d', $ril408->annahme_m) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->gemeldete_abfahrt_h !== null ? sprintf('%02d', $ril408->gemeldete_abfahrt_h) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->gemeldete_abfahrt_m !== null ? sprintf('%02d', $ril408->gemeldete_abfahrt_m) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->abfahrt_h !== null ? sprintf('%02d', $ril408->abfahrt_h) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->abfahrt_m !== null ? sprintf('%02d', $ril408->abfahrt_m) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->rueckmeldung_h !== null ? sprintf('%02d', $ril408->rueckmeldung_h) : '' }}</td>
-                                <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5">{{ $ril408?->rueckmeldung_m !== null ? sprintf('%02d', $ril408->rueckmeldung_m) : '' }}</td>
+                                {{-- Annahme --}}
+                                @if($ril408?->annahme_h !== null)
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->annahme_h) }}</td>
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->annahme_m ?? 0) }}</td>
+                                @elseif($book->isOpen())
+                                    <td colspan="2" class="border-r dark:border-gray-600 text-center bg-amber-50/40 dark:bg-amber-900/5">
+                                        <button wire:click="openRil408Modal({{ $entry->id }}, 'annahme', {{ $startStation->id }})" class="text-[10px] text-gray-400 hover:text-amber-600">+ZM</button>
+                                    </td>
+                                @else
+                                    <td colspan="2" class="border-r dark:border-gray-600 bg-amber-50/40 dark:bg-amber-900/5"></td>
+                                @endif
+                                {{-- gem. Abfahrt --}}
+                                @if($ril408?->gemeldete_abfahrt_h !== null)
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->gemeldete_abfahrt_h) }}</td>
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->gemeldete_abfahrt_m ?? 0) }}</td>
+                                @elseif($book->isOpen())
+                                    <td colspan="2" class="border-r dark:border-gray-600 text-center bg-amber-50/40 dark:bg-amber-900/5">
+                                        <button wire:click="openRil408Modal({{ $entry->id }}, 'gem_abfahrt', {{ $startStation->id }})" class="text-[10px] text-gray-400 hover:text-amber-600">+ZM</button>
+                                    </td>
+                                @else
+                                    <td colspan="2" class="border-r dark:border-gray-600 bg-amber-50/40 dark:bg-amber-900/5"></td>
+                                @endif
+                                {{-- Abfahrt (Abm.) --}}
+                                @if($ril408?->abfahrt_h !== null)
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->abfahrt_h) }}</td>
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->abfahrt_m ?? 0) }}</td>
+                                @elseif($book->isOpen())
+                                    <td colspan="2" class="border-r dark:border-gray-600 text-center bg-amber-50/40 dark:bg-amber-900/5">
+                                        <button wire:click="openRil408Modal({{ $entry->id }}, 'abfahrt', {{ $startStation->id }})" class="text-[10px] text-gray-400 hover:text-amber-600">+ZM</button>
+                                    </td>
+                                @else
+                                    <td colspan="2" class="border-r dark:border-gray-600 bg-amber-50/40 dark:bg-amber-900/5"></td>
+                                @endif
+                                {{-- Rückmeldung --}}
+                                @if($ril408?->rueckmeldung_h !== null)
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->rueckmeldung_h) }}</td>
+                                    <td class="px-0.5 border-r dark:border-gray-600 text-center font-mono text-[10px] bg-amber-50/40 dark:bg-amber-900/5 w-5">{{ sprintf('%02d', $ril408->rueckmeldung_m ?? 0) }}</td>
+                                @elseif($book->isOpen())
+                                    <td colspan="2" class="border-r dark:border-gray-600 text-center bg-amber-50/40 dark:bg-amber-900/5">
+                                        <button wire:click="openRil408Modal({{ $entry->id }}, 'rueckmeldung', {{ $startStation->id }})" class="text-[10px] text-gray-400 hover:text-amber-600">+ZM</button>
+                                    </td>
+                                @else
+                                    <td colspan="2" class="border-r dark:border-gray-600 bg-amber-50/40 dark:bg-amber-900/5"></td>
+                                @endif
                             @endif
 
                             {{-- Per-station data cells --}}
@@ -574,10 +810,6 @@
                                         if ($rightType === 'Fe') $showRight = false;
                                     }
 
-                                    $leftMsg  = $showLeft  ? $entry->getMessageForStation($station->id, $leftType)  : null;
-                                    $rightMsg = $showRight ? $entry->getMessageForStation($station->id, $rightType) : null;
-                                    $zlmMsgs  = $isInTrainRange ? $entry->getZlmMessagesForStation($station->id) : collect();
-
                                     $leftColor  = ($leftType === 'Ak')
                                         ? 'text-green-700 dark:text-green-300'
                                         : 'text-blue-700 dark:text-blue-300';
@@ -587,10 +819,26 @@
 
                                     $rightFeLocked = ($rightType === 'Fe' && $isLocked);
                                     $leftFeLocked  = ($leftType  === 'Fe' && $isLocked);
+
+                                    // Zlm restriction: no Zlm at stations before the train's progress (Ak/Vm)
+                                    $zlmAllowed = true;
+                                    if ($progressSortOrder !== null) {
+                                        if ($entry->isOutbound()) {
+                                            $zlmAllowed = $station->sort_order >= $progressSortOrder;
+                                        } else {
+                                            $zlmAllowed = $station->sort_order <= $progressSortOrder;
+                                        }
+                                    }
+
+                                    $leftMsg  = $showLeft  ? $entry->getMessageForStation($station->id, $leftType)  : null;
+                                    $rightMsg = $showRight ? $entry->getMessageForStation($station->id, $rightType) : null;
+                                    $zlmMsgs  = ($isInTrainRange && $zlmAllowed) ? $entry->getZlmMessagesForStation($station->id) : collect();
                                 @endphp
 
-                                {{-- Section bar (Row B): empty --}}
+                                {{-- Section bar (Row B): empty — skip first when Ril408 active --}}
+                                @if(!($hasRil408 && $loop->first))
                                 <td class="w-4 p-0 border-r dark:border-gray-600"></td>
+                                @endif
 
                                 @if(!$isInTrainRange)
                                     {{-- Station outside this train's route: empty placeholder --}}
@@ -677,9 +925,26 @@
                                                 {{ $zlm->message_type }} {{ sprintf('%02d:%02d', $zlm->time_hour, $zlm->time_minute) }}
                                             </div>
                                         @endforeach
-                                        @if($book->isOpen())
+                                        @if($isInTrainRange && $zlmAllowed && $book->isOpen())
                                             <button wire:click="openMessageModal({{ $entry->id }}, {{ $station->id }}, 'zlm')"
                                                     class="text-[10px] text-gray-400 hover:text-orange-500">+Zlm</button>
+                                        @endif
+                                        {{-- +Vm: only at middle stations (not start/end), gated by zlmAllowed --}}
+                                        @if($isInTrainRange && $zlmAllowed && $book->isOpen())
+                                            @php
+                                                $hasVmMsg = $entry->messages
+                                                    ->where('zlb_station_config_id', $station->id)
+                                                    ->where('message_type', 'Vm')->isNotEmpty();
+                                                $vmMsg = $hasVmMsg ? $entry->getMessageForStation($station->id, 'Vm') : null;
+                                            @endphp
+                                            @if($hasVmMsg && $vmMsg)
+                                                <span class="text-[10px] text-purple-600 dark:text-purple-400 font-mono">
+                                                    Vm {{ sprintf('%02d:%02d', $vmMsg->time_hour, $vmMsg->time_minute) }}
+                                                </span>
+                                            @else
+                                                <button wire:click="openMessageModal({{ $entry->id }}, {{ $station->id }}, 'Vm')"
+                                                        class="text-[10px] text-gray-400 hover:text-purple-600">+Vm</button>
+                                            @endif
                                         @endif
                                     </td>
                                     @if($rightMsg)
@@ -720,10 +985,19 @@
                                     $hasTracksC = $trackListC->count() > 1;
 
                                     // Station cell free when any adjacent section is free
-                                    // BUT not if any adjacent section is still occupied (avoid red+green overlap)
+                                    // BUT not if any adjacent section is still occupied OR train physically at station
                                     $nextStC     = $stations->get($loop->index + 1);
                                     $nextStateC  = $nextStC ? ($sectionState[$nextStC->id] ?? null) : null;
-                                    $stOccAdj    = ($state === 'occupied' || $nextStateC === 'occupied');
+                                    $hasVmHereC  = $entry->messages
+                                        ->where('zlb_station_config_id', $station->id)
+                                        ->where('message_type', 'Vm')
+                                        ->isNotEmpty();
+                                    // Station is NOT free if train physically there (Ak, no Vm) or adjacent section occupied
+                                    $stOccAdj    = !$hasVmHereC && (
+                                        $state === 'occupied'
+                                        || $nextStateC === 'occupied'
+                                        || ($trainAtStation[$station->id] ?? false)
+                                    );
                                     $stFree      = !$stOccAdj && ($state === 'free' || $nextStateC === 'free');
 
                                     // Arrow only at train's end station
@@ -753,12 +1027,14 @@
                                     }
                                 @endphp
 
-                                {{-- Section bar (Row C): green bg + white wave line --}}
+                                {{-- Section bar (Row C): green bg + white wave line — skip first when Ril408 active --}}
+                                @if(!($hasRil408 && $loop->first))
                                 <td class="w-4 p-0 border-r dark:border-gray-600 align-middle" style="{{ $isFree ? $greenBgCss : '' }}">
                                     @if($isFree)
                                         <div style="{{ $waveLineCss }}"></div>
                                     @endif
                                 </td>
+                                @endif
 
                                 {{-- Station cell (Row C): green bg + white wave + arrow at end station --}}
                                 <td colspan="{{ $cols }}" class="border-r dark:border-gray-600 p-0" style="{{ ($hasTracksC || !$stFree) ? '' : $greenBgCss }}">
@@ -823,8 +1099,38 @@
             </table>
         </div>
 
+        {{-- Live indicator: color-cycling dot + Alpine.js clock (updates every second) --}}
+        @if($book)
+        <div class="flex items-center gap-2 mt-2 text-xs text-gray-400 dark:text-gray-500">
+            <span class="inline-block w-2 h-2 rounded-full" style="animation: zlb-live-pulse 2s infinite;"></span>
+            <span
+                x-data="{ time: '' }"
+                x-init="time = new Date().toTimeString().substring(0,8); setInterval(() => { time = new Date().toTimeString().substring(0,8); }, 1000)"
+                x-text="time"
+            ></span>
+        </div>
+        <style>
+            @@keyframes zlb-live-pulse {
+                0%   { background-color: #22c55e; }
+                33%  { background-color: #3b82f6; }
+                66%  { background-color: #f59e0b; }
+                100% { background-color: #22c55e; }
+            }
+        </style>
+        @endif
+
+        {{-- New-Train button below table --}}
+        @if((!$book || $book->isOpen()) && !$selectingRoute)
+            <div class="flex justify-start mt-1">
+                <button wire:click="enterRouteSelection"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">
+                    + {{ __('railsky.zlb.actions.new_train') }}
+                </button>
+            </div>
+        @endif
+
         {{-- Section Lock buttons --}}
-        @if($book->isOpen())
+        @if($book && $book->isOpen())
             <div class="flex flex-wrap gap-2 mt-2">
                 <span class="text-xs text-gray-500 dark:text-gray-400 self-center">{{ __('railsky.zlb.labels.lock_section') }}:</span>
                 @for($idx = 1; $idx < $stations->count(); $idx++)
@@ -910,6 +1216,8 @@
                     Ankunftsmeldung (Ak)
                 @elseif($activeMessageType === 'Fe')
                     Fahrerlaubnis (Fe)
+                @elseif($activeMessageType === 'Vm')
+                    Verlassensmeldung (Vm)
                 @else
                     {{ $activeMessageType }}
                 @endif
@@ -984,17 +1292,10 @@
                 @endif
 
                 {{-- Time --}}
-                <div class="flex gap-3 items-end">
-                    <div>
-                        <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">{{ __('railsky.zlb.labels.hour') }}</label>
-                        <input wire:model="messageHour" type="number" min="0" max="23"
-                               class="border rounded px-3 py-2 w-20 text-center dark:bg-gray-700 dark:border-gray-600">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">{{ __('railsky.zlb.labels.minute') }}</label>
-                        <input wire:model="messageMinute" type="number" min="0" max="59"
-                               class="border rounded px-3 py-2 w-20 text-center dark:bg-gray-700 dark:border-gray-600">
-                    </div>
+                <div>
+                    <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">{{ __('railsky.zlb.labels.time') }}</label>
+                    <input wire:model="messageTime" type="time"
+                           class="border rounded px-3 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                 </div>
 
                 {{-- Track selection (shown for stations with multiple tracks) --}}
@@ -1102,6 +1403,131 @@
         'bookId'   => $selectedBookId,
         'entryId'  => $commandEntryId,
     ], key('cmd-modal-'.$commandEntryId))
+@endif
+
+{{-- ===== Ril408 ZM-Eingabe Modal (single column) ===== --}}
+@if($showRil408Modal)
+    @php
+        $ril408Labels = [
+            'annahme'      => 'Annahme',
+            'gem_abfahrt'  => 'gem. Abfahrt',
+            'abfahrt'      => 'Abfahrt (Abm.)',
+            'rueckmeldung' => 'Rückmeldung',
+        ];
+        $ril408Label = $ril408Labels[$ril408Column] ?? 'Zeitmeldung';
+    @endphp
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;">
+        <div style="background:white;border-radius:0.75rem;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);padding:1.25rem;width:100%;max-width:320px;margin:0 1rem;" class="dark:bg-gray-800">
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:0.75rem;color:#b45309;">
+                Ril 408 — {{ $ril408Label }}
+            </h3>
+            <div style="margin-bottom:1rem;">
+                <label style="display:block;font-size:0.75rem;color:#6b7280;margin-bottom:0.25rem;">Uhrzeit</label>
+                <input wire:model="ril408Time" type="time" autofocus
+                       style="border:1px solid #d1d5db;border-radius:0.375rem;padding:0.5rem 0.75rem;font-size:0.875rem;width:100%;box-sizing:border-box;"
+                       wire:keydown.enter="saveRil408">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                <button wire:click="$set('showRil408Modal', false)"
+                        style="padding:0.5rem 1rem;font-size:0.875rem;color:#4b5563;background:#f3f4f6;border:none;border-radius:0.375rem;cursor:pointer;">
+                    {{ __('railsky.labels.cancel') }}
+                </button>
+                <button wire:click="saveRil408"
+                        style="padding:0.5rem 1rem;font-size:0.875rem;color:white;background:#d97706;border:none;border-radius:0.375rem;cursor:pointer;">
+                    {{ __('railsky.labels.save') }}
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
+
+{{-- ===== Meldungsprotokoll Modal ===== --}}
+@if($showLogModal && $logEntryId)
+    @php
+        $logEntry = $book?->entries->firstWhere('id', $logEntryId);
+        $logMessages = $logEntry
+            ? $logEntry->messages->sortBy('created_at')->values()
+            : collect();
+        // Build station-name lookup from the current configuration
+        $stationNameMap = $stations->pluck('station_name', 'id');
+    @endphp
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 max-h-[80vh] flex flex-col">
+
+            {{-- Header --}}
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">
+                    🗒️ Meldungsprotokoll
+                    @if($logEntry)
+                        <span class="text-gray-500 font-normal text-base ml-2">
+                            {{ $logEntry->direction_arrow }} Zug {{ $logEntry->train_number }}
+                        </span>
+                    @endif
+                </h3>
+                <button wire:click="$set('showLogModal', false)"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl leading-none">&times;</button>
+            </div>
+
+            {{-- Log table --}}
+            <div class="overflow-y-auto flex-1">
+                @if($logMessages->isEmpty())
+                    <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+                        Noch keine Meldungen vorhanden.
+                    </p>
+                @else
+                    <table class="w-full text-xs border-collapse">
+                        <thead class="sticky top-0 bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-2 py-1 text-left font-semibold border-b dark:border-gray-600 w-12">Zeit</th>
+                                <th class="px-2 py-1 text-left font-semibold border-b dark:border-gray-600 w-20">Typ</th>
+                                <th class="px-2 py-1 text-left font-semibold border-b dark:border-gray-600">Betriebsstelle</th>
+                                <th class="px-2 py-1 text-left font-semibold border-b dark:border-gray-600">Notiz</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($logMessages as $logMsg)
+                                @php
+                                    $logStName = $stationNameMap[$logMsg->zlb_station_config_id] ?? '—';
+                                    $typeColor = match($logMsg->message_type) {
+                                        'Fe'         => 'text-blue-700 dark:text-blue-300 font-semibold',
+                                        'Ak'         => 'text-green-700 dark:text-green-300 font-semibold',
+                                        default      => 'text-orange-600 dark:text-orange-300',
+                                    };
+                                @endphp
+                                <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                    <td class="px-2 py-1 font-mono text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                                        {{ sprintf('%02d:%02d', $logMsg->time_hour ?? 0, $logMsg->time_minute ?? 0) }}
+                                    </td>
+                                    <td class="px-2 py-1 {{ $typeColor }} whitespace-nowrap">
+                                        {{ $logMsg->message_type }}
+                                        @if($logMsg->track_code)
+                                            <span class="text-gray-400 font-normal">/{{ $logMsg->track_code }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-2 py-1 text-gray-700 dark:text-gray-300">
+                                        {{ $logStName }}
+                                    </td>
+                                    <td class="px-2 py-1 text-gray-500 dark:text-gray-400 truncate max-w-[8rem]"
+                                        title="{{ $logMsg->notes }}">
+                                        {{ $logMsg->notes ?? '' }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </div>
+
+            {{-- Footer --}}
+            <div class="flex justify-end mt-4">
+                <button wire:click="$set('showLogModal', false)"
+                        class="px-4 py-2 text-sm text-gray-600 bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600">
+                    Schließen
+                </button>
+            </div>
+
+        </div>
+    </div>
 @endif
 
 </x-filament-panels::page>

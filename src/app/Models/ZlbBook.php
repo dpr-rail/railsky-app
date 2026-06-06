@@ -15,7 +15,6 @@ class ZlbBook extends Model
     protected $table = 'zlb_books';
 
     protected $fillable = [
-        'tenant_id',
         'zlb_configuration_id',
         'date',
         'zugleiter_user_id',

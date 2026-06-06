@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+
         // Step 1: Drop foreign key constraint from employee_action_plan_tasks (if exists)
-        if (Schema::hasTable('employee_action_plan_tasks')) {
-            // Check if specific constraint exists before dropping
+        if (! $isSqlite && Schema::hasTable('employee_action_plan_tasks')) {
             $constraintExists = DB::selectOne(
                 "SELECT constraint_name FROM information_schema.table_constraints
                  WHERE table_name = 'employee_action_plan_tasks'
@@ -30,8 +31,8 @@ return new class extends Migration
             Schema::rename('action_plan_task_types', 'employee_action_plan_task_types');
         }
 
-        // Step 3: Re-create foreign key constraint with new table name (if table exists and constraint doesn't exist)
-        if (Schema::hasTable('employee_action_plan_tasks') && Schema::hasTable('employee_action_plan_task_types')) {
+        // Step 3: Re-create foreign key constraint with new table name (skip for SQLite)
+        if (! $isSqlite && Schema::hasTable('employee_action_plan_tasks') && Schema::hasTable('employee_action_plan_task_types')) {
             $constraintExists = DB::selectOne(
                 "SELECT constraint_name FROM information_schema.table_constraints
                  WHERE table_name = 'employee_action_plan_tasks'
@@ -54,20 +55,25 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Step 1: Drop foreign key constraint
-        Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
-            $table->dropForeign(['action_plan_task_type_id']);
-        });
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
 
-        // Step 2: Rename table back
-        Schema::rename('employee_action_plan_task_types', 'action_plan_task_types');
+        if (! $isSqlite && Schema::hasTable('employee_action_plan_tasks')) {
+            Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
+                $table->dropForeign(['action_plan_task_type_id']);
+            });
+        }
 
-        // Step 3: Re-create original foreign key constraint
-        Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
-            $table->foreign('action_plan_task_type_id')
-                ->references('id')
-                ->on('action_plan_task_types')
-                ->nullOnDelete();
-        });
+        if (Schema::hasTable('employee_action_plan_task_types') && ! Schema::hasTable('action_plan_task_types')) {
+            Schema::rename('employee_action_plan_task_types', 'action_plan_task_types');
+        }
+
+        if (! $isSqlite && Schema::hasTable('employee_action_plan_tasks') && Schema::hasTable('action_plan_task_types')) {
+            Schema::table('employee_action_plan_tasks', function (Blueprint $table) {
+                $table->foreign('action_plan_task_type_id')
+                    ->references('id')
+                    ->on('action_plan_task_types')
+                    ->nullOnDelete();
+            });
+        }
     }
 };

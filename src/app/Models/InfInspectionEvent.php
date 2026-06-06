@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -61,6 +62,16 @@ class InfInspectionEvent extends Model
     public function executions(): HasMany
     {
         return $this->hasMany(InfInspectionExecution::class, 'inspection_event_id');
+    }
+
+    public function checklistItems(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            InfInspectionChecklistItem::class,
+            'inf_checklist_item_inspection_events',
+            'inspection_event_id',
+            'checklist_item_id'
+        );
     }
 
     // ========================================

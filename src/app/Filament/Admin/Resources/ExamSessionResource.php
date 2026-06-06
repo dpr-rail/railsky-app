@@ -13,21 +13,25 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ExamSessionResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = ExamSession::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Exam Organization';
-
     protected static ?string $requiredModule = 'personal_management';
 
     protected static ?string $requiredFeature = 'exam_organization';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.exam_organization');
+    }
 
     protected static ?int $navigationSort = 11;
 

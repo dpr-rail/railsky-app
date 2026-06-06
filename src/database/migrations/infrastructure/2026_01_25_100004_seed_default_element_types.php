@@ -90,8 +90,10 @@ return new class extends Migration
             ]);
         }
 
-        // Reset the sequence to avoid conflicts
-        DB::statement("SELECT setval('inf_element_types_id_seq', (SELECT MAX(id) FROM inf_element_types))");
+        // Reset the PostgreSQL sequence to avoid conflicts (not needed for SQLite)
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("SELECT setval('inf_element_types_id_seq', (SELECT MAX(id) FROM inf_element_types))");
+        }
     }
 
     /**

@@ -5,9 +5,13 @@ namespace App\Filament\Admin\Resources\InfTrainPathOrderResource\Pages;
 use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Mail\BuchfahrplanCombinedMail;
 use App\Models\EmailLog;
+use App\Models\InfLine;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
+use App\Models\InfTrainPathOrder;
+use App\Models\Tenant;
 use App\Services\InfLineAccessService;
+use App\Services\TrassenFlixSyncService;
 use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
@@ -20,9 +24,220 @@ class ListInfTrainPathOrders extends ListRecords
 {
     protected static string $resource = InfTrainPathOrderResource::class;
 
+    protected string $view = 'filament.admin.resources.inf-train-path-order-resource.pages.list-inf-train-path-orders';
+
+    public array $lineStats = [];
+
+    public string $listViewMode = 'grouped';
+
+    // Modal state for inline order actions
+    public ?int $modalOrderId = null;
+
+    public string $modalType = ''; // 'reject' | 'buchfahrplan'
+
+    public string $modalComment = '';
+
+    public function mount(): void
+    {
+        parent::mount();
+        $this->loadLineStats();
+    }
+
+    public function setListViewMode(string $mode): void
+    {
+        $this->listViewMode = $mode;
+    }
+
+    public function getGroupedOrders(): array
+    {
+        $lineId = app(InfLineAccessService::class)->getActiveLine()?->id;
+        if (! $lineId) {
+            return [];
+        }
+
+        $orders = InfTrainPathOrder::where('line_id', $lineId)
+            ->with([
+                'railwayOperator',
+                'trainPaths' => fn ($q) => $q->orderBy('train_number'),
+                'trainPaths.stops' => fn ($q) => $q->orderBy('sort_order'),
+                'trainPaths.stops.element',
+                'trainPaths.operatingDays',
+            ])
+            ->orderByRaw("CASE status
+                WHEN 'open' THEN 0
+                WHEN 'offered' THEN 1
+                WHEN 'partially_confirmed' THEN 2
+                WHEN 'confirmed' THEN 3
+                WHEN 'rejected' THEN 4
+                WHEN 'cancelled' THEN 5
+                ELSE 6 END")
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $statusOrder = [
+            InfTrainPathOrder::STATUS_OPEN,
+            InfTrainPathOrder::STATUS_OFFERED,
+            InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED,
+            InfTrainPathOrder::STATUS_CONFIRMED,
+            InfTrainPathOrder::STATUS_REJECTED,
+            InfTrainPathOrder::STATUS_CANCELLED,
+        ];
+
+        $grouped = [];
+        foreach ($statusOrder as $status) {
+            $statusOrders = $orders->where('status', $status);
+            if ($statusOrders->isEmpty()) {
+                continue;
+            }
+            $grouped[$status] = $statusOrders->values();
+        }
+
+        return $grouped;
+    }
+
+    public function openOrderModal(int $orderId, string $type): void
+    {
+        $this->modalOrderId = $orderId;
+        $this->modalType = $type;
+        $this->modalComment = '';
+    }
+
+    public function closeOrderModal(): void
+    {
+        $this->modalOrderId = null;
+        $this->modalType = '';
+        $this->modalComment = '';
+    }
+
+    public function executeOrderAction(): void
+    {
+        $order = InfTrainPathOrder::find($this->modalOrderId);
+        if (! $order) {
+            $this->closeOrderModal();
+
+            return;
+        }
+
+        if ($this->modalType === 'reject') {
+            if (empty(trim($this->modalComment))) {
+                Notification::make()->danger()->title('Ablehnungsgrund erforderlich')->send();
+
+                return;
+            }
+            $order->update(['notes' => $this->modalComment]);
+            $order->trainPaths()->update(['status' => InfTrainPath::STATUS_REJECTED]);
+            $order->update(['status' => InfTrainPathOrder::STATUS_REJECTED]);
+            Notification::make()->success()->title('Bestellung abgelehnt')->send();
+
+        } elseif ($this->modalType === 'buchfahrplan') {
+            if (! empty(trim($this->modalComment))) {
+                $order->update(['notes' => $this->modalComment]);
+            }
+            $service = app(TrassenFlixSyncService::class);
+            $error = $service->pushBuchfahrplan($order);
+            if ($error) {
+                Notification::make()->danger()->title('Übertragung fehlgeschlagen')->body($error)->send();
+                $this->closeOrderModal();
+
+                return;
+            }
+            if ($order->trassenflix_no_offer) {
+                $order->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
+                $service->pushOrderStatus($order->fresh());
+                Notification::make()->success()->title('Buchfahrplan gesendet — Bestellung ausgeliefert')->send();
+            } else {
+                $order->update(['status' => InfTrainPathOrder::STATUS_OFFERED]);
+                $service->pushOrderStatus($order->fresh());
+                Notification::make()->success()->title('Buchfahrplan gesendet — Angebot übermittelt')->send();
+            }
+        }
+
+        $this->closeOrderModal();
+        $this->loadLineStats();
+        $this->resetTable();
+    }
+
+    public function switchLine(int $lineId): void
+    {
+        $line = InfLine::find($lineId);
+        if ($line) {
+            app(InfLineAccessService::class)->setActiveLine($line);
+        }
+        $this->loadLineStats();
+        $this->resetTable();
+    }
+
+    private function loadLineStats(): void
+    {
+        $activeLineId = app(InfLineAccessService::class)->getActiveLine()?->id;
+        $lines = app(InfLineAccessService::class)->getAccessibleLines();
+
+        $this->lineStats = $lines->map(function (InfLine $line) use ($activeLineId) {
+            $pending = InfTrainPathOrder::where('line_id', $line->id)
+                ->whereIn('status', [
+                    InfTrainPathOrder::STATUS_OPEN,
+                    InfTrainPathOrder::STATUS_OFFERED,
+                    InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED,
+                ])
+                ->count();
+
+            return [
+                'id' => $line->id,
+                'name' => $line->name,
+                'pending' => $pending,
+                'is_active' => $line->id === $activeLineId,
+            ];
+        })->all();
+    }
+
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('pull_trassenflix')
+                ->label('TrassenFlix-Bestellungen abholen')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('warning')
+                ->action(function () {
+                    $tenant = Tenant::find(tenancy()->tenant?->id);
+                    if (! $tenant) {
+                        Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
+
+                        return;
+                    }
+
+                    $settings = $tenant->trassenflix_settings ?? [];
+                    $since = $settings['last_pull_at'] ?? null;
+
+                    $result = app(TrassenFlixSyncService::class)->pullForTenant($tenant, $since);
+
+                    if ($result['error']) {
+                        Notification::make()
+                            ->danger()
+                            ->title('TrassenFlix-Fehler')
+                            ->body($result['error'])
+                            ->send();
+
+                        return;
+                    }
+
+                    $body = "Neu importiert: {$result['imported']}";
+                    if ($result['cancelled'] > 0) {
+                        $body .= " | Storniert: {$result['cancelled']}";
+                    }
+                    if ($result['imported'] === 0 && $result['cancelled'] === 0) {
+                        $body = 'Keine neuen Bestellungen vorhanden.';
+                    }
+
+                    Notification::make()
+                        ->success()
+                        ->title('TrassenFlix synchronisiert')
+                        ->body($body)
+                        ->send();
+
+                    $this->loadLineStats();
+                    $this->redirect(request()->header('Referer'));
+                }),
+
             Actions\CreateAction::make(),
             $this->buildDayExportAction(),
             $this->buildDayExportByOperatorAction(),
@@ -44,7 +259,7 @@ class ListInfTrainPathOrders extends ListRecords
         return InfTrainPathOperatingDay::whereHas(
             'trainPath',
             fn ($q) => $q->where('line_id', $lineId)
-                ->whereIn('status', [InfTrainPath::STATUS_DRAFT, InfTrainPath::STATUS_CONFIRMED])
+                ->whereIn('status', [InfTrainPath::STATUS_REQUESTED, InfTrainPath::STATUS_CONFIRMED])
         )
             ->pluck('operating_date')
             ->map(fn ($d) => is_string($d) ? $d : $d->format('Y-m-d'))
@@ -68,7 +283,7 @@ class ListInfTrainPathOrders extends ListRecords
         }
 
         return InfTrainPath::where('line_id', $lineId)
-            ->whereIn('status', [InfTrainPath::STATUS_DRAFT, InfTrainPath::STATUS_CONFIRMED])
+            ->whereIn('status', [InfTrainPath::STATUS_REQUESTED, InfTrainPath::STATUS_CONFIRMED])
             ->whereHas('operatingDays', fn ($q) => $q->where('operating_date', $date))
             ->pluck('id')
             ->toArray();
@@ -343,7 +558,7 @@ class ListInfTrainPathOrders extends ListRecords
 
                 // Load all train paths for this date on the active line
                 $paths = InfTrainPath::where('line_id', $line->id)
-                    ->whereIn('status', [InfTrainPath::STATUS_DRAFT, InfTrainPath::STATUS_CONFIRMED])
+                    ->whereIn('status', [InfTrainPath::STATUS_REQUESTED, InfTrainPath::STATUS_CONFIRMED])
                     ->whereHas('operatingDays', fn ($q) => $q->where('operating_date', $date))
                     ->with(['railwayOperator', 'order.railwayOperator'])
                     ->get();

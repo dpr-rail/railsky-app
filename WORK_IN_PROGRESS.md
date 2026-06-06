@@ -1,8 +1,8 @@
 # 🚧 Work in Progress - Flutter App & API Multi-Tenancy + BSI Security
 
-**Datum:** 2025-10-24
-**Status:** Phase 1 von 5 abgeschlossen
-**Nächster Chat:** Bitte mit Task 2-5 fortfahren
+**Ursprüngliches Datum:** 2025-10-24
+**Zuletzt aktualisiert:** 2026-05-11
+**Status:** Tasks 1-5 abgeschlossen — neue offene Tasks 6-9
 
 ---
 
@@ -12,8 +12,8 @@ Der User möchte die Flutter App und API an folgende Anforderungen anpassen:
 1. ✅ **Multi-Tenancy**: Jeder Tenant hat eine separate PostgreSQL-Datenbank
 2. ✅ **QR-Code Onboarding**: User scannt QR-Code aus Web-App, App richtet sich automatisch ein
 3. ✅ **BSI-TR-03185 Compliance**: Mobile App Security (AES-256, Certificate Pinning, HMAC, etc.)
-4. ⏳ **API-Anpassungen**: Token-Exchange Endpoint, Sync-Naming Konsistenz
-5. ⏳ **Web-App QR-Generator**: Filament Page für QR-Code Generierung
+4. ✅ **API-Anpassungen**: Token-Exchange Endpoint, Sync-Naming Konsistenz — implementiert
+5. ✅ **Web-App QR-Generator**: `MobileAppSetup.php` existiert
 
 ---
 
@@ -90,9 +90,57 @@ device_info_plus: ^9.0.0          # Device-ID für Token-Binding
 
 ---
 
-## ⏳ Offene Tasks (für nächsten Chat)
+## ✅ Abgeschlossene Tasks 2-5 (2026-05-11)
 
-### Task 2: THREAT_MODEL_MOBILE.md erstellen 🔴 PRIORITÄT
+### Task 2: THREAT_MODEL_MOBILE.md ✅ ERLEDIGT
+Datei existiert. BSI_TR_03185_COMPLIANCE_STATUS.md verweist bereits darauf. OWASP MASVS 13/14 = 95%.
+
+### Task 3: API_IMPLEMENTATION_PLAN.md ✅ ERLEDIGT
+API vollständig implementiert: Auth (login/logout/refresh), QR-Onboarding (exchange-onboarding-token),
+Device-Binding, Sync (initial/delta/upload), Personnel CRUD mit allen Nested Resources.
+
+### Task 4: MobileAppSetup Filament Page ✅ ERLEDIGT
+`src/app/Filament/Admin/Pages/MobileAppSetup.php` existiert.
+
+### Task 5: BSI_TR_03185_COMPLIANCE_STATUS.md ✅ ERLEDIGT
+Dokument zeigt 95.5% Compliance, Mobile-App-Sektion vorhanden (OWASP MASVS 13/14).
+
+---
+
+## ⏳ Neue offene Tasks
+
+### Task 6: Audit Logging System 🔴 DSGVO-KRITISCH
+
+**Aufwand:** 18–25 h
+**Beschreibung:** Kein AuditLog Model, kein AuditLogService, keine audit_logs Migration im Code.
+Vollständiger Plan in: `AUDIT_LOG_SYSTEM_IMPLEMENTATION_PLAN.md`
+
+### Task 7: Subscription Expiry Notifications (60/30/7 Tage) 🟠
+
+**Aufwand:** 2–4 h
+**Beschreibung:** `ProcessSubscriptionStatuses` Command macht Statuswechsel, schickt aber keine
+Benachrichtigungen. Vorlage vorhanden: `UpcomingPriceChangeNotification`.
+Benötigt: `SubscriptionExpiryNotification` Klasse + Schedule-Hooks.
+
+### Task 8: SuperAdmin Reaktivierung bei DEACTIVATED-Status 🟠
+
+**Aufwand:** 1–2 h
+**Beschreibung:** `SubscriptionItemResource` hat Reactivate-Button nur für Status `CANCELLED`.
+Für `DEACTIVATED` (30–120 Tage nach Ablauf) fehlt dieser Button.
+
+### Task 9: Flutter Infrastrukturmodul 🔴
+
+**Aufwand:** 50–72 h (inkl. Backend-API)
+**Beschreibung:** Backend zu 85% implementiert (46 Models, 39 Resources, 56 Migrations).
+Flutter: 0% — `AppModule.infrastructure` im Enum definiert, aber deaktiviert.
+Kein Feature-Ordner `lib/features/infrastructure/` vorhanden.
+Vollständiger Plan in: `FLUTTER_APP_IMPLEMENTATION_PLAN.md` (Phase 11)
+
+---
+
+## ⏳ Offene Tasks (Original — für Archivzwecke)
+
+### Task 2 (ORIGINAL, ERLEDIGT): THREAT_MODEL_MOBILE.md erstellen 🔴 PRIORITÄT
 
 **Ziel:** Mobile-spezifisches Threat Model mit OWASP MASVS + STRIDE
 

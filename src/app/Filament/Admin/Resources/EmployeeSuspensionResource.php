@@ -28,6 +28,8 @@ class EmployeeSuspensionResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = EmployeeSuspension::class;
 
     protected static ?string $requiredModule = 'personal_management';

@@ -56,7 +56,9 @@ class ApiKeyResource extends Resource
      */
     protected static ?string $requiredModule = null; // Set dynamically via Permission Matrix
 
-    protected static ?string $requiredFeature = null; // Set dynamically via Permission Matrix
+    protected static ?string $requiredFeature = null;
+
+    protected static bool $shouldRegisterNavigation = false; // Set dynamically via Permission Matrix
 
     public static function form(Schema $schema): Schema
     {

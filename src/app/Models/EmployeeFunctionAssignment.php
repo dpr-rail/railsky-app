@@ -11,6 +11,7 @@ class EmployeeFunctionAssignment extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'tenant_id',
         'employee_id',
         'employee_function_id',
         'operational_division_id',

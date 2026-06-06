@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/module_provider.dart';
-import '../../../dashboard/presentation/pages/dashboard_screen.dart';
+import 'context_selector_screen.dart';
 
 /// Screen for selecting a module when multiple modules are available
 class ModuleSelectorScreen extends ConsumerWidget {
@@ -95,10 +95,9 @@ class ModuleSelectorScreen extends ConsumerWidget {
         onTap: () async {
           await ref.read(moduleNotifierProvider.notifier).switchModule(module);
           if (context.mounted) {
-            // Navigate to dashboard
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
-                builder: (_) => const DashboardScreen(),
+                builder: (_) => ContextSelectorScreen(module: module),
               ),
             );
           }

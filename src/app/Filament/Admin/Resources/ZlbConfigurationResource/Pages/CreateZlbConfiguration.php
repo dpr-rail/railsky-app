@@ -11,8 +11,6 @@ class CreateZlbConfiguration extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = tenancy()->tenant->id;
-
         return $data;
     }
 }

@@ -4,7 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'secure_storage_service.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 SecureStorageService secureStorageService(SecureStorageServiceRef ref) {
   return SecureStorageService();
 }

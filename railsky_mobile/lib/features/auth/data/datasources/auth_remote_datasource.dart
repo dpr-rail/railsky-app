@@ -1,50 +1,100 @@
 import 'package:dio/dio.dart';
-import 'package:retrofit/retrofit.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
+import '../../../../core/network/dio_client.dart';
 
-import '../../../../core/network/dio_client.dart'; // dein Provider
-
-part 'auth_remote_datasource.g.dart';
-
-@RestApi()
 abstract class AuthRemoteDatasource {
-  factory AuthRemoteDatasource(Dio dio, {String? baseUrl}) =
-      _AuthRemoteDatasource;
-
-  @POST('/api/v1/auth/login')
   Future<AuthResponseModel> login({
-    @Field('email') required String email,
-    @Field('password') required String password,
-    @Field('device_name') required String deviceName,
+    required String email,
+    required String password,
+    required String deviceName,
   });
 
-  @POST('/api/v1/auth/exchange-onboarding-token')
   Future<AuthResponseModel> exchangeOnboardingToken({
-    @Field('one_time_token') required String oneTimeToken,
-    @Field('device_id') required String deviceId,
-    @Field('device_name') required String deviceName,
+    required String oneTimeToken,
+    required String deviceId,
+    required String deviceName,
   });
 
-  @POST('/api/v1/auth/logout')
   Future<void> logout();
 
-  @POST('/api/v1/auth/logout-all')
   Future<void> logoutAll();
 
-  @POST('/api/v1/auth/refresh')
   Future<AuthResponseModel> refresh({
-    @Field('device_name') required String deviceName,
+    required String deviceName,
   });
 
-  @GET('/api/v1/auth/me')
   Future<UserModel> getCurrentUser();
 }
 
-/// Hilfsprovider für die Datasource
+class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
+  final Dio _dio;
+
+  AuthRemoteDatasourceImpl(this._dio);
+
+  @override
+  Future<AuthResponseModel> login({
+    required String email,
+    required String password,
+    required String deviceName,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/auth/login',
+      data: FormData.fromMap({
+        'email': email,
+        'password': password,
+        'device_name': deviceName,
+      }),
+    );
+    return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AuthResponseModel> exchangeOnboardingToken({
+    required String oneTimeToken,
+    required String deviceId,
+    required String deviceName,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/auth/exchange-onboarding-token',
+      data: FormData.fromMap({
+        'one_time_token': oneTimeToken,
+        'device_id': deviceId,
+        'device_name': deviceName,
+      }),
+    );
+    return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> logout() async {
+    await _dio.post('/api/v1/auth/logout');
+  }
+
+  @override
+  Future<void> logoutAll() async {
+    await _dio.post('/api/v1/auth/logout-all');
+  }
+
+  @override
+  Future<AuthResponseModel> refresh({required String deviceName}) async {
+    final response = await _dio.post(
+      '/api/v1/auth/refresh',
+      data: FormData.fromMap({'device_name': deviceName}),
+    );
+    return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<UserModel> getCurrentUser() async {
+    final response = await _dio.get('/api/v1/auth/me');
+    return UserModel.fromJson(response.data as Map<String, dynamic>);
+  }
+}
+
 final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((ref) {
   final dio = ref.watch(dioProvider);
-  return AuthRemoteDatasource(dio);
+  return AuthRemoteDatasourceImpl(dio);
 });

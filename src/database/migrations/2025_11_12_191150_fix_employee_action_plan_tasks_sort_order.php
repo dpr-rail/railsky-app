@@ -12,19 +12,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // First, fix any existing UUID values in sort_order
-        // Set them to sequential integers based on id
-        DB::statement("
-            UPDATE employee_action_plan_tasks
-            SET sort_order = subquery.row_num
-            FROM (
-                SELECT id, ROW_NUMBER() OVER (PARTITION BY employee_action_plan_id ORDER BY id) as row_num
-                FROM employee_action_plan_tasks
-                WHERE sort_order::text ~ '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}'
-                   OR sort_order IS NULL
-            ) AS subquery
-            WHERE employee_action_plan_tasks.id = subquery.id
-        ");
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            // Fix any existing UUID values in sort_order (PostgreSQL-specific syntax)
+            DB::statement("
+                UPDATE employee_action_plan_tasks
+                SET sort_order = subquery.row_num
+                FROM (
+                    SELECT id, ROW_NUMBER() OVER (PARTITION BY employee_action_plan_id ORDER BY id) as row_num
+                    FROM employee_action_plan_tasks
+                    WHERE sort_order::text ~ '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}'
+                       OR sort_order IS NULL
+                ) AS subquery
+                WHERE employee_action_plan_tasks.id = subquery.id
+            ");
+        }
 
         // Ensure sort_order is not null and has a default
         Schema::table('employee_action_plan_tasks', function (Blueprint $table) {

@@ -22,6 +22,8 @@ class ZlbTelephoneBookPage extends Page
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $requiredModule = 'infrastructure_module';
 
     protected static ?string $requiredFeature = 'inf_train_control';
@@ -43,7 +45,12 @@ class ZlbTelephoneBookPage extends Page
 
     public ?int $selectedStationConfigId = null;
 
-    public ?int $selectedBookId = null;
+    // Display / filter state
+    public bool $showAllInvalidated = false;
+
+    public ?string $filterFrom = null;
+
+    public ?string $filterTo = null;
 
     // New entry form
     public bool $showEntryForm = false;
@@ -74,20 +81,21 @@ class ZlbTelephoneBookPage extends Page
         $this->entryReceivedBy = Auth::user()?->name ?? '';
 
         $configs = $this->getConfigurations();
+        $activeLine = app(InfLineAccessService::class)->getActiveLine();
 
-        if ($configs->count() === 1) {
-            $this->selectedConfigurationId = $configs->first()->id;
-        } elseif ($configs->count() > 1) {
-            $activeLine = app(InfLineAccessService::class)->getActiveLine();
-            if ($activeLine) {
-                $matching = $configs->firstWhere('inf_line_id', $activeLine->id);
-                if ($matching) {
-                    $this->selectedConfigurationId = $matching->id;
-                }
+        // Prefer config matching the globally active line
+        if ($activeLine) {
+            $matching = $configs->firstWhere('inf_line_id', $activeLine->id);
+            if ($matching) {
+                $this->selectedConfigurationId = $matching->id;
             }
         }
 
-        // Auto-select single staffed station
+        // Fall back to single config
+        if (! $this->selectedConfigurationId && $configs->count() === 1) {
+            $this->selectedConfigurationId = $configs->first()->id;
+        }
+
         $this->autoSelectStaffedStation();
     }
 
@@ -103,9 +111,12 @@ class ZlbTelephoneBookPage extends Page
         }
 
         $staffed = $config->stationConfigs->filter(fn ($s) => $s->is_staffed);
-        if ($staffed->count() === 1) {
-            $this->selectedStationConfigId = $staffed->first()->id;
-            $this->loadOrCreateTodaysBook();
+
+        // Fall back to all stations when none are marked as staffed
+        $stations = $staffed->isNotEmpty() ? $staffed : $config->stationConfigs;
+
+        if ($stations->count() === 1) {
+            $this->selectedStationConfigId = $stations->first()->id;
         }
     }
 
@@ -116,7 +127,6 @@ class ZlbTelephoneBookPage extends Page
     public function getConfigurations()
     {
         return ZlbConfiguration::active()
-            ->where('tenant_id', tenancy()->tenant->id)
             ->with('stationConfigs.infElement')
             ->get();
     }
@@ -128,19 +138,6 @@ class ZlbTelephoneBookPage extends Page
             : null;
     }
 
-    public function getSelectedBook(): ?ZlbTelephoneBook
-    {
-        if (! $this->selectedBookId) {
-            return null;
-        }
-
-        return ZlbTelephoneBook::with([
-            'entries.createdBy',
-            'entries.invalidatedBy',
-            'stationConfig.infElement',
-        ])->find($this->selectedBookId);
-    }
-
     // ========================================
     // Actions
     // ========================================
@@ -149,31 +146,24 @@ class ZlbTelephoneBookPage extends Page
     {
         $this->selectedConfigurationId = $configId;
         $this->selectedStationConfigId = null;
-        $this->selectedBookId = null;
         $this->autoSelectStaffedStation();
     }
 
     public function selectStation(int $stationConfigId): void
     {
         $this->selectedStationConfigId = $stationConfigId;
-        $this->loadOrCreateTodaysBook();
     }
 
-    public function loadOrCreateTodaysBook(): void
+    /** Lazily create today's book on first entry — never create an empty book on load. */
+    private function getOrCreateTodaysBook(): ZlbTelephoneBook
     {
-        if (! $this->selectedConfigurationId || ! $this->selectedStationConfigId) {
-            return;
-        }
-
         $book = ZlbTelephoneBook::where('zlb_configuration_id', $this->selectedConfigurationId)
             ->where('zlb_station_config_id', $this->selectedStationConfigId)
             ->where('date', today())
-            ->where('tenant_id', tenancy()->tenant->id)
             ->first();
 
         if (! $book) {
             $book = ZlbTelephoneBook::create([
-                'tenant_id' => tenancy()->tenant->id,
                 'zlb_configuration_id' => $this->selectedConfigurationId,
                 'zlb_station_config_id' => $this->selectedStationConfigId,
                 'date' => today(),
@@ -182,7 +172,55 @@ class ZlbTelephoneBookPage extends Page
             ]);
         }
 
-        $this->selectedBookId = $book->id;
+        return $book;
+    }
+
+    /** All entries for the selected station across all books, respecting display filters. */
+    public function getDisplayEntries(): \Illuminate\Support\Collection
+    {
+        if (! $this->selectedStationConfigId) {
+            return collect();
+        }
+
+        $query = ZlbTelephoneEntry::query()
+            ->whereHas('telephoneBook', fn ($q) => $q->where('zlb_station_config_id', $this->selectedStationConfigId))
+            ->with(['createdBy', 'invalidatedBy', 'telephoneBook']);
+
+        if ($this->filterFrom) {
+            $query->whereHas('telephoneBook', fn ($q) => $q->where('date', '>=', $this->filterFrom));
+        }
+        if ($this->filterTo) {
+            $query->whereHas('telephoneBook', fn ($q) => $q->where('date', '<=', $this->filterTo));
+        }
+
+        if (! $this->showAllInvalidated) {
+            $today = today()->toDateString();
+            $query->where(function ($q) use ($today) {
+                $q->where('status', 'valid')
+                    ->orWhere(function ($q2) use ($today) {
+                        $q2->where('status', 'invalidated')
+                            ->whereHas('telephoneBook', fn ($q3) => $q3->where('date', $today));
+                    });
+            });
+        }
+
+        return $query->orderBy('id', 'asc')->get();
+    }
+
+    public function toggleInvalidated(): void
+    {
+        $this->showAllInvalidated = ! $this->showAllInvalidated;
+    }
+
+    public function applyDateFilter(): void
+    {
+        // Triggered by wire:change on date inputs; state already updated by wire:model
+    }
+
+    public function clearDateFilter(): void
+    {
+        $this->filterFrom = null;
+        $this->filterTo = null;
     }
 
     public function openEntryForm(): void
@@ -205,10 +243,11 @@ class ZlbTelephoneBookPage extends Page
             'entryReceivedBy' => 'required|string|max:100',
         ]);
 
-        $book = $this->getSelectedBook();
-        if (! $book) {
+        if (! $this->selectedConfigurationId || ! $this->selectedStationConfigId) {
             return;
         }
+
+        $book = $this->getOrCreateTodaysBook();
 
         $entry = ZlbTelephoneEntry::create([
             'zlb_telephone_book_id' => $book->id,
@@ -217,7 +256,7 @@ class ZlbTelephoneBookPage extends Page
             'time_minute' => $this->entryMinute,
             'message_text' => $this->messageText,
             'conversation_partner' => $this->conversationPartner,
-            'message_type' => 'gespräch',
+            'message_type' => 'sonstige',
             'notes' => $this->entryReceivedBy,
             'status' => 'valid',
             'created_by_user_id' => Auth::id(),

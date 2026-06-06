@@ -25,7 +25,9 @@ class EmployeeFieldRequirementResource extends Resource
 
     protected static ?string $requiredModule = 'personal_management';
 
-    protected static ?string $requiredFeature = null; // Core feature
+    protected static ?string $requiredFeature = null;
+
+    protected static bool $shouldRegisterNavigation = false; // Core feature
 
     public static function getNavigationLabel(): string
     {

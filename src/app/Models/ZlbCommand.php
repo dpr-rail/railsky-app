@@ -33,7 +33,6 @@ class ZlbCommand extends Model
     const STATUS_REVOKED = 'revoked';
 
     protected $fillable = [
-        'tenant_id',
         'zlb_book_id',
         'zlb_entry_id',
         'sequence_number',

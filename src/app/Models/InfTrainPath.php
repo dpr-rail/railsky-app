@@ -60,6 +60,7 @@ class InfTrainPath extends Model
         'total_km',
         'total_price',
         'created_by_id',
+        'is_processed',
     ];
 
     protected $casts = [
@@ -70,6 +71,7 @@ class InfTrainPath extends Model
         'price_per_km' => 'decimal:4',
         'total_km' => 'decimal:3',
         'total_price' => 'decimal:2',
+        'is_processed' => 'boolean',
     ];
 
     // ========================================

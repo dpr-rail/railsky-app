@@ -10,6 +10,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Drop the old constraint
         DB::statement('ALTER TABLE tenants DROP CONSTRAINT IF EXISTS tenants_status_check');
 
@@ -35,6 +39,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Drop the new constraint
         DB::statement('ALTER TABLE tenants DROP CONSTRAINT IF EXISTS tenants_status_check');
 

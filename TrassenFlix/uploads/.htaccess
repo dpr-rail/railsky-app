@@ -1,0 +1,6 @@
+# PHP-Ausführung in diesem Verzeichnis deaktivieren
+# Verhindert, dass hochgeladene Dateien als PHP ausgeführt werden
+php_flag engine off
+
+# Direktzugriff auf Dateien unterbinden (optional - entfernen wenn Downloads direkt benötigt)
+# Options -Indexes

@@ -24,6 +24,8 @@ class InfElementResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfElement::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';
@@ -487,6 +489,7 @@ class InfElementResource extends Resource
     {
         return [
             RelationManagers\AttributeValuesRelationManager::class,
+            RelationManagers\DefectsRelationManager::class,
         ];
     }
 

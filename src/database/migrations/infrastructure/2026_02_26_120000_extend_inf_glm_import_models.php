@@ -16,9 +16,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('inf_glm_import_models', function (Blueprint $table) {
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+
+        Schema::table('inf_glm_import_models', function (Blueprint $table) use ($isSqlite) {
             // Bug-fix: char(1) cannot store '\t' string → use string(4)
-            $table->string('separator', 4)->default(';')->change();
+            if (! $isSqlite) {
+                $table->string('separator', 4)->default(';')->change();
+            }
 
             // Combined GPS column (Diamond-S format: "N5005,4265:E01135,2078")
             $table->integer('gps_combined_column_index')->nullable()->after('gps_lng_column_index');
@@ -35,7 +39,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('inf_glm_import_models', function (Blueprint $table) {
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+
+        Schema::table('inf_glm_import_models', function (Blueprint $table) use ($isSqlite) {
             $table->dropColumn([
                 'gps_combined_column_index',
                 'file_encoding',
@@ -43,7 +49,9 @@ return new class extends Migration
                 'kommentar_column_index',
                 'status_column_index',
             ]);
-            $table->char('separator', 1)->default(';')->change();
+            if (! $isSqlite) {
+                $table->char('separator', 1)->default(';')->change();
+            }
         });
     }
 };

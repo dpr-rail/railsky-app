@@ -88,7 +88,9 @@ return new class extends Migration
         });
 
         // Create functional index on value_string for PostgreSQL (first 255 chars)
-        DB::statement('CREATE INDEX inf_element_attribute_values_value_string_idx ON inf_element_attribute_values (LEFT(value_string, 255))');
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement('CREATE INDEX inf_element_attribute_values_value_string_idx ON inf_element_attribute_values (LEFT(value_string, 255))');
+        }
     }
 
     /**

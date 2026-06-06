@@ -14,8 +14,11 @@ class EmployeeMonitoring extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'tenant_id',
         'employee_id',
         'monitoring_cycle_id',
+        'reason',
+        'created_by',
         'monitoring_type',
         'start_date',
         'end_date',

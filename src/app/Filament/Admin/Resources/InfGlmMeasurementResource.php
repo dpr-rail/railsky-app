@@ -32,6 +32,8 @@ class InfGlmMeasurementResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfGlmMeasurement::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';
@@ -59,7 +61,7 @@ class InfGlmMeasurementResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.track_geometry.navigation_group');
+        return __('railsky.infrastructure.navigation.inspection_management');
     }
 
     public static function getEloquentQuery(): Builder

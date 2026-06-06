@@ -91,7 +91,9 @@ return new class extends Migration
         }
 
         // Reset the sequence
-        DB::statement("SELECT setval('inf_element_types_id_seq', (SELECT MAX(id) FROM inf_element_types))");
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement("SELECT setval('inf_element_types_id_seq', (SELECT MAX(id) FROM inf_element_types))");
+        }
 
         // ============================================================================
         // ATTRIBUTES FOR TRANSITION CURVE START (Übergangsbogeananfang) - ID 43

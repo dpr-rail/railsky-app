@@ -6,9 +6,11 @@ use App\Filament\Admin\Resources\InfLineResource\Pages;
 use App\Filament\Admin\Resources\InfLineResource\RelationManagers;
 use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfLine;
+use App\Services\TrassenFlixSyncService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -24,6 +26,8 @@ class InfLineResource extends Resource
     protected static ?string $requiredModule = 'infrastructure_module';
 
     protected static ?string $requiredFeature = null;
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
@@ -165,6 +169,17 @@ class InfLineResource extends Resource
                     ->label(__('railsky.labels.active'))
                     ->boolean(),
 
+                Tables\Columns\IconColumn::make('trassenflix_route_id')
+                    ->label('TF-Sync')
+                    ->state(fn ($record) => (bool) $record->trassenflix_route_id)
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->tooltip(fn ($record) => $record->trassenflix_route_id
+                        ? 'TrassenFlix-Route-ID: '.$record->trassenflix_route_id
+                        : 'Noch nicht nach TrassenFlix synchronisiert'),
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label(__('railsky.labels.created_at'))
                     ->dateTime()
@@ -185,6 +200,30 @@ class InfLineResource extends Resource
                     ->label(__('railsky.labels.active')),
             ])
             ->actions([
+                Actions\Action::make('sync_to_trassenflix')
+                    ->label('An TrassenFlix senden')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->color('warning')
+                    ->action(function (InfLine $record) {
+                        try {
+                            $tenant = tenancy()->tenant;
+                            $service = app(TrassenFlixSyncService::class);
+                            $service->syncLine($record, $tenant);
+                            $record->refresh();
+                            if ($record->trassenflix_route_id) {
+                                // Only sync Betriebsstellen (operational_point type)
+                                $service->getOperationalPointElements($record->id)->each(
+                                    fn ($el) => $service->syncElement($el, $record->trassenflix_route_id, $tenant)
+                                );
+                            }
+                            Notification::make()->success()
+                                ->title('Strecke synchronisiert')
+                                ->body('Route-ID: '.($record->trassenflix_route_id ?? '–'))
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->danger()->title('Fehler')->body($e->getMessage())->send();
+                        }
+                    }),
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

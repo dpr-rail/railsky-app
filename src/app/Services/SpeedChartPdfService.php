@@ -10,20 +10,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class SpeedChartPdfService
 {
     /**
-     * VzG element types to include by default (even without show_in_vzg attributes).
-     */
-    protected const VZG_ELEMENT_TYPES = [
-        'speed_sign',
-        'gradient_change',
-        'curve_start',
-        'curve_end',
-        'tunnel',
-        'bridge',
-        'level_crossing',
-        'operational_point',
-    ];
-
-    /**
      * Attribute codes critical for VzG logic (needed even if show_in_vzg is false).
      */
     protected const CRITICAL_ATTRIBUTE_CODES = [
@@ -56,6 +42,21 @@ class SpeedChartPdfService
             ->orderBy('km_from')
             ->get();
 
+        // Collect BÜ element IDs that have at least one Lf6/Lf7/Lf7+BÜ child element.
+        // Signals belonging to a BÜ have parent_id = the BÜ's inf_element_id.
+        $lf67TypeIds = \Illuminate\Support\Facades\DB::table('inf_element_types')
+            ->whereIn('code', ['lf6_sign', 'lf7_sign', 'lf7_bue_sign'])
+            ->pluck('id');
+
+        $buElementIdsWithSignals = \Illuminate\Support\Facades\DB::table('inf_elements')
+            ->where('line_id', $line->id)
+            ->whereIn('element_type_id', $lf67TypeIds)
+            ->whereNotNull('parent_id')
+            ->whereNull('deleted_at')
+            ->pluck('parent_id')
+            ->unique()
+            ->flip(); // flip to use as O(1) lookup set
+
         $entries = [];
 
         foreach ($elements as $element) {
@@ -71,7 +72,7 @@ class SpeedChartPdfService
 
             $allAttributes = $vzgAttributes->merge($criticalAttributes)->unique('id');
 
-            if ($allAttributes->isEmpty() && ! in_array($element->elementType->code, self::VZG_ELEMENT_TYPES)) {
+            if (! $element->elementType->show_in_vzg) {
                 continue;
             }
 
@@ -83,6 +84,7 @@ class SpeedChartPdfService
                 'element_name' => $element->name,
                 'element_type' => $element->elementType->name,
                 'element_type_code' => $element->elementType->code,
+                'has_lf_signal' => $buElementIdsWithSignals->has($element->id),
                 'attributes' => [],
             ];
 
@@ -279,6 +281,16 @@ class SpeedChartPdfService
             $elementName = $entry['element_name'] ?? $entry['element_code'] ?? '';
             $attributes = $entry['attributes'] ?? [];
 
+            // Filter by direction_validity
+            // 'normal' = ascending (increasing km), 'reverse' = descending, 'both' or null = both
+            $directionValidity = strtolower($attributes['direction_validity']['value'] ?? 'both');
+            if ($directionValidity === 'normal' && $direction === 'descending') {
+                continue;
+            }
+            if ($directionValidity === 'reverse' && $direction === 'ascending') {
+                continue;
+            }
+
             // Skip announcement/pre-signals - only show execution signals
             $isAnnouncementSignal = $this->isAnnouncementSignal($elementType, $attributes);
             if ($isAnnouncementSignal) {
@@ -301,6 +313,11 @@ class SpeedChartPdfService
             // Skip temporary speed restrictions in VzG (they go to La)
             $isTemporary = $attributes['is_temporary']['value'] ?? false;
             if ($isTemporary) {
+                continue;
+            }
+
+            // Skip level crossings that have no Lf6/Lf7 child signal element.
+            if ($isLevelCrossing && empty($entry['has_lf_signal'])) {
                 continue;
             }
 

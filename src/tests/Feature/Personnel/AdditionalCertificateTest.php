@@ -11,6 +11,7 @@ beforeEach(function () {
 
     // Create operational division
     $this->division = OperationalDivision::create([
+        'tenant_id' => $this->tenant->id,
         'name' => 'Headquarters',
         'code' => 'HQ',
         'type' => 'evu',
@@ -315,8 +316,8 @@ it('only one valid certificate per employee allowed', function () {
     } catch (\Illuminate\Database\QueryException $e) {
         \DB::rollBack();
         $exceptionThrown = true;
-        // Expected exception - verify it's a unique constraint violation
-        expect($e->getMessage())->toContain('unique_valid_certificate_per_employee');
+        // SQLite: "UNIQUE constraint failed: …", PostgreSQL: "unique constraint …"
+        expect($e->getMessage())->toMatch('/unique|duplicate key/i');
     }
 
     expect($exceptionThrown)->toBeTrue('Expected unique constraint violation');

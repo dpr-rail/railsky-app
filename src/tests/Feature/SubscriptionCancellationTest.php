@@ -134,9 +134,10 @@ it('can super-delete all module data for cancelled subscription', function () {
 
     // Create operational division first
     $division = \App\Models\OperationalDivision::create([
+        'tenant_id' => $this->tenant->id,
         'name' => 'Test Division',
         'code' => 'TEST-'.time(),
-        'type' => 'eiu', // Eisenbahninfrastrukturunternehmen
+        'type' => 'eiu',
         'status' => 'active',
         'is_primary' => true,
     ]);

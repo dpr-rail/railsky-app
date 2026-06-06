@@ -53,7 +53,7 @@ extension TenantConfigX on TenantConfig {
 }
 
 /// Riverpod provider for tenant configuration
-@riverpod
+@Riverpod(keepAlive: true)
 class TenantConfigNotifier extends _$TenantConfigNotifier {
   @override
   Future<TenantConfig?> build() async {

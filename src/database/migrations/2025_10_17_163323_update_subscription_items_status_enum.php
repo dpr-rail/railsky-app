@@ -26,6 +26,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('ALTER TABLE subscription_items DROP CONSTRAINT IF EXISTS subscription_items_status_check');
         DB::statement("ALTER TABLE subscription_items ADD CONSTRAINT subscription_items_status_check CHECK (status IN ('active', 'inactive', 'cancelled', 'expired'))");
     }

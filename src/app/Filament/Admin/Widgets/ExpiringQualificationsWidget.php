@@ -10,6 +10,11 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class ExpiringQualificationsWidget extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return current_module_context() === 'personnel';
+    }
+
     protected static ?string $heading = null;
 
     protected int|string|array $columnSpan = 'full';

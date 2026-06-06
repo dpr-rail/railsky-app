@@ -16,7 +16,6 @@ class ZlbStationLocationMessage extends Model
     protected $table = 'zlb_station_location_messages';
 
     protected $fillable = [
-        'tenant_id',
         'zlb_station_config_id',
         'message_text',
         'sort_order',

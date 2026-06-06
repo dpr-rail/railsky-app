@@ -18,10 +18,11 @@ return new class extends Migration
         });
 
         // Make line_category nullable (will be moved to element type)
-        // and make length_km nullable for auto-calculation
-        Schema::table('inf_lines', function (Blueprint $table) {
-            $table->string('line_category', 10)->nullable()->change();
-        });
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('inf_lines', function (Blueprint $table) {
+                $table->string('line_category', 10)->nullable()->change();
+            });
+        }
     }
 
     /**

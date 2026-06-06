@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:isar/isar.dart';
 import 'package:intl/intl.dart';
 import '../providers/dashboard_provider.dart';
 import '../../../sync/presentation/providers/sync_provider.dart';
@@ -8,10 +9,25 @@ import '../../../dashboard/presentation/pages/monitoring_event_execution_page.da
 import '../../../personnel/presentation/pages/employee_list_page.dart';
 import '../../../personnel/presentation/providers/event_planning_provider.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../../core/storage/isar_service.dart';
 import '../../../../core/utils/icon_mapper.dart';
+import '../../../personnel/data/models/employee_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../modules/presentation/providers/module_provider.dart';
-import '../../../modules/presentation/pages/module_selector_screen.dart';
+import '../../../modules/presentation/pages/context_selector_screen.dart';
+import '../../../infrastructure/presentation/pages/inf_dashboard_page.dart';
+import '../../../infrastructure/presentation/providers/inf_provider.dart';
+
+// Top-level provider to avoid static closure extension resolution issues
+final _employeeIdsForDivisionProvider =
+    FutureProvider.family<Set<int>, int>((ref, divisionId) async {
+  final isar = ref.watch(isarServiceProvider).isar;
+  final all = await isar.employeeModels.where().sortByLastName().findAll();
+  return all
+      .where((e) => e.divisionId == divisionId)
+      .map((e) => e.employeeId)
+      .toSet();
+});
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -25,8 +41,74 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('DashboardScreen: build method called');
-    final upcomingMonitoringsAsync = ref.watch(upcomingMonitoringsProvider);
+    final moduleState = ref.watch(moduleNotifierProvider);
+    final currentModule = moduleState.currentModule;
+
+    // Route to the infrastructure dashboard when that module is active
+    if (currentModule == AppModule.infrastructure) {
+      final lineName = moduleState.selectedLineName;
+      return Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Infrastrukturmanagement',
+                  style: TextStyle(fontSize: 16)),
+              GestureDetector(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      ContextSelectorScreen(module: AppModule.infrastructure),
+                )),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.route,
+                        size: 12,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.6)),
+                    const SizedBox(width: 4),
+                    Text(
+                      lineName ?? '—',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6)),
+                    ),
+                    Icon(Icons.arrow_drop_down,
+                        size: 14,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.6)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.sync),
+              tooltip: 'Synchronisieren',
+              onPressed: () =>
+                  ref.read(infSyncNotifierProvider.notifier).syncAll(),
+            ),
+          ],
+          leading: Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.menu),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
+        ),
+        drawer: _buildDrawer(context, ref, showSync: false),
+        body: const InfDashboardPage(),
+      );
+    }
+
     final syncState = ref.watch(syncNotifierProvider);
     final allocatedEventsAsync = ref.watch(allocatedEventsProvider);
     final scheduledEventsAsync = ref.watch(scheduledEventsProvider);
@@ -58,8 +140,47 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         title: Consumer(
           builder: (context, ref, _) {
             final moduleState = ref.watch(moduleNotifierProvider);
-            final currentModule = moduleState.currentModule;
-            return Text(currentModule?.name ?? 'Dashboard');
+            final divisionName = moduleState.selectedDivisionName;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(moduleState.currentModule?.name ?? 'Dashboard',
+                    style: const TextStyle(fontSize: 16)),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) =>
+                        ContextSelectorScreen(module: AppModule.personnel),
+                  )),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.business,
+                          size: 12,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6)),
+                      const SizedBox(width: 4),
+                      Text(
+                        divisionName ?? '—',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.6)),
+                      ),
+                      Icon(Icons.arrow_drop_down,
+                          size: 14,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6)),
+                    ],
+                  ),
+                ),
+              ],
+            );
           },
         ),
         actions: [
@@ -84,57 +205,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       color: Theme.of(context).primaryColor,
                     ),
               onPressed: syncState.isSyncing
-                  ? null // Disable button while syncing
-                  : () {
-                      ref.read(syncNotifierProvider.notifier).sync();
-                    },
+                  ? null
+                  : () => ref.read(syncNotifierProvider.notifier).sync(),
               tooltip: 'Daten synchronisieren',
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              // Show confirmation dialog
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Abmelden'),
-                  content: const Text('Möchten Sie sich wirklich abmelden?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: const Text('Abbrechen'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: const Text('Abmelden'),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirmed == true && mounted) {
-                // Clear auth data (keeps tenant config)
-                final secureStorage = ref.read(secureStorageServiceProvider);
-                await secureStorage.clearAuthData();
-
-                // Invalidate auth status
-                ref.invalidate(authStatusProvider);
-
-                // Navigate back to root (AuthCheckPage will redirect to onboarding)
-                if (mounted) {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    '/',
-                    (route) => false,
-                  );
-                }
-              }
-            },
-            tooltip: 'Abmelden',
-          ),
         ],
       ),
-      drawer: _buildDrawer(context, ref),
+      drawer: _buildDrawer(context, ref, showSync: true),
       body: CustomScrollView(
         slivers: [
           // Search Bar Area
@@ -276,9 +354,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  /// Build events list based on selected status filter
+  /// Build events list based on selected status filter, optionally filtered by division.
   Widget _buildEventsList() {
     final AsyncValue eventsAsync;
+    final selectedDivisionId =
+        ref.watch(moduleNotifierProvider).selectedDivisionId;
 
     switch (_selectedStatusFilter) {
       case 'allocated':
@@ -290,9 +370,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       case 'in_progress':
         eventsAsync = ref.watch(inProgressEventsProvider);
         break;
-      default: // 'all'
+      default:
         eventsAsync = ref.watch(upcomingMonitoringsProvider);
     }
+
+    // If a division is selected, also load employees to filter by divisionId
+    final employeesForDivision = selectedDivisionId != null
+        ? ref.watch(_employeeIdsForDivisionProvider(selectedDivisionId))
+        : null;
 
     return eventsAsync.when(
       loading: () => const SliverFillRemaining(
@@ -302,26 +387,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         child: Center(child: Text('Fehler: $err')),
       ),
       data: (events) {
-        if (events.isEmpty) {
+        var filtered = events;
+        if (selectedDivisionId != null) {
+          final ids = employeesForDivision?.valueOrNull ?? <int>{};
+          filtered = events.where((e) => ids.contains(e.employeeId)).toList();
+        }
+
+        if (filtered.isEmpty) {
           return const SliverFillRemaining(
-            child: Center(
-              child: Text('Keine Events gefunden.'),
-            ),
+            child: Center(child: Text('Keine Events gefunden.')),
           );
         }
 
         return SliverList(
           delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final event = events[index];
-              return _buildEventCard(context, event);
-            },
-            childCount: events.length,
+            (context, index) => _buildEventCard(context, filtered[index]),
+            childCount: filtered.length,
           ),
         );
       },
     );
   }
+
 
   /// Build event card with quick-schedule option for allocated events
   Widget _buildEventCard(BuildContext context, event) {
@@ -799,8 +886,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  /// Build drawer menu for module switching
-  Widget _buildDrawer(BuildContext context, WidgetRef ref) {
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Abmelden'),
+        content: const Text('Möchten Sie sich wirklich abmelden?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Abbrechen'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Abmelden'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      // Reset module state so next login re-fetches modules
+      ref.invalidate(moduleNotifierProvider);
+
+      final secureStorage = ref.read(secureStorageServiceProvider);
+      await secureStorage.clearAuthData();
+      ref.invalidate(authStatusProvider);
+
+      if (mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+      }
+    }
+  }
+
+  /// Build drawer with module switching and logout
+  Widget _buildDrawer(BuildContext context, WidgetRef ref, {bool showSync = false}) {
     final moduleState = ref.watch(moduleNotifierProvider);
     final currentModule = moduleState.currentModule;
     final availableModules = moduleState.availableModules;
@@ -817,11 +937,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.apps,
-                    size: 48,
-                    color: Colors.white,
-                  ),
+                  const Icon(Icons.apps, size: 48, color: Colors.white),
                   const SizedBox(height: 12),
                   const Text(
                     'RailSky Mobile',
@@ -834,51 +950,77 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   if (currentModule != null)
                     Text(
                       currentModule.name,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
+                      style: const TextStyle(color: Colors.white70, fontSize: 14),
                     ),
                 ],
               ),
             ),
 
-            // Module list
+            // Sync button (Personnel module only — Infrastructure has one in AppBar)
+            if (showSync) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.sync),
+                title: const Text('Synchronisieren'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  ref.read(syncNotifierProvider.notifier).sync();
+                },
+              ),
+            ],
+
+            // Context switcher (Strecke / Betriebsteil)
+            if (currentModule != null) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: Icon(
+                  currentModule == AppModule.infrastructure
+                      ? Icons.route
+                      : Icons.business,
+                  color: Theme.of(context).primaryColor,
+                ),
+                title: Text(
+                  currentModule == AppModule.infrastructure
+                      ? 'Strecke wechseln'
+                      : 'Betriebsteil wechseln',
+                ),
+                subtitle: Text(
+                  currentModule == AppModule.infrastructure
+                      ? (moduleState.selectedLineName ?? '—')
+                      : (moduleState.selectedDivisionName ?? '—'),
+                  style: TextStyle(
+                      color: Theme.of(context).primaryColor,
+                      fontWeight: FontWeight.w500),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => ContextSelectorScreen(module: currentModule),
+                  ));
+                },
+              ),
+            ],
+
+            // Module switcher (only when multiple modules available)
             if (availableModules.length > 1) ...[
+              const Divider(height: 1),
               const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Row(
-                  children: [
-                    Icon(Icons.widgets, size: 20),
-                    SizedBox(width: 8),
-                    Text(
-                      'Module wechseln',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Text(
+                  'MODULE',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.2),
                 ),
               ),
               ...availableModules.map((module) {
                 final isActive = module == currentModule;
-
-                IconData icon;
-                switch (module) {
-                  case AppModule.personnel:
-                    icon = Icons.people;
-                    break;
-                  case AppModule.infrastructure:
-                    icon = Icons.train;
-                    break;
-                }
-
+                final icon = switch (module) {
+                  AppModule.personnel => Icons.people,
+                  AppModule.infrastructure => Icons.train,
+                };
                 return ListTile(
-                  leading: Icon(
-                    icon,
-                    color: isActive ? Theme.of(context).primaryColor : null,
-                  ),
+                  leading: Icon(icon,
+                      color: isActive ? Theme.of(context).primaryColor : null),
                   title: Text(
                     module.name,
                     style: TextStyle(
@@ -886,26 +1028,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       color: isActive ? Theme.of(context).primaryColor : null,
                     ),
                   ),
-                  subtitle: Text(module.description),
+                  subtitle: Text(module.description,
+                      style: const TextStyle(fontSize: 12)),
                   trailing: isActive
-                      ? Icon(
-                          Icons.check_circle,
-                          color: Theme.of(context).primaryColor,
-                        )
-                      : null,
+                      ? Icon(Icons.check_circle,
+                          color: Theme.of(context).primaryColor)
+                      : const Icon(Icons.chevron_right),
                   selected: isActive,
                   onTap: isActive
                       ? null
                       : () async {
-                          await ref.read(moduleNotifierProvider.notifier).switchModule(module);
+                          await ref
+                              .read(moduleNotifierProvider.notifier)
+                              .switchModule(module);
                           if (context.mounted) {
-                            Navigator.of(context).pop(); // Close drawer
-                            // Navigate to dashboard (reload)
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (_) => const DashboardScreen(),
-                              ),
-                            );
+                            Navigator.of(context).pop(); // close drawer
+                            Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) =>
+                                  ContextSelectorScreen(module: module),
+                            ));
                           }
                         },
                 );
@@ -914,12 +1055,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
             const Spacer(),
 
-            // Footer
+            // Footer: version + logout
             const Divider(),
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: const Text('App-Version'),
-              subtitle: const Text('1.0.0'),
+              subtitle: const Text('2.0.0'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: const Text('Abmelden',
+                  style: TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.of(context).pop(); // close drawer first
+                _logout(context, ref);
+              },
             ),
           ],
         ),

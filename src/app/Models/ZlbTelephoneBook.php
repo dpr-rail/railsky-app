@@ -16,7 +16,6 @@ class ZlbTelephoneBook extends Model
     protected $table = 'zlb_telephone_books';
 
     protected $fillable = [
-        'tenant_id',
         'zlb_configuration_id',
         'zlb_station_config_id',
         'date',

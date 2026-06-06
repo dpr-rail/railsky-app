@@ -18,6 +18,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // PostgreSQL enums are implemented as CHECK constraints — drop it first.
         DB::statement('ALTER TABLE zlb_entry_messages DROP CONSTRAINT IF EXISTS zlb_entry_messages_message_type_check');
 
@@ -28,6 +32,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('zlb_entry_messages', function (Blueprint $table) {
             $table->string('message_type', 50)->change();
         });

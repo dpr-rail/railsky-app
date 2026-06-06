@@ -1,0 +1,6 @@
+{
+    "name": "ilztalbahn/trassenflix",
+    "require": {
+        "phpmailer/phpmailer": "^6.9"
+    }
+}

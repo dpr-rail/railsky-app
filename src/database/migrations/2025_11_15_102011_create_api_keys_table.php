@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Drop old api_keys table if it exists (replaced by this migration)
+        Schema::dropIfExists('api_keys');
+
         Schema::create('api_keys', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();

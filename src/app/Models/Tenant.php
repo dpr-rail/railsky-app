@@ -110,6 +110,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'design_theme_id',
         'timetable_recipients',
         'zlb_sms_settings',
+        'trassenflix_settings',
     ];
 
     protected $casts = [
@@ -122,6 +123,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'theme_settings' => 'array',
         'timetable_recipients' => 'array',
         'zlb_sms_settings' => 'array',
+        'trassenflix_settings' => 'array',
     ];
 
     public function users()
@@ -305,5 +307,17 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     public function canAccessResource(?string $requiredModule = null, ?string $requiredFeature = null): bool
     {
         return app(\App\Services\SubscriptionAccessService::class)->canAccessResource($this, $requiredModule, $requiredFeature);
+    }
+
+    /**
+     * Get tenant admins, falling back to all users if no admins exist.
+     */
+    public function getAdminsOrFallback(): \Illuminate\Database\Eloquent\Collection
+    {
+        $admins = $this->users()->whereHas('roles', function ($query) {
+            $query->where('name', 'LIKE', '%admin%');
+        })->get();
+
+        return $admins->isNotEmpty() ? $admins : $this->users()->get();
     }
 }

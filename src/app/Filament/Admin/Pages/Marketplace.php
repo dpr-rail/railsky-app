@@ -17,6 +17,8 @@ class Marketplace extends Page
 
     protected static ?int $navigationSort = 10;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-shopping-cart';

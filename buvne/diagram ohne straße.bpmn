@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_103h5l1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.13.1">
+  <bpmn:process id="Process_0gxnggw" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_0tjd9ut" name="BÜV NE Berechnung ntg BÜ">
+      <bpmn:outgoing>Flow_09tvvui</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_1047bhm" name="Strassentyp">
+      <bpmn:incoming>Flow_09tvvui</bpmn:incoming>
+      <bpmn:outgoing>Flow_0aobo2c</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0lnz3vz</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_09tvvui" sourceRef="StartEvent_0tjd9ut" targetRef="Gateway_1047bhm" />
+    <bpmn:exclusiveGateway id="Gateway_1xylwvu">
+      <bpmn:incoming>Flow_0aobo2c</bpmn:incoming>
+      <bpmn:outgoing>Flow_10o20sf</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15b6rpc</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0aobo2c" name="Fuß und Radweg" sourceRef="Gateway_1047bhm" targetRef="Gateway_1xylwvu" />
+    <bpmn:task id="Activity_1kk9sqb" name="An Bahnübergängen von Fuß- und Radwegen ist die Über-&#10;sicht vorhanden, wenn von einem Sehpunkt, 2,75 m vor der         &#10;Gleisachse, die Strecke auf eine Entfernung von&#10;&#10;saF=(2 + lrF[m]/vF [ m/s ])* VE [ km/h ]/3,6 [m]&#10;zu übersehen ist.&#10;&#10;Die Räumgeschwindigkeit für Fußgänger ist in der Regel&#10;mit vF = 1,4 m/s anzusetzen. Im Einzelfall, z. B. in der Nähe&#10;von Altenheimen, kann auch ein Wert von vF = 1,0 m/s not-        &#10;wendig sein.&#10;&#10;Die örtlich aufzumessende Räumungsstrecke lrF ist der Weg         &#10;des Fußgängers vom Sehpunkt bis zur Begrenzung des&#10;Regellichtraums jenseits des Bahnübergangs.">
+      <bpmn:incoming>Flow_10o20sf</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_10o20sf" name="mehrgleisig" sourceRef="Gateway_1xylwvu" targetRef="Activity_1kk9sqb" />
+    <bpmn:task id="Activity_1dgg2xs" name="1,5*vE [m]">
+      <bpmn:incoming>Flow_15b6rpc</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_15b6rpc" name="eingleisig" sourceRef="Gateway_1xylwvu" targetRef="Activity_1dgg2xs" />
+    <bpmn:task id="Activity_0i9qmbx" name="Die Übersicht nach § 11 (12) EBO ist vorhanden, wenn unter&#10;Zugrundelegung einer Geschwindigkeit von 5 km/h für Stra-&#10;ßenfahrzeuge von einem Sehpunkt, 6,50 m vor der Gleisach-&#10;se, die Strecke auf eine Entfernung von&#10;        &#10;saP = [ 5 + 0,72 (ISt + dp) ] ×vE/3,6 [m]">
+      <bpmn:incoming>Flow_0y67m6y</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_0r0wtac">
+      <bpmn:incoming>Flow_0lnz3vz</bpmn:incoming>
+      <bpmn:outgoing>Flow_0y67m6y</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1c82dv1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0lnz3vz" name="Privatweg" sourceRef="Gateway_1047bhm" targetRef="Gateway_0r0wtac" />
+    <bpmn:sequenceFlow id="Flow_0y67m6y" name="mehrgleisig" sourceRef="Gateway_0r0wtac" targetRef="Activity_0i9qmbx" />
+    <bpmn:task id="Activity_1ys0cgd" name="saP = 5,5 × VE [ m ]">
+      <bpmn:incoming>Flow_1c82dv1</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1c82dv1" name="eingleisig" sourceRef="Gateway_0r0wtac" targetRef="Activity_1ys0cgd" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_0gxnggw">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_0tjd9ut">
+        <dc:Bounds x="156" y="502" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="134" y="545" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1047bhm_di" bpmnElement="Gateway_1047bhm" isMarkerVisible="true">
+        <dc:Bounds x="245" y="495" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="304.5" y="513" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1xylwvu_di" bpmnElement="Gateway_1xylwvu" isMarkerVisible="true">
+        <dc:Bounds x="385" y="435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1dgg2xs_di" bpmnElement="Activity_1dgg2xs">
+        <dc:Bounds x="530" y="520" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1kk9sqb_di" bpmnElement="Activity_1kk9sqb">
+        <dc:Bounds x="700" y="420" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0i9qmbx_di" bpmnElement="Activity_0i9qmbx">
+        <dc:Bounds x="530" y="660" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0r0wtac_di" bpmnElement="Gateway_0r0wtac" isMarkerVisible="true">
+        <dc:Bounds x="335" y="645" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ys0cgd_di" bpmnElement="Activity_1ys0cgd">
+        <dc:Bounds x="530" y="890" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_09tvvui_di" bpmnElement="Flow_09tvvui">
+        <di:waypoint x="192" y="520" />
+        <di:waypoint x="245" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0aobo2c_di" bpmnElement="Flow_0aobo2c">
+        <di:waypoint x="270" y="495" />
+        <di:waypoint x="270" y="460" />
+        <di:waypoint x="385" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="286" y="442" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10o20sf_di" bpmnElement="Flow_10o20sf">
+        <di:waypoint x="435" y="460" />
+        <di:waypoint x="700" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="540" y="442" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15b6rpc_di" bpmnElement="Flow_15b6rpc">
+        <di:waypoint x="410" y="485" />
+        <di:waypoint x="410" y="560" />
+        <di:waypoint x="530" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="402" y="520" width="46" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lnz3vz_di" bpmnElement="Flow_0lnz3vz">
+        <di:waypoint x="270" y="545" />
+        <di:waypoint x="270" y="670" />
+        <di:waypoint x="335" y="670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="261" y="605" width="49" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y67m6y_di" bpmnElement="Flow_0y67m6y">
+        <di:waypoint x="385" y="670" />
+        <di:waypoint x="458" y="670" />
+        <di:waypoint x="458" y="700" />
+        <di:waypoint x="530" y="700" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="445" y="682" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1c82dv1_di" bpmnElement="Flow_1c82dv1">
+        <di:waypoint x="360" y="695" />
+        <di:waypoint x="360" y="930" />
+        <di:waypoint x="530" y="930" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="352" y="810" width="46" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

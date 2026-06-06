@@ -24,7 +24,9 @@ class TrainingManagerFunctionAssignmentResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-users';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Training Management';
+    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $navigationLabel = 'Training Manager Assignments';
 

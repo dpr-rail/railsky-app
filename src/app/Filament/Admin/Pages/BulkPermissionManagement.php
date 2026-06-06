@@ -26,6 +26,8 @@ class BulkPermissionManagement extends Page implements HasForms
 
     protected static ?int $navigationSort = 101;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public ?array $data = [];
 
     public ?int $employee_function_id = null;

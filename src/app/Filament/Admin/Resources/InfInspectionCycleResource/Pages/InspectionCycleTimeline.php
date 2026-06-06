@@ -71,6 +71,9 @@ class InspectionCycleTimeline extends Page
                 'window_start_month' => $event->window_start_month,
                 'window_end_month' => $event->window_end_month,
                 'is_mandatory' => $event->is_mandatory,
+                'status' => 'projected',
+                'is_overdue' => false,
+                'result' => null,
             ];
         }
 

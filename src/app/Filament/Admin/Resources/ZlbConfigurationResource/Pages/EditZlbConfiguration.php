@@ -13,6 +13,11 @@ class EditZlbConfiguration extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('back_to_settings')
+                ->label('Zurück zu Einstellungen')
+                ->icon('heroicon-o-arrow-left')
+                ->color('gray')
+                ->url(route('filament.admin.pages.settings-page').'?tab=infrastructure'),
             Actions\ViewAction::make(),
             Actions\DeleteAction::make(),
         ];

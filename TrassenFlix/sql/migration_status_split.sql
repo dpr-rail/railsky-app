@@ -1,0 +1,23 @@
+-- Migration: Status-Trennung Planer/Besteller
+-- Zweck: Differenziert Ablehnung und Stornierung nach handelnder Partei
+--
+-- Neue Status-Codes:
+--   abgelehnt_planer     = Planer hat abgelehnt → Besteller handelt (war: abgelehnt, via Railsky)
+--   abgelehnt_besteller  = Besteller lehnt Planer-Angebot ab → Planer handelt (war: abgelehnt, via decline_offer.php)
+--   ueberarbeitung_planer= Besteller wünscht Revision nach Annahme → Planer handelt (war: abgelehnt, via request_change.php)
+--   storniert_planer     = Planer hat storniert (via Railsky)
+--   storniert_besteller  = Besteller hat storniert (via cancel_order.php)
+--
+-- ACHTUNG: Alter "abgelehnt" und "storniert" bleibt in der DB für alte Datensätze.
+-- Neue Datensätze verwenden ab sofort die spezifischen Codes.
+--
+-- Optional: Alle alten "storniert"-Einträge aus cancel_order.php auf storniert_besteller migrieren
+-- (nur wenn keine Planer-Stornierungen per altem code gespeichert sind):
+--
+-- UPDATE order_statuses SET status = 'storniert_besteller'
+-- WHERE status = 'storniert' AND changed_by IN (SELECT id FROM users WHERE is_planner = 0);
+--
+-- UPDATE order_statuses SET status = 'storniert_planer'
+-- WHERE status = 'storniert' AND changed_by IN (SELECT id FROM users WHERE is_planner = 1);
+--
+-- Kein Schema-Change nötig: order_statuses.status ist VARCHAR(32), alle neuen Codes passen rein.
