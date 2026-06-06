@@ -10,6 +10,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // PostgreSQL requires special handling for enum modifications
         DB::statement('ALTER TABLE employee_monitoring_event_executions DROP CONSTRAINT IF EXISTS employee_monitoring_event_executions_status_check');
         DB::statement('ALTER TABLE employee_monitoring_event_executions ALTER COLUMN status TYPE VARCHAR(50)');
@@ -22,6 +26,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Revert to original enum values
         DB::statement('ALTER TABLE employee_monitoring_event_executions DROP CONSTRAINT IF EXISTS employee_monitoring_event_executions_status_check');
         DB::statement("ALTER TABLE employee_monitoring_event_executions ALTER COLUMN status SET DEFAULT 'scheduled'");

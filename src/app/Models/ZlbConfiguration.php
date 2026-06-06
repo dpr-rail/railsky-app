@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,10 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  */
 class ZlbConfiguration extends Model
 {
+    use HasFactory;
+
     protected $table = 'zlb_configurations';
 
     protected $fillable = [
-        'tenant_id',
         'inf_line_id',
         'name',
         'zugleiter_standort',
@@ -70,11 +72,6 @@ class ZlbConfiguration extends Model
         return $query->where('is_active', true);
     }
 
-    public function scopeForTenant($query, int $tenantId)
-    {
-        return $query->where('tenant_id', $tenantId);
-    }
-
     // ========================================
     // Helpers
     // ========================================
@@ -94,7 +91,6 @@ class ZlbConfiguration extends Model
         return $this->books()->firstOrCreate(
             ['date' => today()],
             [
-                'tenant_id' => $this->tenant_id,
                 'zugleiter_user_id' => $zugleiterUserId,
                 'started_at' => now(),
                 'status' => 'open',

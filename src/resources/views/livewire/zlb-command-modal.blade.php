@@ -541,8 +541,17 @@
                         </button>
                     @endif
                     <button wire:click="sendSms"
-                            class="px-5 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 font-medium">
-                        📱 {{ __('railsky.zlb.actions.send_sms') }}
+                            wire:loading.attr="disabled"
+                            wire:target="sendSms"
+                            class="px-5 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 font-medium disabled:opacity-60 disabled:cursor-not-allowed">
+                        <span wire:loading.remove wire:target="sendSms">📱 {{ __('railsky.zlb.actions.send_sms') }}</span>
+                        <span wire:loading wire:target="sendSms" class="flex items-center gap-2">
+                            <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                            {{ __('railsky.zlb.actions.sending_sms') }}
+                        </span>
                     </button>
                 </div>
             </div>

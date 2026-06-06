@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,10 +13,10 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser
 {
-    use HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use Auditable, HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
-        // 'tenant_id', // Removed - users are now per-tenant database
+        'tenant_id',
         'employee_id',
         'name',
         'email',
@@ -50,13 +51,10 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    // Tenant relationship removed in multi-database tenancy
-    // Users are stored in tenant-specific databases
-    // Use tenancy()->tenant to get current tenant instead
-    // public function tenant()
-    // {
-    //     return $this->belongsTo(Tenant::class);
-    // }
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
 
     public function employee()
     {

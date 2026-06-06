@@ -17,23 +17,27 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class TrainingAssignmentResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = TrainingAssignment::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
-
-    protected static UnitEnum|string|null $navigationGroup = 'Training Management';
 
     protected static ?int $navigationSort = 10;
 
     protected static ?string $requiredModule = 'personal_management';
 
     protected static ?string $requiredFeature = 'training_management';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.training');
+    }
 
     public static function form(Schema $schema): Schema
     {

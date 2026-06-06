@@ -278,12 +278,27 @@ class SubscriptionItemResource extends Resource
                     })
                     ->visible(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_ACTIVE),
                 Actions\Action::make('reactivate')
-                    ->label('Reactivate')
+                    ->label(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_DEACTIVATED
+                        ? 'Reaktivieren (SuperAdmin)'
+                        : 'Reactivate')
                     ->icon('heroicon-o-arrow-path')
                     ->color('success')
-                    ->requiresConfirmation()
-                    ->action(function (SubscriptionItem $record) {
-                        $record->update(['status' => SubscriptionItem::STATUS_ACTIVE]);
+                    ->form(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_DEACTIVATED ? [
+                        Forms\Components\Select::make('billing_period')
+                            ->label('Abrechnungszeitraum')
+                            ->options(['monthly' => 'Monatlich', 'yearly' => 'Jährlich'])
+                            ->default('yearly')
+                            ->required(),
+                        Forms\Components\Placeholder::make('info')
+                            ->label('')
+                            ->content('Diese Subscription ist deaktiviert. Die Reaktivierung startet eine neue Laufzeit ab heute.'),
+                    ] : [])
+                    ->requiresConfirmation(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_CANCELLED)
+                    ->action(function (SubscriptionItem $record, array $data) {
+                        $billingPeriod = $data['billing_period'] ?? 'yearly';
+                        $record->reactivate($billingPeriod);
+
+                        $record->tenant->clearSubscriptionCache();
 
                         Notification::make()
                             ->success()
@@ -291,7 +306,8 @@ class SubscriptionItemResource extends Resource
                             ->body("The subscription for {$record->tenant->name} has been reactivated.")
                             ->send();
                     })
-                    ->visible(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_CANCELLED),
+                    ->visible(fn (SubscriptionItem $record) => $record->status === SubscriptionItem::STATUS_CANCELLED
+                        || $record->canBeReactivatedBySuperAdmin()),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([

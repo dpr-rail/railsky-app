@@ -24,6 +24,8 @@ class InfSpeedRestrictionResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfSpeedRestriction::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';

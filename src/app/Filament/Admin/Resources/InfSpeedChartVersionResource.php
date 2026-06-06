@@ -21,6 +21,8 @@ class InfSpeedChartVersionResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfSpeedChartVersion::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';

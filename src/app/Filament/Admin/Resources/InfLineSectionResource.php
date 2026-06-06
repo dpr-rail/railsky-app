@@ -27,6 +27,8 @@ class InfLineSectionResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
 
     protected static ?int $navigationSort = 52;

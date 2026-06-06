@@ -23,7 +23,9 @@ class ExamAssessmentResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static UnitEnum|string|null $navigationGroup = 'Exam Organization';
+    protected static string|UnitEnum|null $navigationGroup = 'Exam Organization';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $requiredModule = 'personal_management';
 

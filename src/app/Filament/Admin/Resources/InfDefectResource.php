@@ -26,6 +26,8 @@ class InfDefectResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfDefect::class;
 
     protected static ?string $requiredModule = 'infrastructure_module';

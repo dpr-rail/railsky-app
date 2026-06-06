@@ -27,6 +27,8 @@ class InfTimetablePriceResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-currency-euro';
 
     protected static ?int $navigationSort = 54;

@@ -18,6 +18,8 @@ class EmailLogResource extends Resource
 {
     protected static ?string $model = EmailLog::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-envelope-open';
 
     protected static ?int $navigationSort = 90;

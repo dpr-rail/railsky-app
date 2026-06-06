@@ -66,6 +66,12 @@ Route::middleware(['auth'])->group(function () {
         ->name('filament.admin.resources.exam-certificates.download');
 });
 
+// BÜV NE Streckenoptimierung PDF
+Route::middleware(['auth'])->get(
+    '/admin/buvne-optimierung/pdf',
+    [\App\Http\Controllers\InfBuVneOptimizationPdfController::class, 'download']
+)->name('buvne.optimization.pdf');
+
 // Health Check Endpoint (für CI/CD und Monitoring)
 Route::get('/health', function () {
     $checks = [
@@ -149,7 +155,59 @@ Route::middleware(['auth'])->group(function () {
     })->middleware([])->name('timetable.bildfahrplan.pdf');
 });
 
-// DEBUG: Test tenancy initialization
+// BÜV NE: Verzeichnis PDF + BÜ-Pass PDF
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/buvne/verzeichnis.pdf', function () {
+        $service = app(\App\Services\InfLineAccessService::class);
+        $activeLine = $service->getActiveLine();
+
+        $query = \App\Models\InfLevelCrossing::with(['line', 'element', 'sightMeasurements', 'sightResults', 'signs'])
+            ->where('is_active', true);
+
+        if ($activeLine) {
+            $query->where('inf_line_id', $activeLine->id);
+        } else {
+            $query->whereIn('inf_line_id', $service->getAccessibleLines()->pluck('id'));
+        }
+
+        $crossings = $query->orderBy('km_position')->get();
+
+        return app(\App\Services\InfBuVnePdfService::class)->exportVerzeichnis($crossings);
+    })->name('buvne.verzeichnis.pdf');
+
+    Route::get('/admin/buvne/{crossing}/pass.pdf', function (\App\Models\InfLevelCrossing $crossing) {
+        return app(\App\Services\InfBuVnePdfService::class)->exportPass($crossing);
+    })->name('buvne.pass.pdf');
+
+    Route::get('/admin/buvne/{crossing}/ermittlungsblatt.pdf', function (\App\Models\InfLevelCrossing $crossing) {
+        return app(\App\Services\InfBuVnePdfService::class)->exportErmittlungsblatt($crossing);
+    })->name('buvne.ermittlungsblatt.pdf');
+});
+
+// Topbar badge: select active infrastructure line
+Route::get('/admin/select-active-line/{line}', function (\App\Models\InfLine $line) {
+    app(\App\Services\InfLineAccessService::class)->setActiveLine($line);
+
+    return back();
+})->middleware(['web', 'auth'])->name('admin.select-active-line');
+
+// Topbar badge: select active operational division
+Route::get('/admin/select-active-division/{division}', function (\App\Models\OperationalDivision $division) {
+    app(\App\Services\OperationalDivisionAccessService::class)->setActiveDivision($division);
+
+    return back();
+})->middleware(['web', 'auth'])->name('admin.select-active-division');
+
+// Module context switcher (stores 'personnel' or 'infrastructure' in session)
+Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
+    $module = $request->input('module');
+    if (in_array($module, ['personnel', 'infrastructure'])) {
+        session(['module_context' => $module]);
+    }
+
+    return redirect()->intended($request->input('redirect', '/admin'));
+})->middleware(['web', 'auth'])->name('admin.switch-module');
+
 Route::get('/debug-tenancy', function () {
     return response()->json([
         'tenant_initialized' => tenancy()->initialized,

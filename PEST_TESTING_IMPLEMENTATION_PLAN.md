@@ -10,9 +10,27 @@ Umfassender Plan zur Implementierung einer vollständigen Test-Suite mit **Pest 
 - ✅ **Git Hooks**: Pre-Commit + Pre-Push automatisch Tests ausführen
 - ✅ **Komplette Codebase**: Bestehende + neue Features testen
 
+**Status (2026-05-11): INSTALLIERT — TESTS MÜSSEN AKTUALISIERT WERDEN**
+
+> ⚠️ 27 Test-Dateien vorhanden (Feature + Unit), Pest ^3.8 installiert.
+> Die Tests wurden vor vielen Codeänderungen geschrieben (168+ Migrations, neue Module:
+> ZLB, BÜV NE, Training, Exam, Infrastruktur). Vor Weiterentwicklung:
+> `php artisan test` ausführen und Fehler beheben.
+>
+> Bekannte Skips (dokumentiert):
+> - `EmployeeAccessControlTest`: deployment_location column not yet migrated
+> - `ResourceAccessTest`: super admin bypass logic not yet defined
+>
+> **Sofortmaßnahme:**
+> - [ ] `php artisan test` ausführen und Fehlerprotokoll erstellen
+> - [ ] Fehlschlagende Tests identifizieren und fixen
+> - [ ] Skipped Tests nachziehen
+> - [ ] Tests für neue Module ergänzen: ZLB, BÜV NE, Training, Exam, Infrastruktur
+
 **Aktuelle Situation:**
-- ❌ Pest ist NICHT installiert
-- ✅ Laravel Standard-Tests vorhanden (3 Dateien)
+- ✅ Pest ^3.8 installiert
+- ✅ 27 Test-Dateien vorhanden (22 Feature, 4 Unit, 1 Config)
+- ⚠️ Tatsächlicher Pass/Fail-Status unbekannt — `php artisan test` ausführen
 - ✅ PHPUnit-Konfiguration vorhanden
 - ❌ Git Hooks nicht konfiguriert
 - ❌ Keine Test-Coverage-Reports

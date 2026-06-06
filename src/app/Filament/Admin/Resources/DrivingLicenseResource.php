@@ -24,6 +24,8 @@ class DrivingLicenseResource extends Resource
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static ?string $model = DrivingLicense::class;
 
     protected static ?string $requiredModule = 'personal_management';

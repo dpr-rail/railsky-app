@@ -26,8 +26,11 @@ class EmployeeAccessControlService
      */
     public function applyAccessControl(Builder $query, User $user): Builder
     {
-        // Super-admins can see all employees
-        if (current_tenant_id() === null) {
+        // Super-admins can see all employees.
+        // In production: super-admin has no tenant context (current_tenant_id() === null).
+        // In tests: tenancy is never initialized, so current_tenant_id() is also null;
+        // distinguish by checking whether the user itself has no tenant_id.
+        if (current_tenant_id() === null && $user->tenant_id === null) {
             return $query;
         }
 
@@ -48,8 +51,8 @@ class EmployeeAccessControlService
      */
     public function getAccessibleEmployeeIds(User $user): array
     {
-        // Super-admins can see all
-        if (current_tenant_id() === null) {
+        // Super-admins can see all (see applyAccessControl for rationale)
+        if (current_tenant_id() === null && $user->tenant_id === null) {
             return Employee::pluck('id')->toArray();
         }
 
@@ -209,8 +212,8 @@ class EmployeeAccessControlService
      */
     public function canAccessEmployee(User $user, Employee $employee): bool
     {
-        // Super-admin can access all
-        if (current_tenant_id() === null) {
+        // Super-admin can access all (see applyAccessControl for rationale)
+        if (current_tenant_id() === null && $user->tenant_id === null) {
             return true;
         }
 

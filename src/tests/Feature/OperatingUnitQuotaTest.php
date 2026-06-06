@@ -1,31 +1,24 @@
 <?php
 
+use App\Models\BillableItem;
 use App\Models\SubscriptionItem;
 use App\Models\Tenant;
 use App\Services\OperatingUnitQuotaService;
 
 beforeEach(function () {
-    // Create test tenant in central database
-    $this->tenant = Tenant::create([
-        'name' => 'Test Company',
-        'slug' => 'test-company',
-        'database_name' => 'railsky_testcompany',
-        'status' => 'active',
-    ]);
-});
+    $this->tenant = createTenant();
 
-afterEach(function () {
-    // Cleanup: Delete tenant
-    if ($this->tenant) {
-        $this->tenant->delete();
-    }
+    // Create required BillableItems so SubscriptionItem FK constraints are satisfied
+    BillableItem::factory()->create(['code' => 'personnel_module', 'item_type' => BillableItem::TYPE_MODULE]);
+    BillableItem::factory()->create(['code' => 'personal_operatingunit', 'item_type' => BillableItem::TYPE_OPERATING_UNIT]);
+    BillableItem::factory()->create(['code' => 'infrastructure_module', 'item_type' => BillableItem::TYPE_MODULE]);
 });
 
 test('can create first operating unit without subscription', function () {
-    // Create personnel module subscription (but no operating unit subscription)
-    SubscriptionItem::create([
+    SubscriptionItem::factory()->create([
         'tenant_id' => $this->tenant->id,
         'item_code' => 'personnel_module',
+        'item_type' => 'module',
         'status' => SubscriptionItem::STATUS_ACTIVE,
         'subscription_start' => now(),
         'subscription_end' => now()->addYear(),
@@ -43,10 +36,10 @@ test('can create first operating unit without subscription', function () {
 });
 
 test('cannot create second operating unit without subscription', function () {
-    // Create personnel module subscription (but no operating unit subscription)
-    SubscriptionItem::create([
+    SubscriptionItem::factory()->create([
         'tenant_id' => $this->tenant->id,
         'item_code' => 'personnel_module',
+        'item_type' => 'module',
         'status' => SubscriptionItem::STATUS_ACTIVE,
         'subscription_start' => now(),
         'subscription_end' => now()->addYear(),
@@ -66,10 +59,10 @@ test('cannot create second operating unit without subscription', function () {
 });
 
 test('can create additional operating units with subscription', function () {
-    // Create personnel module subscription
-    SubscriptionItem::create([
+    SubscriptionItem::factory()->create([
         'tenant_id' => $this->tenant->id,
         'item_code' => 'personnel_module',
+        'item_type' => 'module',
         'status' => SubscriptionItem::STATUS_ACTIVE,
         'subscription_start' => now(),
         'subscription_end' => now()->addYear(),
@@ -77,10 +70,10 @@ test('can create additional operating units with subscription', function () {
         'quantity' => 1,
     ]);
 
-    // Create operating unit subscription for 2 additional units
-    SubscriptionItem::create([
+    SubscriptionItem::factory()->create([
         'tenant_id' => $this->tenant->id,
         'item_code' => 'personal_operatingunit',
+        'item_type' => 'operating_unit',
         'status' => SubscriptionItem::STATUS_ACTIVE,
         'subscription_start' => now(),
         'subscription_end' => now()->addYear(),

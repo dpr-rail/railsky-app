@@ -15,6 +15,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // SQLite doesn't support jsonb or ALTER COLUMN TYPE - skip entirely
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Training Feedback Forms
         if (Schema::hasTable('training_feedback_forms')) {
             DB::statement('ALTER TABLE training_feedback_forms ALTER COLUMN schema TYPE jsonb USING schema::jsonb');
@@ -81,6 +86,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Training Feedback Forms
         if (Schema::hasTable('training_feedback_forms')) {
             DB::statement('ALTER TABLE training_feedback_forms ALTER COLUMN schema TYPE json USING schema::json');

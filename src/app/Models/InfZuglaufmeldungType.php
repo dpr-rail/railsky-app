@@ -22,6 +22,7 @@ class InfZuglaufmeldungType extends Model
         'use_for_overtaking',
         'sort_order',
         'is_active',
+        'is_station_release',
     ];
 
     protected $casts = [
@@ -30,6 +31,7 @@ class InfZuglaufmeldungType extends Model
         'use_for_overtaking' => 'boolean',
         'sort_order' => 'integer',
         'is_active' => 'boolean',
+        'is_station_release' => 'boolean',
     ];
 
     // ========================================

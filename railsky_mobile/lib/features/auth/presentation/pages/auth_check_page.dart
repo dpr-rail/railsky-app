@@ -27,13 +27,12 @@ class _AuthCheckPageState extends ConsumerState<AuthCheckPage> {
           if (status == AuthStatus.authenticated) {
             print('AuthCheckPage: Authenticated, initializing modules...');
 
-            // Initialize module system
-            await ref.read(moduleNotifierProvider.notifier).initialize();
+            // Use return value directly — avoids Riverpod auto-dispose race
+            // where the provider is GC'd between await and the subsequent ref.read().
+            final availableModules =
+                await ref.read(moduleNotifierProvider.notifier).initialize();
 
             if (!mounted) return;
-
-            final moduleState = ref.read(moduleNotifierProvider);
-            final availableModules = moduleState.availableModules;
 
             print('AuthCheckPage: Available modules: ${availableModules.length}');
 

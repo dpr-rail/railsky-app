@@ -25,6 +25,8 @@ class InfZuglaufmeldungTypeResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
     protected static ?int $navigationSort = 50;
@@ -87,6 +89,12 @@ class InfZuglaufmeldungTypeResource extends Resource
                     ->label('Aktiv')
                     ->default(true),
             ]),
+            Section::make('ZLB-Verhalten')->schema([
+                Forms\Components\Toggle::make('is_station_release')
+                    ->label('Streckenabschnitt freimelden (wie Vm)')
+                    ->helperText('Wenn aktiv, wird beim Speichern dieser Meldung der Streckenabschnitt an der Betriebsstelle freigegeben — z.B. für Abstellmeldung.')
+                    ->default(false),
+            ]),
         ]);
     }
 
@@ -102,6 +110,7 @@ class InfZuglaufmeldungTypeResource extends Resource
                 Tables\Columns\IconColumn::make('use_for_overtaking')->label('Überholung')->boolean(),
                 Tables\Columns\TextColumn::make('sort_order')->label('#')->sortable(),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
+                Tables\Columns\IconColumn::make('is_station_release')->label('Frei (wie Vm)')->boolean(),
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')

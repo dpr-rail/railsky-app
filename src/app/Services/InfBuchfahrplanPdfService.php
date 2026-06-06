@@ -284,6 +284,66 @@ class InfBuchfahrplanPdfService
             ->output();
     }
 
+    /** Raw PDF bytes for the order-summary sheet — used when pushing to TrassenFlix. */
+    public function generateForOrderRaw(InfTrainPathOrder $order): string
+    {
+        $order->load([
+            'railwayOperator',
+            'trainPaths' => fn ($q) => $q->with([
+                'stops' => fn ($q2) => $q2->orderBy('sort_order')->with('element'),
+                'operatingDays',
+                'railwayOperator',
+            ])->orderBy('train_number'),
+        ]);
+
+        $grouped = [];
+        foreach ($order->trainPaths as $path) {
+            $stops = $path->stops;
+            $first = $stops->first();
+            $depTime = $first?->departure_time ?? $first?->arrival_time ?? '99:99:00';
+            foreach ($path->operatingDays->sortBy('operating_date') as $opDay) {
+                $date = is_string($opDay->operating_date)
+                    ? $opDay->operating_date
+                    : $opDay->operating_date->format('Y-m-d');
+                $last = $stops->last();
+                $grouped[$date][] = [
+                    'sort_time' => (string) $depTime,
+                    'train_number' => $path->train_number,
+                    'train_type' => InfTrainPath::getTrainTypeOptions()[$path->train_type] ?? $path->train_type,
+                    'start' => $first?->element?->name ?? '—',
+                    'ziel' => $last?->element?->name ?? '—',
+                    'dep_time' => $first?->departure_time ? substr((string) $first->departure_time, 0, 5) : '',
+                    'arr_time' => $last?->arrival_time ? substr((string) $last->arrival_time, 0, 5) : '',
+                    'evu' => ($path->railwayOperator ?? $order->railwayOperator)?->short_code ?? '—',
+                    'vehicle_type' => $path->vehicle_type ?? '',
+                    'train_weight_t' => $path->train_weight_t !== null ? number_format((float) $path->train_weight_t, 0, ',', '.').' t' : '',
+                    'train_length_m' => $path->train_length_m !== null ? number_format((float) $path->train_length_m, 0, ',', '.').' m' : '',
+                    'notes' => $path->notes ?? '',
+                    'total_km' => $path->total_km !== null ? number_format((float) $path->total_km, 3, ',', '.') : '',
+                    'price_per_km' => $path->price_per_km !== null ? number_format((float) $path->price_per_km, 4, ',', '.') : '',
+                    'total_price' => $path->total_price !== null ? number_format((float) $path->total_price, 2, ',', '.').' €' : '',
+                    'total_price_raw' => (float) ($path->total_price ?? 0),
+                ];
+            }
+        }
+        ksort($grouped);
+        foreach ($grouped as &$rows) {
+            usort($rows, fn ($a, $b) => strcmp($a['sort_time'], $b['sort_time']));
+        }
+        unset($rows);
+
+        $grandTotal = $order->trainPaths->sum('total_price');
+
+        return Pdf::loadView('pdf.buchfahrplan-order', [
+            'order' => $order,
+            'grouped' => $grouped,
+            'grandTotal' => number_format((float) $grandTotal, 2, ',', '.').' €',
+        ])
+            ->setPaper('a3', 'portrait')
+            ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false])
+            ->output();
+    }
+
     /**
      * Generate order-summary PDF (Bestellungsübersicht).
      * Kept for direct-route access; no longer exposed in the Filament UI.

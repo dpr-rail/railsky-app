@@ -187,6 +187,31 @@ class AuthController extends Controller
     }
 
     /**
+     * Return the list of active modules for the current tenant.
+     * Flutter uses this to build the module selector screen.
+     *
+     * GET /api/v1/user/modules
+     */
+    public function modules(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $tenant = current_tenant();
+
+        // Map backend item_codes → Flutter AppModule enum names
+        $moduleMap = [
+            'personal_management' => 'personnel',   // actual item_code in DB
+            'personnel_module' => 'personnel',   // alias
+            'infrastructure_module' => 'infrastructure',
+        ];
+
+        $active = collect($tenant?->getActiveModules() ?? [])
+            ->map(fn (string $code) => $moduleMap[$code] ?? null)
+            ->filter()
+            ->values();
+
+        return response()->json(['modules' => $active]);
+    }
+
+    /**
      * Exchange One-Time-Token (from QR-Code) for device-bound Sanctum Token
      *
      * POST /api/v1/auth/exchange-onboarding-token
@@ -267,7 +292,7 @@ class AuthController extends Controller
         // 6. Store Device-ID in token metadata
         $token->accessToken->forceFill([
             'device_id' => $validated['device_id'],
-            'device_name' => $validated['device_name'],
+            'device_name' => $validated['device_name'] ?? null,
             'device_bound_at' => now(),
         ])->save();
 

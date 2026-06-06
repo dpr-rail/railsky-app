@@ -13,6 +13,8 @@ class CandidateDashboard extends Page
 {
     use HasSubscriptionAccess;
 
+    protected static ?string $navigationModule = 'personnel';
+
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-user-circle';
 
     protected static ?string $requiredModule = 'personal_management';
@@ -40,6 +42,10 @@ class CandidateDashboard extends Page
 
     public static function shouldRegisterNavigation(array $parameters = []): bool
     {
+        if (current_module_context() !== 'personnel') {
+            return false;
+        }
+
         return static::canAccess();
     }
 

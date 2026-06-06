@@ -18,6 +18,10 @@ class StationConfigsRelationManager extends RelationManager
 {
     protected static string $relationship = 'stationConfigs';
 
+    protected static ?string $recordTitleAttribute = 'station_name';
+
+    protected static bool $isLazy = false;
+
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.zlb.relations.station_configs');
@@ -33,6 +37,7 @@ class StationConfigsRelationManager extends RelationManager
                         ->options(
                             InfElement::query()
                                 ->whereNotNull('name')
+                                ->where('name', '!=', '')
                                 ->orderBy('name')
                                 ->pluck('name', 'id')
                         )
@@ -90,12 +95,14 @@ class StationConfigsRelationManager extends RelationManager
                     ->label(__('railsky.zlb.labels.is_staffed'))
                     ->boolean(),
 
-                Tables\Columns\BadgeColumn::make('section_operation_mode_to_next')
+                Tables\Columns\TextColumn::make('section_operation_mode_to_next')
                     ->label(__('railsky.zlb.labels.section_operation_mode'))
-                    ->colors([
-                        'success' => 'zlb',
-                        'warning' => 'zmb',
-                    ]),
+                    ->badge()
+                    ->color(fn ($state) => match ($state) {
+                        'zlb' => 'success',
+                        'zmb' => 'warning',
+                        default => 'gray',
+                    }),
 
                 Tables\Columns\IconColumn::make('has_ril408_interface')
                     ->label(__('railsky.zlb.labels.has_ril408_interface'))

@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => \App\Http\Middleware\ApiKeyAuthMiddleware::class,
             'api.subscription' => \App\Http\Middleware\ApiSubscriptionAccessMiddleware::class,
             'device.binding' => \App\Http\Middleware\ValidateDeviceBinding::class,
+            'trassenflix.webhook' => \App\Http\Middleware\TrassenFlixWebhookMiddleware::class,
         ]);
 
         // Apply tenancy initialization FIRST (before any other middleware)

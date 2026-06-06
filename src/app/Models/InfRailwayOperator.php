@@ -26,6 +26,7 @@ class InfRailwayOperator extends Model
         'license_number',
         'notes',
         'is_active',
+        'trassenflix_company_id',
     ];
 
     protected $casts = [

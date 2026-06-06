@@ -26,6 +26,8 @@ class PermissionOverview extends Page implements HasTable
 
     protected static ?int $navigationSort = 102;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function getNavigationIcon(): string|BackedEnum|null
     {
         return 'heroicon-o-view-columns';

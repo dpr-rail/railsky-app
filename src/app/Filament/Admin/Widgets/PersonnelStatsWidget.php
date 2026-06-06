@@ -10,6 +10,11 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class PersonnelStatsWidget extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return current_module_context() === 'personnel';
+    }
+
     protected ?string $pollingInterval = '30s';
 
     protected function getStats(): array

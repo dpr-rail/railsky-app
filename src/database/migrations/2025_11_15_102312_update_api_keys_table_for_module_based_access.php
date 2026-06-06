@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip if the table already has the new columns (migration 2025_11_15_102011 ran first)
+        if (Schema::hasColumn('api_keys', 'key_hash')) {
+            return;
+        }
+
         Schema::table('api_keys', function (Blueprint $table) {
             // Add new columns for module-based API access control
             $table->foreignId('created_by_user_id')->nullable()->after('tenant_id')->constrained('users')->nullOnDelete();

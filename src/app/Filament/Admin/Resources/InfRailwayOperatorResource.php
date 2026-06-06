@@ -5,9 +5,11 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource\Pages;
 use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfRailwayOperator;
+use App\Services\TrassenFlixSyncService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -24,6 +26,8 @@ class InfRailwayOperatorResource extends Resource
     protected static ?string $requiredModule = 'infrastructure_module';
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
+
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
@@ -104,9 +108,35 @@ class InfRailwayOperatorResource extends Resource
                 Tables\Columns\TextColumn::make('contact_person')->label('Kontakt')->searchable(),
                 Tables\Columns\TextColumn::make('email')->label('E-Mail')->searchable(),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
+                Tables\Columns\IconColumn::make('trassenflix_company_id')
+                    ->label('TF-Sync')
+                    ->state(fn ($record) => (bool) $record->trassenflix_company_id)
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->tooltip(fn ($record) => $record->trassenflix_company_id
+                        ? 'TrassenFlix-ID: '.$record->trassenflix_company_id
+                        : 'Noch nicht synchronisiert'),
             ])
             ->defaultSort('name')
             ->actions([
+                Actions\Action::make('sync_to_trassenflix')
+                    ->label('An TrassenFlix senden')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->color('warning')
+                    ->action(function (InfRailwayOperator $record) {
+                        try {
+                            app(TrassenFlixSyncService::class)->syncRailwayOperator($record, tenancy()->tenant);
+                            $record->refresh();
+                            Notification::make()->success()
+                                ->title('Synchronisiert')
+                                ->body('TrassenFlix-ID: '.($record->trassenflix_company_id ?? '–'))
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Notification::make()->danger()->title('Fehler')->body($e->getMessage())->send();
+                        }
+                    }),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

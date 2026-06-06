@@ -2,6 +2,12 @@ import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../features/infrastructure/data/models/inf_checklist_cache_model.dart';
+import '../../features/infrastructure/data/models/inf_checklist_draft_model.dart';
+import '../../features/infrastructure/data/models/inf_defect_model.dart';
+import '../../features/infrastructure/data/models/inf_element_model.dart';
+import '../../features/infrastructure/data/models/inf_inspection_execution_model.dart';
+import '../../features/infrastructure/data/models/inf_line_model.dart';
 import '../../features/personnel/data/models/additional_certificate_model.dart';
 import '../../features/personnel/data/models/driving_license_model.dart';
 import '../../features/personnel/data/models/employee_action_plan_model.dart';
@@ -37,6 +43,12 @@ class IsarService {
 
     isar = await Isar.open(
       [
+        InfChecklistCacheModelSchema,
+        InfChecklistDraftModelSchema,
+        InfDefectModelSchema,
+        InfElementModelSchema,
+        InfInspectionExecutionModelSchema,
+        InfLineModelSchema,
         AdditionalCertificateModelSchema,
         DrivingLicenseModelSchema,
         EmployeeActionPlanModelSchema,

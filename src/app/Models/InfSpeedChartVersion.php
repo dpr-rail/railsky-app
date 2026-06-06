@@ -256,7 +256,7 @@ class InfSpeedChartVersion extends Model
             // Merge both collections
             $allAttributes = $vzgAttributes->merge($criticalAttributes)->unique('id');
 
-            if ($allAttributes->isEmpty() && ! $this->shouldIncludeInVzg($element)) {
+            if (! $element->elementType->show_in_vzg) {
                 continue;
             }
 
@@ -298,19 +298,7 @@ class InfSpeedChartVersion extends Model
      */
     protected function shouldIncludeInVzg(InfElement $element): bool
     {
-        // Include certain element types by default
-        $vzgTypes = [
-            'speed_sign',
-            'gradient_change',
-            'curve_start',
-            'curve_end',
-            'tunnel',
-            'bridge',
-            'level_crossing',
-            'operational_point',
-        ];
-
-        return in_array($element->elementType->code, $vzgTypes);
+        return $element->elementType->show_in_vzg;
     }
 
     /**

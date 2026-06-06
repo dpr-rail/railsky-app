@@ -218,13 +218,11 @@ php -r "echo bin2hex(random_bytes(32));"
 QR_ENCRYPTION_KEY=<64-character-hex-key>
 ```
 
-### 3. Flutter App aktualisieren
-In `lib/core/security/encryption_service.dart`:
-```dart
-static const String _qrEncryptionKey = '<same-64-character-hex-key>';
-```
+### 3. Flutter App aktualisieren ✅ ERLEDIGT
+`lib/core/security/encryption_service.dart` verwendet jetzt PointyCastle direkt (Final Fix 2025-11-02).
+Key-Parsing und Format-Kompatibilität sind korrekt implementiert.
 
-### 4. Cache clearen
+### 4. Cache cleeren
 ```bash
 cd src
 php artisan config:clear

@@ -77,7 +77,7 @@ class OnboardingNotifier extends _$OnboardingNotifier {
           '👀 Tenant config after invalidation: ${ref.read(tenantConfigNotifierProvider).value}');
       print('🌐 Dio baseUrl: ${dio.options.baseUrl}');
 
-      final authApi = AuthRemoteDatasource(dio);
+      final authApi = AuthRemoteDatasourceImpl(dio);
 
       final authResponse = await authApi.exchangeOnboardingToken(
         oneTimeToken: payload.oneTimeToken,

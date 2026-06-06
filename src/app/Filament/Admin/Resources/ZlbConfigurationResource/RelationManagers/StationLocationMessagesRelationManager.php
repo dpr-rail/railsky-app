@@ -19,6 +19,8 @@ class StationLocationMessagesRelationManager extends RelationManager
 {
     protected static string $relationship = 'stationLocationMessages';
 
+    protected static bool $isLazy = false;
+
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.zlb.relations.station_location_messages');
@@ -89,12 +91,7 @@ class StationLocationMessagesRelationManager extends RelationManager
                     ->boolean(),
             ])
             ->headerActions([
-                Actions\CreateAction::make()
-                    ->mutateFormDataUsing(function (array $data): array {
-                        $data['tenant_id'] = tenancy()->tenant->id;
-
-                        return $data;
-                    }),
+                Actions\CreateAction::make(),
             ])
             ->actions([
                 Actions\EditAction::make(),

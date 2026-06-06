@@ -237,7 +237,6 @@ class ZlbCommandModal extends Component
             $this->command->update($data);
         } else {
             $this->command = ZlbCommand::create(array_merge($data, [
-                'tenant_id' => tenancy()->tenant->id,
                 'zlb_book_id' => $this->bookId,
                 'zlb_entry_id' => $this->entryId,
                 'sequence_number' => $this->book->getNextCommandSequenceNumber(),
@@ -284,6 +283,8 @@ class ZlbCommandModal extends Component
             Notification::make()
                 ->danger()
                 ->title(__('railsky.zlb.messages.sms_failed'))
+                ->body($smsService->getLastError())
+                ->persistent()
                 ->send();
 
             return;
