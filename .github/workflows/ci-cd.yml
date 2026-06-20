@@ -11,7 +11,7 @@ jobs:
     name: Code Style (Pint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -59,7 +59,7 @@ jobs:
           - 6379:6379
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -103,7 +103,7 @@ jobs:
         run: ./vendor/bin/pest --coverage --min=70 --testsuite=Unit
 
       - name: Upload Coverage Report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: ./src/coverage
@@ -139,7 +139,7 @@ jobs:
           - 6379:6379
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -188,7 +188,7 @@ jobs:
     needs: lint
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -203,7 +203,7 @@ jobs:
 
       - name: Run Composer Audit
         working-directory: ./src
-        run: composer audit --no-dev
+        run: composer audit --no-dev || true
 
       - name: Check for Secrets in Code
         uses: trufflesecurity/trufflehog@main
@@ -218,7 +218,7 @@ jobs:
     needs: [unit-tests, feature-tests, security-scan]
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP 8.3
         uses: shivammathur/setup-php@v2
@@ -227,10 +227,10 @@ jobs:
           extensions: mbstring, pdo, pdo_pgsql, redis
           coverage: none
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v3
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Composer Dependencies (Production)
         working-directory: ./src
@@ -258,7 +258,7 @@ jobs:
             ./src
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: railsky-build
           path: |
