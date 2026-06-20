@@ -5,6 +5,10 @@ on:
     - cron: '0 2 * * *'  # Täglich um 2:00 Uhr UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   security-audit:
     name: Comprehensive Security Audit
