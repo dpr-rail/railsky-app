@@ -203,7 +203,8 @@ jobs:
 
       - name: Run Composer Audit
         working-directory: ./src
-        run: composer audit --no-dev || true
+        # Known unfixable CVEs are listed in composer.json config.audit.ignore
+        run: composer audit --no-dev
 
       - name: Check for Secrets in Code
         uses: trufflesecurity/trufflehog@main
