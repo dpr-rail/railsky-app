@@ -94,6 +94,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "CVE-2026-48067": "filament/actions v4 - fix requires upgrade to Filament v5 (planned)",
+                "CVE-2025-67507": "filament/filament v4 - fix requires upgrade to Filament v5 (planned)",
+                "CVE-2026-33080": "filament/tables v4 - fix requires upgrade to Filament v5 (planned)"
+            }
         }
     },
     "minimum-stability": "stable",

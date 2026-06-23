@@ -63,40 +63,28 @@ class OperatingUnitQuotaService
     }
 
     /**
-     * Get current count of operating units for a module in tenant database
+     * Get current count of operating units for a module.
+     * Personnel: counts operational_divisions (type=evu)
+     * Infrastructure: counts inf_lines (the actual railway lines)
+     * Relies on tenancy already having switched the DB connection.
      */
     private function getCurrentOperatingUnitCount(Tenant $tenant, string $moduleCode): int
     {
-        // Create temp connection to tenant database
-        config(['database.connections.tenant_temp' => [
-            'driver' => 'pgsql',
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => $tenant->database_name,
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'schema' => 'public',
-            'sslmode' => 'prefer',
-        ]]);
-
-        $type = $moduleCode === 'personnel_module' ? 'evu' : 'eiu';
-
         try {
-            $count = DB::connection('tenant_temp')
-                ->table('operational_divisions')
-                ->where('type', $type)
+            if ($moduleCode === 'personnel_module') {
+                return DB::table('operational_divisions')
+                    ->where('type', 'evu')
+                    ->whereNull('deleted_at')
+                    ->count();
+            }
+
+            // Infrastructure: each InfLine counts as one operating unit (Strecke)
+            return DB::table('inf_lines')
                 ->whereNull('deleted_at')
                 ->count();
-
-            DB::purge('tenant_temp');
         } catch (\Throwable) {
-            DB::purge('tenant_temp');
-            $count = 0;
+            return 0;
         }
-
-        return $count;
     }
 
     /**
@@ -105,8 +93,8 @@ class OperatingUnitQuotaService
     private function getOperatingUnitCodeForModule(string $moduleCode): ?string
     {
         $mapping = [
-            'personnel_module' => 'personal_operatingunit',
-            'infrastructure_module' => 'infrastructure_route',
+            'personnel_module' => 'per_operating_unit',
+            'infrastructure_module' => 'inf_operating_unit',
         ];
 
         return $mapping[$moduleCode] ?? null;

@@ -30,6 +30,7 @@ jobs:
 
       - name: Run Composer Audit
         working-directory: ./src
+        # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit
 
       - name: Generate SBOM for Vulnerability Check
