@@ -33,15 +33,11 @@ jobs:
         # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit
 
-      - name: Generate SBOM for Vulnerability Check
-        working-directory: ./src
-        run: composer show --format=json > sbom-nightly.json
-
-      - name: Check SBOM against NVD Database
+      - name: Check Dependencies with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          scan-type: 'sbom'
-          input: './src/sbom-nightly.json'
+          scan-type: 'fs'
+          scan-ref: './src'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
 
