@@ -33,13 +33,11 @@ jobs:
         # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit
 
-      - name: Install Trivy
-        uses: aquasecurity/setup-trivy@v0.2.3
-        with:
-          version: v0.59.1
-
-      - name: Check Dependencies with Trivy
-        run: trivy fs --severity CRITICAL,HIGH --exit-code 1 --scanners vuln ./src
+      - name: Install and Run Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin v0.59.1
+          trivy fs --severity CRITICAL,HIGH --exit-code 1 --scanners vuln ./src
 
       - name: Create GitHub Issue on Vulnerabilities
         if: failure()
