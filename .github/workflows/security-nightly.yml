@@ -33,6 +33,18 @@ jobs:
         # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit
 
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft dir:./src -o cyclonedx-json=sbom-railsky-$(date +%Y-%m-%d).cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-railsky-${{ github.run_id }}
+          path: sbom-railsky-*.cdx.json
+          retention-days: 30
+
       - name: Create GitHub Issue on Vulnerabilities
         if: failure()
         uses: actions/github-script@v6
