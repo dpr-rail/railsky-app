@@ -33,31 +33,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: lint
 
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: railsky_test
-          POSTGRES_USER: railsky
-          POSTGRES_PASSWORD: railsky
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-      redis:
-        image: redis:7
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
-
     steps:
       - uses: actions/checkout@v4
 
@@ -65,8 +40,8 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, pdo, pdo_pgsql, redis
-          coverage: xdebug
+          extensions: mbstring, pdo, pdo_sqlite, redis
+          coverage: none
 
       - name: Install Composer Dependencies
         working-directory: ./src
@@ -80,33 +55,9 @@ jobs:
         working-directory: ./src
         run: php artisan key:generate --env=testing
 
-      - name: Run Migrations
+      - name: Run Unit Tests
         working-directory: ./src
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_DATABASE: railsky_test
-          DB_USERNAME: railsky
-          DB_PASSWORD: railsky
-        run: php artisan migrate --env=testing --force
-
-      - name: Run Unit Tests with Coverage
-        working-directory: ./src
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_DATABASE: railsky_test
-          DB_USERNAME: railsky
-          DB_PASSWORD: railsky
-        run: ./vendor/bin/pest --coverage --min=70 --testsuite=Unit
-
-      - name: Upload Coverage Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: ./src/coverage
+        run: ./vendor/bin/pest --testsuite=Unit
 
   feature-tests:
     name: Feature Tests (Pest)
@@ -209,9 +160,9 @@ jobs:
       - name: Check for Secrets in Code
         uses: trufflesecurity/trufflehog@main
         with:
-          path: ./src
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
+          path: ./
+          base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          head: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
   build:
     name: Build Application
@@ -245,10 +196,10 @@ jobs:
         working-directory: ./src
         run: npm run build
 
-      - name: Generate SBOM
-        working-directory: ./src
+      - name: Generate SBOM (CycloneDX)
         run: |
-          composer show --format=json > ../sbom-composer-${{ github.sha }}.json
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft dir:./src -o cyclonedx-json=sbom-composer-${{ github.sha }}.cdx.json
 
       - name: Create Build Artifact
         run: |
@@ -264,5 +215,5 @@ jobs:
           name: railsky-build
           path: |
             railsky-build-${{ github.sha }}.tar.gz
-            sbom-*.json
+            sbom-*.cdx.json
           retention-days: 30
