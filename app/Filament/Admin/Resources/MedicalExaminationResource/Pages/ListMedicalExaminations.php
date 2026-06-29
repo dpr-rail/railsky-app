@@ -24,9 +24,9 @@ class ListMedicalExaminations extends ListRecords
         ];
     }
 
-    protected function applyFiltersToTableQuery(Builder $query): Builder
+    protected function applyFiltersToTableQuery(Builder $query, bool $isResolvingRecord = false): Builder
     {
-        $query = parent::applyFiltersToTableQuery($query);
+        $query = parent::applyFiltersToTableQuery($query, $isResolvingRecord);
 
         if ($this->employee_id) {
             $query->where('employee_id', $this->employee_id);
