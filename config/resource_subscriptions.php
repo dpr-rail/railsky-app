@@ -284,6 +284,10 @@ return [
             'module' => 'infrastructure_module',
             'feature' => 'inf_timetable_management',
         ],
+        'InfVehicleTypeResource' => [
+            'module' => 'infrastructure_module',
+            'feature' => 'inf_timetable_management',
+        ],
 
         // Track Geometry Measurement (GLM) — Feature: inf_track_geometry
         'InfGlmImportModelResource' => [
@@ -372,6 +376,10 @@ return [
 
         // Timetable Management Pages
         'TimetablePlannerPage' => [
+            'module' => 'infrastructure_module',
+            'feature' => 'inf_timetable_management',
+        ],
+        'InfFahrzeitberechnungPage' => [
             'module' => 'infrastructure_module',
             'feature' => 'inf_timetable_management',
         ],
