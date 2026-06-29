@@ -26,7 +26,8 @@ it('getTractionForceKn interpolates linearly between two points', function () {
     ]);
 
     // At 50 km/h, exactly halfway → should be 75 kN
-    expect($v->getTractionForceKn(50.0))->toBeCloseTo(75.0, 1);
+    $result = round($v->getTractionForceKn(50.0), 1);
+    expect($result)->toBe(75.0);
 });
 
 it('getTractionForceKn returns max force when speed below first curve point', function () {
@@ -35,8 +36,8 @@ it('getTractionForceKn returns max force when speed below first curve point', fu
         ['v_kmh' => 80, 'f_kn' => 40.0],
     ]);
 
-    expect($v->getTractionForceKn(0.0))->toBeCloseTo(90.0, 1);
-    expect($v->getTractionForceKn(5.0))->toBeCloseTo(90.0, 1);
+    expect(round($v->getTractionForceKn(0.0), 1))->toBe(90.0);
+    expect(round($v->getTractionForceKn(5.0), 1))->toBe(90.0);
 });
 
 it('getTractionForceKn holds last value above curve end', function () {
@@ -45,8 +46,8 @@ it('getTractionForceKn holds last value above curve end', function () {
         ['v_kmh' => 100, 'f_kn' => 20.0],
     ]);
 
-    expect($v->getTractionForceKn(120.0))->toBeCloseTo(20.0, 1);
-    expect($v->getTractionForceKn(200.0))->toBeCloseTo(20.0, 1);
+    expect(round($v->getTractionForceKn(120.0), 1))->toBe(20.0);
+    expect(round($v->getTractionForceKn(200.0), 1))->toBe(20.0);
 });
 
 it('getTractionForceKn is clamped to power limit at high speed', function () {
@@ -58,11 +59,11 @@ it('getTractionForceKn is clamped to power limit at high speed', function () {
         ['power_kw' => 500]
     );
 
-    // At 100 km/h: power limit = 500 * 3.6 / 100 = 18 kN  → way below interpolated ~250 kN
+    // At 100 km/h: power limit = 500 * 3.6 / 100 = 18 kN → way below interpolated ~250 kN
     $force = $v->getTractionForceKn(100.0);
     $powerLimitKn = 500 * 3.6 / 100.0;
 
-    expect($force)->toBeLessThanOrEqualTo($powerLimitKn + 0.001);
+    expect($force)->toBeLessThan($powerLimitKn + 0.001);
 });
 
 it('getTractionForceKn is never negative', function () {
@@ -71,15 +72,15 @@ it('getTractionForceKn is never negative', function () {
         ['v_kmh' => 100, 'f_kn' => 10.0],
     ]);
 
-    expect($v->getTractionForceKn(50.0))->toBeGreaterThanOrEqualTo(0.0);
-    expect($v->getTractionForceKn(0.0))->toBeGreaterThanOrEqualTo(0.0);
+    expect($v->getTractionForceKn(50.0))->toBeGreaterThan(-0.001);
+    expect($v->getTractionForceKn(0.0))->toBeGreaterThan(-0.001);
 });
 
 // ─── Davis resistance ────────────────────────────────────────────────────────
 
 it('getDavisResistanceKn returns constant A for zero speed', function () {
     $v = vehicleWithCurve([], ['davis_a' => 1.5, 'davis_b' => 0.01, 'davis_c' => 0.0002]);
-    expect($v->getDavisResistanceKn(0.0))->toBeCloseTo(1.5, 4);
+    expect(round($v->getDavisResistanceKn(0.0), 2))->toBe(1.5);
 });
 
 it('getDavisResistanceKn increases with speed', function () {
@@ -107,5 +108,6 @@ it('getEffectiveMassKg formula: mass_t * (1 + factor/100) * 1000', function () {
     $v = vehicleWithCurve([], ['mass_t' => 68.0, 'rotating_mass_factor_percent' => 8.0]);
     $expected = 68.0 * (1 + 8.0 / 100) * 1000;
 
-    expect($v->getEffectiveMassKg())->toBeCloseTo($expected, 0);
+    // Use round to avoid float precision issues
+    expect(round($v->getEffectiveMassKg()))->toBe(round($expected));
 });

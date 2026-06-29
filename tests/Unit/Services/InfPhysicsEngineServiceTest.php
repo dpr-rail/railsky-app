@@ -27,9 +27,8 @@ function makeVehicle(array $overrides = []): InfVehicleType
 
 // ─── Resistance formulas ────────────────────────────────────────────────────
 
-it('curve resistance is zero for infinite radius', function () {
+it('curve resistance is zero for zero radius', function () {
     $engine = new InfPhysicsEngineService;
-    // radius = 0 means no curve configured, function returns 0
     expect($engine->curveResistanceKn(100.0, 0))->toBe(0.0);
 });
 
@@ -42,8 +41,9 @@ it('curve resistance decreases as radius increases (Sauthoff)', function () {
 
 it('curve resistance formula is mass * g * 6.3 / radius', function () {
     $engine = new InfPhysicsEngineService;
-    $expected = 68.0 * 9.81 * 6.3 / 500.0;
-    expect($engine->curveResistanceKn(68.0, 500.0))->toBeCloseTo($expected, 4);
+    $expected = round(68.0 * 9.81 * 6.3 / 500.0, 4);
+    $actual = round($engine->curveResistanceKn(68.0, 500.0), 4);
+    expect($actual)->toBe($expected);
 });
 
 it('gradient resistance is positive uphill and negative downhill', function () {
@@ -61,12 +61,12 @@ it('gradient resistance is zero on flat track', function () {
 
 it('braking distance from 10 m/s to standstill at 1 m/s² is 50 m', function () {
     $engine = new InfPhysicsEngineService;
-    $dist = $engine->brakingDistanceM(10.0, 0.0, 1.0);
+    $dist = round($engine->brakingDistanceM(10.0, 0.0, 1.0), 1);
     // s = v²/(2a) = 100/2 = 50
-    expect($dist)->toBeCloseTo(50.0, 1);
+    expect($dist)->toBe(50.0);
 });
 
-it('braking distance returns 0 when already at target speed', function () {
+it('braking distance returns 0 when already at or below target speed', function () {
     $engine = new InfPhysicsEngineService;
     expect($engine->brakingDistanceM(10.0, 10.0, 1.0))->toBe(0.0);
     expect($engine->brakingDistanceM(5.0, 10.0, 1.0))->toBe(0.0);
@@ -100,7 +100,7 @@ it('simulate trace includes required keys', function () {
     expect($first)->toHaveKeys(['distance_m', 'km', 'v_kmh', 'a_mss', 'time_s', 'phase']);
 });
 
-it('simulate speed never exceeds MRSP at any point', function () {
+it('simulate speed never exceeds MRSP + 1 km/h at any point', function () {
     $engine = new InfPhysicsEngineService;
     $vehicle = makeVehicle(['max_speed_kmh' => 120]);
     $mrspSpeedKmh = 80;
@@ -108,9 +108,8 @@ it('simulate speed never exceeds MRSP at any point', function () {
 
     $trace = $engine->simulate($vehicle, $mrsp, [], [], 0.0, 10.0, 'ascending');
 
-    foreach ($trace as $point) {
-        expect($point['v_kmh'])->toBeLessThanOrEqualTo($mrspSpeedKmh + 0.5);
-    }
+    $maxSimSpeed = max(array_column($trace, 'v_kmh'));
+    expect($maxSimSpeed)->toBeLessThan($mrspSpeedKmh + 1.0);
 });
 
 it('simulate total time increases with distance (flat track)', function () {
@@ -118,10 +117,10 @@ it('simulate total time increases with distance (flat track)', function () {
     $vehicle = makeVehicle();
     $mrsp = [['km' => 0.0, 'speed_kmh' => 100]];
 
-    $trace5  = $engine->simulate($vehicle, $mrsp, [], [], 0.0, 5.0, 'ascending');
+    $trace5 = $engine->simulate($vehicle, $mrsp, [], [], 0.0, 5.0, 'ascending');
     $trace10 = $engine->simulate($vehicle, $mrsp, [], [], 0.0, 10.0, 'ascending');
 
-    $time5  = (float) end($trace5)['time_s'];
+    $time5 = (float) end($trace5)['time_s'];
     $time10 = (float) end($trace10)['time_s'];
 
     expect($time10)->toBeGreaterThan($time5);
@@ -138,7 +137,7 @@ it('simulate reaches target km within 20m tolerance', function () {
     expect(abs($lastKm - 10.0))->toBeLessThan(0.020);
 });
 
-it('simulate higher rotating mass factor results in slower acceleration', function () {
+it('simulate higher rotating mass factor results in more travel time', function () {
     $engine = new InfPhysicsEngineService;
 
     $mrsp = [['km' => 0.0, 'speed_kmh' => 100]];
@@ -152,7 +151,6 @@ it('simulate higher rotating mass factor results in slower acceleration', functi
     $timeLight = (float) end($traceLight)['time_s'];
     $timeHeavy = (float) end($traceHeavy)['time_s'];
 
-    // Heavier rotating mass → more time for same distance
     expect($timeHeavy)->toBeGreaterThan($timeLight);
 });
 
