@@ -58,6 +58,7 @@ use App\Filament\Admin\Resources\InfTimetableStopDefaultResource;
 use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Filament\Admin\Resources\InfTravelTimeResource;
+use App\Filament\Admin\Resources\InfVehicleTypeResource;
 use App\Filament\Admin\Resources\InfZuglaufmeldungTypeResource;
 // Infrastructure Management Resources
 use App\Filament\Admin\Resources\InvoiceResource;
@@ -211,6 +212,7 @@ class AdminPanelProvider extends PanelProvider
                 InfTimetablePriceResource::class,
                 InfTimetableLocationMessageResource::class,
                 InfTimetableStopDefaultResource::class,
+                InfVehicleTypeResource::class,
                 // Track Geometry Measurement (GLM)
                 InfGlmImportModelResource::class,
                 InfGlmMeasurementResource::class,
@@ -308,6 +310,16 @@ class AdminPanelProvider extends PanelProvider
                     ->label(__('railsky.navigation.groups.administration'))
                     ->icon('heroicon-o-cog'),
             ])
+            ->renderHook(
+                'panels::topbar.end',
+                function (): \Illuminate\Contracts\View\View {
+                    $tenant = tenancy()->tenant;
+                    $showPersonnel = $tenant?->hasModule('personnel_module') ?? false;
+                    $showInfrastructure = $tenant?->hasModule('infrastructure_module') ?? false;
+
+                    return view('filament.components.module-switcher', compact('showPersonnel', 'showInfrastructure'));
+                }
+            )
             ->renderHook(
                 'panels::scripts.before',
                 fn (): string => '<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>'
