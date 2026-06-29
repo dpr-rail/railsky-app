@@ -10,18 +10,21 @@ use App\Models\InfVehicleType;
  * No database access — purely computational, fully unit-testable.
  *
  * Physics conventions (German railway standard):
- *   W_davis    = A + B·v + C·v²              [kN, v in km/h]
+ *   W_davis = A + B·v + C·v²              [kN, v in km/h]
  *   W_gradient = mass_t × g × gradient‰/1000 [kN, positive = uphill]
- *   W_curve    = mass_t × g × 6.3/radius_m   [kN, Sauthoff formula]
- *   F_net      = F_traction - W_total         [kN]
- *   a          = F_net×1000 / m_eff           [m/s²]
- *   m_eff      = mass_t × (1+factor%/100) × 1000  [kg]
+ *   W_curve = mass_t × g × 6.3/radius_m   [kN, Sauthoff formula]
+ *   F_net = F_traction - W_total         [kN]
+ *   a = F_net×1000 / m_eff           [m/s²]
+ *   m_eff = mass_t × (1+factor%/100) × 1000  [kg]
  */
 class InfPhysicsEngineService
 {
-    private const STEP_M = 5.0;   // Euler integration step [m]
-    private const G = 9.81;       // Gravitational acceleration [m/s²]
+    private const STEP_M = 5.0; // Euler integration step [m]
+
+    private const G = 9.81; // Gravitational acceleration [m/s²]
+
     private const KMH_TO_MS = 1 / 3.6;
+
     private const MS_TO_KMH = 3.6;
 
     /**
@@ -59,15 +62,8 @@ class InfPhysicsEngineService
 
     /**
      * Run a full travel time simulation.
-     *
-     * @param  InfVehicleType  $vehicle
-     * @param  array  $mrsp   [{km, speed_kmh}] sorted in travel direction
-     * @param  array  $gradients  [{km_start, km_end, gradient_permille}]
-     * @param  array  $curves     [{km_start, km_end, radius_m}]
-     * @param  float  $km_from    Start position [km]
-     * @param  float  $km_to      End position [km]
-     * @param  string  $direction 'ascending'|'descending'
-     * @return array  Simulation trace: [{distance_m, km, v_kmh, a_mss, f_traction_kn, w_total_kn, time_s, phase}]
+     * Returns trace: [{distance_m, km, v_kmh, a_mss, f_traction_kn, w_total_kn, time_s, phase}]
+     * $mrsp: [{km, speed_kmh}] sorted in travel direction | $direction: 'ascending'|'descending'
      */
     public function simulate(
         InfVehicleType $vehicle,
@@ -105,11 +101,11 @@ class InfPhysicsEngineService
 
             // Resistance forces
             $gradient = $this->getGradientAt($km, $gradients, $direction);
-            $radius   = $this->getCurveRadiusAt($km, $curves);
-            $wDavis   = $vehicle->getDavisResistanceKn($v_ms * self::MS_TO_KMH);
-            $wGrad    = $this->gradientResistanceKn($vehicle->mass_t, $gradient);
-            $wCurve   = $radius !== null ? $this->curveResistanceKn($vehicle->mass_t, $radius) : 0.0;
-            $wTotal   = $wDavis + $wGrad + $wCurve;
+            $radius = $this->getCurveRadiusAt($km, $curves);
+            $wDavis = $vehicle->getDavisResistanceKn($v_ms * self::MS_TO_KMH);
+            $wGrad = $this->gradientResistanceKn($vehicle->mass_t, $gradient);
+            $wCurve = $radius !== null ? $this->curveResistanceKn($vehicle->mass_t, $radius) : 0.0;
+            $wTotal = $wDavis + $wGrad + $wCurve;
 
             // Determine phase and traction
             if ($v_ms < $limitMs - 0.1) {
@@ -151,32 +147,32 @@ class InfPhysicsEngineService
             $dt = ($vAvg > 0) ? $step / $vAvg : 0.0;
 
             $trace[] = [
-                'distance_m'    => round($dist_m, 1),
-                'km'            => round($km, 4),
-                'v_kmh'         => round($v_ms * self::MS_TO_KMH, 1),
-                'a_mss'         => round($a_mss, 3),
+                'distance_m' => round($dist_m, 1),
+                'km' => round($km, 4),
+                'v_kmh' => round($v_ms * self::MS_TO_KMH, 1),
+                'a_mss' => round($a_mss, 3),
                 'f_traction_kn' => round($fTraction, 2),
-                'w_total_kn'    => round($wTotal, 2),
-                'time_s'        => round($time_s, 1),
-                'phase'         => $phase,
+                'w_total_kn' => round($wTotal, 2),
+                'time_s' => round($time_s, 1),
+                'phase' => $phase,
             ];
 
-            $dist_m  += $step;
-            $time_s  += $dt;
-            $v_ms     = $v_new;
+            $dist_m += $step;
+            $time_s += $dt;
+            $v_ms = $v_new;
         }
 
         // Final point
         $kmFinal = ($direction === 'ascending') ? $km_to : ($km_from - ($distanceTotal / 1000.0));
         $trace[] = [
-            'distance_m'    => round($distanceTotal, 1),
-            'km'            => round($kmFinal, 4),
-            'v_kmh'         => round($v_ms * self::MS_TO_KMH, 1),
-            'a_mss'         => 0.0,
+            'distance_m' => round($distanceTotal, 1),
+            'km' => round($kmFinal, 4),
+            'v_kmh' => round($v_ms * self::MS_TO_KMH, 1),
+            'a_mss' => 0.0,
             'f_traction_kn' => 0.0,
-            'w_total_kn'    => 0.0,
-            'time_s'        => round($time_s, 1),
-            'phase'         => 'cruise',
+            'w_total_kn' => 0.0,
+            'time_s' => round($time_s, 1),
+            'phase' => 'cruise',
         ];
 
         return $trace;
@@ -277,7 +273,7 @@ class InfPhysicsEngineService
     {
         foreach ($gradients as $seg) {
             $start = (float) $seg['km_start'];
-            $end   = (float) $seg['km_end'];
+            $end = (float) $seg['km_end'];
 
             if ($km >= min($start, $end) && $km <= max($start, $end)) {
                 $gradient = (float) $seg['gradient_permille'];
@@ -298,7 +294,7 @@ class InfPhysicsEngineService
     {
         foreach ($curves as $seg) {
             $start = (float) $seg['km_start'];
-            $end   = (float) $seg['km_end'];
+            $end = (float) $seg['km_end'];
 
             if ($km >= min($start, $end) && $km <= max($start, $end)) {
                 $radius = (float) $seg['radius_m'];
