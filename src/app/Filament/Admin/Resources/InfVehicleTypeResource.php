@@ -25,7 +25,7 @@ class InfVehicleTypeResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
+    protected static string|BackedEnum|null $navigationIcon = 'railsky-locomotive';
 
     protected static ?int $navigationSort = 45;
 
@@ -72,12 +72,12 @@ class InfVehicleTypeResource extends Resource
                     Forms\Components\Select::make('vehicle_category')
                         ->label(__('railsky.vehicle_types.fields.vehicle_category'))
                         ->options([
-                            'dmu'          => __('railsky.vehicle_types.categories.dmu'),
-                            'emu'          => __('railsky.vehicle_types.categories.emu'),
+                            'dmu' => __('railsky.vehicle_types.categories.dmu'),
+                            'emu' => __('railsky.vehicle_types.categories.emu'),
                             'loco_electric' => __('railsky.vehicle_types.categories.loco_electric'),
-                            'loco_diesel'  => __('railsky.vehicle_types.categories.loco_diesel'),
+                            'loco_diesel' => __('railsky.vehicle_types.categories.loco_diesel'),
                             'passenger_car' => __('railsky.vehicle_types.categories.passenger_car'),
-                            'freight'      => __('railsky.vehicle_types.categories.freight'),
+                            'freight' => __('railsky.vehicle_types.categories.freight'),
                         ]),
                     Forms\Components\Toggle::make('is_active')
                         ->label(__('railsky.vehicle_types.fields.is_active'))
@@ -235,12 +235,12 @@ class InfVehicleTypeResource extends Resource
                 Tables\Filters\SelectFilter::make('vehicle_category')
                     ->label(__('railsky.vehicle_types.fields.vehicle_category'))
                     ->options([
-                        'dmu'          => __('railsky.vehicle_types.categories.dmu'),
-                        'emu'          => __('railsky.vehicle_types.categories.emu'),
+                        'dmu' => __('railsky.vehicle_types.categories.dmu'),
+                        'emu' => __('railsky.vehicle_types.categories.emu'),
                         'loco_electric' => __('railsky.vehicle_types.categories.loco_electric'),
-                        'loco_diesel'  => __('railsky.vehicle_types.categories.loco_diesel'),
+                        'loco_diesel' => __('railsky.vehicle_types.categories.loco_diesel'),
                         'passenger_car' => __('railsky.vehicle_types.categories.passenger_car'),
-                        'freight'      => __('railsky.vehicle_types.categories.freight'),
+                        'freight' => __('railsky.vehicle_types.categories.freight'),
                     ]),
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.vehicle_types.fields.is_active')),
@@ -259,9 +259,9 @@ class InfVehicleTypeResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListInfVehicleTypes::route('/'),
+            'index' => Pages\ListInfVehicleTypes::route('/'),
             'create' => Pages\CreateInfVehicleType::route('/create'),
-            'edit'   => Pages\EditInfVehicleType::route('/{record}/edit'),
+            'edit' => Pages\EditInfVehicleType::route('/{record}/edit'),
         ];
     }
 }
