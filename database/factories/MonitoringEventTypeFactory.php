@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +12,6 @@ class MonitoringEventTypeFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
             'code' => fake()->unique()->bothify('EVT-??##'),
             'name' => fake()->words(3, true),
             'name_de' => fake()->words(3, true),

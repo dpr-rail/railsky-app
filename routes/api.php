@@ -22,7 +22,7 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1');
 
     // TrassenFlix webhook receiver (authenticated via shared secret in TrassenFlixWebhookMiddleware)
-    Route::post('/trassenflix/webhook/{tenant}',
+    Route::post('/trassenflix/webhook',
         [\App\Http\Controllers\Api\V1\TrassenFlixWebhookController::class, 'receive'])
         ->middleware('trassenflix.webhook')
         ->name('api.trassenflix.webhook');

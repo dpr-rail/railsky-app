@@ -9,7 +9,7 @@ use App\Models\InfStopType;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathOrderDocument;
-use App\Models\Tenant;
+use App\Models\Settings;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -35,7 +35,7 @@ class TrassenFlixSyncService
      * Wird vom Artisan-Command UND vom Filament-Button aufgerufen.
      * Gibt Statistik zurück: ['imported' => N, 'cancelled' => N, 'skipped' => N, 'error' => ?string]
      */
-    public function pullForTenant(Tenant $tenant, ?string $since = null): array
+    public function pullForTenant(Settings $tenant, ?string $since = null): array
     {
         $stats = ['imported' => 0, 'cancelled' => 0, 'skipped' => 0, 'error' => null];
         $config = $this->getTrassenFlixConfig($tenant);
@@ -104,7 +104,7 @@ class TrassenFlixSyncService
      * Verarbeitet eine einzelne Bestellung aus dem Pull-Endpunkt.
      * Gibt 'imported', 'cancelled' oder 'skipped' zurück.
      */
-    public function processOrderFromPull(array $order, Tenant $tenant): string
+    public function processOrderFromPull(array $order, Settings $tenant): string
     {
         $trassenflixId = (int) $order['id'];
         $status = $order['status'] ?? null;
@@ -222,7 +222,7 @@ class TrassenFlixSyncService
         return 'skipped';
     }
 
-    private function createOrderFromPull(array $detail, int $trassenflixId, Tenant $tenant): void
+    private function createOrderFromPull(array $detail, int $trassenflixId, Settings $tenant): void
     {
         $line = $this->findLine($detail['route_id'] ?? null, $tenant);
         $operator = $this->findRailwayOperator($detail['company_id'] ?? null, $tenant);
@@ -253,13 +253,13 @@ class TrassenFlixSyncService
         $this->lockOrderInTrassenFlix($trassenflixId, $tenant);
     }
 
-    private function updateOrderFromPull(InfTrainPathOrder $order, array $detail, Tenant $tenant): void
+    private function updateOrderFromPull(InfTrainPathOrder $order, array $detail, Settings $tenant): void
     {
         $order->update(['notes' => $this->buildNotesFromDetail($detail)]);
         $this->syncOrderFiles($order, $detail['files'] ?? [], $tenant);
     }
 
-    private function lockOrderInTrassenFlix(int $trassenflixOrderId, Tenant $tenant): void
+    private function lockOrderInTrassenFlix(int $trassenflixOrderId, Settings $tenant): void
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -276,7 +276,7 @@ class TrassenFlixSyncService
         }
     }
 
-    public function processWebhook(array $payload, Tenant $tenant): void
+    public function processWebhook(array $payload, Settings $tenant): void
     {
         $event = $payload['event'] ?? null;
         $orderId = (int) ($payload['order_id'] ?? 0);
@@ -298,7 +298,7 @@ class TrassenFlixSyncService
         };
     }
 
-    private function handleOrderPlaced(array $payload, int $trassenflixOrderId, Tenant $tenant): void
+    private function handleOrderPlaced(array $payload, int $trassenflixOrderId, Settings $tenant): void
     {
         // Avoid duplicates
         if (InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->exists()) {
@@ -342,7 +342,7 @@ class TrassenFlixSyncService
         $this->lockOrderInTrassenFlix($trassenflixOrderId, $tenant);
     }
 
-    private function handleOrderModified(array $payload, int $trassenflixOrderId, Tenant $tenant): void
+    private function handleOrderModified(array $payload, int $trassenflixOrderId, Settings $tenant): void
     {
         $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
         if (! $order) {
@@ -405,7 +405,7 @@ class TrassenFlixSyncService
         }
     }
 
-    private function handleOrderCancelled(int $trassenflixOrderId, Tenant $tenant): void
+    private function handleOrderCancelled(int $trassenflixOrderId, Settings $tenant): void
     {
         $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
         if ($order && $order->trassenflix_source) {
@@ -413,7 +413,7 @@ class TrassenFlixSyncService
         }
     }
 
-    private function handleOfferAccepted(int $trassenflixOrderId, Tenant $tenant): void
+    private function handleOfferAccepted(int $trassenflixOrderId, Settings $tenant): void
     {
         $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
         if ($order && $order->trassenflix_source) {
@@ -421,7 +421,7 @@ class TrassenFlixSyncService
         }
     }
 
-    private function handleOfferRejected(int $trassenflixOrderId, Tenant $tenant): void
+    private function handleOfferRejected(int $trassenflixOrderId, Settings $tenant): void
     {
         // Customer rejected the planner's offer → planner needs to revise → back to open
         $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)
@@ -432,7 +432,7 @@ class TrassenFlixSyncService
         }
     }
 
-    private function handleChangeRequested(int $trassenflixOrderId, Tenant $tenant): void
+    private function handleChangeRequested(int $trassenflixOrderId, Settings $tenant): void
     {
         // Customer requested revision after acceptance → planner needs to re-work → back to open
         $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)
@@ -453,7 +453,7 @@ class TrassenFlixSyncService
             return;
         }
 
-        $tenant = tenancy()->tenant;
+        $tenant = current_tenant();
         $config = $this->getTrassenFlixConfig($tenant);
 
         if (! $config) {
@@ -509,7 +509,7 @@ class TrassenFlixSyncService
             return 'Bestellung ist keine TrassenFlix-Bestellung.';
         }
 
-        $tenant = tenancy()->tenant;
+        $tenant = current_tenant();
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
             return 'TrassenFlix nicht konfiguriert.';
@@ -567,7 +567,7 @@ class TrassenFlixSyncService
 
     public function reopenInTrassenFlix(InfTrainPathOrder $order): void
     {
-        $config = $this->getTrassenFlixConfig(tenancy()->tenant);
+        $config = $this->getTrassenFlixConfig(current_tenant());
         if (! $config) {
             return;
         }
@@ -600,7 +600,7 @@ class TrassenFlixSyncService
     // Outgoing: Railsky → TrassenFlix (master data push)
     // =========================================================================
 
-    public function syncAllMasterData(Tenant $tenant): array
+    public function syncAllMasterData(Settings $tenant): array
     {
         $result = ['companies' => 0, 'routes' => 0, 'locations' => 0, 'stop_types' => []];
 
@@ -629,7 +629,7 @@ class TrassenFlixSyncService
         return $result;
     }
 
-    public function syncRailwayOperator(InfRailwayOperator $operator, Tenant $tenant): void
+    public function syncRailwayOperator(InfRailwayOperator $operator, Settings $tenant): void
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -653,7 +653,7 @@ class TrassenFlixSyncService
         }
     }
 
-    public function syncLine(InfLine $line, Tenant $tenant): void
+    public function syncLine(InfLine $line, Settings $tenant): void
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -690,7 +690,7 @@ class TrassenFlixSyncService
             ->get();
     }
 
-    public function syncElement(InfElement $element, int $trassenflixRouteId, Tenant $tenant, int $sortOrder = 0): void
+    public function syncElement(InfElement $element, int $trassenflixRouteId, Settings $tenant, int $sortOrder = 0): void
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -719,7 +719,7 @@ class TrassenFlixSyncService
         }
     }
 
-    public function syncStopTypes(Tenant $tenant): array
+    public function syncStopTypes(Settings $tenant): array
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -761,7 +761,7 @@ class TrassenFlixSyncService
     // File sync
     // =========================================================================
 
-    private function syncOrderFiles(InfTrainPathOrder $order, array $files, Tenant $tenant): void
+    private function syncOrderFiles(InfTrainPathOrder $order, array $files, Settings $tenant): void
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config || empty($files)) {
@@ -796,7 +796,7 @@ class TrassenFlixSyncService
                 $originalName = $file['original_name'] ?? $trassenflixFilename;
                 $ext = pathinfo($originalName, PATHINFO_EXTENSION);
                 $storedName = sprintf('tf_%d_%s.%s', $order->trassenflix_order_id, uniqid(), $ext);
-                $storagePath = sprintf('trassenflix/%d/%d/%s', tenancy()->tenant?->id, $order->id, $storedName);
+                $storagePath = sprintf('trassenflix/%d/%d/%s', current_tenant()->id, $order->id, $storedName);
 
                 Storage::disk('local')->put($storagePath, $response->body());
 
@@ -822,7 +822,7 @@ class TrassenFlixSyncService
     // Helpers
     // =========================================================================
 
-    private function fetchOrderDetail(int $trassenflixOrderId, Tenant $tenant): ?array
+    private function fetchOrderDetail(int $trassenflixOrderId, Settings $tenant): ?array
     {
         $config = $this->getTrassenFlixConfig($tenant);
         if (! $config) {
@@ -843,7 +843,7 @@ class TrassenFlixSyncService
         }
     }
 
-    private function findLine(?int $trassenflixRouteId, Tenant $tenant): ?InfLine
+    private function findLine(?int $trassenflixRouteId, Settings $tenant): ?InfLine
     {
         if (! $trassenflixRouteId) {
             return null;
@@ -856,7 +856,7 @@ class TrassenFlixSyncService
         return $line;
     }
 
-    private function findRailwayOperator(?int $trassenflixCompanyId, Tenant $tenant): ?InfRailwayOperator
+    private function findRailwayOperator(?int $trassenflixCompanyId, Settings $tenant): ?InfRailwayOperator
     {
         if (! $trassenflixCompanyId) {
             return null;
@@ -1055,10 +1055,10 @@ class TrassenFlixSyncService
         return implode(' | ', $parts);
     }
 
-    private function getTrassenFlixConfig(?Tenant $tenant): ?array
+    private function getTrassenFlixConfig(?Settings $tenant): ?array
     {
         if (! $tenant) {
-            $tenant = tenancy()->tenant;
+            $tenant = current_tenant();
         }
         $settings = $tenant?->trassenflix_settings ?? [];
 

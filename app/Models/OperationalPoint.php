@@ -33,11 +33,6 @@ class OperationalPoint extends Model
         'metadata' => 'array',
     ];
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function tracksFrom()
     {
         return $this->hasMany(Track::class, 'operational_point_from');

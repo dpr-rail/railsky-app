@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -86,10 +85,8 @@ it('logged out user cannot access protected routes', function () {
     // Attempt to access protected route without authentication
     $response = $this->get('/');
 
-    // On a tenant domain: Filament redirects to /login (302).
-    // In tests, requests come from localhost (central domain), so
-    // PreventAccessFromCentralDomains returns 404 instead — both mean "no access".
-    expect($response->status())->toBeIn([301, 302, 303, 404]);
+    // Filament redirects unauthenticated requests to the login page.
+    expect($response->status())->toBeIn([301, 302, 303]);
 });
 
 it('rate limits login attempts after 5 failures', function () {

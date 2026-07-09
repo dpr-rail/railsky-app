@@ -31,8 +31,6 @@ class EventStatus extends Model
         'requires_approval' => 'boolean',
     ];
 
-    // Removed tenant() relationship - not needed as each tenant has their own database
-
     public function securityEvents(): HasMany
     {
         return $this->hasMany(SecurityEvent::class);

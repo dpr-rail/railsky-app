@@ -75,12 +75,6 @@ trait HasEmployeeAccessControl
             return false;
         }
 
-        // Super-admin can delete
-        if (current_tenant_id() === null) {
-            return true;
-        }
-
-        // Check if tenant admin
         return $user->roles()->where('name', 'tenant_admin')->exists();
     }
 }

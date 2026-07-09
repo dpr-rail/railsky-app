@@ -51,11 +51,6 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function employee()
     {
         return $this->belongsTo(Employee::class);

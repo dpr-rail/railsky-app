@@ -12,13 +12,12 @@ class ApiRateLimitMiddleware
     /**
      * Handle an incoming request.
      *
-     * Rate limit: 1000 requests per hour per tenant
+     * Rate limit: 1000 requests per hour per user (falls back to IP for guests)
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // In multi-database tenancy, get tenant from context
-        $tenantId = tenancy()->tenant?->id ?? 'guest';
-        $key = 'api_rate_limit:'.$tenantId;
+        $identifier = $request->user()?->id ?? $request->ip();
+        $key = 'api_rate_limit:'.$identifier;
 
         $limit = 1000; // Requests per hour
         $decaySeconds = 3600; // 1 hour

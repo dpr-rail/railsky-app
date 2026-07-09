@@ -5,7 +5,6 @@ use App\Models\EmployeeDivisionAssignment;
 use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
 use App\Models\OperationalDivision;
-use App\Models\Tenant;
 use App\Models\User;
 use App\Services\EmployeeAccessControlService;
 use Illuminate\Support\Facades\Cache;
@@ -314,26 +313,6 @@ it('user cannot see employees from other tenants', function () {
     $canAccess = $this->accessControlService->canAccessEmployee($user, $otherEmployee);
 
     expect($canAccess)->toBeFalse();
-});
-
-it('super admin can see all employees', function () {
-    $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'operational_division_id' => $this->divisionHQ->id,
-    ]);
-
-    $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'operational_division_id' => $this->divisionBranch->id,
-    ]);
-
-    // Super admin has no tenant_id
-    $superAdmin = User::factory()->create(['tenant_id' => null]);
-
-    $accessibleIds = $this->accessControlService->getAccessibleEmployeeIds($superAdmin);
-
-    expect($accessibleIds)->toContain($employee1->id)
-        ->and($accessibleIds)->toContain($employee2->id);
 });
 
 it('cache is used for subsequent access checks', function () {

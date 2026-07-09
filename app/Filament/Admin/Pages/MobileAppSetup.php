@@ -43,7 +43,7 @@ class MobileAppSetup extends Page
     public function generateQrCode(): void
     {
         $user = auth()->user();
-        $tenant = tenant();
+        $tenant = current_tenant();
 
         if (! $user || ! $tenant) {
             $this->notify('danger', 'User or tenant not found');
@@ -58,7 +58,7 @@ class MobileAppSetup extends Page
 
         // 2. Store in zentrale DB
         try {
-            DB::connection('central')->table('onboarding_tokens')->insert([
+            DB::table('onboarding_tokens')->insert([
                 'tenant_id' => $tenant->id,
                 'user_id' => $user->id,
                 'token' => hash('sha256', $this->oneTimeToken),
@@ -161,6 +161,6 @@ class MobileAppSetup extends Page
     {
         // Allow all authenticated tenant users
         // (No subscription requirement for mobile app setup)
-        return auth()->check() && tenant();
+        return auth()->check() && current_tenant();
     }
 }

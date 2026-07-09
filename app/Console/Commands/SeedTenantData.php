@@ -10,7 +10,6 @@ use App\Models\MedicalExaminationType;
 use App\Models\MonitoringEventType;
 use App\Models\SeverityLevel;
 use App\Models\SuspensionReason;
-use App\Models\Tenant;
 use Database\Seeders\CSMASLPSeeder;
 use Database\Seeders\MedicalExaminationTypesSeeder;
 use Illuminate\Console\Command;
@@ -22,119 +21,70 @@ class SeedTenantData extends Command
      *
      * @var string
      */
-    protected $signature = 'tenant:seed {tenant_id? : The ID of the tenant to seed}
-                            {--all : Seed all tenants}
-                            {--force : Force seeding even if data already exists}';
+    protected $signature = 'tenant:seed {--force : Force seeding even if data already exists}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Seed lookup tables for tenant databases (event types, factors, severity levels, etc.)';
+    protected $description = 'Seed lookup tables (event types, factors, severity levels, etc.)';
 
     /**
      * Execute the console command.
      */
     public function handle(): int
     {
-        if ($this->option('all')) {
-            $tenants = Tenant::all();
-            $this->info("Seeding data for all {$tenants->count()} tenants...");
+        // Check if data already exists
+        $hasData = EventType::count() > 0 || EventFactor::count() > 0;
 
-            foreach ($tenants as $tenant) {
-                $this->seedTenant($tenant);
-            }
+        if ($hasData && ! $this->option('force')) {
+            $this->warn('Lookup data already exists. Use --force to re-seed.');
 
             return Command::SUCCESS;
         }
 
-        $tenantId = $this->argument('tenant_id');
+        // Run CSMASLPSeeder
+        $this->info('Running CSMASLPSeeder...');
+        $seeder = new CSMASLPSeeder;
+        $seeder->setCommand($this);
+        $seeder->run();
 
-        if (! $tenantId) {
-            $tenantId = $this->ask('Enter tenant ID to seed');
-        }
+        // Add suspension reasons
+        $this->info('Adding suspension reasons...');
+        $this->seedSuspensionReasons();
 
-        $tenant = Tenant::find($tenantId);
+        // Add monitoring event types
+        $this->info('Adding monitoring event types...');
+        $this->seedMonitoringEventTypes();
 
-        if (! $tenant) {
-            $this->error("Tenant with ID {$tenantId} not found!");
+        // Add action plan task types
+        $this->info('Adding action plan task types...');
+        $this->seedActionPlanTaskTypes();
 
-            return Command::FAILURE;
-        }
+        // Add medical examination types
+        $this->info('Adding medical examination types...');
+        $this->seedMedicalExaminationTypes();
 
-        $this->seedTenant($tenant);
+        // Display summary
+        $this->newLine();
+        $this->table(
+            ['Table', 'Count'],
+            [
+                ['Event Types', EventType::count()],
+                ['Event Factors', EventFactor::count()],
+                ['Severity Levels', SeverityLevel::count()],
+                ['Event Statuses', EventStatus::count()],
+                ['Suspension Reasons', SuspensionReason::count()],
+                ['Monitoring Event Types', MonitoringEventType::count()],
+                ['Action Plan Task Types', ActionPlanTaskType::count()],
+                ['Medical Examination Types', MedicalExaminationType::count()],
+            ]
+        );
+
+        $this->info('✅ Successfully seeded lookup data');
 
         return Command::SUCCESS;
-    }
-
-    private function seedTenant(Tenant $tenant): void
-    {
-        $this->info("Seeding data for tenant: {$tenant->name} (ID: {$tenant->id})");
-
-        tenancy()->initialize($tenant);
-
-        try {
-            // Check if data already exists
-            $hasData = EventType::count() > 0 || EventFactor::count() > 0;
-
-            if ($hasData && ! $this->option('force')) {
-                $this->warn('  Tenant already has seeded data. Use --force to re-seed.');
-                tenancy()->end();
-
-                return;
-            }
-
-            // Run CSMASLPSeeder
-            $this->info('  Running CSMASLPSeeder...');
-            $seeder = new CSMASLPSeeder;
-            $seeder->setCommand($this);
-            $seeder->run();
-
-            // Add suspension reasons
-            $this->info('  Adding suspension reasons...');
-            $this->seedSuspensionReasons();
-
-            // Add monitoring event types
-            $this->info('  Adding monitoring event types...');
-            $this->seedMonitoringEventTypes();
-
-            // Add action plan task types
-            $this->info('  Adding action plan task types...');
-            $this->seedActionPlanTaskTypes();
-
-            // Add medical examination types
-            $this->info('  Adding medical examination types...');
-            $this->seedMedicalExaminationTypes();
-
-            // Display summary
-            $this->newLine();
-            $this->table(
-                ['Table', 'Count'],
-                [
-                    ['Event Types', EventType::count()],
-                    ['Event Factors', EventFactor::count()],
-                    ['Severity Levels', SeverityLevel::count()],
-                    ['Event Statuses', EventStatus::count()],
-                    ['Suspension Reasons', SuspensionReason::count()],
-                    ['Monitoring Event Types', MonitoringEventType::count()],
-                    ['Action Plan Task Types', ActionPlanTaskType::count()],
-                    ['Medical Examination Types', MedicalExaminationType::count()],
-                ]
-            );
-
-            $this->info("✅ Successfully seeded tenant: {$tenant->name}");
-
-        } catch (\Exception $e) {
-            $this->error("  Failed to seed tenant {$tenant->id}: {$e->getMessage()}");
-            \Log::error('Tenant seeding failed', [
-                'tenant_id' => $tenant->id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-        } finally {
-            tenancy()->end();
-        }
     }
 
     private function seedSuspensionReasons(): void

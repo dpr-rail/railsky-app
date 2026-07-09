@@ -13,12 +13,6 @@ class ApiKey extends Model
 {
     use HasFactory, SoftDeletes;
 
-    /**
-     * This model lives in the CENTRAL database (landlord)
-     * NOT in tenant databases!
-     */
-    protected $connection = 'pgsql';
-
     protected $fillable = [
         'tenant_id',
         'created_by_user_id',
@@ -51,11 +45,6 @@ class ApiKey extends Model
     /**
      * Relationships
      */
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
@@ -249,8 +238,8 @@ class ApiKey extends Model
             // Map module codes to their API feature codes
             $apiFeatureCode = $this->getApiFeatureCode($moduleCode);
 
-            // Check if tenant has active subscription for this API feature
-            if ($this->tenant->hasFeature($apiFeatureCode)) {
+            // Check if the installation has this API feature enabled
+            if (current_tenant()->hasFeature($apiFeatureCode)) {
                 $authorizedModules[] = $moduleCode;
             }
         }

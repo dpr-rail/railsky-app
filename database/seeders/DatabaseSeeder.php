@@ -13,14 +13,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $tenant = \App\Models\Tenant::create([
+        $settings = \App\Models\Settings::current();
+        $settings->update([
             'name' => 'Demo Eisenbahnunternehmen',
-            'slug' => 'demo',
-            'database_name' => 'railsky_demo',
-            'status' => 'active',
-            'plan' => 'trial',
-            'has_personnel_module' => true,
-            'has_infrastructure_module' => true,
             'contact_name' => 'Demo Admin',
             'contact_email' => 'admin@example.com',
             'timezone' => 'Europe/Berlin',
@@ -31,7 +26,6 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => \Illuminate\Support\Facades\Hash::make('password'),
-            'tenant_id' => $tenant->id,
             'user_type' => 'tenant_admin',
             'is_active' => true,
             'email_verified_at' => now(),

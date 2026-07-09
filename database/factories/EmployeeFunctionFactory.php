@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +12,6 @@ class EmployeeFunctionFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
             'name' => fake()->jobTitle(),
             'code' => fake()->unique()->bothify('FN-??##'),
             'description' => fake()->sentence(),

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tenant;
+use App\Models\Settings;
 use App\Services\TrassenFlixSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,8 +21,8 @@ class TrassenFlixWebhookController extends Controller
 
     public function receive(Request $request): JsonResponse
     {
-        /** @var Tenant $tenant */
-        $tenant = $request->attributes->get('trassenflix_tenant');
+        /** @var Settings $settings */
+        $settings = $request->attributes->get('trassenflix_tenant');
 
         $payload = $request->json()->all();
         $event = $payload['event'] ?? 'unknown';
@@ -31,17 +31,13 @@ class TrassenFlixWebhookController extends Controller
         Log::info('TrassenFlix webhook received', [
             'event' => $event,
             'order_id' => $orderId,
-            'tenant' => $tenant->id,
         ]);
 
         if (! $event || ! $orderId) {
             return response()->json(['error' => 'Missing event or order_id'], 422);
         }
 
-        // Switch tenancy context so Eloquent operates on the correct database
-        tenancy()->initialize($tenant);
-
-        $this->syncService->processWebhook($payload, $tenant);
+        $this->syncService->processWebhook($payload, $settings);
 
         return response()->json(['success' => true, 'event' => $event]);
     }

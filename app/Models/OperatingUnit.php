@@ -31,9 +31,6 @@ class OperatingUnit extends Model
         'settings' => 'array',
     ];
 
-    // No tenant relationship in multi-database tenancy
-    // Use tenancy()->tenant to get current tenant
-
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_operational_divisions', 'operational_division_id')

@@ -9,7 +9,6 @@ use App\Models\InfLine;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
 use App\Models\InfTrainPathOrder;
-use App\Models\Tenant;
 use App\Services\InfLineAccessService;
 use App\Services\TrassenFlixSyncService;
 use Carbon\Carbon;
@@ -198,7 +197,7 @@ class ListInfTrainPathOrders extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = Tenant::find(tenancy()->tenant?->id);
+                    $tenant = current_tenant();
                     if (! $tenant) {
                         Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
 
@@ -339,7 +338,7 @@ class ListInfTrainPathOrders extends ListRecords
                     Forms\Components\CheckboxList::make('fixed_recipients')
                         ->label('Feste Empfänger')
                         ->options(function () {
-                            $tenant = tenancy()->tenant;
+                            $tenant = current_tenant();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)
@@ -349,7 +348,7 @@ class ListInfTrainPathOrders extends ListRecords
                                 ->toArray();
                         })
                         ->default(function () {
-                            $tenant = tenancy()->tenant;
+                            $tenant = current_tenant();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)->pluck('email')->toArray();

@@ -5,7 +5,6 @@ namespace App\Filament\Admin\Resources\InfTrainPathResource\Pages;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
-use App\Models\Tenant;
 use App\Services\InfLineAccessService;
 use App\Services\TrassenFlixSyncService;
 use Carbon\Carbon;
@@ -90,7 +89,7 @@ class ListInfTrainPaths extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = Tenant::find(tenancy()->tenant?->id);
+                    $tenant = current_tenant();
                     if (! $tenant) {
                         Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
 

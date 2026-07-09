@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Auth\TenantUserProvider;
 use App\Models\Employee;
 use App\Models\EmployeeActionPlanTask;
 use App\Models\EmployeeMonitoringEventExecution;
@@ -10,7 +9,6 @@ use App\Models\InfElement;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLine;
 use App\Models\InfTrainPathOrder;
-use App\Models\Tenant;
 use App\Models\Translation;
 use App\Observers\EmployeeAccessControlObserver;
 use App\Observers\EmployeeActionPlanTaskObserver;
@@ -19,11 +17,9 @@ use App\Observers\InfElementObserver;
 use App\Observers\InfLevelCrossingObserver;
 use App\Observers\InfLineObserver;
 use App\Observers\InfTrainPathOrderObserver;
-use App\Observers\TenantObserver;
 use App\Observers\TranslationObserver;
 use App\Services\InfLineAccessService;
 use App\Translation\DatabaseTranslationLoader;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Translation\Translator;
@@ -43,22 +39,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Register InfLineAccessService as singleton
         $this->app->singleton(InfLineAccessService::class);
-
-        // Register custom session driver EARLY in register phase
-        $this->app->resolving('session', function ($session) {
-            $session->extend('central-database', function ($app) {
-                $connection = $app['db']->connection('pgsql');
-                $table = $app['config']['session.table'];
-                $minutes = $app['config']['session.lifetime'];
-
-                return new \App\Session\CentralDatabaseSessionHandler(
-                    $connection,
-                    $table,
-                    $minutes,
-                    $app
-                );
-            });
-        });
 
         // Override the web guard to use our custom guard without session regeneration
         $this->app->singleton('auth', function ($app) {
@@ -86,16 +66,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Register custom tenant-aware user provider
-        Auth::provider('tenant-eloquent', function ($app, array $config) {
-            return new TenantUserProvider($app['hash'], $config['model']);
-        });
-
         // Register observers
         InfElement::observe(InfElementObserver::class);
         InfLevelCrossing::observe(InfLevelCrossingObserver::class);
         InfLine::observe(InfLineObserver::class);
-        Tenant::observe(TenantObserver::class);
         Employee::observe(EmployeeAccessControlObserver::class);
         EmployeeMonitoringEventExecution::observe(EmployeeMonitoringEventExecutionObserver::class);
         EmployeeActionPlanTask::observe(EmployeeActionPlanTaskObserver::class);

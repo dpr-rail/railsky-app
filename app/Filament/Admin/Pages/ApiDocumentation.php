@@ -44,7 +44,7 @@ class ApiDocumentation extends Page
 
     public function canAccessPersonnelApi(): bool
     {
-        $tenant = tenant();
+        $tenant = current_tenant();
         if (! $tenant) {
             return false;
         }
@@ -55,7 +55,7 @@ class ApiDocumentation extends Page
 
     public function canAccessInfrastructureApi(): bool
     {
-        $tenant = tenant();
+        $tenant = current_tenant();
         if (! $tenant) {
             return false;
         }
@@ -66,7 +66,7 @@ class ApiDocumentation extends Page
 
     public function hasApiKey(): bool
     {
-        $tenant = tenant();
+        $tenant = current_tenant();
         if (! $tenant) {
             return false;
         }

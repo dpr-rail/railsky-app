@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Tenant;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 class SettingsTabAccessService

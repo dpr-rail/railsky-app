@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Models\Tenant;
 use App\Services\TrassenFlixSyncService;
 use App\Services\ZlbSmsService;
 use Filament\Actions;
@@ -50,7 +49,7 @@ class TenantSettings extends Page implements HasForms
     public function mount(): void
     {
         // In multi-database tenancy, get tenant from tenancy context
-        $tenant = tenancy()->tenant;
+        $tenant = current_tenant();
 
         $zlbSms = $tenant->zlb_sms_settings ?? [];
         $tfSettings = $tenant->trassenflix_settings ?? [];
@@ -102,7 +101,7 @@ class TenantSettings extends Page implements HasForms
                         Forms\Components\Placeholder::make('current_logo')
                             ->label(__('railsky.pages.tenant_settings.current_logo'))
                             ->content(function () {
-                                $tenant = tenancy()->tenant;
+                                $tenant = current_tenant();
                                 if ($tenant && $tenant->logo) {
                                     $logoUrl = asset('storage/'.$tenant->logo);
 
@@ -113,7 +112,7 @@ class TenantSettings extends Page implements HasForms
 
                                 return __('railsky.pages.tenant_settings.no_logo');
                             })
-                            ->visible(fn () => tenancy()->tenant && tenancy()->tenant->logo),
+                            ->visible(fn () => current_tenant()->logo),
 
                         Forms\Components\FileUpload::make('logo')
                             ->label(__('railsky.pages.tenant_settings.upload_new_logo'))
@@ -343,7 +342,7 @@ class TenantSettings extends Page implements HasForms
                         ])->columnSpanFull(),
                     ])
                     ->columns(2)
-                    ->visible(fn () => tenancy()->tenant?->hasFeature('inf_train_control')),
+                    ->visible(fn () => current_tenant()->hasFeature('inf_train_control')),
 
                 Section::make('TrassenFlix-Integration')
                     ->description('Verbindung zum TrassenFlix Trassenbuchungs-Webshop. Railsky ist die führende Quelle für Stammdaten (Strecken, Betriebsstellen, EVU-Kunden).')
@@ -379,7 +378,7 @@ class TenantSettings extends Page implements HasForms
 
                         Forms\Components\Placeholder::make('trassenflix_webhook_url')
                             ->label('Railsky Webhook-URL für TrassenFlix')
-                            ->content(fn () => url('/api/v1/trassenflix/webhook/'.tenancy()->tenant?->id))
+                            ->content(fn () => url('/api/v1/trassenflix/webhook'))
                             ->helperText('Diese URL in TrassenFlix Admin → Webhooks eintragen (Methode: POST, alle Events aktivieren).'),
 
                         SchemaActions::make([
@@ -394,7 +393,7 @@ class TenantSettings extends Page implements HasForms
                         ])->columnSpanFull(),
                     ])
                     ->columns(2)
-                    ->visible(fn () => tenancy()->tenant?->hasModule('infrastructure_module')),
+                    ->visible(fn () => current_tenant()->hasModule('infrastructure_module')),
             ])
             ->statePath('data');
     }
@@ -404,7 +403,7 @@ class TenantSettings extends Page implements HasForms
         $data = $this->form->getState();
 
         // In multi-database tenancy, get tenant from tenancy context
-        $tenant = tenancy()->tenant;
+        $tenant = current_tenant();
 
         // Only update logo if a new one was uploaded
         if (empty($data['logo'])) {
@@ -454,7 +453,7 @@ class TenantSettings extends Page implements HasForms
 
     public function syncMasterDataToTrassenFlix(): void
     {
-        $tenant = tenancy()->tenant;
+        $tenant = current_tenant();
         $settings = $tenant->trassenflix_settings ?? [];
 
         if (empty($settings['url']) || empty($settings['admin_token'])) {
@@ -507,7 +506,7 @@ class TenantSettings extends Page implements HasForms
             'yeastar_gsm_port' => (int) ($formData['zlb_sms_yeastar_gsm_port'] ?? 1),
         ];
 
-        $smsService = ZlbSmsService::fromRawConfig(tenancy()->tenant, $config);
+        $smsService = ZlbSmsService::fromRawConfig(current_tenant(), $config);
 
         if (! $smsService->isConfigured()) {
             Notification::make()

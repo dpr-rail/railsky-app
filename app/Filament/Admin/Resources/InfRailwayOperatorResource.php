@@ -120,7 +120,7 @@ class InfRailwayOperatorResource extends Resource
                     ->color('warning')
                     ->action(function (InfRailwayOperator $record) {
                         try {
-                            app(TrassenFlixSyncService::class)->syncRailwayOperator($record, tenancy()->tenant);
+                            app(TrassenFlixSyncService::class)->syncRailwayOperator($record, current_tenant());
                             $record->refresh();
                             Notification::make()->success()
                                 ->title('Synchronisiert')

@@ -73,11 +73,6 @@ class Employee extends Model
     ];
 
     // Relationships
-    // tenant() queries the central-DB Tenant record; needed by commands that run outside tenant context.
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function user(): BelongsTo
     {

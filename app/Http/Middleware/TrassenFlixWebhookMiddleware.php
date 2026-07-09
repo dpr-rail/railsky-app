@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Tenant;
+use App\Models\Settings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,23 +10,17 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Validates incoming TrassenFlix webhook requests.
  *
- * Resolves the tenant from the route parameter, loads its TrassenFlix webhook
- * secret, and compares it timing-safely against the Bearer token provided by
- * TrassenFlix. Attaches the resolved Tenant to the request for downstream use.
+ * Loads this installation's TrassenFlix webhook secret and compares it
+ * timing-safely against the Bearer token provided by TrassenFlix.
  */
 class TrassenFlixWebhookMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $tenantId = $request->route('tenant');
-        $tenant = Tenant::find($tenantId);
+        $settings = Settings::current();
 
-        if (! $tenant) {
-            return response()->json(['error' => 'Tenant not found'], 404);
-        }
-
-        $settings = $tenant->trassenflix_settings ?? [];
-        $expectedSecret = $settings['webhook_secret'] ?? null;
+        $config = $settings->trassenflix_settings ?? [];
+        $expectedSecret = $config['webhook_secret'] ?? null;
 
         if (! $expectedSecret) {
             return response()->json(['error' => 'TrassenFlix integration not configured'], 503);
@@ -38,7 +32,7 @@ class TrassenFlixWebhookMiddleware
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        $request->attributes->set('trassenflix_tenant', $tenant);
+        $request->attributes->set('trassenflix_tenant', $settings);
 
         return $next($request);
     }

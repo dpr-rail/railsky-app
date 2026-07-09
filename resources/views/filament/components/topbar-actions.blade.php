@@ -1,14 +1,12 @@
 @php
-    use App\Models\Tenant;
-
     $user = auth()->user();
     if (!$user) return;
 
     $tenant = current_tenant();
     $context = current_module_context();
 
-    $hasPersonnel = $tenant?->hasModule('personal_management') ?? false;
-    $hasInfra     = $tenant?->hasModule('infrastructure_module') ?? false;
+    $hasPersonnel = $tenant->hasModule('personal_management');
+    $hasInfra     = $tenant->hasModule('infrastructure_module');
     $hasBoth      = $hasPersonnel && $hasInfra;
 
     $canAccessSettings = $user->hasRole('tenant_admin');

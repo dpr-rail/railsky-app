@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\AuditLog;
-use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,7 +15,6 @@ class AuditLogFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
             'user_id' => null,
             'user_email' => fake()->safeEmail(),
             'user_name' => fake()->name(),
