@@ -69,11 +69,6 @@ class OperationalDivision extends Model
             ->withTimestamps();
     }
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function isInfrastructureUnit(): bool
     {
         return $this->type === 'eiu';

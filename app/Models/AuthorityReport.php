@@ -72,12 +72,6 @@ class AuthorityReport extends Model
         'retry_count' => 'integer',
     ];
 
-    // Relationships
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);

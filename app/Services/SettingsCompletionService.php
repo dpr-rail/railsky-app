@@ -10,13 +10,13 @@ use App\Models\LearningUnitType;
 use App\Models\MedicalExaminationType;
 use App\Models\OperationalDivision;
 use App\Models\QualificationType;
-use App\Models\Tenant;
+use App\Models\Settings;
 use App\Models\TrainingContentType;
 use App\Models\User;
 
 class SettingsCompletionService
 {
-    public function getAllStatuses(Tenant $tenant): array
+    public function getAllStatuses(Settings $tenant): array
     {
         return [
             'general' => $this->checkGeneral($tenant),
@@ -28,7 +28,7 @@ class SettingsCompletionService
         ];
     }
 
-    public function getStatus(Tenant $tenant, string $tab): string
+    public function getStatus(Settings $tenant, string $tab): string
     {
         return match ($tab) {
             'general' => $this->checkGeneral($tenant),
@@ -43,7 +43,7 @@ class SettingsCompletionService
 
     // Returns: 'complete' | 'incomplete' | 'partial' | 'unavailable'
 
-    private function checkGeneral(Tenant $tenant): string
+    private function checkGeneral(Settings $tenant): string
     {
         // In multi-database tenancy, users live in tenant DB — no tenant_id column
         $hasAdmin = User::where('user_type', 'tenant_admin')->exists();
@@ -51,7 +51,7 @@ class SettingsCompletionService
         return $hasAdmin ? 'complete' : 'incomplete';
     }
 
-    private function checkDivisions(Tenant $tenant): string
+    private function checkDivisions(Settings $tenant): string
     {
         // Operational divisions are in tenant DB — no tenant_id column
         $hasDivision = OperationalDivision::exists();
@@ -64,7 +64,7 @@ class SettingsCompletionService
         return $hasDeployment ? 'complete' : 'partial';
     }
 
-    private function checkPersonnel(Tenant $tenant): string
+    private function checkPersonnel(Settings $tenant): string
     {
         if (! $tenant->hasModule('personal_management')) {
             return 'unavailable';
@@ -82,7 +82,7 @@ class SettingsCompletionService
         return $hasMedType ? 'complete' : 'partial';
     }
 
-    private function checkTraining(Tenant $tenant): string
+    private function checkTraining(Settings $tenant): string
     {
         if (! $tenant->hasFeature('training_management')) {
             return 'unavailable';
@@ -98,7 +98,7 @@ class SettingsCompletionService
         return $hasLearningType ? 'complete' : 'partial';
     }
 
-    private function checkExams(Tenant $tenant): string
+    private function checkExams(Settings $tenant): string
     {
         if (! $tenant->hasFeature('exam_organization')) {
             return 'unavailable';
@@ -109,7 +109,7 @@ class SettingsCompletionService
         return $hasExamType ? 'complete' : 'incomplete';
     }
 
-    private function checkInfrastructure(Tenant $tenant): string
+    private function checkInfrastructure(Settings $tenant): string
     {
         if (! $tenant->hasModule('infrastructure_module')) {
             return 'unavailable';

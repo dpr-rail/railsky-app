@@ -2,7 +2,6 @@
 
 use App\Models\Employee;
 use App\Models\OperationalDivision;
-use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -205,41 +204,6 @@ it('employees can be searched by name', function () {
     $results = Employee::where('last_name', 'LIKE', '%Schmidt%')->get();
     expect($results)->toHaveCount(1)
         ->and($results->first()->id)->toBe($emp2->id);
-});
-
-it('tenant can only see their own employees', function () {
-    $this->actingAs($this->user);
-
-    // Create employee for this tenant
-    $ownEmployee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'operational_division_id' => $this->division->id,
-    ]);
-
-    // Create another tenant and employee
-    $otherTenant = createTenant();
-    $otherDivision = OperationalDivision::create([
-        'tenant_id' => $otherTenant->id,
-        'name' => 'Other Division',
-        'code' => 'OTHER',
-        'type' => 'eiu',
-        'status' => 'active',
-        'is_primary' => true,
-    ]);
-
-    $otherEmployee = Employee::factory()->create([
-        'tenant_id' => $otherTenant->id,
-        'operational_division_id' => $otherDivision->id,
-    ]);
-
-    // Query this tenant's employees only
-    $myEmployees = Employee::where('tenant_id', $this->tenant->id)->get();
-
-    expect($myEmployees)->toHaveCount(1)
-        ->and($myEmployees->first()->id)->toBe($ownEmployee->id);
-
-    // Should not see other tenant's employees
-    expect($myEmployees->pluck('id')->toArray())->not->toContain($otherEmployee->id);
 });
 
 it('employee has required fields validated', function () {

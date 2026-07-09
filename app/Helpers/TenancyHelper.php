@@ -2,25 +2,27 @@
 
 if (! function_exists('current_tenant_id')) {
     /**
-     * Get the current tenant ID from tenancy context.
+     * Get the id of the single installation-settings row.
+     * Kept for backward compatibility with existing call sites; always
+     * resolves to the one Settings row now that there is no multi-tenancy.
      *
      * @return int|string|null
      */
     function current_tenant_id()
     {
-        return tenancy()->tenant?->id;
+        return current_tenant()?->id;
     }
 }
 
 if (! function_exists('current_tenant')) {
     /**
-     * Get the current tenant from tenancy context.
-     *
-     * @return \App\Models\Tenant|null
+     * Get this installation's settings singleton.
+     * Kept for backward compatibility with existing call sites that used
+     * to fetch the active Stancl tenant.
      */
-    function current_tenant()
+    function current_tenant(): \App\Models\Settings
     {
-        return tenancy()->tenant;
+        return \App\Models\Settings::current();
     }
 }
 

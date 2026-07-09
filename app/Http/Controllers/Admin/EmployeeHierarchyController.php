@@ -20,15 +20,15 @@ class EmployeeHierarchyController extends Controller
             }
 
             $user = Auth::user();
-            if (! $user || ! $user->tenant_id) {
-                return response()->json(['error' => 'No tenant found'], 404);
+            if (! $user) {
+                return response()->json(['error' => 'Unauthenticated'], 401);
             }
 
-            $tenant = $user->tenant;
+            $tenant = current_tenant();
 
-            // Create tenant as root node
+            // Create installation as root node
             $root = [
-                'name' => $tenant ? $tenant->name : 'Organization',
+                'name' => $tenant->name,
                 'employee_number' => null,
                 'position' => __('railsky.hierarchy.root'),
                 'department' => null,

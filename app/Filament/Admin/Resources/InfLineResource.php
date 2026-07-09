@@ -199,7 +199,7 @@ class InfLineResource extends Resource
                     ->color('warning')
                     ->action(function (InfLine $record) {
                         try {
-                            $tenant = tenancy()->tenant;
+                            $tenant = current_tenant();
                             $service = app(TrassenFlixSyncService::class);
                             $service->syncLine($record, $tenant);
                             $record->refresh();

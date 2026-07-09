@@ -98,13 +98,6 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Check if tenant is active
-        if ($user->tenant && ! $user->tenant->isActive()) {
-            return response()->json([
-                'message' => 'Your organization account is deactivated. Please contact support.',
-            ], 403);
-        }
-
         // Enforce 2FA when enabled
         if ($user->has2FAEnabled()) {
             $code = $request->input('two_factor_code');
@@ -238,9 +231,8 @@ class AuthController extends Controller
             'device_name' => 'nullable|string|max:255',
         ]);
 
-        // 1. Validate One-Time-Token in central DB
-        $centralDb = DB::connection('central');
-        $onboardingToken = $centralDb->table('onboarding_tokens')
+        // 1. Validate One-Time-Token
+        $onboardingToken = DB::table('onboarding_tokens')
             ->where('token', hash('sha256', $validated['one_time_token']))
             ->where('expires_at', '>', now())
             ->where('used', false)
@@ -257,24 +249,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // 2. Initialize Tenant from token
-        try {
-            $tenant = \App\Models\Tenant::find($onboardingToken->tenant_id);
-            if (! $tenant) {
-                return response()->json(['error' => 'Tenant not found'], 404);
-            }
-
-            tenancy()->initialize($tenant);
-        } catch (\Exception $e) {
-            Log::error('Tenant initialization failed during token exchange', [
-                'tenant_id' => $onboardingToken->tenant_id,
-                'error' => $e->getMessage(),
-            ]);
-
-            return response()->json(['error' => 'Tenant initialization failed'], 500);
-        }
-
-        // 3. Get User from Tenant-DB
+        // 2. Get User
         $user = User::find($onboardingToken->user_id);
         if (! $user) {
             return response()->json(['error' => 'User not found'], 404);
@@ -287,8 +262,8 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // 4. Mark token as used (in central DB)
-        $centralDb->table('onboarding_tokens')
+        // 3. Mark token as used
+        DB::table('onboarding_tokens')
             ->where('id', $onboardingToken->id)
             ->update([
                 'used' => true,
@@ -296,31 +271,30 @@ class AuthController extends Controller
                 'used_by_device_id' => $validated['device_id'],
             ]);
 
-        // 5. Create device-bound Sanctum Token (in Tenant-DB)
+        // 4. Create device-bound Sanctum Token
         $token = $user->createToken(
             name: $validated['device_name'] ?? 'Mobile Device',
             abilities: ['*'],
             expiresAt: now()->addYear()
         );
 
-        // 6. Store Device-ID in token metadata
+        // 5. Store Device-ID in token metadata
         $token->accessToken->forceFill([
             'device_id' => $validated['device_id'],
             'device_name' => $validated['device_name'] ?? null,
             'device_bound_at' => now(),
         ])->save();
 
-        // 7. Update last login
+        // 6. Update last login
         $user->update(['last_login_at' => now()]);
 
-        // 8. Log successful token exchange
+        // 7. Log successful token exchange
         Log::info('QR-Code onboarding successful', [
             'user_id' => $user->id,
-            'tenant_id' => $tenant->id,
             'device_id' => $validated['device_id'],
         ]);
 
-        // 9. Return Token + User Info
+        // 8. Return Token + User Info
         return response()->json([
             'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
@@ -330,8 +304,6 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'employee_id' => $user->employee_id,
-                'tenant_subdomain' => $tenant->id, // For API base URL
-                'tenant_name' => $tenant->name ?? $tenant->id,
                 'locale' => $user->locale,
                 'timezone' => $user->timezone,
             ],

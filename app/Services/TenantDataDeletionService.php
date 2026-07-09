@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Tenant;
+use App\Models\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -15,7 +15,7 @@ class TenantDataDeletionService
      * @param  string  $moduleCode  (e.g., 'personnel_module', 'infrastructure_module')
      * @return array Audit log data
      */
-    public function deleteModuleData(Tenant $tenant, string $moduleCode): array
+    public function deleteModuleData(Settings $tenant, string $moduleCode): array
     {
         $auditLog = [
             'tenant_id' => $tenant->id,
@@ -188,7 +188,7 @@ class TenantDataDeletionService
     /**
      * Send audit log email to tenant admin(s)
      */
-    private function sendAuditLogEmail(Tenant $tenant, array $auditLog): void
+    private function sendAuditLogEmail(Settings $tenant, array $auditLog): void
     {
         try {
             // Get all tenant admins
@@ -232,7 +232,7 @@ class TenantDataDeletionService
      * TODO(Phase 5): gate this on the module being disabled in installed_modules
      * instead of unconditionally allowing it.
      */
-    public function canDeleteModuleData(Tenant $tenant, string $moduleCode): bool
+    public function canDeleteModuleData(Settings $tenant, string $moduleCode): bool
     {
         return true;
     }

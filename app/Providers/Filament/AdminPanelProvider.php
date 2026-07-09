@@ -79,7 +79,6 @@ use App\Filament\Admin\Resources\RoleResource;
 use App\Filament\Admin\Resources\SecurityEventResource;
 use App\Filament\Admin\Resources\SeverityLevelResource;
 use App\Filament\Admin\Resources\SuspensionReasonResource;
-use App\Filament\Admin\Resources\TenantUserResource;
 use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Filament\Admin\Resources\TrainingContentTypeResource;
 use App\Filament\Admin\Resources\TrainingFeedbackFormResource;
@@ -88,6 +87,7 @@ use App\Filament\Admin\Resources\TrainingLocationResource;
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource;
 use App\Filament\Admin\Resources\TrainingRouteResource;
 use App\Filament\Admin\Resources\TranslationResource;
+use App\Filament\Admin\Resources\UserResource;
 use App\Filament\Admin\Widgets\EmployeeSearchWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
@@ -141,7 +141,7 @@ class AdminPanelProvider extends PanelProvider
                 SecurityEventResource::class,
 
                 // Administration
-                TenantUserResource::class,
+                UserResource::class,
                 RoleResource::class,
                 PermissionResource::class,
                 DesignThemeResource::class,
@@ -237,11 +237,6 @@ class AdminPanelProvider extends PanelProvider
                 // PendingApprovalsWidget::class, // Temporarily disabled due to complexity
             ])
             ->middleware([
-                // CRITICAL: Tenancy MUST initialize BEFORE StartSession
-                \App\Http\Middleware\EnsureTenancyInitialized::class,
-                \Stancl\Tenancy\Middleware\InitializeTenancyByDomain::class,
-                \Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains::class,
-
                 // Standard middleware stack
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -310,9 +305,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::topbar.end',
                 function (): \Illuminate\Contracts\View\View {
-                    $tenant = tenancy()->tenant;
-                    $showPersonnel = $tenant?->hasModule('personnel_module') ?? false;
-                    $showInfrastructure = $tenant?->hasModule('infrastructure_module') ?? false;
+                    $tenant = current_tenant();
+                    $showPersonnel = $tenant->hasModule('personnel_module');
+                    $showInfrastructure = $tenant->hasModule('infrastructure_module');
 
                     return view('filament.components.module-switcher', compact('showPersonnel', 'showInfrastructure'));
                 }
@@ -466,10 +461,10 @@ class AdminPanelProvider extends PanelProvider
     {
         // During config phase, auth might not be available yet
         try {
-            if (auth()->check() && tenancy()->initialized) {
-                $tenant = tenancy()->tenant;
+            if (auth()->check()) {
+                $tenant = current_tenant();
 
-                if ($tenant && $tenant->design_theme_id) {
+                if ($tenant->design_theme_id) {
                     return $tenant->designTheme;
                 }
             }

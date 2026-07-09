@@ -2,7 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
-use App\Filament\Admin\Resources\TenantUserResource\Pages;
+use App\Filament\Admin\Resources\UserResource\Pages;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 
-class TenantUserResource extends Resource
+class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
@@ -193,14 +193,12 @@ class TenantUserResource extends Resource
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
                     ->before(function (User $record) {
-                        // Prevent deletion of last tenant admin
+                        // Prevent deletion of the last admin
                         if ($record->user_type === 'tenant_admin') {
-                            // In multi-database tenancy, no tenant_id column needed
-                            $tenantAdminCount = User::where('user_type', 'tenant_admin')
-                                ->count();
+                            $adminCount = User::where('user_type', 'tenant_admin')->count();
 
-                            if ($tenantAdminCount <= 1) {
-                                throw new \Exception('Cannot delete the last tenant admin.');
+                            if ($adminCount <= 1) {
+                                throw new \Exception('Cannot delete the last admin.');
                             }
                         }
                     }),
@@ -214,8 +212,6 @@ class TenantUserResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        // In multi-database tenancy, there is no tenant_id column
-        // Each tenant has their own database, so all users in the current DB belong to this tenant
         return parent::getEloquentQuery()
             ->whereIn('user_type', ['tenant_admin', 'user']);
     }
@@ -223,9 +219,9 @@ class TenantUserResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTenantUsers::route('/'),
-            'create' => Pages\CreateTenantUser::route('/create'),
-            'edit' => Pages\EditTenantUser::route('/{record}/edit'),
+            'index' => Pages\ListUsers::route('/'),
+            'create' => Pages\CreateUser::route('/create'),
+            'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
     }
 }

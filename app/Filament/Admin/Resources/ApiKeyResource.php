@@ -267,8 +267,8 @@ class ApiKeyResource extends Resource
             ]);
 
         // Filter by current tenant
-        if (tenant()) {
-            $query->where('tenant_id', tenant()->id);
+        if (current_tenant()) {
+            $query->where('tenant_id', current_tenant()->id);
         }
 
         return $query;

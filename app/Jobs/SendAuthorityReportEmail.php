@@ -117,8 +117,8 @@ class SendAuthorityReportEmail implements ShouldQueue
      */
     private function notifyFailure(\Throwable $exception): void
     {
-        // Get all tenant admins
-        $admins = $this->report->tenant->users()
+        // Get all admins
+        $admins = current_tenant()->users()
             ->where('user_type', 'tenant_admin')
             ->get();
 

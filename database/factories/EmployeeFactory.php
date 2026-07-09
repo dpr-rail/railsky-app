@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\OperationalDivision;
-use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,7 +13,6 @@ class EmployeeFactory extends Factory
     public function definition(): array
     {
         return [
-            'tenant_id' => Tenant::factory(),
             'operational_division_id' => OperationalDivision::factory(),
             'employee_number' => fake()->unique()->numerify('EMP-####'),
             'first_name' => fake()->firstName(),

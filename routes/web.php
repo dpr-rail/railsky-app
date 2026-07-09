@@ -7,10 +7,6 @@ use App\Http\Controllers\PhotoCropController;
 use App\Http\Controllers\ZlbPublicCommandController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 // ============================================================
 // ZLB-Befehl — Public Triebfahrzeugführer access (no auth)
 // Fixed URL: /zlb/befehl — Tf can bookmark this

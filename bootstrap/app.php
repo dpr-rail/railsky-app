@@ -20,16 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'trassenflix.webhook' => \App\Http\Middleware\TrassenFlixWebhookMiddleware::class,
         ]);
 
-        // Apply tenancy initialization FIRST (before any other middleware)
-        $middleware->web(prepend: [
-            \App\Http\Middleware\EnsureTenancyInitialized::class,
-        ]);
-
-        // Apply tenancy initialization for API routes as well (via X-Tenant header)
-        $middleware->api(prepend: [
-            \App\Http\Middleware\EnsureTenancyInitialized::class,
-        ]);
-
         // Apply rate limiting and logging to all API routes
         $middleware->api(append: [
             \App\Http\Middleware\ApiRateLimitMiddleware::class,

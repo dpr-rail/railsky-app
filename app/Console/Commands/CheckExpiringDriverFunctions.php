@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
 use App\Models\EmployeeFunctionAssignment;
-use App\Models\Tenant;
 use App\Models\User;
 use Filament\Notifications\Actions\Action as NotificationAction;
 use Filament\Notifications\Notification;
@@ -37,7 +36,7 @@ class CheckExpiringDriverFunctions extends Command
         $this->info("Checking for driver functions expiring in the next {$days} days...");
 
         $expiringFunctions = EmployeeFunctionAssignment::query()
-            ->with(['employee', 'employeeFunction', 'employee.tenant'])
+            ->with(['employee', 'employeeFunction'])
             ->whereHas('employeeFunction', function ($query) {
                 $query->where('is_driver_function', true);
             })
@@ -72,16 +71,6 @@ class CheckExpiringDriverFunctions extends Command
     protected function processExpiringFunction(EmployeeFunctionAssignment $assignment): void
     {
         $employee = $assignment->employee;
-        $tenant = $employee->tenant;
-
-        if (! $tenant) {
-            Log::warning('Cannot process expiring function: Tenant not found', [
-                'assignment_id' => $assignment->id,
-                'employee_id' => $employee->id,
-            ]);
-
-            return;
-        }
 
         $daysUntilExpiry = now()->diffInDays($assignment->valid_until, false);
         $expiryDate = $assignment->valid_until->format('d.m.Y');
@@ -100,11 +89,10 @@ class CheckExpiringDriverFunctions extends Command
             return;
         }
 
-        // Send notification to all tenant admins
-        $tenantAdmins = User::where('tenant_id', $tenant->id)
-            ->whereHas('roles', function ($query) {
-                $query->where('name', 'tenant_admin');
-            })
+        // Send notification to all admins
+        $tenantAdmins = User::whereHas('roles', function ($query) {
+            $query->where('name', 'tenant_admin');
+        })
             ->get();
 
         foreach ($tenantAdmins as $admin) {

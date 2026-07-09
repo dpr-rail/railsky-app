@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Filament\Admin\Resources\TenantUserResource\Pages;
+namespace App\Filament\Admin\Resources\UserResource\Pages;
 
-use App\Filament\Admin\Resources\TenantUserResource;
+use App\Filament\Admin\Resources\UserResource;
 use App\Models\Employee;
 use Filament\Resources\Pages\CreateRecord;
 
-class CreateTenantUser extends CreateRecord
+class CreateUser extends CreateRecord
 {
-    protected static string $resource = TenantUserResource::class;
+    protected static string $resource = UserResource::class;
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

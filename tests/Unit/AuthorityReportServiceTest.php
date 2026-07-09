@@ -9,7 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
 use App\Models\EmployeeMonitoringEventExecution;
-use App\Models\Tenant;
+use App\Models\Settings;
 use App\Models\User;
 use App\Services\AuthorityReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +22,7 @@ class AuthorityReportServiceTest extends TestCase
 
     protected AuthorityReportService $service;
 
-    protected Tenant $tenant;
+    protected Settings $tenant;
 
     protected User $user;
 
@@ -40,7 +40,7 @@ class AuthorityReportServiceTest extends TestCase
 
         $this->service = app(AuthorityReportService::class);
 
-        $this->tenant = Tenant::factory()->create();
+        $this->tenant = createTenant();
         $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
         $this->employee = Employee::factory()->create(['tenant_id' => $this->tenant->id]);
 

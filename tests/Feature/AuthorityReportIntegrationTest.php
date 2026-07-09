@@ -12,7 +12,7 @@ use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEvent;
 use App\Models\MonitoringEventType;
 use App\Models\OperationalDivision;
-use App\Models\Tenant;
+use App\Models\Settings;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ class AuthorityReportIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected Tenant $tenant;
+    protected Settings $tenant;
 
     protected User $user;
 
@@ -31,7 +31,7 @@ class AuthorityReportIntegrationTest extends TestCase
     {
         parent::setUp();
 
-        $this->tenant = Tenant::factory()->create();
+        $this->tenant = createTenant();
         $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
 
         // Provide an explicit division to avoid Employee::factory() spawning an extra
@@ -202,28 +202,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         $this->assertTrue($report->canSend());
         $this->assertTrue($report->needs_retry);
-    }
-
-    public function test_tenant_isolation_for_reports(): void
-    {
-        $otherTenant = Tenant::factory()->create();
-        $otherUser = User::factory()->create(['tenant_id' => $otherTenant->id]);
-
-        $myReport = AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
-        ]);
-
-        $otherReport = AuthorityReport::factory()->create([
-            'tenant_id' => $otherTenant->id,
-        ]);
-
-        // Current user should only see their tenant's reports
-        $this->actingAs($this->user);
-        $this->assertEquals(1, AuthorityReport::where('tenant_id', $this->user->tenant_id)->count());
-
-        // Other user should only see their tenant's reports
-        $this->actingAs($otherUser);
-        $this->assertEquals(1, AuthorityReport::where('tenant_id', $otherUser->tenant_id)->count());
     }
 
     public function test_expiring_function_check_command(): void

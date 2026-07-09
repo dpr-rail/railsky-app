@@ -34,11 +34,6 @@ class Track extends Model
         'metadata' => 'array',
     ];
 
-    public function tenant()
-    {
-        return $this->belongsTo(Tenant::class);
-    }
-
     public function operationalPointFrom()
     {
         return $this->belongsTo(OperationalPoint::class, 'operational_point_from');

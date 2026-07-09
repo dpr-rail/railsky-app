@@ -1,18 +1,14 @@
 <?php
 
-use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
     // Create a test tenant using factory
-    $this->tenant = Tenant::factory()->create([
+    $this->tenant = createTenant([
         'slug' => 'test-tenant',
     ]);
-
-    // Initialize tenant context
-    tenancy()->initialize($this->tenant);
 
     // Create a test user in tenant database
     $this->user = User::factory()->create([
@@ -22,18 +18,13 @@ beforeEach(function () {
     ]);
 });
 
-afterEach(function () {
-    // Clean up tenant
-    tenancy()->end();
-});
-
 describe('QR-Code Onboarding Token Exchange', function () {
     test('can exchange valid onboarding token for device-bound Sanctum token', function () {
         // 1. Create onboarding token in central DB
         $oneTimeToken = Str::random(64);
         $expiresAt = now()->addMinutes(5);
 
-        DB::connection('central')->table('onboarding_tokens')->insert([
+        DB::table('onboarding_tokens')->insert([
             'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
@@ -63,15 +54,13 @@ describe('QR-Code Onboarding Token Exchange', function () {
                     'id',
                     'name',
                     'email',
-                    'tenant_subdomain',
-                    'tenant_name',
                     'locale',
                     'timezone',
                 ],
             ]);
 
         // 4. Assert token is marked as used in central DB
-        $tokenRecord = DB::connection('central')->table('onboarding_tokens')
+        $tokenRecord = DB::table('onboarding_tokens')
             ->where('token', hash('sha256', $oneTimeToken))
             ->first();
 
@@ -80,7 +69,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         expect($tokenRecord->used_at)->not->toBeNull();
 
         // 5. Assert device-bound Sanctum token was created
-        tenancy()->initialize($this->tenant);
 
         $sanctumToken = $this->user->tokens()->first();
         expect($sanctumToken)->not->toBeNull();
@@ -94,7 +82,7 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $oneTimeToken = Str::random(64);
         $expiresAt = now()->subMinutes(1); // Already expired
 
-        DB::connection('central')->table('onboarding_tokens')->insert([
+        DB::table('onboarding_tokens')->insert([
             'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
@@ -121,7 +109,7 @@ describe('QR-Code Onboarding Token Exchange', function () {
         // Create already used token
         $oneTimeToken = Str::random(64);
 
-        DB::connection('central')->table('onboarding_tokens')->insert([
+        DB::table('onboarding_tokens')->insert([
             'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
@@ -150,7 +138,7 @@ describe('QR-Code Onboarding Token Exchange', function () {
         // Create valid token for inactive user
         $oneTimeToken = Str::random(64);
 
-        DB::connection('central')->table('onboarding_tokens')->insert([
+        DB::table('onboarding_tokens')->insert([
             'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
@@ -161,7 +149,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         ]);
 
         // Deactivate user
-        tenancy()->initialize($this->tenant);
         $this->user->update(['is_active' => false]);
 
         // Try to exchange token
@@ -190,7 +177,7 @@ describe('QR-Code Onboarding Token Exchange', function () {
         // Create valid token
         $oneTimeToken = Str::random(64);
 
-        DB::connection('central')->table('onboarding_tokens')->insert([
+        DB::table('onboarding_tokens')->insert([
             'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
@@ -210,7 +197,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $response->assertStatus(200);
 
         // Assert default device name was used
-        tenancy()->initialize($this->tenant);
         $sanctumToken = $this->user->tokens()->first();
         expect($sanctumToken->name)->toBe('Mobile Device');
     });
@@ -218,8 +204,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
 
 describe('Device Binding Middleware', function () {
     test('allows request with correct device-id header', function () {
-        tenancy()->initialize($this->tenant);
-
         // Create device-bound token
         $deviceId = 'test-device-12345';
         $token = $this->user->createToken('Test Device');
@@ -239,8 +223,6 @@ describe('Device Binding Middleware', function () {
     });
 
     test('rejects request with incorrect device-id header', function () {
-        tenancy()->initialize($this->tenant);
-
         // Create device-bound token
         $deviceId = 'test-device-12345';
         $token = $this->user->createToken('Test Device');
@@ -268,8 +250,6 @@ describe('Device Binding Middleware', function () {
     });
 
     test('rejects request without device-id header for device-bound token', function () {
-        tenancy()->initialize($this->tenant);
-
         // Create device-bound token
         $deviceId = 'test-device-12345';
         $token = $this->user->createToken('Test Device');
@@ -292,8 +272,6 @@ describe('Device Binding Middleware', function () {
     });
 
     test('allows request without device-id for non-device-bound token', function () {
-        tenancy()->initialize($this->tenant);
-
         // Create normal token (NOT device-bound)
         $token = $this->user->createToken('Web Browser');
         // No device_id set

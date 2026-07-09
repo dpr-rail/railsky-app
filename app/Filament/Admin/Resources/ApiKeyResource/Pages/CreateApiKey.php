@@ -17,7 +17,7 @@ class CreateApiKey extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         // Add tenant_id and created_by_user_id
-        $data['tenant_id'] = tenant()->id;
+        $data['tenant_id'] = current_tenant()->id;
         $data['created_by_user_id'] = auth()->id();
 
         return $data;

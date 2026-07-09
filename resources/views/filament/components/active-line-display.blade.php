@@ -9,9 +9,9 @@
     $activeDivision = null;
 
     try {
-        if (auth()->check() && tenancy()->initialized) {
+        if (auth()->check()) {
             $context = current_module_context();
-            $tenant  = tenancy()->tenant;
+            $tenant  = current_tenant();
 
             if ($context === 'infrastructure' && $tenant?->hasModule('infrastructure_module')) {
                 $lineService = app(InfLineAccessService::class);

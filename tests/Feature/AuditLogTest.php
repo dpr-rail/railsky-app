@@ -3,7 +3,6 @@
 use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
-use App\Models\Tenant;
 use App\Models\User;
 
 beforeEach(function () {
@@ -128,37 +127,4 @@ it('stores null user_id when no user is authenticated', function () {
 
     expect($log)->not->toBeNull()
         ->and($log->user_id)->toBeNull();
-});
-
-it('filters audit logs by tenant', function () {
-    $otherTenant = createTenant();
-    $otherUser = createUser(['tenant_id' => $otherTenant->id]);
-
-    // Create employee for this tenant (still acting as $this->user)
-    Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'operational_division_id' => $this->division->id,
-    ]);
-
-    // Switch to the other tenant's user so audit log gets the correct tenant_id
-    $this->actingAs($otherUser);
-
-    $otherDivision = OperationalDivision::create([
-        'tenant_id' => $otherTenant->id,
-        'name' => 'Other Division',
-        'code' => 'OTHER-DIV',
-        'type' => 'evu',
-        'status' => 'active',
-        'is_primary' => true,
-    ]);
-    Employee::factory()->create([
-        'tenant_id' => $otherTenant->id,
-        'operational_division_id' => $otherDivision->id,
-    ]);
-
-    $myLogs = AuditLog::forTenant($this->tenant->id)
-        ->where('auditable_type', Employee::class)
-        ->count();
-
-    expect($myLogs)->toBe(1);
 });
