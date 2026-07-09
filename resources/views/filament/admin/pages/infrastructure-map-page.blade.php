@@ -232,7 +232,7 @@
                                     ? `${parseFloat(element.lat).toFixed(6)}, ${parseFloat(element.lng).toFixed(6)}`
                                     : null,
                                 attributes: element.attributes || {},
-                                edit_url: `/admin/inf-elements/${element.id}/edit`
+                                edit_url: `/inf-elements/${element.id}/edit`
                             };
                             console.log('Set selectedElement:', this.selectedElement);
                         } else {
@@ -3168,7 +3168,7 @@
 
                         popupContent += `
                                 <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
-                                    <a href="/admin/inf-elements/${element.id}/edit"
+                                    <a href="/inf-elements/${element.id}/edit"
                                        style="color: #2563eb; font-size: 12px;">
                                         Bearbeiten →
                                     </a>

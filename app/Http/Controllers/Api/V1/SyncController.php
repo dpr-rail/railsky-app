@@ -510,11 +510,6 @@ class SyncController extends Controller
     {
         $query = Employee::query();
 
-        // SuperAdmin sees all
-        if ($user->hasRole('super_admin')) {
-            return $query;
-        }
-
         // Tenant-Admin sees all in their tenant
         if ($user->hasRole('tenant_admin')) {
             return $query;
@@ -638,7 +633,6 @@ class SyncController extends Controller
             'can_create_security_events' => $user->can('create', SecurityEvent::class),
             'can_update_security_events' => $user->can('update', SecurityEvent::class),
             'can_view_security_events' => $user->can('viewAny', SecurityEvent::class),
-            'is_super_admin' => $user->hasRole('super_admin'),
             'is_tenant_admin' => $user->hasRole('tenant_admin'),
             'assigned_divisions' => $user->operationalDivisions()->pluck('operational_divisions.id')->toArray(),
         ];
@@ -670,7 +664,7 @@ class SyncController extends Controller
         ]);
 
         // Filter based on user permissions
-        if (! $user->hasRole('super_admin')) {
+        if (! $user->hasRole('tenant_admin')) {
             // Get employee IDs user is authorized to see
             $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
 
@@ -706,7 +700,7 @@ class SyncController extends Controller
         ])->where('updated_at', '>', $since);
 
         // Apply same filtering as getAuthorizedSecurityEvents
-        if (! $user->hasRole('super_admin')) {
+        if (! $user->hasRole('tenant_admin')) {
             $employeeIds = $this->getAuthorizedEmployees($user)->pluck('id');
 
             $query->where(function ($q) use ($user, $employeeIds) {

@@ -12,8 +12,8 @@ class ExamCertificatePolicy
      */
     public function view(User $user, ExamCertificate $certificate): bool
     {
-        // Super Admin can view all certificates
-        if ($user->isSuperAdmin()) {
+        // Tenant admin can view all certificates
+        if ($user->isTenantAdmin()) {
             return true;
         }
 
@@ -43,7 +43,7 @@ class ExamCertificatePolicy
     {
         // Only exam organization managers can create certificates
         // TODO: Implement proper role checking
-        return $user->isSuperAdmin();
+        return $user->isTenantAdmin();
     }
 
     /**
@@ -53,7 +53,7 @@ class ExamCertificatePolicy
     {
         // Only exam organization managers can update certificates
         // TODO: Implement proper role checking
-        return $user->isSuperAdmin();
+        return $user->isTenantAdmin();
     }
 
     /**
@@ -61,7 +61,7 @@ class ExamCertificatePolicy
      */
     public function delete(User $user, ExamCertificate $certificate): bool
     {
-        // Only super admin can delete certificates
-        return $user->isSuperAdmin();
+        // Only tenant admin can delete certificates
+        return $user->isTenantAdmin();
     }
 }

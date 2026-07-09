@@ -207,5 +207,5 @@ Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request)
         session(['module_context' => $module]);
     }
 
-    return redirect()->intended($request->input('redirect', '/admin'));
+    return redirect()->intended($request->input('redirect', '/'));
 })->middleware(['web', 'auth'])->name('admin.switch-module');

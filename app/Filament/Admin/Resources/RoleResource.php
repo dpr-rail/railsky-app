@@ -113,11 +113,6 @@ class RoleResource extends Resource
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
                     ->before(function (Role $record) {
-                        // Prevent deletion of super_admin role
-                        if ($record->name === 'super_admin') {
-                            throw new \Exception('Cannot delete the super_admin role.');
-                        }
-
                         // Prevent deletion if role has users assigned
                         if ($record->users()->count() > 0) {
                             throw new \Exception('Cannot delete a role that has users assigned to it.');
@@ -134,8 +129,7 @@ class RoleResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->where('guard_name', 'web')
-            ->whereNotIn('name', ['super_admin']); // Hide super_admin role from tenants
+            ->where('guard_name', 'web');
     }
 
     public static function getPages(): array

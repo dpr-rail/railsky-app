@@ -70,18 +70,6 @@ function actingAsTenantAdmin(?\App\Models\Tenant $tenant = null): \App\Models\Us
     return $user;
 }
 
-function actingAsSuperAdmin(): \App\Models\User
-{
-    $user = createUser();
-
-    // Assign super_admin role if roles are implemented
-    // $user->assignRole('super_admin');
-
-    test()->actingAs($user);
-
-    return $user;
-}
-
 function createEmployee(array $attributes = []): \App\Models\Employee
 {
     return \App\Models\Employee::factory()->create($attributes);

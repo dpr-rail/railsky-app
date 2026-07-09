@@ -34,7 +34,7 @@ class InspectionDueNotification extends Notification
             ->line("**Element:** {$element?->display_name}")
             ->line("**Prüfart:** {$event?->name}")
             ->line("**Geplantes Datum:** {$plannedDate}")
-            ->action('Zur Prüfung', url('/admin/inf-inspection-executions'))
+            ->action('Zur Prüfung', url('/inf-inspection-executions'))
             ->line('Bitte stellen Sie sicher, dass die Prüfung rechtzeitig durchgeführt wird.');
     }
 

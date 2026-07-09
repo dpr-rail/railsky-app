@@ -9,7 +9,7 @@ class SettingsTabAccessService
 {
     public function canAccessSettings(Authenticatable $user): bool
     {
-        return $user->hasAnyRole(['tenant_admin', 'super_admin'])
+        return $user->hasRole('tenant_admin')
             || $this->getVisibleTabs($user) !== [];
     }
 
