@@ -79,7 +79,8 @@ class AuthController extends Controller
         $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
-            'device_name' => 'required|string', // e.g., "Flutter App on Pixel 8"
+            'device_name' => 'required|string',
+            'two_factor_code' => 'nullable|string|min:6|max:8',
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -104,10 +105,23 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Check if 2FA is enabled
+        // Enforce 2FA when enabled
         if ($user->has2FAEnabled()) {
-            // TODO: Implement 2FA verification flow
-            // For now, we'll allow login but should add 2FA check here
+            $code = $request->input('two_factor_code');
+            if (empty($code)) {
+                return response()->json([
+                    'message' => 'Two-factor authentication code required.',
+                    'requires_2fa' => true,
+                ], 401);
+            }
+
+            $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
+            if (! $google2fa->verifyKey($user->google2fa_secret, $code)) {
+                return response()->json([
+                    'message' => 'Invalid two-factor authentication code.',
+                    'requires_2fa' => true,
+                ], 401);
+            }
         }
 
         // Create token

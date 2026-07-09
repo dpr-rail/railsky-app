@@ -40,7 +40,7 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
             'port' => env('DB_PORT', '5432'),
             'database' => 'postgres', // Connect to postgres DB for CREATE DATABASE
             'username' => 'postgres',
-            'password' => env('POSTGRES_PASSWORD', 'Iwnwds2025#'),
+            'password' => env('POSTGRES_PASSWORD'),
             'charset' => 'utf8',
             'prefix' => '',
             'prefix_indexes' => true,
@@ -58,16 +58,27 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
         return DB::connection($this->connection);
     }
 
+    protected function validateDatabaseName(string $dbName): void
+    {
+        if (! preg_match('/^[a-z0-9_]+$/', $dbName)) {
+            throw new \InvalidArgumentException("Invalid database name: {$dbName}");
+        }
+    }
+
     public function createDatabase(TenantWithDatabase $tenant): bool
     {
         try {
             $dbName = $tenant->database()->getName();
+            $this->validateDatabaseName($dbName);
 
             // Use direct SQL with postgres superuser connection
             $this->database()->statement("CREATE DATABASE \"{$dbName}\"");
 
             // Grant permissions to the railsky user
             $railskyUser = env('DB_USERNAME', 'railsky');
+            if (! preg_match('/^[a-z0-9_]+$/', $railskyUser)) {
+                throw new \InvalidArgumentException("Invalid DB username: {$railskyUser}");
+            }
 
             // Connect to the new database to grant permissions
             $landlordConfig = Config::get('database.connections.landlord');
@@ -112,14 +123,16 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
     {
         try {
             $dbName = $tenant->database()->getName();
+            $this->validateDatabaseName($dbName);
 
-            // Terminate all connections to the database first
-            $this->database()->statement("
-                SELECT pg_terminate_backend(pg_stat_activity.pid)
-                FROM pg_stat_activity
-                WHERE pg_stat_activity.datname = '{$dbName}'
-                AND pid <> pg_backend_pid()
-            ");
+            // Terminate all connections to the database first (parameterized)
+            $this->database()->statement(
+                'SELECT pg_terminate_backend(pg_stat_activity.pid)
+                 FROM pg_stat_activity
+                 WHERE pg_stat_activity.datname = ?
+                 AND pid <> pg_backend_pid()',
+                [$dbName]
+            );
 
             // Use direct SQL with postgres superuser connection
             $this->database()->statement("DROP DATABASE IF EXISTS \"{$dbName}\"");
@@ -140,7 +153,7 @@ class LandlordPostgreSQLDatabaseManager implements TenantDatabaseManager
 
     public function databaseExists(string $name): bool
     {
-        return (bool) $this->database()->select("SELECT datname FROM pg_database WHERE datname = '$name'");
+        return (bool) $this->database()->select('SELECT datname FROM pg_database WHERE datname = ?', [$name]);
     }
 
     public function makeConnectionConfig(array $baseConfig, string $databaseName): array

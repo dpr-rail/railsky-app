@@ -15,9 +15,11 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes (no authentication required)
 Route::prefix('v1')->group(function () {
-    // Auth endpoints
-    Route::post('/auth/login', [\App\Http\Controllers\Api\V1\AuthController::class, 'login']);
-    Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken']);
+    // Auth endpoints — throttled to prevent brute-force
+    Route::post('/auth/login', [\App\Http\Controllers\Api\V1\AuthController::class, 'login'])
+        ->middleware('throttle:10,1');
+    Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken'])
+        ->middleware('throttle:10,1');
 
     // TrassenFlix webhook receiver (authenticated via shared secret in TrassenFlixWebhookMiddleware)
     Route::post('/trassenflix/webhook/{tenant}',

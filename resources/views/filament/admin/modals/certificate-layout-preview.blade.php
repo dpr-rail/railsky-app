@@ -20,7 +20,7 @@
         {{-- Header --}}
         @if($layout->header_html)
             <div class="certificate-header" style="{{ $layoutConfig['header_style'] ?? 'text-align: center; padding: 30px 40px; border-bottom: 2px solid #e5e7eb;' }}">
-                {!! $layout->header_html !!}
+                {!! \App\Helpers\HtmlSanitizer::sanitize($layout->header_html) !!}
             </div>
         @else
             <div class="certificate-header" style="text-align: center; padding: 30px 40px; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white;">
@@ -208,7 +208,7 @@
         {{-- Footer --}}
         @if($layout->footer_html)
             <div class="certificate-footer" style="{{ $layoutConfig['footer_style'] ?? 'text-align: center; padding: 20px 40px; background: #f9fafb; border-top: 1px solid #e5e7eb;' }}">
-                {!! $layout->footer_html !!}
+                {!! \App\Helpers\HtmlSanitizer::sanitize($layout->footer_html) !!}
             </div>
         @else
             <div class="certificate-footer" style="text-align: center; padding: 20px 40px; background: #f9fafb; border-top: 1px solid #e5e7eb;">
