@@ -19,6 +19,9 @@ use Filament\Schemas\Schema;
  * Lets the admin turn modules/features on or off. Doubles as the mandatory
  * first-run setup wizard: EnsureSetupCompleted middleware forces every
  * authenticated user here until settings.setup_completed is true.
+ *
+ * Not shown in the sidebar — reached via a card on the main Settings page
+ * (Administration → Einstellungen → General) or via the setup-wizard redirect.
  */
 class ModuleSettings extends Page implements HasForms
 {
@@ -28,19 +31,9 @@ class ModuleSettings extends Page implements HasForms
 
     protected string $view = 'filament.admin.pages.module-settings';
 
-    protected static ?int $navigationSort = 3;
+    protected static bool $shouldRegisterNavigation = false;
 
     public ?array $data = [];
-
-    public static function getNavigationIcon(): ?string
-    {
-        return 'heroicon-o-puzzle-piece';
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return __('railsky.navigation.groups.administration');
-    }
 
     public static function getNavigationLabel(): string
     {

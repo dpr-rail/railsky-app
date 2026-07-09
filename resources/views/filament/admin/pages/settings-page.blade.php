@@ -130,6 +130,14 @@
 
                 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                     <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-medium text-gray-900 dark:text-white">Module & Features</h3>
+                        <a href="{{ route('filament.admin.pages.module-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Verwalten</a>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Personal- und Infrastrukturmodul sowie deren Zusatzfeatures aktivieren oder deaktivieren.</p>
+                </div>
+
+                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+                    <div class="flex items-center justify-between mb-4">
                         <h3 class="text-base font-medium text-gray-900 dark:text-white">Systemeinstellungen</h3>
                         <a href="{{ route('filament.admin.pages.tenant-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Öffnen</a>
                     </div>
