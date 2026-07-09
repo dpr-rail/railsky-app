@@ -304,16 +304,6 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-cog'),
             ])
             ->renderHook(
-                'panels::topbar.end',
-                function (): \Illuminate\Contracts\View\View {
-                    $tenant = current_tenant();
-                    $showPersonnel = $tenant->hasModule('personal_management');
-                    $showInfrastructure = $tenant->hasModule('infrastructure_module');
-
-                    return view('filament.components.module-switcher', compact('showPersonnel', 'showInfrastructure'));
-                }
-            )
-            ->renderHook(
                 'panels::scripts.before',
                 fn (): string => '<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>'
             )

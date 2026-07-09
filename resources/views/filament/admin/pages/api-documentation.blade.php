@@ -258,7 +258,7 @@
             </div>
         </a>
 
-        <a href="{{ route('filament.admin.pages.marketplace') }}"
+        <a href="{{ route('filament.admin.pages.module-settings') }}"
            class="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition">
             <div class="flex-shrink-0">
                 <svg class="w-8 h-8 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,8 +266,8 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">Marketplace</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Upgrade subscriptions</p>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">Module &amp; Features</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Manage enabled modules</p>
             </div>
         </a>
 
@@ -420,15 +420,15 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Personnel Management API - Subscription Required
+                        Personnel Management API - Module Not Enabled
                     </h3>
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        Subscribe to the Personnel Management module to access the Personnel API documentation.
+                        Enable the Personnel Management module to access the Personnel API documentation.
                     </p>
                     <div class="mt-3">
-                        <a href="{{ route('filament.admin.pages.marketplace') }}"
+                        <a href="{{ route('filament.admin.pages.module-settings') }}"
                            class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-md transition">
-                            View Marketplace
+                            Manage Modules
                         </a>
                     </div>
                 </div>
