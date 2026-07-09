@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\MonitoringEventResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\MonitoringCycle;
 use App\Models\MonitoringEvent;
 use App\Models\MonitoringEventType;
@@ -18,6 +19,12 @@ use Filament\Tables\Table;
 
 class MonitoringEventResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = MonitoringEvent::class;
 
     protected static bool $shouldRegisterNavigation = false;

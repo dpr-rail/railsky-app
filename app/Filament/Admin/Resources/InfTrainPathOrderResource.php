@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTrainPathOrderResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfRailwayOperator;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
@@ -25,6 +26,12 @@ use Illuminate\Support\HtmlString;
 
 class InfTrainPathOrderResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfTrainPathOrder::class;

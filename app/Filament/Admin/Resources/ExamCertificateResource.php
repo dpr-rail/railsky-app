@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamCertificateResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamCertificate;
 use BackedEnum;
 use Filament\Actions;
@@ -17,6 +18,12 @@ use UnitEnum;
 
 class ExamCertificateResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $model = ExamCertificate::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-check';

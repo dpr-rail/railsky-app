@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfSymbolLibrary;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -10,6 +11,12 @@ use Livewire\Attributes\On;
 
 class SymbolEditor extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = null;
+
     protected string $view = 'filament.admin.pages.symbol-editor';
 
     protected static bool $shouldRegisterNavigation = false;

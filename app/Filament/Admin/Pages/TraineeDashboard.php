@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamRegistration;
 use App\Models\ExamType;
 use App\Models\ExamTypeSequence;
@@ -19,6 +20,12 @@ use Illuminate\Support\Facades\Auth;
 
 class TraineeDashboard extends Page implements HasTable
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     use InteractsWithTable;
 
     protected static ?string $navigationModule = 'personnel';

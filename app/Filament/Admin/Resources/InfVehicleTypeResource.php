@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfVehicleTypeResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfVehicleType;
 use BackedEnum;
 use Filament\Actions;
@@ -16,6 +17,12 @@ use Filament\Tables\Table;
 
 class InfVehicleTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfVehicleType::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'railsky-locomotive';

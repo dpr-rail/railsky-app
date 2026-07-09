@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ZlbBook;
 use App\Models\ZlbConfiguration;
 use App\Models\ZlbEntry;
@@ -22,6 +23,12 @@ use Illuminate\Support\Facades\Auth;
  */
 class ZlbBookPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_train_control';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 10;

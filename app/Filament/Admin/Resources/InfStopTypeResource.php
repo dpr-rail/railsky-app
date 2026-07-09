@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfStopTypeResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfStopType;
 use BackedEnum;
 use Filament\Actions;
@@ -16,6 +17,12 @@ use Filament\Tables\Table;
 
 class InfStopTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfStopType::class;
 
     protected static bool $shouldRegisterNavigation = false;

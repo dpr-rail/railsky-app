@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfInspectionExecutionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
 use App\Models\InfInspectionChecklistItem;
@@ -29,6 +30,12 @@ use Illuminate\Support\HtmlString;
 
 class InfInspectionExecutionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_inspection_management';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfInspectionExecution::class;

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\QualificationResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeQualification;
 use BackedEnum;
 use Filament\Actions;
@@ -22,6 +23,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class QualificationResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeQualification::class;

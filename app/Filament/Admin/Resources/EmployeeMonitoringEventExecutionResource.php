@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SignaturePad;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\Translation;
@@ -19,6 +20,12 @@ use Illuminate\Support\Facades\Storage;
 
 class EmployeeMonitoringEventExecutionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeMonitoringEventExecution::class;

@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingAssignmentResource\Pages;
 use App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingAssignment;
 use App\Services\TrainingAssignmentService;
 use App\Services\TrainingProgressService;
@@ -19,6 +20,12 @@ use Filament\Tables\Table;
 
 class TrainingAssignmentResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = TrainingAssignment::class;

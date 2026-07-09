@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfLevelCrossingResource\Pages;
 use App\Filament\Admin\Resources\InfLevelCrossingResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
 use App\Models\InfLevelCrossing;
 use App\Services\InfLineAccessService;
@@ -26,6 +27,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InfLevelCrossingResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_level_crossing';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfLevelCrossing::class;

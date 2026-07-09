@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
 use App\Filament\Concerns\HasEmployeeAccessControl;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\Employee;
 use App\Models\Translation;
 use BackedEnum;
@@ -25,6 +26,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     use HasEmployeeAccessControl;
 
     protected static ?string $navigationModule = 'personnel';

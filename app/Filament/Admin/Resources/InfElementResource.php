@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfElementResource\Pages;
 use App\Filament\Admin\Resources\InfElementResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
 use App\Models\InfElementType;
 use App\Models\InfElementTypeAttribute;
@@ -21,6 +22,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InfElementResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfElement::class;

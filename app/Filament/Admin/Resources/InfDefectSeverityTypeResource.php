@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfDefectSeverityTypeResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfDefectSeverityType;
 use BackedEnum;
 use Filament\Actions;
@@ -15,6 +16,12 @@ use Filament\Tables\Table;
 
 class InfDefectSeverityTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_inspection_management';
+
     protected static ?string $model = InfDefectSeverityType::class;
 
     protected static bool $shouldRegisterNavigation = false;

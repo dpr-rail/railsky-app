@@ -3,7 +3,9 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ApiKeyResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ApiKey;
+use App\Models\InstalledModule;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -17,7 +19,13 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ApiKeyResource extends Resource
 {
+    use HasModuleAccess;
+
     protected static ?string $model = ApiKey::class;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = 'api_access';
 
     protected static ?int $navigationSort = 90;
 
@@ -46,12 +54,6 @@ class ApiKeyResource extends Resource
         return __('railsky.resources.api_key.plural_label');
     }
 
-    /**
-     * API Keys require the api_access feature.
-     * TODO(Phase 5): re-enable navigation once HasModuleAccess replaces this hardcoded false.
-     */
-    protected static bool $shouldRegisterNavigation = false;
-
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -67,11 +69,15 @@ class ApiKeyResource extends Resource
                         Forms\Components\Select::make('allowed_modules')
                             ->multiple()
                             ->options(function () {
-                                // TODO(Phase 5): read from the installed_modules table instead of this static list.
-                                $activeModules = [
-                                    'personal_management' => 'Personalmanagement',
-                                    'infrastructure_module' => 'Infrastrukturmanagement',
-                                ];
+                                $activeModules = InstalledModule::query()
+                                    ->modules()
+                                    ->enabled()
+                                    ->pluck('name', 'code')
+                                    ->all();
+
+                                if (empty($activeModules)) {
+                                    return ['*' => __('railsky.options.all_modules_none_active')];
+                                }
 
                                 return array_merge(['*' => __('railsky.options.all_active_modules')], $activeModules);
                             })
@@ -272,11 +278,5 @@ class ApiKeyResource extends Resource
         }
 
         return $query;
-    }
-
-    public static function canViewAny(): bool
-    {
-        // Use Permission Matrix check from trait
-        return parent::canViewAny();
     }
 }

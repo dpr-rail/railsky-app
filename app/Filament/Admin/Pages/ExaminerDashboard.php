@@ -2,11 +2,18 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use BackedEnum;
 use Filament\Pages\Page;
 
 class ExaminerDashboard extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-check';

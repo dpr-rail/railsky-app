@@ -2,15 +2,20 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use Filament\Pages\Page;
 
 class ApiDocumentation extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = 'api_access';
+
     protected string $view = 'filament.admin.pages.api-documentation';
 
     protected static ?int $navigationSort = 91;
-
-    protected static bool $shouldRegisterNavigation = false;
 
     public static function getNavigationIcon(): ?string
     {
@@ -44,36 +49,17 @@ class ApiDocumentation extends Page
 
     public function canAccessPersonnelApi(): bool
     {
-        $tenant = current_tenant();
-        if (! $tenant) {
-            return false;
-        }
-
-        // Check if tenant has personal_management module (correct code)
-        return $tenant->hasModule('personal_management');
+        return current_tenant()->hasModule('personal_management');
     }
 
     public function canAccessInfrastructureApi(): bool
     {
-        $tenant = current_tenant();
-        if (! $tenant) {
-            return false;
-        }
-
-        // Check if tenant has infrastructure_module (when implemented)
-        return $tenant->hasModule('infrastructure_module');
+        return current_tenant()->hasModule('infrastructure_module');
     }
 
     public function hasApiKey(): bool
     {
-        $tenant = current_tenant();
-        if (! $tenant) {
-            return false;
-        }
-
-        // ApiKey lives in central database, so we need to use the correct connection
-        return \App\Models\ApiKey::on('pgsql') // Central database connection
-            ->where('tenant_id', $tenant->id)
+        return \App\Models\ApiKey::where('tenant_id', current_tenant_id())
             ->where('is_active', true)
             ->exists();
     }

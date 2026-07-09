@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLevelCrossingSign;
 use App\Models\InfLine;
@@ -19,6 +20,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class InfLevelCrossingVerzeichnisPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_level_crossing';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 51;

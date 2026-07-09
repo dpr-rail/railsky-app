@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfLineResource\Pages;
 use App\Filament\Admin\Resources\InfLineResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLine;
 use App\Services\TrassenFlixSyncService;
 use BackedEnum;
@@ -18,6 +19,12 @@ use Filament\Tables\Table;
 
 class InfLineResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = InfLine::class;
 
     protected static bool $shouldRegisterNavigation = false;

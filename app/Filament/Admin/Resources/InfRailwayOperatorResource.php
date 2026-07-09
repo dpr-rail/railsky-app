@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfRailwayOperatorResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfRailwayOperator;
 use App\Services\TrassenFlixSyncService;
 use BackedEnum;
@@ -18,6 +19,12 @@ use Filament\Tables\Table;
 
 class InfRailwayOperatorResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfRailwayOperator::class;
 
     protected static bool $shouldRegisterNavigation = false;

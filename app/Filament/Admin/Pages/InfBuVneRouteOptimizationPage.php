@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLevelCrossing;
 use App\Services\InfBuVneRouteOptimizationService;
 use App\Services\InfLineAccessService;
@@ -20,6 +21,12 @@ use Filament\Pages\Page;
  */
 class InfBuVneRouteOptimizationPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_level_crossing';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 53;

@@ -12,7 +12,7 @@ class TenantDataDeletionService
     /**
      * Delete all tenant data for a specific module
      *
-     * @param  string  $moduleCode  (e.g., 'personnel_module', 'infrastructure_module')
+     * @param  string  $moduleCode  (e.g., 'personal_management', 'infrastructure_module')
      * @return array Audit log data
      */
     public function deleteModuleData(Settings $tenant, string $moduleCode): array
@@ -76,7 +76,7 @@ class TenantDataDeletionService
     private function getModuleTables(string $moduleCode): array
     {
         $moduleTables = [
-            'personnel_module' => [
+            'personal_management' => [
                 // Core Personnel Tables
                 'employees',
                 'employee_contacts',
@@ -228,12 +228,11 @@ class TenantDataDeletionService
     }
 
     /**
-     * Check if tenant admin can delete module data.
-     * TODO(Phase 5): gate this on the module being disabled in installed_modules
-     * instead of unconditionally allowing it.
+     * Module data may only be wiped while the module is switched off —
+     * this prevents accidentally deleting data still in active use.
      */
     public function canDeleteModuleData(Settings $tenant, string $moduleCode): bool
     {
-        return true;
+        return ! $tenant->hasModule($moduleCode);
     }
 }

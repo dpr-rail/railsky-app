@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\LearningUnitTypeResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\LearningUnitType;
 use BackedEnum;
 use Filament\Actions;
@@ -16,6 +17,12 @@ use UnitEnum;
 
 class LearningUnitTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     protected static ?string $model = LearningUnitType::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
