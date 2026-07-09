@@ -8,9 +8,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * NOTE: This table should be in the CENTRAL database for multi-tenant setup.
-     * If using Stancl/Tenancy, move this migration to database/migrations/central/
      */
     public function up(): void
     {

@@ -40,10 +40,6 @@ if (! function_exists('current_module_context')) {
             }
 
             $tenant = current_tenant();
-            if (! $tenant) {
-                return 'personnel';
-            }
-
             $hasPersonnel = $tenant->hasModule('personal_management');
             $hasInfra = $tenant->hasModule('infrastructure_module');
 
