@@ -60,7 +60,6 @@ use App\Filament\Admin\Resources\InfTravelTimeResource;
 use App\Filament\Admin\Resources\InfVehicleTypeResource;
 use App\Filament\Admin\Resources\InfZuglaufmeldungTypeResource;
 // Infrastructure Management Resources
-use App\Filament\Admin\Resources\InvoiceResource;
 use App\Filament\Admin\Resources\LanguageSkillResource;
 use App\Filament\Admin\Resources\LearningUnitTypeResource;
 use App\Filament\Admin\Resources\MedicalExaminationResource;
@@ -88,6 +87,7 @@ use App\Filament\Admin\Resources\TrainingFeedbackFormResource;
 use App\Filament\Admin\Resources\TrainingLocationResource;
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource;
 use App\Filament\Admin\Resources\TrainingRouteResource;
+use App\Filament\Admin\Resources\TranslationResource;
 use App\Filament\Admin\Widgets\EmployeeSearchWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
@@ -115,7 +115,6 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
             ->login()
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors($this->getThemeColors())
@@ -141,13 +140,13 @@ class AdminPanelProvider extends PanelProvider
                 // Event/Incident Management (CSM ASLP)
                 SecurityEventResource::class,
 
-                // Administration & Billing
+                // Administration
                 TenantUserResource::class,
                 RoleResource::class,
                 PermissionResource::class,
                 DesignThemeResource::class,
-                InvoiceResource::class,
                 EmployeeFieldRequirementResource::class,
+                TranslationResource::class,
 
                 // System & API
                 ApiKeyResource::class,

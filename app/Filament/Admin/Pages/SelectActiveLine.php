@@ -48,7 +48,7 @@ class SelectActiveLine extends Page
                 ->body(__('railsky.infrastructure.errors.line_not_found'))
                 ->send();
 
-            $this->redirect('/admin');
+            $this->redirect('/');
 
             return;
         }
@@ -63,7 +63,7 @@ class SelectActiveLine extends Page
                 ->send();
         }
 
-        $this->redirect('/admin');
+        $this->redirect('/');
     }
 
     public function getAccessibleLines()
@@ -98,7 +98,7 @@ class SelectActiveLine extends Page
                 ->body($line->code.' - '.$line->name)
                 ->send();
 
-            $this->redirect('/admin');
+            $this->redirect('/');
         }
     }
 }

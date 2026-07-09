@@ -200,8 +200,8 @@ class InfLineAccessService
             return false;
         }
 
-        // tenant_admin and super_admin always have full access
-        if (in_array($user->user_type, ['tenant_admin', 'super_admin'])) {
+        // tenant_admin always has full access
+        if ($user->user_type === 'tenant_admin') {
             return true;
         }
 

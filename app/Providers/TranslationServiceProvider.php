@@ -11,7 +11,7 @@ use Illuminate\Translation\Translator;
  * Translation Service Provider
  *
  * Replaces Laravel's default file-based translation loader with a database-first loader.
- * This allows translations to be managed in the database via the SuperAdmin panel,
+ * This allows translations to be managed in the database via the Admin panel,
  * with automatic fallback to file-based translations.
  */
 class TranslationServiceProvider extends ServiceProvider

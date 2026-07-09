@@ -56,11 +56,11 @@ class SvgEditorPage extends Page
             }
         }
 
-        $this->redirect($this->returnUrl ?? '/admin');
+        $this->redirect($this->returnUrl ?? '/');
     }
 
     public function cancel(): void
     {
-        $this->redirect($this->returnUrl ?? '/admin');
+        $this->redirect($this->returnUrl ?? '/');
     }
 }

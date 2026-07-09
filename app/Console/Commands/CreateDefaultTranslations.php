@@ -292,11 +292,6 @@ class CreateDefaultTranslations extends Command
             ],
 
             // User Types
-            'railsky.user_types.super_admin' => [
-                'en' => 'Super Admin',
-                'de' => 'Super Admin',
-                'group' => 'user_types',
-            ],
             'railsky.user_types.tenant_admin' => [
                 'en' => 'Tenant Admin',
                 'de' => 'Mandant Admin',

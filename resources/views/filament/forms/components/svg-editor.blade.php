@@ -7,7 +7,7 @@
         $returnUrl = request()->url();
 
         $editorUrl = $modelClass && $recordId
-            ? '/admin/svg-editor?' . http_build_query([
+            ? '/svg-editor?' . http_build_query([
                 'model' => $modelClass,
                 'record' => $recordId,
                 'field' => $fieldName,

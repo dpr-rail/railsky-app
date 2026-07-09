@@ -127,21 +127,6 @@
                     <p class="text-sm text-gray-500 dark:text-gray-400">Farbschema, Logo und weitere Design-Einstellungen anpassen.</p>
                 </div>
 
-                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-base font-medium text-gray-900 dark:text-white">Abonnements</h3>
-                        <a href="{{ url('/admin/marketplace') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Marketplace</a>
-                    </div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Module und Features buchen, verlängern oder kündigen.</p>
-                </div>
-
-                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-base font-medium text-gray-900 dark:text-white">Rechnungen</h3>
-                        <a href="{{ route('filament.admin.resources.invoices.index') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Anzeigen</a>
-                    </div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Alle Rechnungen einsehen und als PDF herunterladen.</p>
-                </div>
 
                 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                     <div class="flex items-center justify-between mb-4">

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\SuperAdmin\Resources;
+namespace App\Filament\Admin\Resources;
 
-use App\Filament\SuperAdmin\Resources\TranslationResource\Pages;
+use App\Filament\Admin\Resources\TranslationResource\Pages;
 use App\Models\Translation;
 use Filament\Actions;
 use Filament\Forms\Components\KeyValue;

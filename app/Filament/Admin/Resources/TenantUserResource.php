@@ -111,7 +111,6 @@ class TenantUserResource extends Resource
                                 ->searchable()
                                 ->options(function () {
                                     return Role::where('guard_name', 'web')
-                                        ->whereNotIn('name', ['super_admin'])
                                         ->pluck('name', 'id');
                                 }),
 

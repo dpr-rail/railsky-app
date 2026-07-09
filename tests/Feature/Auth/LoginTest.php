@@ -36,7 +36,7 @@ it('user cannot login with incorrect password', function () {
     ]);
 
     // Attempt login with wrong password
-    $response = $this->post('/admin/login', [
+    $response = $this->post('/login', [
         'email' => 'test@example.com',
         'password' => 'wrongpassword',
     ]);
@@ -50,7 +50,7 @@ it('user cannot login with incorrect password', function () {
 
 it('user cannot login with non-existent email', function () {
     // Attempt login with non-existent email
-    $response = $this->post('/admin/login', [
+    $response = $this->post('/login', [
         'email' => 'nonexistent@example.com',
         'password' => 'password123',
     ]);
@@ -84,9 +84,9 @@ it('user can logout successfully', function () {
 
 it('logged out user cannot access protected routes', function () {
     // Attempt to access protected route without authentication
-    $response = $this->get('/admin');
+    $response = $this->get('/');
 
-    // On a tenant domain: Filament redirects to /admin/login (302).
+    // On a tenant domain: Filament redirects to /login (302).
     // In tests, requests come from localhost (central domain), so
     // PreventAccessFromCentralDomains returns 404 instead — both mean "no access".
     expect($response->status())->toBeIn([301, 302, 303, 404]);
@@ -102,14 +102,14 @@ it('rate limits login attempts after 5 failures', function () {
 
     // Make 5 failed login attempts
     for ($i = 0; $i < 5; $i++) {
-        $this->post('/admin/login', [
+        $this->post('/login', [
             'email' => 'test@example.com',
             'password' => 'wrongpassword',
         ]);
     }
 
     // 6th attempt should be rate limited (if implemented)
-    $response = $this->post('/admin/login', [
+    $response = $this->post('/login', [
         'email' => 'test@example.com',
         'password' => 'wrongpassword',
     ]);

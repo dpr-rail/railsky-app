@@ -229,7 +229,7 @@
                             You don't have an active API key yet. Create one to start using the API with third-party integrations.
                         </p>
                         <div class="mt-3">
-                            <a href="/admin/resources/api-keys"
+                            <a href="/api-keys"
                                class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-yellow-900 bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-800 dark:hover:bg-yellow-700 dark:text-yellow-100 rounded-md transition">
                                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
@@ -245,7 +245,7 @@
 
     {{-- Quick Links --}}
     <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="/admin/resources/api-keys"
+        <a href="/api-keys"
            class="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md transition">
             <div class="flex-shrink-0">
                 <svg class="w-8 h-8 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

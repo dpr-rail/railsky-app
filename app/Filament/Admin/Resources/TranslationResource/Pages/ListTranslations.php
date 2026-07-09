@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\SuperAdmin\Resources\TranslationResource\Pages;
+namespace App\Filament\Admin\Resources\TranslationResource\Pages;
 
-use App\Filament\SuperAdmin\Resources\TranslationResource;
+use App\Filament\Admin\Resources\TranslationResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 

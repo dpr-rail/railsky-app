@@ -90,26 +90,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'view_system_reports',
         ];
 
-        // Tenant Management Permissions (Super Admin only)
-        $tenantPermissions = [
-            'view_tenants',
-            'create_tenants',
-            'update_tenants',
-            'delete_tenants',
-            'manage_tenant_subscriptions',
-            'manage_tenant_modules',
-            'setup_tenant_database',
-            'view_tenant_reports',
-        ];
-
         // Create all permissions
         $allPermissions = array_merge(
             $infrastructurePermissions,
             $personnelPermissions,
             $rollingStockPermissions,
             $timetablePermissions,
-            $systemPermissions,
-            $tenantPermissions
+            $systemPermissions
         );
 
         foreach ($allPermissions as $permission) {
@@ -118,11 +105,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         // Create roles and assign permissions
 
-        // Super Admin - has all permissions
-        $superAdmin = Role::create(['name' => 'super_admin', 'guard_name' => 'web']);
-        $superAdmin->givePermissionTo(Permission::all());
-
-        // Tenant Admin - has all permissions except tenant management
+        // Tenant Admin - has all permissions
         $tenantAdmin = Role::create(['name' => 'tenant_admin', 'guard_name' => 'web']);
         $tenantAdmin->givePermissionTo(array_merge(
             $infrastructurePermissions,

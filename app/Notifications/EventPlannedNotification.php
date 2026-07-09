@@ -46,7 +46,7 @@ class EventPlannedNotification extends Notification implements ShouldQueue
             ->when($this->execution->notes, function ($mail) {
                 return $mail->line("Notizen: {$this->execution->notes}");
             })
-            ->action('Event ansehen', url('/admin'))
+            ->action('Event ansehen', url('/'))
             ->line('Bitte bestätigen Sie die Teilnahme.');
     }
 

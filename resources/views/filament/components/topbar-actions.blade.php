@@ -11,7 +11,7 @@
     $hasInfra     = $tenant?->hasModule('infrastructure_module') ?? false;
     $hasBoth      = $hasPersonnel && $hasInfra;
 
-    $canAccessSettings = $user->hasAnyRole(['tenant_admin', 'super_admin']);
+    $canAccessSettings = $user->hasRole('tenant_admin');
 @endphp
 
 <div class="flex items-center gap-2 pe-2">

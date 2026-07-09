@@ -34,7 +34,7 @@ class InspectionOverdueNotification extends Notification
             ->line("**Element:** {$element?->display_name}")
             ->line("**Prüfart:** {$event?->name}")
             ->line("**Fälligkeit war:** {$plannedDate}")
-            ->action('Zur Prüfung', url('/admin/inf-inspection-executions'))
+            ->action('Zur Prüfung', url('/inf-inspection-executions'))
             ->line('Bitte führen Sie diese Prüfung umgehend durch.');
     }
 

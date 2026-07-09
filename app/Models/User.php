@@ -21,7 +21,7 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'password',
-        'user_type', // 'super_admin', 'tenant_admin', 'user'
+        'user_type', // 'tenant_admin', 'user'
         'is_active',
         'google2fa_secret',
         'google2fa_enabled',
@@ -93,11 +93,6 @@ class User extends Authenticatable implements FilamentUser
             ->withTimestamps();
     }
 
-    public function isSuperAdmin(): bool
-    {
-        return $this->user_type === 'super_admin';
-    }
-
     public function isTenantAdmin(): bool
     {
         return $this->user_type === 'tenant_admin';
@@ -105,22 +100,14 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessFilament(): bool
     {
-        return $this->is_active && ($this->isSuperAdmin() || $this->isTenantAdmin());
+        return $this->is_active && $this->isTenantAdmin();
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if ($panel->getId() === 'super-admin') {
-            return $this->isSuperAdmin();
-        }
-
-        if ($panel->getId() === 'admin') {
-            // In multi-database tenancy, users are already in tenant DB
-            // No need to check tenant relationship
-            return $this->isTenantAdmin() && $this->is_active;
-        }
-
-        return false;
+        // In multi-database tenancy, users are already in tenant DB
+        // No need to check tenant relationship
+        return $this->isTenantAdmin() && $this->is_active;
     }
 
     public function getFilamentName(): string

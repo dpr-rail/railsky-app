@@ -1,9 +1,6 @@
 @php
     $user = auth()->user();
-    $canAccess = $user && (
-        $user->hasRole('tenant_admin') ||
-        $user->hasAnyRole(['super_admin', 'tenant_admin'])
-    );
+    $canAccess = $user && $user->hasRole('tenant_admin');
 @endphp
 
 @if($canAccess)
