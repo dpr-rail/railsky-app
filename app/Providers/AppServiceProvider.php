@@ -52,6 +52,14 @@ class AppServiceProvider extends ServiceProvider
                     $app['session.store']
                 );
 
+                if (method_exists($guard, 'setCookieJar')) {
+                    $guard->setCookieJar($app['cookie']);
+                }
+
+                if (method_exists($guard, 'setDispatcher')) {
+                    $guard->setDispatcher($app['events']);
+                }
+
                 // If a request is available, set it on the guard
                 if (method_exists($guard, 'setRequest')) {
                     $guard->setRequest($app->refresh('request', $guard, 'setRequest'));
