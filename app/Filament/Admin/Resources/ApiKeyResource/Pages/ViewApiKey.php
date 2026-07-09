@@ -83,11 +83,9 @@ class ViewApiKey extends ViewRecord
                                     return '⭐ All Modules';
                                 }
 
-                                // TODO(Phase 5): read from the installed_modules table instead of this static list.
-                                $moduleNames = [
-                                    'personal_management' => 'Personalmanagement',
-                                    'infrastructure_module' => 'Infrastrukturmanagement',
-                                ];
+                                $moduleNames = \App\Models\InstalledModule::query()
+                                    ->modules()
+                                    ->pluck('name', 'code');
 
                                 return collect($state)->map(fn ($code) => $moduleNames[$code] ?? $code)->join(', ');
                             })

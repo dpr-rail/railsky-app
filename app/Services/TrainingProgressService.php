@@ -155,7 +155,7 @@ class TrainingProgressService
             ->toArray();
 
         if (empty($functionIds)) {
-            return collect();
+            return (new TrainingAssignment)->newCollection();
         }
 
         // Get assignments for these functions

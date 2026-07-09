@@ -32,7 +32,7 @@ class SettingsPage extends Page
         $accessService = app(SettingsTabAccessService::class);
 
         if (! $accessService->canAccessSettings($user)) {
-            redirect()->route('filament.admin.pages.dashboard');
+            $this->redirect(route('filament.admin.pages.dashboard'));
 
             return;
         }
