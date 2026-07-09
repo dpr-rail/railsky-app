@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TenantUserResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions;
@@ -27,13 +26,7 @@ use Spatie\Permission\Models\Role;
 
 class TenantUserResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = User::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InvoiceResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Invoice;
 use BackedEnum;
 use Filament\Actions;
@@ -17,13 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InvoiceResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = Invoice::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

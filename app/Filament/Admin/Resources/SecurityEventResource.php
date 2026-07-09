@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\SecurityEventResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\SecurityEvent;
 use BackedEnum;
 use Filament\Actions;
@@ -23,15 +22,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SecurityEventResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = SecurityEvent::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
 

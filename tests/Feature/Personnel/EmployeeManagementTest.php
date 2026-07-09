@@ -1,9 +1,7 @@
 <?php
 
-use App\Models\BillableItem;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
-use App\Models\SubscriptionItem;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,20 +11,6 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->tenant = createTenant();
     $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
-
-    // Create personnel module subscription
-    $this->module = BillableItem::factory()->create([
-        'code' => 'personnel_module',
-        'item_type' => BillableItem::TYPE_MODULE,
-    ]);
-
-    SubscriptionItem::factory()->create([
-        'tenant_id' => $this->tenant->id,
-        'item_code' => $this->module->code,
-        'item_type' => BillableItem::TYPE_MODULE,
-        'status' => SubscriptionItem::STATUS_ACTIVE,
-        'subscription_end' => now()->addYear(),
-    ]);
 
     // Create operational division
     $this->division = OperationalDivision::create([

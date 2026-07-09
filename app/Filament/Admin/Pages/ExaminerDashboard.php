@@ -2,21 +2,14 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use BackedEnum;
 use Filament\Pages\Page;
 
 class ExaminerDashboard extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'personnel';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-check';
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'exam_organization';
 
     protected string $view = 'filament.admin.pages.examiner-dashboard';
 
@@ -48,20 +41,13 @@ class ExaminerDashboard extends Page
 
     public static function canAccess(array $parameters = []): bool
     {
-        // First check subscription access via the trait
-        $subscriptionService = app(\App\Services\SubscriptionAccessService::class);
         $tenant = current_tenant();
 
         if (! $tenant) {
             return false;
         }
 
-        // Check if tenant can access this resource (subscription check)
-        if (! $subscriptionService->canAccessResourceByClass($tenant, static::class)) {
-            return false;
-        }
-
-        // Then check user roles/permissions
+        // Check user roles/permissions
         try {
             $user = \Illuminate\Support\Facades\Auth::user();
             if (! $user) {

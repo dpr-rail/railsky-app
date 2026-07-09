@@ -10,9 +10,6 @@ class TimetableManagementSeeder extends Seeder
     /**
      * Seeds standard stop types and ZLM types.
      * Run this seeder per tenant database after the timetable migrations.
-     *
-     * The BillableItem for inf_timetable_management is already seeded
-     * by InfrastructureBillableItemsSeeder (in the central database).
      */
     public function run(): void
     {

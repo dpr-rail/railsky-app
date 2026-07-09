@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ZlbConfigurationResource\Pages;
 use App\Filament\Admin\Resources\ZlbConfigurationResource\RelationManagers;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfLine;
 use App\Models\ZlbConfiguration;
 use BackedEnum;
@@ -23,13 +22,7 @@ use Filament\Tables\Table;
  */
 class ZlbConfigurationResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = ZlbConfiguration::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_train_control';
 
     protected static bool $shouldRegisterNavigation = false;
 

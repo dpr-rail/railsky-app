@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\RoleResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms\Components\CheckboxList;
@@ -19,14 +18,9 @@ use Spatie\Permission\Models\Role;
 
 class RoleResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = Role::class;
 
     // System resource - always accessible
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

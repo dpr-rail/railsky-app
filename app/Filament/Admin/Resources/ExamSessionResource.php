@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamSessionResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ExamSession;
 use BackedEnum;
 use Filament\Actions;
@@ -16,17 +15,11 @@ use Filament\Tables\Table;
 
 class ExamSessionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = ExamSession::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-calendar-days';
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'exam_organization';
 
     public static function getNavigationGroup(): ?string
     {

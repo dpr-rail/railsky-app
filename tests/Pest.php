@@ -82,16 +82,6 @@ function actingAsSuperAdmin(): \App\Models\User
     return $user;
 }
 
-function createSubscription(array $attributes = []): \App\Models\SubscriptionItem
-{
-    return \App\Models\SubscriptionItem::factory()->create($attributes);
-}
-
-function createBillableItem(array $attributes = []): \App\Models\BillableItem
-{
-    return \App\Models\BillableItem::factory()->create($attributes);
-}
-
 function createEmployee(array $attributes = []): \App\Models\Employee
 {
     return \App\Models\Employee::factory()->create($attributes);

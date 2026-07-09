@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\PermissionResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms\Components\TextInput;
@@ -18,14 +17,9 @@ use Spatie\Permission\Models\Permission;
 
 class PermissionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = Permission::class;
 
     // System resource - always accessible
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

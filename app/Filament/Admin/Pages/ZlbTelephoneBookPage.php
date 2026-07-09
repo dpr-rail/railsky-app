@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ZlbConfiguration;
 use App\Models\ZlbTelephoneBook;
 use App\Models\ZlbTelephoneEntry;
@@ -20,13 +19,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class ZlbTelephoneBookPage extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_train_control';
 
     protected static ?int $navigationSort = 20;
 

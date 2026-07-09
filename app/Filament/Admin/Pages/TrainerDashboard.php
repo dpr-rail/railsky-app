@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\TrainingContentLearningRecord;
 use App\Models\TrainingRouteLocationLearningRecord;
 use App\Services\LearningRecordService;
@@ -18,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 
 class TrainerDashboard extends Page implements HasTable
 {
-    use HasSubscriptionAccess, InteractsWithTable;
+    use InteractsWithTable;
 
     protected static ?string $navigationModule = 'personnel';
 
@@ -27,10 +26,6 @@ class TrainerDashboard extends Page implements HasTable
     protected string $view = 'filament.admin.pages.trainer-dashboard';
 
     protected static ?int $navigationSort = 21;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function getNavigationGroup(): ?string
     {
@@ -58,20 +53,13 @@ class TrainerDashboard extends Page implements HasTable
 
     public static function canAccess(array $parameters = []): bool
     {
-        // First check subscription access via the trait
-        $subscriptionService = app(\App\Services\SubscriptionAccessService::class);
         $tenant = current_tenant();
 
         if (! $tenant) {
             return false;
         }
 
-        // Check if tenant can access this resource (subscription check)
-        if (! $subscriptionService->canAccessResourceByClass($tenant, static::class)) {
-            return false;
-        }
-
-        // Then check user roles/permissions
+        // Check user roles/permissions
         try {
             $user = Auth::user();
             if (! $user) {

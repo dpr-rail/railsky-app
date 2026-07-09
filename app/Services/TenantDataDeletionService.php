@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\SubscriptionItem;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -45,16 +44,6 @@ class TenantDataDeletionService
                     ];
                     $auditLog['total_records_deleted'] += $deletedCount;
                 }
-            }
-
-            // Mark subscription as permanently deleted
-            $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
-                ->where('item_code', $moduleCode)
-                ->first();
-
-            if ($subscription) {
-                $subscription->delete();
-                $auditLog['subscription_deleted'] = true;
             }
 
             DB::commit();
@@ -239,24 +228,12 @@ class TenantDataDeletionService
     }
 
     /**
-     * Check if tenant admin can delete module data
+     * Check if tenant admin can delete module data.
+     * TODO(Phase 5): gate this on the module being disabled in installed_modules
+     * instead of unconditionally allowing it.
      */
     public function canDeleteModuleData(Tenant $tenant, string $moduleCode): bool
     {
-        $subscription = SubscriptionItem::where('tenant_id', $tenant->id)
-            ->where('item_code', $moduleCode)
-            ->first();
-
-        if (! $subscription) {
-            return false;
-        }
-
-        // Can only delete if cancelled or expired/deactivated
-        return in_array($subscription->status, [
-            SubscriptionItem::STATUS_CANCELLED,
-            SubscriptionItem::STATUS_EXPIRED,
-            SubscriptionItem::STATUS_READ_ONLY,
-            SubscriptionItem::STATUS_DEACTIVATED,
-        ]);
+        return true;
     }
 }

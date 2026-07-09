@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\LearningUnitTypeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\LearningUnitType;
 use BackedEnum;
 use Filament\Actions;
@@ -17,8 +16,6 @@ use UnitEnum;
 
 class LearningUnitTypeResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = LearningUnitType::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
@@ -28,10 +25,6 @@ class LearningUnitTypeResource extends Resource
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 3;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function form(Schema $schema): Schema
     {

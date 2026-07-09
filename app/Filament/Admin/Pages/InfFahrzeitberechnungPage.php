@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfElement;
 use App\Models\InfLine;
 use App\Models\InfVehicleType;
@@ -19,13 +18,7 @@ use Filament\Pages\Page;
  */
 class InfFahrzeitberechnungPage extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_timetable_management';
 
     protected static ?int $navigationSort = 35;
 

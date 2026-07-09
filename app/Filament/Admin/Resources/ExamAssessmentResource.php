@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamAssessmentResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ExamAssessment;
 use BackedEnum;
 use Filament\Actions;
@@ -17,8 +16,6 @@ use UnitEnum;
 
 class ExamAssessmentResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = ExamAssessment::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
@@ -26,10 +23,6 @@ class ExamAssessmentResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Exam Organization';
 
     protected static bool $shouldRegisterNavigation = false;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'exam_organization';
 
     protected static ?int $navigationSort = 12;
 

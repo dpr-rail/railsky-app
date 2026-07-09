@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Laravel\Cashier\Billable;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
@@ -12,8 +11,8 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 
 class Tenant extends BaseTenant implements TenantWithDatabase
 {
-    use Billable, HasFactory, SoftDeletes;
     use HasDatabase, HasDomains;
+    use HasFactory, SoftDeletes;
 
     // Disable VirtualColumn/HasDataColumn functionality - we use real columns
     protected function encodeAttributes(): void
@@ -136,23 +135,6 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return $this->hasMany(OperationalDivision::class);
     }
 
-    public function subscription()
-    {
-        return $this->hasOne(Subscription::class, 'user_id')
-            ->where('stripe_status', 'active')
-            ->latest();
-    }
-
-    public function subscriptions()
-    {
-        return $this->hasMany(Subscription::class, 'user_id');
-    }
-
-    public function subscriptionItems()
-    {
-        return $this->hasMany(SubscriptionItem::class);
-    }
-
     public function defaultNationality()
     {
         return $this->belongsTo(Nationality::class, 'default_nationality_code', 'code');
@@ -201,112 +183,90 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return $this->trial_ends_at && $this->trial_ends_at->isFuture();
     }
 
-    public function hasValidSubscription(): bool
-    {
-        return $this->subscription_ends_at && $this->subscription_ends_at->isFuture();
-    }
-
-    public function canCreateOperationalDivision(): bool
-    {
-        return $this->operationalDivisions()->count() < $this->max_operating_units;
-    }
-
-    public function canCreateUser(): bool
-    {
-        return $this->users()->count() < $this->max_users;
-    }
-
     public function getDatabaseConnectionName(): string
     {
         return "tenant_{$this->slug}";
     }
 
     /**
-     * Check if tenant has access to a module
+     * TODO(Phase 5): replace with a real check against the installed_modules table.
+     * All modules/features are unconditionally available until the module-settings
+     * system (ModuleAccessService) is introduced — there is no more billing gate.
      */
     public function hasModule(string $moduleCode): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->hasModule($this, $moduleCode);
+        return true;
     }
 
     /**
-     * Check if tenant has access to a feature
+     * TODO(Phase 5): replace with a real check against the installed_modules table.
      */
     public function hasFeature(string $featureCode): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->hasFeature($this, $featureCode);
+        return true;
     }
 
     /**
-     * Check if tenant has access to an operating unit
+     * Operating units (Betriebsteile/Strecken) are unlimited — no quota system anymore.
      */
     public function hasOperatingUnit(string $unitCode): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->hasOperatingUnit($this, $unitCode);
+        return true;
     }
 
     /**
-     * Get available quantity for an operating unit
+     * Operating units (Betriebsteile/Strecken) are unlimited — no quota system anymore.
      */
     public function getOperatingUnitQuantity(string $unitCode): int
     {
-        return app(\App\Services\SubscriptionAccessService::class)->getOperatingUnitQuantity($this, $unitCode);
+        return PHP_INT_MAX;
     }
 
     /**
-     * Check if tenant has any active subscription
+     * TODO(Phase 5): replace with a real check against the installed_modules table.
      */
     public function hasActiveSubscription(): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->hasActiveSubscription($this);
+        return true;
     }
 
     /**
-     * Get all active modules
+     * TODO(Phase 5): replace with the real list of enabled modules.
      */
     public function getActiveModules(): array
     {
-        return app(\App\Services\SubscriptionAccessService::class)->getActiveModules($this);
+        return ['personal_management', 'infrastructure_module'];
     }
 
     /**
-     * Get all active features
+     * TODO(Phase 5): replace with the real list of enabled features.
      */
     public function getActiveFeatures(): array
     {
-        return app(\App\Services\SubscriptionAccessService::class)->getActiveFeatures($this);
+        return [];
     }
 
-    /**
-     * Check if tenant is in trial period
-     */
     public function isInTrial(): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->isInTrial($this);
+        return false;
     }
 
-    /**
-     * Get expiring subscriptions
-     */
     public function getExpiringSubscriptions(int $days = 30): array
     {
-        return app(\App\Services\SubscriptionAccessService::class)->getExpiringSubscriptions($this, $days);
+        return [];
     }
 
-    /**
-     * Clear subscription cache
-     */
     public function clearSubscriptionCache(): void
     {
-        app(\App\Services\SubscriptionAccessService::class)->clearTenantCache($this);
+        // No-op — no subscription cache anymore.
     }
 
     /**
-     * Check if tenant can access a resource
+     * TODO(Phase 5): replace with a real check against the installed_modules table.
      */
     public function canAccessResource(?string $requiredModule = null, ?string $requiredFeature = null): bool
     {
-        return app(\App\Services\SubscriptionAccessService::class)->canAccessResource($this, $requiredModule, $requiredFeature);
+        return true;
     }
 
     /**

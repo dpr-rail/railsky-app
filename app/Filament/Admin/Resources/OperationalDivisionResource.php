@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\OperationalDivisionResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\OperationalDivision;
 use BackedEnum;
 use Filament\Actions;
@@ -16,13 +15,7 @@ use Filament\Tables\Table;
 
 class OperationalDivisionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = OperationalDivision::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

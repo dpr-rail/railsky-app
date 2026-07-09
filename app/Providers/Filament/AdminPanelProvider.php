@@ -5,7 +5,6 @@ namespace App\Providers\Filament;
 use App\Filament\Admin\Pages\BulkPermissionManagement;
 use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
-use App\Filament\Admin\Pages\Marketplace;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Filament\Admin\Resources\ApiKeyResource;
@@ -227,7 +226,6 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 EmployeeOnboardingWizard::class,
-                Marketplace::class,
                 BulkPermissionManagement::class,
                 \App\Filament\Admin\Pages\InfBuVneWizardPage::class,
                 \App\Filament\Admin\Pages\InfLevelCrossingVerzeichnisPage::class,

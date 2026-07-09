@@ -13,12 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'subscription.access' => \App\Http\Middleware\CheckSubscriptionAccess::class,
-            'readonly.access' => \App\Http\Middleware\EnforceReadOnlyAccess::class,
             'api.ratelimit' => \App\Http\Middleware\ApiRateLimitMiddleware::class,
             'api.logger' => \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
             'api.key' => \App\Http\Middleware\ApiKeyAuthMiddleware::class,
-            'api.subscription' => \App\Http\Middleware\ApiSubscriptionAccessMiddleware::class,
             'device.binding' => \App\Http\Middleware\ValidateDeviceBinding::class,
             'trassenflix.webhook' => \App\Http\Middleware\TrassenFlixWebhookMiddleware::class,
         ]);
@@ -31,11 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Apply tenancy initialization for API routes as well (via X-Tenant header)
         $middleware->api(prepend: [
             \App\Http\Middleware\EnsureTenancyInitialized::class,
-        ]);
-
-        // Apply read-only middleware to all web routes (admin panel)
-        $middleware->web(append: [
-            \App\Http\Middleware\EnforceReadOnlyAccess::class,
         ]);
 
         // Apply rate limiting and logging to all API routes

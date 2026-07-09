@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTrainPathResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Forms\Components\OperatingDaysCalendar;
 use App\Forms\Components\StopsTable;
 use App\Mail\BuchfahrplanMail;
@@ -36,15 +35,9 @@ use Illuminate\Support\Facades\Mail;
 
 class InfTrainPathResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfTrainPath::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_timetable_management';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map';
 

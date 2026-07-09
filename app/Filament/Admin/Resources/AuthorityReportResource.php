@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
 use BackedEnum;
@@ -20,15 +19,9 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthorityReportResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = AuthorityReport::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'personal_drivermanagement';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
 

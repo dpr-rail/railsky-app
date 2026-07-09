@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeFieldRequirementResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\EmployeeFieldRequirement;
 use App\Models\EmployeeFunction;
 use BackedEnum;
@@ -17,15 +16,9 @@ use Filament\Tables\Table;
 
 class EmployeeFieldRequirementResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = EmployeeFieldRequirement::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false; // Core feature
 
@@ -53,7 +46,6 @@ class EmployeeFieldRequirementResource extends Resource
 
     /**
      * Access control - only for tenant_admin users
-     * Subscription check is handled by HasSubscriptionAccess trait
      */
     public static function canViewAny(): bool
     {

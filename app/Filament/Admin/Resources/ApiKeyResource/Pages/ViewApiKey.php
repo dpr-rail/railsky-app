@@ -83,12 +83,13 @@ class ViewApiKey extends ViewRecord
                                     return '⭐ All Modules';
                                 }
 
-                                // Map codes to names
-                                return collect($state)->map(function ($code) {
-                                    $item = \App\Models\BillableItem::where('code', $code)->first();
+                                // TODO(Phase 5): read from the installed_modules table instead of this static list.
+                                $moduleNames = [
+                                    'personal_management' => 'Personalmanagement',
+                                    'infrastructure_module' => 'Infrastrukturmanagement',
+                                ];
 
-                                    return $item ? $item->name : $code;
-                                })->join(', ');
+                                return collect($state)->map(fn ($code) => $moduleNames[$code] ?? $code)->join(', ');
                             })
                             ->badge()
                             ->color('primary'),

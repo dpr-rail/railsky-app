@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\OperatingUnitResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\OperatingUnit;
 use BackedEnum;
 use Filament\Actions;
@@ -22,13 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class OperatingUnitResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = OperatingUnit::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
@@ -63,46 +56,11 @@ class OperatingUnitResource extends Resource
                         Forms\Components\Select::make('type')
                             ->label(__('railsky.labels.type'))
                             ->required()
-                            ->options(function () {
-                                $tenant = tenancy()->tenant;
-                                $quotaService = app(\App\Services\OperatingUnitQuotaService::class);
-
-                                $options = [];
-
-                                // Check Personnel Module
-                                $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
-                                if ($evuQuota['allowed']) {
-                                    $options['evu'] = __('railsky.options.operating_unit_type.evu_with_quota', ['current' => $evuQuota['current'], 'max' => $evuQuota['max']]);
-                                }
-
-                                // Check Infrastructure Module
-                                $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
-                                if ($eiuQuota['allowed']) {
-                                    $options['eiu'] = __('railsky.options.operating_unit_type.eiu_with_quota', ['current' => $eiuQuota['current'], 'max' => $eiuQuota['max']]);
-                                }
-
-                                return $options;
-                            })
-                            ->helperText(function () {
-                                $tenant = tenancy()->tenant;
-                                $quotaService = app(\App\Services\OperatingUnitQuotaService::class);
-
-                                $messages = [];
-
-                                $evuQuota = $quotaService->canCreateOperatingUnit($tenant, 'personal_management');
-                                if (! $evuQuota['allowed']) {
-                                    $messages[] = "EVU: {$evuQuota['message']}";
-                                }
-
-                                $eiuQuota = $quotaService->canCreateOperatingUnit($tenant, 'infrastructure_management');
-                                if (! $eiuQuota['allowed']) {
-                                    $messages[] = "EIU: {$eiuQuota['message']}";
-                                }
-
-                                return ! empty($messages)
-                                    ? implode(' | ', $messages)
-                                    : __('railsky.help.select_type_based_on_module');
-                            })
+                            ->options([
+                                'evu' => 'EVU Betriebsteil (Personalmanagement)',
+                                'eiu' => 'EIU Strecke (Infrastrukturmanagement)',
+                            ])
+                            ->helperText('Wählen Sie den Typ basierend auf dem gebuchten Modul')
                             ->disabled(fn ($record) => $record !== null), // Disable on edit
                         Forms\Components\TextInput::make('name')
                             ->label(__('railsky.labels.name'))
