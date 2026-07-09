@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EventStatusResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EventStatus;
 use BackedEnum;
 use Filament\Actions;
@@ -20,6 +21,12 @@ use Filament\Tables\Table;
 
 class EventStatusResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = EventStatus::class;
 
     protected static bool $shouldRegisterNavigation = false;

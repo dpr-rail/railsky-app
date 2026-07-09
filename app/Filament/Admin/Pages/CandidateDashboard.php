@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamRegistration;
 use App\Models\ExamTypeSequence;
 use App\Services\ExamRegistrationService;
@@ -10,6 +11,12 @@ use Filament\Pages\Page;
 
 class CandidateDashboard extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-user-circle';

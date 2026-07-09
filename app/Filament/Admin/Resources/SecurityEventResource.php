@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\SecurityEventResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\SecurityEvent;
 use BackedEnum;
 use Filament\Actions;
@@ -22,6 +23,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SecurityEventResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = SecurityEvent::class;

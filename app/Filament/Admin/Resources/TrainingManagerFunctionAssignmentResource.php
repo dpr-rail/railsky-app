@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingManagerFunctionAssignment;
 use App\Models\User;
 use BackedEnum;
@@ -17,6 +18,12 @@ use UnitEnum;
 
 class TrainingManagerFunctionAssignmentResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     protected static ?string $model = TrainingManagerFunctionAssignment::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-users';

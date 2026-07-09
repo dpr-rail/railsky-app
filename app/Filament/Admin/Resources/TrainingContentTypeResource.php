@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingContentTypeResource\Pages;
 use App\Filament\Admin\Resources\TrainingContentTypeResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingContentType;
 use BackedEnum;
 use Filament\Actions;
@@ -18,6 +19,12 @@ use UnitEnum;
 
 class TrainingContentTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     protected static ?string $model = TrainingContentType::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-book-open';

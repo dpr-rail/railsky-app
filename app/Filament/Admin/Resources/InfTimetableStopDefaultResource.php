@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTimetableStopDefaultResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
 use App\Models\InfStopType;
 use App\Models\InfTimetableStopDefault;
@@ -21,6 +22,12 @@ use Filament\Tables\Table;
 
 class InfTimetableStopDefaultResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfTimetableStopDefault::class;
 
     protected static bool $shouldRegisterNavigation = false;

@@ -31,6 +31,7 @@ class Settings extends Model
         'timetable_recipients',
         'zlb_sms_settings',
         'trassenflix_settings',
+        'setup_completed',
     ];
 
     protected $casts = [
@@ -38,6 +39,7 @@ class Settings extends Model
         'timetable_recipients' => 'array',
         'zlb_sms_settings' => 'array',
         'trassenflix_settings' => 'array',
+        'setup_completed' => 'boolean',
     ];
 
     /**
@@ -79,22 +81,14 @@ class Settings extends Model
         return true;
     }
 
-    /**
-     * TODO(Phase 5): replace with a real check against the installed_modules table.
-     * All modules/features are unconditionally available until the module-settings
-     * system (ModuleAccessService) is introduced — there is no more billing gate.
-     */
     public function hasModule(string $moduleCode): bool
     {
-        return true;
+        return app(\App\Services\ModuleAccessService::class)->isModuleEnabled($moduleCode);
     }
 
-    /**
-     * TODO(Phase 5): replace with a real check against the installed_modules table.
-     */
     public function hasFeature(string $featureCode): bool
     {
-        return true;
+        return app(\App\Services\ModuleAccessService::class)->isFeatureEnabled($featureCode);
     }
 
     /**
@@ -118,20 +112,14 @@ class Settings extends Model
         return true;
     }
 
-    /**
-     * TODO(Phase 5): replace with the real list of enabled modules.
-     */
     public function getActiveModules(): array
     {
-        return ['personal_management', 'infrastructure_module'];
+        return app(\App\Services\ModuleAccessService::class)->getEnabledModuleCodes();
     }
 
-    /**
-     * TODO(Phase 5): replace with the real list of enabled features.
-     */
     public function getActiveFeatures(): array
     {
-        return [];
+        return app(\App\Services\ModuleAccessService::class)->getEnabledFeatureCodes();
     }
 
     public function isInTrial(): bool
@@ -149,12 +137,9 @@ class Settings extends Model
         // No-op — no subscription cache anymore.
     }
 
-    /**
-     * TODO(Phase 5): replace with a real check against the installed_modules table.
-     */
     public function canAccessResource(?string $requiredModule = null, ?string $requiredFeature = null): bool
     {
-        return true;
+        return app(\App\Services\ModuleAccessService::class)->canAccess($requiredModule, $requiredFeature);
     }
 
     /**

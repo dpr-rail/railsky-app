@@ -250,6 +250,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                \App\Http\Middleware\EnsureSetupCompleted::class,
             ])
             ->databaseNotifications()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
@@ -306,7 +307,7 @@ class AdminPanelProvider extends PanelProvider
                 'panels::topbar.end',
                 function (): \Illuminate\Contracts\View\View {
                     $tenant = current_tenant();
-                    $showPersonnel = $tenant->hasModule('personnel_module');
+                    $showPersonnel = $tenant->hasModule('personal_management');
                     $showInfrastructure = $tenant->hasModule('infrastructure_module');
 
                     return view('filament.components.module-switcher', compact('showPersonnel', 'showInfrastructure'));

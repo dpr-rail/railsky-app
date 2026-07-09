@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamTypeResource\Pages;
 use App\Filament\Admin\Resources\ExamTypeResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamType;
 use BackedEnum;
 use Filament\Actions;
@@ -17,6 +18,12 @@ use UnitEnum;
 
 class ExamTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $model = ExamType::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-academic-cap';

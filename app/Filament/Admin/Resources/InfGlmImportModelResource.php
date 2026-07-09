@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfGlmImportModelResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfGlmImportModel;
 use Filament\Actions;
 use Filament\Forms;
@@ -19,6 +20,12 @@ use Filament\Tables\Table;
  */
 class InfGlmImportModelResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_track_geometry';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfGlmImportModel::class;

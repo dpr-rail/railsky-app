@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingAssignment;
 use App\Services\LearningRecordService;
 use App\Services\TrainingProgressService;
@@ -16,6 +17,12 @@ use Illuminate\Support\Facades\Auth;
 
 class TrainingManagerDashboard extends Page implements HasTable
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     use InteractsWithTable;
 
     protected static ?string $navigationModule = 'personnel';

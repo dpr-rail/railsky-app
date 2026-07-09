@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfDefect;
 use App\Models\InfInspectionExecution;
 use App\Models\InfTrainPath;
@@ -13,6 +14,12 @@ use Filament\Pages\Page;
 
 class InfrastructureDashboard extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-home';

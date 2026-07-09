@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingRouteResource\Pages;
 use App\Filament\Admin\Resources\TrainingRouteResource\RelationManagers;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingRoute;
 use BackedEnum;
 use Filament\Actions;
@@ -17,6 +18,12 @@ use UnitEnum;
 
 class TrainingRouteResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'training_management';
+
     protected static ?string $model = TrainingRoute::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-map';

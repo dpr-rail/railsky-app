@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
 use BackedEnum;
@@ -19,6 +20,12 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthorityReportResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'personal_drivermanagement';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = AuthorityReport::class;

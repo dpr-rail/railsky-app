@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamSessionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamSession;
 use BackedEnum;
 use Filament\Actions;
@@ -15,6 +16,12 @@ use Filament\Tables\Table;
 
 class ExamSessionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = ExamSession::class;

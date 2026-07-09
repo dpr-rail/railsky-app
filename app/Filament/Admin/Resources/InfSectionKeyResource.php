@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfSectionKeyResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
 use App\Models\InfLineSection;
 use App\Models\InfSectionKey;
@@ -19,6 +20,12 @@ use Filament\Tables\Table;
 
 class InfSectionKeyResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfSectionKey::class;
 
     protected static bool $shouldRegisterNavigation = false;

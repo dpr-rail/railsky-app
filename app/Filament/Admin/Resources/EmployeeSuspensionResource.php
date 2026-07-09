@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeSuspensionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ActionPlanTaskType;
 use App\Models\EmployeeActionPlanTask;
 use App\Models\EmployeeSuspension;
@@ -25,6 +26,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeSuspensionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeSuspension::class;

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeFunctionAssignment;
 use BackedEnum;
 use Filament\Actions;
@@ -18,6 +19,12 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EmployeeFunctionAssignmentResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeFunctionAssignment::class;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
 use App\Models\InfLine;
 use App\Models\InfLineSection;
@@ -24,6 +25,12 @@ use Filament\Pages\Page;
  */
 class TimetablePlannerPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 20;

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTimetablePriceResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfTimetablePrice;
 use App\Models\InfTrainPath;
 use App\Services\InfLineAccessService;
@@ -18,6 +19,12 @@ use Filament\Tables\Table;
 
 class InfTimetablePriceResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = 'inf_timetable_management';
+
     protected static ?string $model = InfTimetablePrice::class;
 
     protected static bool $shouldRegisterNavigation = false;

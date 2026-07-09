@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeFieldRequirementResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeFieldRequirement;
 use App\Models\EmployeeFunction;
 use BackedEnum;
@@ -16,6 +17,12 @@ use Filament\Tables\Table;
 
 class EmployeeFieldRequirementResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = EmployeeFieldRequirement::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';

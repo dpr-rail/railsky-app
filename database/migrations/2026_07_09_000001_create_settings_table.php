@@ -33,6 +33,7 @@ return new class extends Migration
             $table->json('timetable_recipients')->nullable();
             $table->json('zlb_sms_settings')->nullable();
             $table->json('trassenflix_settings')->nullable();
+            $table->boolean('setup_completed')->default(false);
             $table->timestamps();
         });
     }

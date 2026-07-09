@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLine;
 use App\Services\InfLineAccessService;
 use App\Services\SpeedChartPdfService;
@@ -13,6 +14,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpeedChartViewPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $slug = 'speed-chart-view';

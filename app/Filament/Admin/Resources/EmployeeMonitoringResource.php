@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeMonitoring;
 use BackedEnum;
 use Filament\Actions;
@@ -21,6 +22,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeMonitoringResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeMonitoring::class;

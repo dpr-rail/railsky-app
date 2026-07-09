@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamRegistrationResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamRegistration;
 use App\Models\ExamRegistrationForm;
 use App\Models\ExamTypeSequence;
@@ -18,6 +19,12 @@ use Filament\Tables\Table;
 
 class ExamRegistrationResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = 'exam_organization';
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = ExamRegistration::class;

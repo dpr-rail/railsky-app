@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeActionPlanResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeActionPlanTask;
 use App\Models\Translation;
@@ -20,6 +21,12 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EmployeeActionPlanResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'personal_management';
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = EmployeeActionPlan::class;
