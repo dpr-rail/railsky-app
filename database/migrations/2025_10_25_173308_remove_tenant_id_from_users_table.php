@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Remove tenant_id since users are now stored in tenant databases only
-            $table->dropForeign(['tenant_id']);
             $table->dropIndex(['tenant_id', 'user_type']);
             $table->dropIndex(['is_active', 'tenant_id']);
             $table->dropColumn('tenant_id');
@@ -27,7 +25,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             // Restore tenant_id if rolling back
-            $table->foreignId('tenant_id')->nullable()->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->index(['tenant_id', 'user_type']);
             $table->index(['is_active', 'tenant_id']);
         });

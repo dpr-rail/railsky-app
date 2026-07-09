@@ -17,7 +17,6 @@ return new class extends Migration
         }
 
         Schema::table('qualification_types', function (Blueprint $table) {
-            $table->dropForeign(['tenant_id']);
             $table->dropColumn('tenant_id');
         });
     }
@@ -29,7 +28,6 @@ return new class extends Migration
     {
         Schema::table('qualification_types', function (Blueprint $table) {
             $table->bigInteger('tenant_id')->after('id');
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
         });
     }
 };

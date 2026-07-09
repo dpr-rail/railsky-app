@@ -5,11 +5,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Add tenant_id to employees table.
+ * Add a plain (non-FK) tenant_id column to the employees table.
  *
- * The original create_employees_table migration omitted tenant_id assuming
- * per-tenant separate databases, but the app uses a single shared database.
- * Without tenant_id, tenant isolation for employee queries is impossible.
+ * This installation is single-tenant now (see the OSS pivot), so there is no
+ * more "tenants" table to reference. The column is kept as an inert legacy
+ * field since a lot of existing code still reads/writes it.
  */
 return new class extends Migration
 {
@@ -20,11 +20,7 @@ return new class extends Migration
         }
 
         Schema::table('employees', function (Blueprint $table) {
-            $table->foreignId('tenant_id')
-                ->nullable()
-                ->after('id')
-                ->constrained()
-                ->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id')->nullable()->after('id');
 
             $table->index(['tenant_id', 'status']);
         });
@@ -37,7 +33,6 @@ return new class extends Migration
         }
 
         Schema::table('employees', function (Blueprint $table) {
-            $table->dropForeign(['tenant_id']);
             $table->dropIndex(['tenant_id', 'status']);
             $table->dropColumn('tenant_id');
         });

@@ -11,7 +11,7 @@ return new class extends Migration
         // Qualifikationstypen
         Schema::create('qualification_types', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('code')->unique();
             $table->string('name');
             $table->string('name_de');

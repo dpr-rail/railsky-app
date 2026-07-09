@@ -30,7 +30,6 @@ return new class extends Migration
             $table->softDeletes();
 
             // Foreign Key
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
 
             // Indexes
             $table->index(['tenant_id', 'is_active']);

@@ -16,7 +16,7 @@ return new class extends Migration
 
         Schema::create('api_keys', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('created_by_user_id')->constrained('users')->cascadeOnDelete();
 
             // API Key details

@@ -28,7 +28,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->index(['tenant_id', 'employee_id']);
             $table->index(['tenant_id', 'function_code']);

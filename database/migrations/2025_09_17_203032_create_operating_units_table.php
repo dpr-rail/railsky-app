@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('operating_units', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name');
             $table->string('code')->nullable();
             $table->enum('type', ['eiu', 'evu']); // Eisenbahn-Infrastrukturunternehmen or Eisenbahnverkehrsunternehmen

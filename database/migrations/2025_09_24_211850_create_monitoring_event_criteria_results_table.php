@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('monitoring_event_criteria_results', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('employee_monitoring_event_execution_id')->constrained()->cascadeOnDelete();
             $table->string('criteria_name'); // Name des Bewertungskriteriums
             $table->string('criteria_code')->nullable(); // Optionaler Code für das Kriterium

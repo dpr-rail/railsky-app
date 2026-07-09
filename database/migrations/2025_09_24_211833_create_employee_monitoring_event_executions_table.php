@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('employee_monitoring_event_executions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('employee_monitoring_id')->constrained()->cascadeOnDelete();
             $table->foreignId('monitoring_event_id')->constrained()->cascadeOnDelete();
             $table->dateTime('executed_at');

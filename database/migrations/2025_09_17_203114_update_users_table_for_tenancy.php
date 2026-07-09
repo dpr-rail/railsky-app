@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('tenant_id')->nullable()->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->enum('user_type', ['super_admin', 'tenant_admin', 'user'])->default('user');
             $table->boolean('is_active')->default(true);
             $table->string('google2fa_secret')->nullable();
@@ -36,7 +36,6 @@ return new class extends Migration
         }
 
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['tenant_id']);
             $table->dropColumn([
                 'tenant_id',
                 'user_type',

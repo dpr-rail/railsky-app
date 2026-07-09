@@ -65,7 +65,7 @@ return new class extends Migration
         // Sicherheitsunterweisungen
         Schema::create('safety_instructions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name');
             $table->text('description');
             $table->enum('type', ['general', 'workplace', 'equipment', 'hazardous', 'emergency']);

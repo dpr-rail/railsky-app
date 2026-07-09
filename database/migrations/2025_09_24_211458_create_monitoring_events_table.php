@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('monitoring_events', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('employee_monitoring_id')->constrained()->cascadeOnDelete();
             $table->string('event_type'); // observation, assessment, interview, test, review, incident
             $table->dateTime('event_date');

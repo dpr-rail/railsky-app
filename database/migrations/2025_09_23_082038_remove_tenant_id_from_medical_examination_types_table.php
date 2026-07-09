@@ -17,9 +17,6 @@ return new class extends Migration
         }
 
         Schema::table('medical_examination_types', function (Blueprint $table) {
-            // Drop foreign key constraint if it exists
-            $table->dropForeign(['tenant_id']);
-
             // Drop the tenant_id column
             $table->dropColumn('tenant_id');
         });

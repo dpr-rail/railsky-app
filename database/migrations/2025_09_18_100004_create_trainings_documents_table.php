@@ -11,7 +11,7 @@ return new class extends Migration
         // Schulungskataloge
         Schema::create('training_courses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('code')->unique();
             $table->string('name');
             $table->text('description')->nullable();
@@ -55,7 +55,7 @@ return new class extends Migration
         // Dokumententypen
         Schema::create('document_types', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name');
             $table->string('name_de');
             $table->text('description')->nullable();
@@ -108,7 +108,7 @@ return new class extends Migration
         // Audit-Log für Personalverwaltung
         Schema::create('personnel_audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
             $table->foreignId('employee_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('model_type');

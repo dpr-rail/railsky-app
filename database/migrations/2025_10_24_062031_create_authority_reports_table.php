@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('authority_reports', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained('tenants')->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('employee_id')->constrained('employees')->onDelete('cascade');
 
             // Optional relationships depending on report type

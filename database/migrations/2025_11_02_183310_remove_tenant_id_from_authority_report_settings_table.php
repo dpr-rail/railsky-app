@@ -13,9 +13,6 @@ return new class extends Migration
     {
         Schema::table('authority_report_settings', function (Blueprint $table) {
             if (Schema::hasColumn('authority_report_settings', 'tenant_id')) {
-                // Drop foreign key constraint first if it exists
-                $table->dropForeign(['tenant_id']);
-                // Then drop the column
                 $table->dropColumn('tenant_id');
             }
         });
@@ -27,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('authority_report_settings', function (Blueprint $table) {
-            $table->foreignId('tenant_id')->nullable()->constrained('tenants')->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id')->nullable();
         });
     }
 };

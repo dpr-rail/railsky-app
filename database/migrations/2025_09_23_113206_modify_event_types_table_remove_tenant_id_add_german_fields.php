@@ -17,8 +17,7 @@ return new class extends Migration
         }
 
         Schema::table('event_types', function (Blueprint $table) {
-            // Remove tenant_id and related index/foreign key
-            $table->dropForeign(['tenant_id']);
+            // Remove tenant_id and related index
             $table->dropIndex(['tenant_id', 'is_active']);
             $table->dropColumn('tenant_id');
 
@@ -51,7 +50,6 @@ return new class extends Migration
 
             // Add back tenant_id
             $table->unsignedBigInteger('tenant_id')->after('id');
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->index(['tenant_id', 'is_active']);
         });
     }

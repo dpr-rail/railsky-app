@@ -11,7 +11,7 @@ return new class extends Migration
         // Schichtmodelle
         Schema::create('shift_models', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name');
             $table->string('code')->unique();
             $table->text('description')->nullable();
@@ -30,7 +30,7 @@ return new class extends Migration
         // Dienstpläne
         Schema::create('duty_rosters', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('operating_unit_id')->constrained()->onDelete('cascade');
             $table->string('name');
             $table->date('valid_from');

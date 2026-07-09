@@ -17,8 +17,6 @@ return new class extends Migration
         }
 
         Schema::table('monitoring_events', function (Blueprint $table) {
-            // Drop foreign key constraint first
-            $table->dropForeign(['tenant_id']);
             // Drop the column
             $table->dropColumn('tenant_id');
         });
@@ -30,7 +28,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('monitoring_events', function (Blueprint $table) {
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
         });
     }
 };

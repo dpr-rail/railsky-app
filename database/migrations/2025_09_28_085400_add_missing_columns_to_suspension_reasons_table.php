@@ -31,7 +31,6 @@ return new class extends Migration
             $table->integer('sort_order')->default(0)->after('is_active');
             $table->softDeletes()->after('updated_at');
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
         });
     }
 
@@ -50,7 +49,6 @@ return new class extends Migration
         }
 
         Schema::table('suspension_reasons', function (Blueprint $table) {
-            $table->dropForeign(['tenant_id']);
             $table->dropSoftDeletes();
             $table->dropColumn([
                 'tenant_id',

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('monitoring_cycles', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name');
             $table->string('code')->unique();
             $table->text('description')->nullable();

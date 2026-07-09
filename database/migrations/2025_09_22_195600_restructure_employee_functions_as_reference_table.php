@@ -31,7 +31,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->index(['tenant_id', 'is_active']);
             $table->index(['tenant_id', 'code']);
         });
@@ -50,7 +49,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('employee_function_id')->references('id')->on('employee_functions')->onDelete('cascade');
             $table->index(['tenant_id', 'employee_id']);

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('operational_points', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tenant_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('tenant_id');
             $table->string('operational_point_id', 50)->index();
             $table->string('name');
             $table->string('description')->nullable();
