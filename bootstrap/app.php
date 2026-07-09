@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => \App\Http\Middleware\ApiKeyAuthMiddleware::class,
             'device.binding' => \App\Http\Middleware\ValidateDeviceBinding::class,
             'trassenflix.webhook' => \App\Http\Middleware\TrassenFlixWebhookMiddleware::class,
+            'api.module' => \App\Http\Middleware\ApiModuleAccessMiddleware::class,
+            'mobile.app.enabled' => \App\Http\Middleware\EnsureMobileAppEnabled::class,
         ]);
 
         // Apply rate limiting and logging to all API routes

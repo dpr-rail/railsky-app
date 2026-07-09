@@ -104,6 +104,14 @@ class InstalledModuleSeeder extends Seeder
                 'parent_module_code' => null,
                 'sort_order' => 90,
             ],
+            [
+                'code' => 'mobile_app_access',
+                'name' => 'Mobile App-Zugriff',
+                'description' => 'Login, Onboarding und Datensynchronisation über die Railsky Mobile App (Flutter). Unabhängig von den einzelnen Modulen abschaltbar.',
+                'item_type' => InstalledModule::TYPE_FEATURE,
+                'parent_module_code' => null,
+                'sort_order' => 91,
+            ],
         ];
 
         foreach ($entries as $entry) {

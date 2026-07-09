@@ -17,6 +17,8 @@ class ApiDocumentation extends Page
 
     protected static ?int $navigationSort = 91;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-code-bracket';

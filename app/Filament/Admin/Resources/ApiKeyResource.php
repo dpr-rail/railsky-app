@@ -29,6 +29,8 @@ class ApiKeyResource extends Resource
 
     protected static ?int $navigationSort = 90;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-key';
