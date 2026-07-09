@@ -159,6 +159,14 @@
                     </div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Swagger/OpenAPI-Dokumentation für die Railsky REST-API.</p>
                 </div>
+
+                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-medium text-gray-900 dark:text-white">API Key Management</h3>
+                        <a href="{{ route('filament.admin.resources.api-keys.index') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Verwalten</a>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">API-Keys für den Zugriff auf die Railsky REST-API erstellen und verwalten.</p>
+                </div>
             </div>
         @endif
 

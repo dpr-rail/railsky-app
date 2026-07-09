@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\InstalledModule;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,6 +17,13 @@ beforeEach(function () {
         'name' => 'Test User',
         'is_active' => true,
     ]);
+
+    // These endpoints are gated behind the 'mobile_app_access' master switch
+    InstalledModule::query()->updateOrInsert(
+        ['code' => 'mobile_app_access'],
+        ['name' => 'Mobile App-Zugriff', 'item_type' => 'feature', 'is_enabled' => true]
+    );
+    app(\App\Services\ModuleAccessService::class)->clearCache();
 });
 
 describe('QR-Code Onboarding Token Exchange', function () {

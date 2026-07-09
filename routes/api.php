@@ -15,11 +15,12 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes (no authentication required)
 Route::prefix('v1')->group(function () {
-    // Auth endpoints — throttled to prevent brute-force
+    // Auth endpoints — throttled to prevent brute-force, and gated behind the
+    // 'mobile_app_access' master switch (Module Settings page)
     Route::post('/auth/login', [\App\Http\Controllers\Api\V1\AuthController::class, 'login'])
-        ->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1', 'mobile.app.enabled']);
     Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken'])
-        ->middleware('throttle:10,1');
+        ->middleware(['throttle:10,1', 'mobile.app.enabled']);
 
     // TrassenFlix webhook receiver (authenticated via shared secret in TrassenFlixWebhookMiddleware)
     Route::post('/trassenflix/webhook',
@@ -32,6 +33,7 @@ Route::prefix('v1')->group(function () {
 Route::prefix('v1')
     ->middleware([
         'auth:sanctum',
+        'mobile.app.enabled',
         'device.binding',
         \App\Http\Middleware\ApiRateLimitMiddleware::class,
         \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
@@ -48,7 +50,7 @@ Route::prefix('v1')
 
         // Infrastructure Module API (Flutter App) — no api_access feature required, just module subscription
         Route::prefix('infrastructure')
-            ->middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,inf_elements'])
+            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':infrastructure_module'])
             ->group(function () {
                 Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncInitial']);
                 Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncDelta']);
@@ -77,7 +79,7 @@ Route::prefix('v1')
             });
 
         // Sync endpoints (Flutter App) - Require personnel_module, NO api_access feature needed
-        Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employees'])
+        Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
             ->group(function () {
                 Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\SyncController::class, 'initialSync']);
                 Route::get('/sync/full', [\App\Http\Controllers\Api\V1\SyncController::class, 'fullSync']);
@@ -85,7 +87,7 @@ Route::prefix('v1')
             });
 
         // Security Events endpoints - Require personnel_module
-        Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,security_events'])
+        Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
             ->group(function () {
                 Route::get('/security-events', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'index']);
                 Route::get('/security-events/{securityEvent}', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'show']);
@@ -97,7 +99,7 @@ Route::prefix('v1')
         Route::prefix('personnel')
             ->group(function () {
                 // Employees endpoint - Full CRUD
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employees'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->group(function () {
                         // Employee CRUD by ID
                         Route::get('/employees', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'index']);
@@ -173,7 +175,7 @@ Route::prefix('v1')
                 ];
 
                 foreach ($personnelRoutes as $uri => $modelName) {
-                    Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,'.$modelName])
+                    Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                         ->group(function () use ($uri, $modelName) {
                             Route::get("/{$uri}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'index'])
                                 ->defaults('modelName', $modelName);
@@ -189,23 +191,23 @@ Route::prefix('v1')
                 }
 
                 // Monitoring event templates (for mobile app)
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->get('/monitoring-event-templates', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'index']);
 
                 // Monitoring event start
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->post('/monitoring-events/{id}/start', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'start']);
 
                 // Monitoring event draft update
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->patch('/monitoring-events/{id}/draft', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'updateDraft']);
 
                 // Monitoring event completion
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->post('/monitoring-events/{id}/complete', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'complete']);
 
                 // Monitoring event planning
-                Route::prefix('monitoring')->middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_monitoring_event_executions'])->group(function () {
+                Route::prefix('monitoring')->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])->group(function () {
                     Route::get('/plannable-employees', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getPlannableEmployees']);
                     Route::get('/plannable-events', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getPlannableEvents']);
                     Route::post('/plan-event', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'planEvent']);
@@ -217,7 +219,7 @@ Route::prefix('v1')
                 });
 
                 // Action plan task progress update
-                Route::middleware([\App\Http\Middleware\ApiSubscriptionAccessMiddleware::class.':table,employee_action_plan_tasks'])
+                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
                     ->post('/action-plan-tasks/{id}/update-progress', [\App\Http\Controllers\Api\V1\ActionPlanTaskController::class, 'updateProgress']);
 
                 // Lookup/Master Data endpoints - Full CRUD (system-wide data)
