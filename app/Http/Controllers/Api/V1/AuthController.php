@@ -44,7 +44,6 @@ class AuthController extends Controller
      *                 @OA\Property(property="id", type="integer", example=1),
      *                 @OA\Property(property="name", type="string", example="John Doe"),
      *                 @OA\Property(property="email", type="string", format="email", example="test@example.com"),
-     *                 @OA\Property(property="tenant_id", type="string", example="tenant1"),
      *                 @OA\Property(property="user_type", type="string", example="employee"),
      *                 @OA\Property(property="locale", type="string", example="en"),
      *                 @OA\Property(property="timezone", type="string", example="UTC")
@@ -129,7 +128,6 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'tenant_id' => $user->tenant_id,
                 'employee_id' => $user->employee_id,
                 'user_type' => $user->user_type,
                 'locale' => $user->locale,
@@ -182,7 +180,6 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'tenant_id' => $user->tenant_id,
                 'employee_id' => $user->employee_id,
                 'user_type' => $user->user_type,
                 'locale' => $user->locale,
@@ -205,8 +202,7 @@ class AuthController extends Controller
 
         // Map backend item_codes → Flutter AppModule enum names
         $moduleMap = [
-            'personal_management' => 'personnel',   // actual item_code in DB
-            'personnel_module' => 'personnel',   // alias
+            'personal_management' => 'personnel',
             'infrastructure_module' => 'infrastructure',
         ];
 

@@ -80,7 +80,7 @@ class MobileAppSetup extends Page
 
         // 3. Create QR Payload
         $payload = [
-            'tenant_subdomain' => (string) $tenant->id, // Convert to string for Flutter compatibility
+            'server_url' => url('/'),
             'one_time_token' => $this->oneTimeToken,
             'user_id' => $user->id,
             'expires_at' => $this->expiresAt,
