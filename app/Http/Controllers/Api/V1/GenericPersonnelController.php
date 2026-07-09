@@ -359,12 +359,11 @@ class GenericPersonnelController extends Controller
      */
     public function store($modelName)
     {
-        $data = request()->all();
+        // Strip protected fields that must not come from user input
+        $data = request()->except(['id', 'tenant_id', 'created_at', 'updated_at']);
 
-        // Add tenant_id if not present
-        if (! isset($data['tenant_id'])) {
-            $data['tenant_id'] = auth()->user()->tenant_id;
-        }
+        // Always set tenant from authenticated user, not from request
+        $data['tenant_id'] = auth()->user()->tenant_id;
 
         // Add timestamps
         $data['created_at'] = now();
@@ -484,7 +483,8 @@ class GenericPersonnelController extends Controller
             return response()->json(['error' => 'Record not found'], 404);
         }
 
-        $data = request()->all();
+        // Strip protected fields that must not come from user input
+        $data = request()->except(['id', 'tenant_id', 'created_at', 'updated_at']);
         $data['updated_at'] = now();
 
         DB::table($modelName)->where('id', $id)->update($data);

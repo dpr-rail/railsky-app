@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Helpers\HtmlSanitizer;
 use App\Models\Employee;
 use App\Models\ExamAssessment;
 use App\Models\ExamCertificate;
@@ -216,7 +217,7 @@ class ExamCertificateService
 
         // Header
         if ($layout->header_html) {
-            $html .= '<div class="header">'.$layout->header_html.'</div>';
+            $html .= '<div class="header">'.HtmlSanitizer::sanitize($layout->header_html).'</div>';
         }
 
         // Content
@@ -273,7 +274,7 @@ class ExamCertificateService
 
         // Footer
         if ($layout->footer_html) {
-            $html .= '<div class="footer">'.$layout->footer_html.'</div>';
+            $html .= '<div class="footer">'.HtmlSanitizer::sanitize($layout->footer_html).'</div>';
         }
 
         $html .= '</body></html>';

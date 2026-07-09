@@ -268,7 +268,8 @@ class EmployeeNestedResourceController extends Controller
             return response()->json(['error' => 'Invalid resource type'], 404);
         }
 
-        $data = request()->all();
+        // Strip protected fields that must not come from user input
+        $data = request()->except(['id', 'employee_id', 'tenant_id', 'created_at', 'updated_at']);
         $data['employee_id'] = $employeeId;
         $data['tenant_id'] = auth()->user()->tenant_id;
         $data['created_at'] = now();
@@ -377,7 +378,8 @@ class EmployeeNestedResourceController extends Controller
             return response()->json(['error' => 'Record not found'], 404);
         }
 
-        $data = request()->all();
+        // Strip protected fields that must not come from user input
+        $data = request()->except(['id', 'employee_id', 'tenant_id', 'created_at', 'updated_at']);
         $data['updated_at'] = now();
 
         DB::table($tableName)->where('id', $id)->update($data);

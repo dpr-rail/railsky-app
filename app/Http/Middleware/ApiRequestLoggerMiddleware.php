@@ -76,11 +76,27 @@ class ApiRequestLoggerMiddleware
     }
 
     /**
-     * Extract response payload
+     * Extract response payload, stripping sensitive fields like auth tokens.
      */
     protected function getResponsePayload(Response $response): ?string
     {
         $content = $response->getContent();
+
+        if (empty($content)) {
+            return null;
+        }
+
+        // Sanitize JSON responses to remove auth tokens before storing
+        $decoded = json_decode($content, true);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            $sensitiveKeys = ['token', 'plainTextToken', 'access_token', 'refresh_token', 'secret'];
+            array_walk_recursive($decoded, function (&$value, $key) use ($sensitiveKeys) {
+                if (in_array($key, $sensitiveKeys, true)) {
+                    $value = '[REDACTED]';
+                }
+            });
+            $content = json_encode($decoded);
+        }
 
         // Only log first 5000 characters to avoid huge logs
         if (strlen($content) > 5000) {

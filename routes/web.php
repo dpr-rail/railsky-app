@@ -18,7 +18,9 @@ Route::get('/', function () {
 // ============================================================
 Route::prefix('zlb/befehl')->name('zlb.command.')->group(function () {
     Route::get('/', [ZlbPublicCommandController::class, 'show'])->name('show');
-    Route::post('/verify', [ZlbPublicCommandController::class, 'verifyPin'])->name('verify');
+    Route::post('/verify', [ZlbPublicCommandController::class, 'verifyPin'])
+        ->middleware('throttle:10,15')
+        ->name('verify');
     Route::post('/location', [ZlbPublicCommandController::class, 'submitLocation'])->name('location');
     Route::post('/complete', [ZlbPublicCommandController::class, 'complete'])->name('complete');
     Route::get('/pdf', [ZlbPublicCommandController::class, 'pdf'])->name('pdf');
@@ -207,14 +209,3 @@ Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request)
 
     return redirect()->intended($request->input('redirect', '/admin'));
 })->middleware(['web', 'auth'])->name('admin.switch-module');
-
-Route::get('/debug-tenancy', function () {
-    return response()->json([
-        'tenant_initialized' => tenancy()->initialized,
-        'tenant_id' => tenancy()->tenant?->id ?? null,
-        'tenant_name' => tenancy()->tenant?->name ?? null,
-        'current_db' => DB::connection()->getDatabaseName(),
-        'users_count' => DB::table('users')->count(),
-        'users' => DB::table('users')->select('email', 'user_type')->get(),
-    ]);
-});

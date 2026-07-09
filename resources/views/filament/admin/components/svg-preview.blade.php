@@ -9,7 +9,7 @@
     </div>
     <div class="flex items-center justify-center p-4 bg-white dark:bg-gray-900 rounded border border-gray-200 dark:border-gray-700" style="min-height: 100px;">
         <div class="svg-preview" style="max-width: 200px; max-height: 100px;">
-            {!! $svgContent !!}
+            {!! \App\Helpers\HtmlSanitizer::sanitizeSvg($svgContent) !!}
         </div>
     </div>
 </div>

@@ -11,8 +11,8 @@ class PhotoCropController extends Controller
     public function uploadCroppedPhoto(Request $request)
     {
         $request->validate([
-            'photo' => 'required|image|max:5120', // 5MB max
-            'directory' => 'required|string',
+            'photo' => 'required|image|max:5120',
+            'directory' => ['required', 'string', 'in:passport-photos,signatures,driving-licenses,additional-certificates,employee-documents'],
         ]);
 
         try {

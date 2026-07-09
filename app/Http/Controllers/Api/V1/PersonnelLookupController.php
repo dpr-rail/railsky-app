@@ -324,7 +324,7 @@ class PersonnelLookupController extends Controller
      */
     public function storeMedicalExaminationType()
     {
-        $data = request()->all();
+        $data = request()->validate(['name' => 'required|string|max:255']);
         $record = MedicalExaminationType::create($data);
 
         return response()->json(['data' => $record, 'message' => 'Created successfully'], 201);
@@ -344,7 +344,7 @@ class PersonnelLookupController extends Controller
      */
     public function storeMonitoringEventType()
     {
-        $data = request()->all();
+        $data = request()->validate(['name' => 'required|string|max:255']);
         $record = MonitoringEventType::create($data);
 
         return response()->json(['data' => $record, 'message' => 'Created successfully'], 201);
@@ -364,7 +364,7 @@ class PersonnelLookupController extends Controller
      */
     public function storeEventType()
     {
-        $data = request()->all();
+        $data = request()->validate(['name' => 'required|string|max:255']);
         $record = EventType::create($data);
 
         return response()->json(['data' => $record, 'message' => 'Created successfully'], 201);
@@ -384,7 +384,7 @@ class PersonnelLookupController extends Controller
      */
     public function storeActionPlanTaskType()
     {
-        $data = request()->all();
+        $data = request()->validate(['name' => 'required|string|max:255']);
         $record = ActionPlanTaskType::create($data);
 
         return response()->json(['data' => $record, 'message' => 'Created successfully'], 201);
@@ -404,7 +404,7 @@ class PersonnelLookupController extends Controller
      */
     public function storeNationality()
     {
-        $data = request()->all();
+        $data = request()->validate(['name' => 'required|string|max:255']);
         $record = Nationality::create($data);
 
         return response()->json(['data' => $record, 'message' => 'Created successfully'], 201);
@@ -434,7 +434,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
@@ -458,7 +458,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
@@ -482,7 +482,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
@@ -506,7 +506,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
@@ -530,7 +530,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
@@ -554,7 +554,7 @@ class PersonnelLookupController extends Controller
             return response()->json(['error' => 'Not found'], 404);
         }
 
-        $record->update(request()->all());
+        $record->update(request()->validate(['name' => 'required|string|max:255']));
 
         return response()->json(['data' => $record, 'message' => 'Updated successfully']);
     }
