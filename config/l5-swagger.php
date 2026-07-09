@@ -10,6 +10,7 @@ return [
             'routes' => [
                 'api' => 'docs/authentication/json',
                 'docs' => 'docs/authentication',
+                'oauth2_callback' => 'api/oauth2-callback/authentication',
             ],
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
@@ -30,6 +31,7 @@ return [
             'routes' => [
                 'api' => 'docs/personnel/json',
                 'docs' => 'docs/personnel',
+                'oauth2_callback' => 'api/oauth2-callback/personnel',
             ],
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),

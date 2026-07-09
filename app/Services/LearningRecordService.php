@@ -188,7 +188,10 @@ class LearningRecordService
             ->toArray();
 
         if (empty($functionIds)) {
-            return [];
+            return [
+                'content_records' => collect(),
+                'route_location_records' => collect(),
+            ];
         }
 
         // Get assignments for these functions
