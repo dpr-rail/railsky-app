@@ -12,11 +12,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Skip for SQLite (testing environment)
-        if (Schema::getConnection()->getDriverName() === 'sqlite') {
-            return;
-        }
-
         // Create nationalities enumeration table
         Schema::create('nationalities', function (Blueprint $table) {
             $table->string('code', 10)->primary();

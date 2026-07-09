@@ -10,11 +10,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Skip for SQLite (testing environment) - nationalities table not created on SQLite
-        if (\Illuminate\Support\Facades\Schema::getConnection()->getDriverName() === 'sqlite') {
-            return;
-        }
-
         // Add all remaining countries (alphabetically by code)
         // We already have the most common ones, now adding all others
         $nationalities = [
