@@ -7,7 +7,6 @@ use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\Pages\Ed
 use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\Pages\ListFunctionMonitoringEventTypePermissions;
 use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\Schemas\FunctionMonitoringEventTypePermissionForm;
 use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\Tables\FunctionMonitoringEventTypePermissionsTable;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\FunctionMonitoringEventTypePermission;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,13 +16,7 @@ use Filament\Tables\Table;
 
 class FunctionMonitoringEventTypePermissionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = FunctionMonitoringEventTypePermission::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTravelTimeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfElement;
 use App\Models\InfTravelTime;
 use App\Services\InfLineAccessService;
@@ -19,13 +18,7 @@ use Filament\Tables\Table;
 
 class InfTravelTimeResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = InfTravelTime::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_timetable_management';
 
     protected static bool $shouldRegisterNavigation = false;
 

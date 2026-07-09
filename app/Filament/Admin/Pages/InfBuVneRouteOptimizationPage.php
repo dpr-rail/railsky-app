@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfLevelCrossing;
 use App\Services\InfBuVneRouteOptimizationService;
 use App\Services\InfLineAccessService;
@@ -21,15 +20,9 @@ use Filament\Pages\Page;
  */
 class InfBuVneRouteOptimizationPage extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 53;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_level_crossing';
 
     protected string $view = 'filament.admin.pages.inf-buvne-route-optimization';
 

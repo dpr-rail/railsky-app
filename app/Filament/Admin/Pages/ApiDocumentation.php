@@ -2,26 +2,15 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use Filament\Pages\Page;
 
 class ApiDocumentation extends Page
 {
-    use HasSubscriptionAccess;
-
     protected string $view = 'filament.admin.pages.api-documentation';
 
     protected static ?int $navigationSort = 91;
 
     protected static bool $shouldRegisterNavigation = false;
-
-    /**
-     * API Documentation requires api_access feature OR personnel_module
-     * (checked dynamically via Permission Matrix in HasSubscriptionAccess trait)
-     */
-    protected static ?string $requiredModule = null; // Set dynamically
-
-    protected static ?string $requiredFeature = null; // Set dynamically
 
     public static function getNavigationIcon(): ?string
     {

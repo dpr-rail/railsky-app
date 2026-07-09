@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfDefect;
 use App\Models\InfElement;
 use App\Models\InfInspectionExecution;
@@ -12,13 +11,7 @@ use Filament\Pages\Page;
 
 class InfInspectionDashboard extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_inspection_management';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 

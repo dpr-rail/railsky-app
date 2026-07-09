@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLevelCrossingSign;
 use App\Models\InfLine;
@@ -20,15 +19,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class InfLevelCrossingVerzeichnisPage extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?int $navigationSort = 51;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_level_crossing';
 
     protected string $view = 'filament.admin.pages.inf-level-crossing-verzeichnis';
 

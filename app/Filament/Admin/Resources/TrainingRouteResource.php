@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingRouteResource\Pages;
 use App\Filament\Admin\Resources\TrainingRouteResource\RelationManagers;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\TrainingRoute;
 use BackedEnum;
 use Filament\Actions;
@@ -18,8 +17,6 @@ use UnitEnum;
 
 class TrainingRouteResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = TrainingRoute::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-map';
@@ -29,10 +26,6 @@ class TrainingRouteResource extends Resource
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 4;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function form(Schema $schema): Schema
     {

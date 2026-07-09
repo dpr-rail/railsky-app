@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ProfessionalExperienceTypeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ProfessionalExperienceType;
 use BackedEnum;
 use Filament\Actions;
@@ -17,8 +16,6 @@ use UnitEnum;
 
 class ProfessionalExperienceTypeResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = ProfessionalExperienceType::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-academic-cap';
@@ -28,10 +25,6 @@ class ProfessionalExperienceTypeResource extends Resource
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 2;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function form(Schema $schema): Schema
     {

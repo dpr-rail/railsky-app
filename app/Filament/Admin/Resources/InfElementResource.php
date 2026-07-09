@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfElementResource\Pages;
 use App\Filament\Admin\Resources\InfElementResource\RelationManagers;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfElement;
 use App\Models\InfElementType;
 use App\Models\InfElementTypeAttribute;
@@ -22,15 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InfElementResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfElement::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 

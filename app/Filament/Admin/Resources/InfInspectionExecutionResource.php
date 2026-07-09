@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfInspectionExecutionResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
 use App\Models\InfInspectionChecklistItem;
@@ -30,15 +29,9 @@ use Illuminate\Support\HtmlString;
 
 class InfInspectionExecutionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfInspectionExecution::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_inspection_management';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 

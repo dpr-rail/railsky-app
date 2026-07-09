@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\DeploymentLocationResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\DeploymentLocation;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
@@ -20,13 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class DeploymentLocationResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = DeploymentLocation::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

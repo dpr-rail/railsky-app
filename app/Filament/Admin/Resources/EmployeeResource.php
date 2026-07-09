@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
 use App\Filament\Concerns\HasEmployeeAccessControl;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\Employee;
 use App\Models\Translation;
 use BackedEnum;
@@ -27,15 +26,10 @@ use Illuminate\Database\Eloquent\Builder;
 class EmployeeResource extends Resource
 {
     use HasEmployeeAccessControl;
-    use HasSubscriptionAccess;
 
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = Employee::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-users';
 

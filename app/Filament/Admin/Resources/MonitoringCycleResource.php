@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\MonitoringCycleResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\MonitoringCycle;
 use BackedEnum;
 use Filament\Actions;
@@ -21,13 +20,7 @@ use Filament\Tables\Table;
 
 class MonitoringCycleResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = MonitoringCycle::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

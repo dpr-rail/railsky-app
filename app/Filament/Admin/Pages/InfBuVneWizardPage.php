@@ -2,20 +2,13 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfLevelCrossing;
 use BackedEnum;
 use Filament\Pages\Page;
 
 class InfBuVneWizardPage extends Page
 {
-    use HasSubscriptionAccess;
-
     protected static bool $shouldRegisterNavigation = false;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_level_crossing';
 
     protected string $view = 'filament.admin.pages.inf-bu-vne-wizard-page';
 

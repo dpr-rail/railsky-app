@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamCertificateResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ExamCertificate;
 use BackedEnum;
 use Filament\Actions;
@@ -18,8 +17,6 @@ use UnitEnum;
 
 class ExamCertificateResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = ExamCertificate::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-check';
@@ -27,10 +24,6 @@ class ExamCertificateResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Exam Organization';
 
     protected static bool $shouldRegisterNavigation = false;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'exam_organization';
 
     protected static ?int $navigationSort = 13;
 

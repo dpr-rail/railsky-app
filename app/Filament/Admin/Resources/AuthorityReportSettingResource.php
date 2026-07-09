@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\AuthorityReportSettingResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\AuthorityReportSetting;
 use BackedEnum;
 use Filament\Actions;
@@ -17,13 +16,7 @@ use UnitEnum;
 
 class AuthorityReportSettingResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = AuthorityReportSetting::class;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'personal_drivermanagement';
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 

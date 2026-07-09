@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\TrainingManagerFunctionAssignment;
 use App\Models\User;
 use BackedEnum;
@@ -18,8 +17,6 @@ use UnitEnum;
 
 class TrainingManagerFunctionAssignmentResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = TrainingManagerFunctionAssignment::class;
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-users';
@@ -31,10 +28,6 @@ class TrainingManagerFunctionAssignmentResource extends Resource
     protected static ?string $navigationLabel = 'Training Manager Assignments';
 
     protected static ?int $navigationSort = 7;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function form(Schema $schema): Schema
     {

@@ -3,9 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ApiKeyResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\ApiKey;
-use App\Models\BillableItem;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -19,8 +17,6 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ApiKeyResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = ApiKey::class;
 
     protected static ?int $navigationSort = 90;
@@ -51,14 +47,10 @@ class ApiKeyResource extends Resource
     }
 
     /**
-     * API Keys require api_access feature
-     * (checked dynamically via Permission Matrix in HasSubscriptionAccess trait)
+     * API Keys require the api_access feature.
+     * TODO(Phase 5): re-enable navigation once HasModuleAccess replaces this hardcoded false.
      */
-    protected static ?string $requiredModule = null; // Set dynamically via Permission Matrix
-
-    protected static ?string $requiredFeature = null;
-
-    protected static bool $shouldRegisterNavigation = false; // Set dynamically via Permission Matrix
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Schema $schema): Schema
     {
@@ -75,23 +67,11 @@ class ApiKeyResource extends Resource
                         Forms\Components\Select::make('allowed_modules')
                             ->multiple()
                             ->options(function () {
-                                // Get modules the tenant is subscribed to
-                                $tenant = tenant();
-                                if (! $tenant) {
-                                    return [];
-                                }
-
-                                $activeModules = \App\Models\SubscriptionItem::where('tenant_id', $tenant->id)
-                                    ->where('item_type', BillableItem::TYPE_MODULE)
-                                    ->where('status', \App\Models\SubscriptionItem::STATUS_ACTIVE)
-                                    ->where('subscription_end', '>', now())
-                                    ->get()
-                                    ->pluck('item_name', 'item_code')
-                                    ->toArray();
-
-                                if (empty($activeModules)) {
-                                    return ['*' => __('railsky.options.all_modules_none_active')];
-                                }
+                                // TODO(Phase 5): read from the installed_modules table instead of this static list.
+                                $activeModules = [
+                                    'personal_management' => 'Personalmanagement',
+                                    'infrastructure_module' => 'Infrastrukturmanagement',
+                                ];
 
                                 return array_merge(['*' => __('railsky.options.all_active_modules')], $activeModules);
                             })

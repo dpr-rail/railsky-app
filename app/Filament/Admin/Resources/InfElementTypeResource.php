@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfElementTypeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Forms\Components\SvgEditor;
 use App\Models\InfElementType;
 use BackedEnum;
@@ -17,13 +16,7 @@ use Filament\Tables\Table;
 
 class InfElementTypeResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = InfElementType::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

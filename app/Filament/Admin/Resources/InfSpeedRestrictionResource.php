@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfSpeedRestrictionResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfElement;
 use App\Models\InfRestrictionIcon;
 use App\Models\InfSpeedRestriction;
@@ -22,15 +21,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class InfSpeedRestrictionResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfSpeedRestriction::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = null;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-exclamation-triangle';
 

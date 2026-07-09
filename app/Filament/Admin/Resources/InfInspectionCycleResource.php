@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfInspectionCycleResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\InfElementType;
 use App\Models\InfInspectionCycle;
 use App\Models\InfLine;
@@ -18,13 +17,7 @@ use Filament\Tables\Table;
 
 class InfInspectionCycleResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = InfInspectionCycle::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_inspection_management';
 
     protected static bool $shouldRegisterNavigation = false;
 

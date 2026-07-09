@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfGlmMeasurementResource\Pages;
 use App\Filament\Admin\Resources\InfGlmMeasurementResource\RelationManagers\MeasurementFilesRelationManager;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Jobs\GenerateGlmDefectsJob;
 use App\Models\InfGlmImportModel;
 use App\Models\InfGlmMeasurement;
@@ -30,15 +29,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class InfGlmMeasurementResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'infrastructure';
 
     protected static ?string $model = InfGlmMeasurement::class;
-
-    protected static ?string $requiredModule = 'infrastructure_module';
-
-    protected static ?string $requiredFeature = 'inf_track_geometry';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
 

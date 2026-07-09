@@ -3,7 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\DesignThemeResource\Pages;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\DesignTheme;
 use BackedEnum;
 use Filament\Actions;
@@ -22,13 +21,7 @@ use Filament\Tables\Table;
 
 class DesignThemeResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $model = DesignTheme::class;
-
-    protected static ?string $requiredModule = null;
-
-    protected static ?string $requiredFeature = null;
 
     protected static bool $shouldRegisterNavigation = false;
 

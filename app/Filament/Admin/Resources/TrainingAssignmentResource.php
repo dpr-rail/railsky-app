@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingAssignmentResource\Pages;
 use App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManagers;
-use App\Filament\Concerns\HasSubscriptionAccess;
 use App\Models\TrainingAssignment;
 use App\Services\TrainingAssignmentService;
 use App\Services\TrainingProgressService;
@@ -20,8 +19,6 @@ use Filament\Tables\Table;
 
 class TrainingAssignmentResource extends Resource
 {
-    use HasSubscriptionAccess;
-
     protected static ?string $navigationModule = 'personnel';
 
     protected static ?string $model = TrainingAssignment::class;
@@ -29,10 +26,6 @@ class TrainingAssignmentResource extends Resource
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     protected static ?int $navigationSort = 10;
-
-    protected static ?string $requiredModule = 'personal_management';
-
-    protected static ?string $requiredFeature = 'training_management';
 
     public static function getNavigationGroup(): ?string
     {
