@@ -25,7 +25,7 @@ class InfVehicleTypeResource extends Resource
 
     protected static ?string $model = InfVehicleType::class;
 
-    protected static string|BackedEnum|null $navigationIcon = 'railsky-locomotive';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
 
     protected static ?int $navigationSort = 45;
 
