@@ -236,7 +236,7 @@ class UserProfile extends Page implements HasForms
         }
 
         $payload = [
-            'tenant_subdomain' => (string) $tenant->id,
+            'server_url' => url('/'),
             'one_time_token' => $oneTimeToken,
             'user_id' => $user->id,
             'expires_at' => $this->expiresAt,

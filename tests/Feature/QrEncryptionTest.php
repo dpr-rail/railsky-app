@@ -24,7 +24,7 @@ class QrEncryptionTest extends TestCase
     public function test_encryption_decryption_round_trip(): void
     {
         $payload = [
-            'tenant_subdomain' => 'test-tenant',
+            'server_url' => 'https://test.example.com',
             'one_time_token' => 'abc123xyz',
             'user_id' => 42,
             'expires_at' => now()->addMinutes(5)->toIso8601String(),
@@ -53,7 +53,7 @@ class QrEncryptionTest extends TestCase
     public function test_flutter_compatible_format(): void
     {
         $payload = [
-            'tenant_subdomain' => 'test',
+            'server_url' => 'https://test.example.com',
             'one_time_token' => 'token123',
             'user_id' => 1,
             'expires_at' => now()->toIso8601String(),
