@@ -31,6 +31,21 @@ trait HasModuleAccess
             return false;
         }
 
+        // Filter by module context (personnel vs. infrastructure sidebar).
+        // $navigationModule is defined per-class (not in this trait to avoid redeclaration conflicts).
+        if (property_exists(static::class, 'navigationModule')) {
+            $module = static::$navigationModule ?? null;
+            if ($module !== null) {
+                try {
+                    if (current_module_context() !== $module) {
+                        return false;
+                    }
+                } catch (\Throwable) {
+                    // Fall through — show item if context check fails
+                }
+            }
+        }
+
         return parent::shouldRegisterNavigation();
     }
 

@@ -106,7 +106,7 @@
                 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-base font-medium text-gray-900 dark:text-white">{{ __('railsky.resources.tenant_user.navigation_label', [], app()->getLocale()) ?: 'Benutzer' }}</h3>
-                        <a href="{{ route('filament.admin.resources.tenant-users.index') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Verwalten</a>
+                        <a href="{{ route('filament.admin.resources.users.index') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Verwalten</a>
                     </div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Benutzerkonten und Zugriffsrechte für diesen Mandanten verwalten.</p>
                 </div>
