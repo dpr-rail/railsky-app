@@ -17,11 +17,15 @@ use Illuminate\Translation\Translator;
 class TranslationServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Bootstrap any application services.
+     *
+     * The override is applied in boot(), not register(): Laravel's own
+     * Illuminate\Translation\TranslationServiceProvider is a framework provider that
+     * registers after user providers, so a register()-time override here would be
+     * clobbered before boot() ever runs.
      */
-    public function register(): void
+    public function boot(): void
     {
-        // Override the translation loader singleton
         $this->app->singleton('translation.loader', function ($app) {
             $fileLoader = new FileLoader(
                 $app['files'],
@@ -30,13 +34,7 @@ class TranslationServiceProvider extends ServiceProvider
 
             return new DatabaseTranslationLoader($fileLoader);
         });
-    }
 
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
         // After everything is booted, replace the translator with one using our loader
         $this->app->booted(function ($app) {
             $loader = $app['translation.loader'];
