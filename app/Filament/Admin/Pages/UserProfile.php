@@ -207,10 +207,9 @@ class UserProfile extends Page implements HasForms
     public function generateQrCode(): void
     {
         $user = Auth::user();
-        $tenant = current_tenant();
 
-        if (! $user || ! $tenant) {
-            \Filament\Notifications\Notification::make()->danger()->title('User oder Tenant nicht gefunden')->send();
+        if (! $user) {
+            \Filament\Notifications\Notification::make()->danger()->title('User nicht gefunden')->send();
 
             return;
         }
@@ -221,7 +220,6 @@ class UserProfile extends Page implements HasForms
 
         try {
             DB::table('onboarding_tokens')->insert([
-                'tenant_id' => $tenant->id,
                 'user_id' => $user->id,
                 'token' => hash('sha256', $oneTimeToken),
                 'expires_at' => $expiresAt,

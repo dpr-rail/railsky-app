@@ -33,7 +33,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $expiresAt = now()->addMinutes(5);
 
         DB::table('onboarding_tokens')->insert([
-            'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
             'expires_at' => $expiresAt,
@@ -91,7 +90,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $expiresAt = now()->subMinutes(1); // Already expired
 
         DB::table('onboarding_tokens')->insert([
-            'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
             'expires_at' => $expiresAt,
@@ -118,7 +116,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $oneTimeToken = Str::random(64);
 
         DB::table('onboarding_tokens')->insert([
-            'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
             'expires_at' => now()->addMinutes(5),
@@ -147,7 +144,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $oneTimeToken = Str::random(64);
 
         DB::table('onboarding_tokens')->insert([
-            'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
             'expires_at' => now()->addMinutes(5),
@@ -186,7 +182,6 @@ describe('QR-Code Onboarding Token Exchange', function () {
         $oneTimeToken = Str::random(64);
 
         DB::table('onboarding_tokens')->insert([
-            'tenant_id' => $this->tenant->id,
             'user_id' => $this->user->id,
             'token' => hash('sha256', $oneTimeToken),
             'expires_at' => now()->addMinutes(5),

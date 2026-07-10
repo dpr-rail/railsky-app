@@ -62,6 +62,8 @@ class InfFahrzeitberechnungPage extends Page
     public bool $hasResult = false;
 
     // --- Derived data for selects ---
+    public array $linesForSelect = [];
+
     public array $operationalPointsForSelect = [];
 
     public array $vehicleTypesForSelect = [];
@@ -89,6 +91,10 @@ class InfFahrzeitberechnungPage extends Page
         $lineAccessService = app(InfLineAccessService::class);
         $activeLine = $lineAccessService->getActiveLine();
 
+        $this->linesForSelect = $lineAccessService->getAccessibleLines()
+            ->mapWithKeys(fn (InfLine $line) => [$line->id => $line->code.' – '.$line->name])
+            ->toArray();
+
         if ($activeLine) {
             $this->lineId = $activeLine->id;
             $this->loadOperationalPoints();
@@ -99,6 +105,14 @@ class InfFahrzeitberechnungPage extends Page
             ->get()
             ->mapWithKeys(fn ($v) => [$v->id => $v->code.' – '.$v->name])
             ->toArray();
+    }
+
+    public function updatedLineId(): void
+    {
+        $this->loadOperationalPoints();
+        $this->fromElementId = null;
+        $this->toElementId = null;
+        $this->resetResult();
     }
 
     public function updatedFromElementId(): void

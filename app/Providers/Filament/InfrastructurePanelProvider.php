@@ -39,6 +39,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class InfrastructurePanelProvider extends PanelProvider
@@ -53,7 +54,12 @@ class InfrastructurePanelProvider extends PanelProvider
                 'primary' => Color::Green,
             ])
             ->brandName('RailSky Infrastructure')
-            ->favicon(asset('favicon.ico'))
+            ->brandLogo(new HtmlString(
+                '<img src="'.e(asset('images/railsky-icon-192.png')).'" alt="RailSky Infrastructure" class="h-full w-auto shrink-0 mr-2" />'
+                .'<span>RailSky Infrastructure</span>'
+            ))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.ico').'?v='.filemtime(public_path('favicon.ico')))
             ->resources([
                 // Core Infrastructure
                 TrackResource::class,

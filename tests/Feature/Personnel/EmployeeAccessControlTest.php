@@ -14,7 +14,6 @@ beforeEach(function () {
 
     // Create operational divisions
     $this->divisionHQ = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Headquarters',
         'code' => 'HQ',
         'type' => 'eiu',
@@ -23,7 +22,6 @@ beforeEach(function () {
     ]);
 
     $this->divisionBranch = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Branch Office',
         'code' => 'BRANCH',
         'type' => 'evu',
@@ -33,14 +31,12 @@ beforeEach(function () {
 
     // Create employee functions
     $this->functionManager = EmployeeFunction::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Manager',
         'code' => 'MGR',
         'is_driver_function' => false,
     ]);
 
     $this->functionDriver = EmployeeFunction::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Train Driver',
         'code' => 'DRV',
         'is_driver_function' => true,
@@ -297,7 +293,6 @@ it('user cannot see employees from other tenants', function () {
     // Create another tenant with employee
     $otherTenant = createTenant();
     $otherDivision = OperationalDivision::create([
-        'tenant_id' => $otherTenant->id,
         'name' => 'Other Division',
         'code' => 'OTHER',
         'type' => 'eiu',

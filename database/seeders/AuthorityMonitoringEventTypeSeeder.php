@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\MonitoringEventType;
-use App\Models\Settings;
 use Illuminate\Database\Seeder;
 
 class AuthorityMonitoringEventTypeSeeder extends Seeder
@@ -13,19 +12,12 @@ class AuthorityMonitoringEventTypeSeeder extends Seeder
      *
      * Creates the "Überprüfung der Fachkenntnisse" monitoring event type
      * which triggers authority reports (competence_check) when completed.
-     *
-     * TODO(Phase 4): monitoring_event_types.tenant_id is still a NOT NULL FK
-     * to the (now removed) tenants table; this needs repointing once the
-     * migrations are consolidated onto the single settings-based schema.
      */
     public function run(): void
     {
-        $tenantId = Settings::current()->id;
-
         // Create the competence check event type
         MonitoringEventType::firstOrCreate(
             [
-                'tenant_id' => $tenantId,
                 'code' => 'competence_check',
             ],
             [
@@ -42,7 +34,6 @@ class AuthorityMonitoringEventTypeSeeder extends Seeder
         // Create route knowledge check event type
         MonitoringEventType::firstOrCreate(
             [
-                'tenant_id' => $tenantId,
                 'code' => 'route_knowledge_check',
             ],
             [
@@ -59,7 +50,6 @@ class AuthorityMonitoringEventTypeSeeder extends Seeder
         // Create operational rules check event type
         MonitoringEventType::firstOrCreate(
             [
-                'tenant_id' => $tenantId,
                 'code' => 'operational_rules_check',
             ],
             [

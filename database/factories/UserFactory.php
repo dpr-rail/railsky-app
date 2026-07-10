@@ -41,4 +41,41 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Auto-assign the matching Spatie role (with full module CRUD
+     * permissions) when user_type is tenant_admin, mirroring what
+     * AdminSeeder + RolesAndPermissionsSeeder do together in production.
+     * Without this, factories creating ['user_type' => 'tenant_admin']
+     * would fail every module-permission check added in HasModuleAccess,
+     * since tests don't run the seeders and the column alone grants no
+     * Spatie permissions.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            if ($user->user_type !== 'tenant_admin') {
+                return;
+            }
+
+            $role = \Spatie\Permission\Models\Role::firstOrCreate(
+                ['name' => 'tenant_admin', 'guard_name' => 'web']
+            );
+
+            $modulePermissions = [];
+            foreach (\Database\Seeders\RolesAndPermissionsSeeder::MODULE_CODES as $code) {
+                foreach (\Database\Seeders\RolesAndPermissionsSeeder::CRUD_ACTIONS as $action) {
+                    $modulePermissions[] = "{$action}_{$code}";
+                }
+            }
+            foreach ($modulePermissions as $permission) {
+                \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+            }
+            $role->givePermissionTo($modulePermissions);
+
+            if (! $user->hasRole('tenant_admin')) {
+                $user->assignRole($role);
+            }
+        });
+    }
 }

@@ -12,7 +12,6 @@ class OperationalDivision extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'name',
         'code',
         'type', // 'eiu' or 'evu'

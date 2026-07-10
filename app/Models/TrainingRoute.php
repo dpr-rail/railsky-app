@@ -43,19 +43,19 @@ class TrainingRoute extends Model
     }
 
     /**
-     * Get the learning requirements for this route
-     */
-    public function learningRequirements(): HasMany
-    {
-        return $this->hasMany(RouteLocationLearningRequirement::class);
-    }
-
-    /**
      * Get the assignment route/location items for this route
      */
     public function assignmentRouteLocationItems(): HasMany
     {
         return $this->hasMany(TrainingAssignmentRouteLocationItem::class);
+    }
+
+    /**
+     * Get the default learning requirement template for this route
+     */
+    public function defaultLearningRequirements(): HasMany
+    {
+        return $this->hasMany(TrainingRouteLocationDefaultLearningRequirement::class);
     }
 
     /**

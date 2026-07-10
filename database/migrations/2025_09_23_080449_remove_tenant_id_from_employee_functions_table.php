@@ -11,14 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Skip for SQLite (testing environment)
-        if (Schema::getConnection()->getDriverName() === 'sqlite') {
-            return;
-        }
-
         Schema::table('employee_functions', function (Blueprint $table) {
-            // Drop the tenant_id column
-            $table->dropColumn('tenant_id');
+            if (Schema::hasColumn('employee_functions', 'tenant_id')) {
+                // Composite indexes referencing tenant_id must be dropped
+                // first — SQLite's native DROP COLUMN errors on dependent
+                // indexes (Postgres cascades automatically, which is why
+                // this only ever surfaced against a SQLite test DB).
+                $table->dropIndex(['tenant_id', 'is_active']);
+                $table->dropIndex(['tenant_id', 'code']);
+                $table->dropColumn('tenant_id');
+            }
         });
     }
 

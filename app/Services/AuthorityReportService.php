@@ -46,7 +46,6 @@ class AuthorityReportService
         $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $employee->tenant_id,
             'employee_id' => $employee->id,
             'additional_certificate_id' => $certificate->id,
             'employee_function_assignment_id' => $tfFunction->id,
@@ -86,7 +85,6 @@ class AuthorityReportService
             ->first();
 
         return AuthorityReport::create([
-            'tenant_id' => $assignment->employee->tenant_id,
             'employee_id' => $assignment->employee_id,
             'additional_certificate_id' => $certificate?->id,
             'employee_function_assignment_id' => $assignment->id,
@@ -136,7 +134,6 @@ class AuthorityReportService
         $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $execution->employeeMonitoring->employee->tenant_id,
             'employee_id' => $execution->employeeMonitoring->employee_id,
             'additional_certificate_id' => $certificate->id,
             'employee_function_assignment_id' => $tfFunction->id,
@@ -178,7 +175,6 @@ class AuthorityReportService
         $setting = $this->getAuthoritySettings();
 
         return AuthorityReport::create([
-            'tenant_id' => $employee->tenant_id,
             'employee_id' => $employee->id,
             'additional_certificate_id' => $certificate?->id,
             'report_type' => AuthorityReport::TYPE_INFORMAL,

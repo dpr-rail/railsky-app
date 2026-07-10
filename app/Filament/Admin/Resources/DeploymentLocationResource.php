@@ -263,10 +263,7 @@ class DeploymentLocationResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            \App\Filament\Admin\Resources\DeploymentLocationResource\RelationManagers\RouteRequirementsRelationManager::class,
-            \App\Filament\Admin\Resources\DeploymentLocationResource\RelationManagers\LearningRequirementsRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array

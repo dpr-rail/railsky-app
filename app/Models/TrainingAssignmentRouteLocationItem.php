@@ -19,14 +19,16 @@ class TrainingAssignmentRouteLocationItem extends Model
         'training_location_id',
         'learning_unit_type_id',
         'required_repetitions',
-        'completed_repetitions',
+        'completed_repetitions_outbound',
+        'completed_repetitions_return',
         'applies_to_return_trip',
         'modification_reason',
     ];
 
     protected $casts = [
         'required_repetitions' => 'integer',
-        'completed_repetitions' => 'integer',
+        'completed_repetitions_outbound' => 'integer',
+        'completed_repetitions_return' => 'integer',
         'applies_to_return_trip' => 'boolean',
     ];
 
@@ -87,11 +89,43 @@ class TrainingAssignmentRouteLocationItem extends Model
     }
 
     /**
-     * Check if item is completed
+     * Check if item is completed. When applies_to_return_trip, both directions must
+     * independently reach required_repetitions — outbound alone is not enough.
      */
     public function isCompleted(): bool
     {
-        return $this->completed_repetitions >= $this->required_repetitions;
+        if ($this->completed_repetitions_outbound < $this->required_repetitions) {
+            return false;
+        }
+
+        if ($this->applies_to_return_trip) {
+            return $this->completed_repetitions_return >= $this->required_repetitions;
+        }
+
+        return true;
+    }
+
+    /**
+     * Total slots required across both directions (doubled when applies_to_return_trip).
+     */
+    public function totalRequiredSlots(): int
+    {
+        return $this->required_repetitions * ($this->applies_to_return_trip ? 2 : 1);
+    }
+
+    /**
+     * Total filled slots across both directions, each direction capped at required_repetitions
+     * so over-recording one direction can't push completion past 100%.
+     */
+    public function totalCompletedSlots(): int
+    {
+        $completed = min($this->completed_repetitions_outbound, $this->required_repetitions);
+
+        if ($this->applies_to_return_trip) {
+            $completed += min($this->completed_repetitions_return, $this->required_repetitions);
+        }
+
+        return $completed;
     }
 
     /**
@@ -99,10 +133,12 @@ class TrainingAssignmentRouteLocationItem extends Model
      */
     public function completionPercentage(): int
     {
-        if ($this->required_repetitions == 0) {
+        $required = $this->totalRequiredSlots();
+
+        if ($required === 0) {
             return 100;
         }
 
-        return min(100, (int) (($this->completed_repetitions / $this->required_repetitions) * 100));
+        return min(100, (int) (($this->totalCompletedSlots() / $required) * 100));
     }
 }

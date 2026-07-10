@@ -362,9 +362,6 @@ class GenericPersonnelController extends Controller
         // Strip protected fields that must not come from user input
         $data = request()->except(['id', 'tenant_id', 'created_at', 'updated_at']);
 
-        // Always set tenant from authenticated user, not from request
-        $data['tenant_id'] = auth()->user()->tenant_id;
-
         // Add timestamps
         $data['created_at'] = now();
         $data['updated_at'] = now();

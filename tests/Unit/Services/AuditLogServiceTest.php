@@ -15,7 +15,6 @@ it('log() writes a record to the audit_logs table', function () {
     $this->actingAs($this->user);
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Div',
         'code' => 'SVC-TEST',
         'type' => 'evu',
@@ -47,7 +46,6 @@ it('log() redacts password in new_values', function () {
     $this->actingAs($this->user);
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Div',
         'code' => 'REDACT-TEST',
         'type' => 'evu',
@@ -74,7 +72,6 @@ it('log() redacts token and api_key in old_values', function () {
     $this->actingAs($this->user);
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Div',
         'code' => 'TOKEN-TEST',
         'type' => 'evu',
@@ -103,7 +100,6 @@ it('log() stores null user_id when no user is authenticated', function () {
     app('auth')->forgetGuards();
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Div',
         'code' => 'NULL-USER',
         'type' => 'evu',
@@ -127,7 +123,6 @@ it('log() computes changed_fields from old and new values', function () {
     $this->actingAs($this->user);
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Div',
         'code' => 'CHANGED-FIELDS',
         'type' => 'evu',

@@ -16,7 +16,6 @@ beforeEach(function () {
     $this->service = app(TrainingProgressService::class);
 
     $division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Progress Division',
         'code' => 'PRG-DIV',
         'type' => 'evu',
@@ -36,7 +35,7 @@ beforeEach(function () {
     $this->assignment = TrainingAssignment::factory()->create([
         'employee_id' => $trainee->id,
         'training_manager_id' => $manager->id,
-        'target_function_id' => EmployeeFunction::factory()->create(['tenant_id' => $this->tenant->id])->id,
+        'target_function_id' => EmployeeFunction::factory()->create()->id,
         'professional_experience_type_id' => ProfessionalExperienceType::factory()->create()->id,
         'status' => 'active',
     ]);
@@ -103,7 +102,8 @@ it('calculates route location progress separately from content progress', functi
         'training_location_id' => null,
         'learning_unit_type_id' => \App\Models\LearningUnitType::factory()->create()->id,
         'required_repetitions' => 4,
-        'completed_repetitions' => 0,
+        'completed_repetitions_outbound' => 0,
+        'completed_repetitions_return' => 0,
         'applies_to_return_trip' => false,
     ]);
 
@@ -114,6 +114,37 @@ it('calculates route location progress separately from content progress', functi
     expect($progress['content_progress']['percentage'])->toBe(100)
         ->and($progress['route_location_progress']['percentage'])->toBe(0)
         ->and($progress['overall_percentage'])->toBe(33); // 2/6 = 33%
+});
+
+it('requires both outbound and return completion independently when applies_to_return_trip is true', function () {
+    $deploymentLocation = \App\Models\DeploymentLocation::create([
+        'operational_division_id' => $this->assignment->employee->operational_division_id,
+        'name' => 'Return Trip Location',
+        'code' => 'RTL-01',
+    ]);
+
+    $item = TrainingAssignmentRouteLocationItem::create([
+        'training_assignment_id' => $this->assignment->id,
+        'deployment_location_id' => $deploymentLocation->id,
+        'training_route_id' => \App\Models\TrainingRoute::create(['name' => 'Return Route', 'code' => 'RR-1', 'is_active' => true])->id,
+        'learning_unit_type_id' => \App\Models\LearningUnitType::factory()->create()->id,
+        'required_repetitions' => 3,
+        'completed_repetitions_outbound' => 3,
+        'completed_repetitions_return' => 0,
+        'applies_to_return_trip' => true,
+    ]);
+
+    expect($item->totalRequiredSlots())->toBe(6)
+        ->and($item->totalCompletedSlots())->toBe(3)
+        ->and($item->completionPercentage())->toBe(50)
+        ->and($item->isCompleted())->toBeFalse();
+
+    $item->update(['completed_repetitions_return' => 3]);
+    $item->refresh();
+
+    expect($item->totalCompletedSlots())->toBe(6)
+        ->and($item->completionPercentage())->toBe(100)
+        ->and($item->isCompleted())->toBeTrue();
 });
 
 it('auto-completes assignment when all items are finished', function () {

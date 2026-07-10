@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DeploymentLocationRouteRequirement extends Model
 {
@@ -15,12 +16,7 @@ class DeploymentLocationRouteRequirement extends Model
         'training_route_id',
         'training_location_id',
         'professional_experience_type_id',
-        'required_repetitions',
         'notes',
-    ];
-
-    protected $casts = [
-        'required_repetitions' => 'integer',
     ];
 
     /**
@@ -53,5 +49,13 @@ class DeploymentLocationRouteRequirement extends Model
     public function professionalExperienceType(): BelongsTo
     {
         return $this->belongsTo(ProfessionalExperienceType::class);
+    }
+
+    /**
+     * Get the per-learning-unit-type breakdown for this route/location requirement
+     */
+    public function learningRequirements(): HasMany
+    {
+        return $this->hasMany(RouteLocationLearningRequirement::class, 'deployment_location_route_requirement_id');
     }
 }

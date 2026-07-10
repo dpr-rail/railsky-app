@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\TrainingAssignmentContentItem;
+use App\Models\TrainingAssignmentRouteLocationItem;
 use App\Models\TrainingContentLearningRecord;
+use App\Models\TrainingFeedbackForm;
+use App\Models\TrainingFeedbackResponse;
 use App\Models\TrainingRouteLocationLearningRecord;
 use Illuminate\Support\Facades\DB;
 
@@ -16,28 +20,58 @@ class LearningRecordService
     }
 
     /**
-     * Create a training content learning record
+     * Create a training content learning record.
+     *
+     * Expected $data keys: training_assignment_id, training_assignment_content_item_id,
+     * trainee_employee_id, completed_date, start_time?, end_time?, shift_name?, duration_value?,
+     * use_alternative_ratio?, trainer_employee_id? | external_trainer_name?+external_trainer_company?,
+     * external_trainer_signature?, trainee_notes?, feedback_responses? (array of
+     * ['training_feedback_form_id' => int, 'responses' => array]).
      */
     public function createContentLearningRecord(array $data): TrainingContentLearningRecord
     {
         return DB::transaction(function () use ($data) {
+            $item = TrainingAssignmentContentItem::findOrFail($data['training_assignment_content_item_id']);
+            $contentType = $item->trainingContentType;
+
+            $durationValue = $data['duration_value'] ?? null;
+            $useAlternativeRatio = (bool) ($data['use_alternative_ratio'] ?? false);
+            $creditedDuration = $durationValue;
+
+            if ($useAlternativeRatio && $contentType?->has_alternative_ratio && $contentType->alternative_ratio_value) {
+                $creditedDuration = $durationValue * $contentType->alternative_ratio_value;
+            }
+
+            $isInternal = ! empty($data['trainer_employee_id']);
+
             $record = TrainingContentLearningRecord::create([
-                'training_assignment_content_item_id' => $data['assignment_content_item_id'],
-                'learning_date' => $data['learning_date'],
-                'duration' => $data['duration'] ?? null,
-                'trainer_employee_id' => $data['trainer_employee_id'] ?? null,
-                'external_trainer_name' => $data['external_trainer_name'] ?? null,
-                'external_trainer_company' => $data['external_trainer_company'] ?? null,
-                'external_trainer_signature' => $data['external_trainer_signature'] ?? null,
-                'notes' => $data['notes'] ?? null,
-                'status' => 'pending_confirmation',
+                'training_assignment_id' => $data['training_assignment_id'],
+                'training_assignment_content_item_id' => $item->id,
+                'trainee_employee_id' => $data['trainee_employee_id'],
+                'trainer_employee_id' => $isInternal ? $data['trainer_employee_id'] : null,
+                'external_trainer_name' => $isInternal ? null : ($data['external_trainer_name'] ?? null),
+                'external_trainer_company' => $isInternal ? null : ($data['external_trainer_company'] ?? null),
+                'external_trainer_signature' => $isInternal ? null : ($data['external_trainer_signature'] ?? null),
+                'completed_date' => $data['completed_date'],
+                'start_time' => $data['start_time'] ?? null,
+                'end_time' => $data['end_time'] ?? null,
+                'shift_name' => $data['shift_name'] ?? null,
+                'duration_value' => $durationValue,
+                'duration_unit' => $contentType?->measurement_unit,
+                'used_alternative_ratio' => $useAlternativeRatio,
+                'credited_duration' => $creditedDuration,
+                'trainee_notes' => $data['trainee_notes'] ?? null,
+                'status' => $isInternal ? 'pending_confirmation' : 'confirmed',
+                'confirmed_at' => $isInternal ? null : now(),
             ]);
 
-            // If internal trainer, send confirmation notification
-            if ($record->hasInternalTrainer()) {
+            $this->saveFeedbackResponses($record, $data['feedback_responses'] ?? [], 'training_content_learning_record_id');
+
+            if ($isInternal) {
                 $this->notifyTrainerForConfirmation($record);
             } else {
-                // External trainer signed, auto-confirm
+                // External trainer signed off directly — run the shared confirm bookkeeping
+                // (completion increment, auto-complete check) even though status is already set.
                 $this->confirmLearningRecord($record, null);
             }
 
@@ -46,34 +80,78 @@ class LearningRecordService
     }
 
     /**
-     * Create a training route/location learning record
+     * Create a training route/location learning record.
+     *
+     * Expected $data keys: training_assignment_id, training_assignment_route_location_item_id,
+     * training_route_section_id?, trainee_employee_id, completed_date, is_return_trip?, train_number?,
+     * trainer_employee_id? | external_trainer_name?+external_trainer_company?,
+     * external_trainer_signature?, trainee_notes?.
      */
     public function createRouteLocationLearningRecord(array $data): TrainingRouteLocationLearningRecord
     {
         return DB::transaction(function () use ($data) {
+            $item = TrainingAssignmentRouteLocationItem::findOrFail($data['training_assignment_route_location_item_id']);
+
+            $isInternal = ! empty($data['trainer_employee_id']);
+
             $record = TrainingRouteLocationLearningRecord::create([
-                'training_assignment_route_location_item_id' => $data['assignment_route_location_item_id'],
-                'learning_date' => $data['learning_date'],
-                'direction' => $data['direction'] ?? 'forward',
-                'route_section_id' => $data['route_section_id'] ?? null,
-                'trainer_employee_id' => $data['trainer_employee_id'] ?? null,
-                'external_trainer_name' => $data['external_trainer_name'] ?? null,
-                'external_trainer_company' => $data['external_trainer_company'] ?? null,
-                'external_trainer_signature' => $data['external_trainer_signature'] ?? null,
-                'notes' => $data['notes'] ?? null,
-                'status' => 'pending_confirmation',
+                'training_assignment_id' => $data['training_assignment_id'],
+                'training_assignment_route_location_item_id' => $item->id,
+                'training_route_section_id' => $data['training_route_section_id'] ?? $item->training_route_section_id,
+                'trainee_employee_id' => $data['trainee_employee_id'],
+                'trainer_employee_id' => $isInternal ? $data['trainer_employee_id'] : null,
+                'external_trainer_name' => $isInternal ? null : ($data['external_trainer_name'] ?? null),
+                'external_trainer_company' => $isInternal ? null : ($data['external_trainer_company'] ?? null),
+                'external_trainer_signature' => $isInternal ? null : ($data['external_trainer_signature'] ?? null),
+                'completed_date' => $data['completed_date'],
+                'is_return_trip' => (bool) ($data['is_return_trip'] ?? false),
+                'train_number' => $data['train_number'] ?? null,
+                'trainee_notes' => $data['trainee_notes'] ?? null,
+                'status' => $isInternal ? 'pending_confirmation' : 'confirmed',
+                'confirmed_at' => $isInternal ? null : now(),
             ]);
 
-            // If internal trainer, send confirmation notification
-            if ($record->hasInternalTrainer()) {
+            if ($isInternal) {
                 $this->notifyTrainerForConfirmation($record);
             } else {
-                // External trainer signed, auto-confirm
+                // External trainer signed off directly — run the shared confirm bookkeeping
+                // (completion increment, auto-complete check) even though status is already set.
                 $this->confirmLearningRecord($record, null);
             }
 
             return $record;
         });
+    }
+
+    /**
+     * Persist feedback responses submitted alongside a learning record.
+     *
+     * @param  array<int, array{training_feedback_form_id: int, responses: array}>  $feedbackResponses
+     */
+    protected function saveFeedbackResponses($record, array $feedbackResponses, string $recordForeignKey): void
+    {
+        foreach ($feedbackResponses as $entry) {
+            $form = TrainingFeedbackForm::find($entry['training_feedback_form_id'] ?? null);
+            $responses = $entry['responses'] ?? [];
+
+            if (! $form || empty($responses)) {
+                continue;
+            }
+
+            $badResults = $form->identifyBadResults($responses);
+
+            TrainingFeedbackResponse::create([
+                $recordForeignKey => $record->id,
+                'training_feedback_form_id' => $form->id,
+                'submitted_by_employee_id' => $record->trainee_employee_id,
+                'responder_type' => 'trainee',
+                'responses' => $responses,
+                'has_bad_results' => ! empty($badResults),
+                'bad_result_fields' => $badResults,
+                'status' => 'submitted',
+                'submitted_at' => now(),
+            ]);
+        }
     }
 
     /**
@@ -99,7 +177,7 @@ class LearningRecordService
             $this->progressService->incrementContentItemCompletion($item);
         } elseif ($record instanceof TrainingRouteLocationLearningRecord) {
             $item = $record->assignmentRouteLocationItem;
-            $this->progressService->incrementRouteLocationItemCompletion($item);
+            $this->progressService->incrementRouteLocationItemCompletion($item, (bool) $record->is_return_trip);
         }
     }
 
@@ -119,8 +197,8 @@ class LearningRecordService
         ]);
 
         // Notify trainee
-        $trainee = $record->assignment->employee;
-        if ($trainee->user) {
+        $trainee = $record->trainee;
+        if ($trainee && $trainee->user) {
             // TODO: Create LearningRecordRejected notification
             // $trainee->user->notify(new LearningRecordRejected($record));
         }

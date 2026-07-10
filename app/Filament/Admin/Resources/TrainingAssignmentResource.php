@@ -99,7 +99,7 @@ class TrainingAssignmentResource extends Resource
                     ])->columns(2),
 
                 Section::make('Deployment Locations')
-                    ->description('Select deployment locations to auto-fill route/location learning requirements')
+                    ->description('Route/location learning requirements are auto-filled from the selected deployment locations. Adding a location later merges in its requirements without removing or duplicating existing items.')
                     ->schema([
                         Forms\Components\Select::make('deployment_location_ids')
                             ->options(fn () => \App\Models\DeploymentLocation::active()->pluck('name', 'id'))
@@ -108,9 +108,20 @@ class TrainingAssignmentResource extends Resource
                             ->preload()
                             ->label('Deployment Locations')
                             ->helperText('Route and location requirements will be auto-filled based on selected locations')
-                            ->dehydrated(false), // Don't persist - only used for auto-fill logic
-                    ])
-                    ->hiddenOn('edit'),
+                            ->afterStateHydrated(function (Forms\Components\Select $component, ?TrainingAssignment $record) {
+                                if (! $record) {
+                                    return;
+                                }
+
+                                $component->state(
+                                    $record->routeLocationItems()
+                                        ->whereNotNull('deployment_location_id')
+                                        ->distinct()
+                                        ->pluck('deployment_location_id')
+                                        ->all()
+                                );
+                            }),
+                    ]),
 
                 Section::make('Status & Notes')
                     ->schema([

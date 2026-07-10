@@ -11,7 +11,6 @@ class MonitoringEventCriteriaResult extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tenant_id',
         'employee_monitoring_event_execution_id',
         'criteria_name',
         'criteria_code',

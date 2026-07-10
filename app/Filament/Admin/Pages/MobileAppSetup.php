@@ -43,10 +43,9 @@ class MobileAppSetup extends Page
     public function generateQrCode(): void
     {
         $user = auth()->user();
-        $tenant = current_tenant();
 
-        if (! $user || ! $tenant) {
-            $this->notify('danger', 'User or tenant not found');
+        if (! $user) {
+            $this->notify('danger', 'User not found');
 
             return;
         }
@@ -56,10 +55,9 @@ class MobileAppSetup extends Page
         $expiresAt = now()->addMinutes(5);
         $this->expiresAt = $expiresAt->toIso8601String();
 
-        // 2. Store in zentrale DB
+        // 2. Store token
         try {
             DB::table('onboarding_tokens')->insert([
-                'tenant_id' => $tenant->id,
                 'user_id' => $user->id,
                 'token' => hash('sha256', $this->oneTimeToken),
                 'expires_at' => $expiresAt,
@@ -111,7 +109,6 @@ class MobileAppSetup extends Page
         // Log QR generation for audit
         \Log::info('QR-Code generated for mobile app onboarding', [
             'user_id' => $user->id,
-            'tenant_id' => $tenant->id,
             'expires_at' => $expiresAt->toIso8601String(),
         ]);
 

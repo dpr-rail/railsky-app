@@ -11,16 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Skip for SQLite (testing environment)
-        if (Schema::getConnection()->getDriverName() === 'sqlite') {
-            return;
+        if (Schema::hasColumn('event_types', 'tenant_id')) {
+            Schema::table('event_types', function (Blueprint $table) {
+                $table->dropIndex(['tenant_id', 'is_active']);
+                $table->dropColumn('tenant_id');
+            });
         }
 
         Schema::table('event_types', function (Blueprint $table) {
-            // Remove tenant_id and related index
-            $table->dropIndex(['tenant_id', 'is_active']);
-            $table->dropColumn('tenant_id');
-
             // Add German translation fields
             $table->string('name_de')->nullable()->after('name');
             $table->text('description_de')->nullable()->after('description');

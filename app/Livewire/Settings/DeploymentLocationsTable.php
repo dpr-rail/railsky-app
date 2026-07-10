@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\DeploymentLocationResource;
 use Filament\Actions;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
@@ -12,6 +13,11 @@ class DeploymentLocationsTable extends BaseSettingsTable
     public function getSectionTitle(): string
     {
         return 'Einsatzstellen';
+    }
+
+    public function getSectionDescription(): ?string
+    {
+        return 'Über "Anforderungen verwalten" werden je Einsatzstelle die erforderlichen Strecken/Orte und der Lernumfang je Berufserfahrung und Lerntyp festgelegt.';
     }
 
     public function table(Table $table): Table
@@ -31,6 +37,11 @@ class DeploymentLocationsTable extends BaseSettingsTable
                     ->form($this->getFormSchema()),
             ])
             ->actions([
+                Actions\Action::make('manage_requirements')
+                    ->label('Anforderungen verwalten')
+                    ->icon('heroicon-o-academic-cap')
+                    ->color('gray')
+                    ->url(fn ($record) => DeploymentLocationResource::getUrl('view', ['record' => $record])),
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])
