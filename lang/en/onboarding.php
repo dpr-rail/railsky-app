@@ -97,6 +97,10 @@ return [
             'title' => 'Authority Notification',
             'description' => 'Notification to the authority about employment commencement (only for train drivers)',
         ],
+        'language_skills' => [
+            'title' => 'Language Skills',
+            'description' => 'Record the language skills of the employee',
+        ],
     ],
 
     'fields' => [
@@ -165,6 +169,13 @@ return [
         'summary' => 'Summary',
         'role' => 'Role/Position',
         'fte' => 'Full-Time Equivalent',
+        'passport_photo' => 'Passport Photo',
+        'language' => 'Language',
+        'language_level' => 'Language Level',
+        'native_speaker' => 'Native Speaker',
+        'class_a' => 'Class A',
+        'class_b' => 'Class B',
+        'additional_info' => 'Additional Information',
     ],
 
     'actions' => [
@@ -174,6 +185,10 @@ return [
         'add_medical_examination' => 'Add Medical Examination',
         'add_monitoring_assignment' => 'Add Monitoring Cycle',
         'add_additional_certificate' => 'Add Additional Certificate',
+        'add_qualification' => 'Add Qualification',
+        'add_language' => 'Add Language',
+        'add_monitoring_cycle' => 'Add Monitoring Cycle',
+        'add_certificate' => 'Add Certificate',
     ],
 
     'values' => [
@@ -204,5 +219,27 @@ return [
             'landesverkehrsministerium' => 'State Transport Ministry',
             'andere' => 'Other Authority',
         ],
+        'language_levels' => [
+            'a1' => 'Beginner',
+            'a2' => 'Elementary',
+            'b1' => 'Intermediate',
+            'b2' => 'Upper Intermediate',
+            'c1' => 'Advanced',
+            'c2' => 'Near-Native',
+        ],
+    ],
+
+    'help' => [
+        'expires_at_calculated' => 'Automatically calculated based on the qualification type',
+        'valid_until_max_calculated' => 'Maximum until the automatically calculated date',
+        'valid_until_max_10_years' => 'Maximum 10 years after the issue date',
+        'next_due_date_calculated' => 'Automatically calculated based on the cycle',
+        'class_b_single_choice' => 'Only one class B variant selectable',
+        'additional_info' => 'Additional information for the supplementary certificate',
+        'restrictions' => 'Restrictions of the supplementary certificate',
+    ],
+
+    'placeholders' => [
+        'language' => 'e.g. German, English, French',
     ],
 ];
