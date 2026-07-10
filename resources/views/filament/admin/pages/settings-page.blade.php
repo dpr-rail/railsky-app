@@ -167,6 +167,14 @@
                     </div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">API-Keys für den Zugriff auf die Railsky REST-API erstellen und verwalten.</p>
                 </div>
+
+                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-medium text-gray-900 dark:text-white">Mobile App Setup</h3>
+                        <a href="{{ route('filament.admin.pages.user-profile') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Öffnen</a>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">QR-Code zum Einrichten der Flutter-App für Ihr eigenes Benutzerkonto generieren.</p>
+                </div>
             </div>
         @endif
 
@@ -363,30 +371,14 @@
                             @livewire('settings.inf-zuglaufmeldung-types-table')
                             @livewire('settings.inf-section-keys-table')
                             @livewire('settings.zlb-command-reasons-table')
-                            <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-base font-medium text-gray-900 dark:text-white">ZLB SMS-Gateway</h3>
-                                    <a href="{{ route('filament.admin.pages.tenant-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Konfigurieren</a>
-                                </div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">SMS-Provider für Befehlsübermittlung im Zugleitbetrieb (Twilio, Vonage, Yeastar).</p>
-                            </div>
+                            @if(current_tenant()->hasFeature('inf_train_control'))
+                                @livewire('settings.zlb-sms-settings-form')
+                            @endif
                         </div>
                     @elseif($activeSection === 'schnittstellen')
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-base font-medium text-gray-900 dark:text-white">Fahrplan-Versand</h3>
-                                    <a href="{{ route('filament.admin.pages.tenant-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Konfigurieren</a>
-                                </div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">Feste E-Mail-Empfänger für den automatischen Fahrplan-Versand.</p>
-                            </div>
-                            <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-base font-medium text-gray-900 dark:text-white">TrassenFlix</h3>
-                                    <a href="{{ route('filament.admin.pages.tenant-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Konfigurieren</a>
-                                </div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">API-Anbindung für die TrassenFlix-Trassenbuchungsplattform.</p>
-                            </div>
+                        <div class="space-y-6">
+                            @livewire('settings.timetable-recipients-settings-form')
+                            @livewire('settings.trassenflix-settings-form')
                         </div>
                     @endif
                 </div>

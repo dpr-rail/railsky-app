@@ -13,7 +13,6 @@ class MonitoringEventType extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'category',
         'code',
         'name',

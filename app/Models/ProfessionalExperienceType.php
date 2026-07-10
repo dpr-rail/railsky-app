@@ -33,14 +33,6 @@ class ProfessionalExperienceType extends Model
     }
 
     /**
-     * Get the route/location learning requirements for this experience type
-     */
-    public function routeLocationLearningRequirements(): HasMany
-    {
-        return $this->hasMany(RouteLocationLearningRequirement::class);
-    }
-
-    /**
      * Get the deployment location route requirements for this experience type
      */
     public function deploymentLocationRouteRequirements(): HasMany

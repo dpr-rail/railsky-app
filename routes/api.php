@@ -78,6 +78,29 @@ Route::prefix('v1')
                     ->where('id', '[0-9]+');
             });
 
+        // Ausbildungsmanagement (Flutter App) — requires personal_management module
+        // AND the training_management feature to be enabled.
+        Route::prefix('training')
+            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management,training_management'])
+            ->group(function () {
+                Route::get('/context', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'trainingContext']);
+
+                Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'syncInitial']);
+                Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'syncDelta']);
+
+                Route::post('/content-records', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'createContentLearningRecord']);
+                Route::post('/route-location-records', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'createRouteLocationLearningRecord']);
+
+                Route::post('/{type}-records/{id}/confirm', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'confirmLearningRecord'])
+                    ->where(['type' => 'content|route-location', 'id' => '[0-9]+']);
+                Route::post('/{type}-records/{id}/reject', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'rejectLearningRecord'])
+                    ->where(['type' => 'content|route-location', 'id' => '[0-9]+']);
+
+                Route::get('/assignments/{id}/progress', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'assignmentProgress'])
+                    ->where('id', '[0-9]+');
+                Route::get('/trainer/overview', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'traineeProgressOverview']);
+            });
+
         // Sync endpoints (Flutter App) - Require personnel_module, NO api_access feature needed
         Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
             ->group(function () {

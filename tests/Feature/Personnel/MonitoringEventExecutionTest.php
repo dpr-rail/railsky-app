@@ -15,7 +15,6 @@ beforeEach(function () {
     $this->user = createUser(['tenant_id' => $this->tenant->id]);
 
     $this->division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Headquarters',
         'code' => 'HQ',
         'type' => 'eiu',
@@ -60,7 +59,6 @@ beforeEach(function () {
     // SQLite employee_monitorings has 'reason' and 'created_by' as NOT NULL (old schema)
     // and does NOT have 'monitoring_cycle_id' (added by a skipped migration)
     $monitoringId = DB::table('employee_monitorings')->insertGetId([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $this->employee->id,
         'monitoring_type' => 'periodic',
         'reason' => 'Annual performance monitoring',
@@ -76,7 +74,6 @@ beforeEach(function () {
     // SQLite monitoring_events has old columns: tenant_id, employee_monitoring_id, event_type,
     // event_date, observer_employee_id. Does NOT have monitoring_cycle_id/monitoring_event_type_id/name.
     $eventId = DB::table('monitoring_events')->insertGetId([
-        'tenant_id' => $this->tenant->id,
         'employee_monitoring_id' => $monitoringId,
         'event_type' => 'observation',
         'event_date' => now()->addDays(30),
@@ -88,7 +85,6 @@ beforeEach(function () {
 
     // Create execution manually (auto-generation via monitoring_cycle_id not available in SQLite)
     $this->execution = EmployeeMonitoringEventExecution::create([
-        'tenant_id' => $this->tenant->id,
         'employee_monitoring_id' => $this->employeeMonitoring->id,
         'monitoring_event_id' => $this->monitoringEvent->id,
         'status' => 'scheduled',
@@ -129,7 +125,6 @@ it('event execution can be executed with details', function () {
 
 it('event execution can have evaluation criteria results', function () {
     $criteriaResult = MonitoringEventCriteriaResult::create([
-        'tenant_id' => $this->tenant->id,
         'employee_monitoring_event_execution_id' => $this->execution->id,
         'criteria_name' => 'Safety Compliance',
         'criteria_code' => 'SAFETY',
@@ -180,7 +175,6 @@ it('event execution shows all criteria types correctly', function () {
 
     foreach ($criteriaTypes as $criteria) {
         MonitoringEventCriteriaResult::create([
-            'tenant_id' => $this->tenant->id,
             'employee_monitoring_event_execution_id' => $this->execution->id,
             'criteria_name' => $criteria['name'],
             'criteria_code' => $criteria['code'],
@@ -306,7 +300,6 @@ it('event execution window dates can be set', function () {
 it('multiple event executions can exist for same monitoring', function () {
     // Create a second monitoring event via DB (SQLite has old schema)
     $event2Id = DB::table('monitoring_events')->insertGetId([
-        'tenant_id' => $this->tenant->id,
         'employee_monitoring_id' => $this->employeeMonitoring->id,
         'event_type' => 'assessment',
         'event_date' => now()->addDays(180),
@@ -316,7 +309,6 @@ it('multiple event executions can exist for same monitoring', function () {
     ]);
 
     EmployeeMonitoringEventExecution::create([
-        'tenant_id' => $this->tenant->id,
         'employee_monitoring_id' => $this->employeeMonitoring->id,
         'monitoring_event_id' => $event2Id,
         'status' => 'scheduled',

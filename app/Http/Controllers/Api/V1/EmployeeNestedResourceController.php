@@ -271,7 +271,6 @@ class EmployeeNestedResourceController extends Controller
         // Strip protected fields that must not come from user input
         $data = request()->except(['id', 'employee_id', 'tenant_id', 'created_at', 'updated_at']);
         $data['employee_id'] = $employeeId;
-        $data['tenant_id'] = auth()->user()->tenant_id;
         $data['created_at'] = now();
         $data['updated_at'] = now();
 

@@ -2,10 +2,18 @@
 
 namespace App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManagers;
 
+use App\Models\DeploymentLocationRouteRequirement;
+use App\Models\LearningUnitType;
+use App\Models\TrainingAssignmentRouteLocationItem;
+use App\Models\TrainingLocation;
+use App\Models\TrainingRoute;
+use App\Models\TrainingRouteSection;
+use App\Services\TrainingAssignmentService;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -20,71 +28,255 @@ class RouteLocationItemsRelationManager extends RelationManager
     {
         return $schema
             ->components([
+                Forms\Components\Select::make('requirement_key')
+                    ->label('Anforderung (aus Einsatzstellen-Vorgabe)')
+                    ->options(fn () => $this->getRequirementSelectOptions())
+                    ->required()
+                    ->live()
+                    ->helperText(fn () => empty($this->getMergedRequirements())
+                        ? 'Diesem Auftrag ist noch keine Einsatzstelle zugeordnet — dafür oben im Bearbeiten-Formular unter "Deployment Locations" eine Einsatzstelle auswählen und speichern. Bis dahin ist nur "Freie Eingabe" möglich.'
+                        : 'Wähle eine für diesen Auftrag vorgesehene Anforderung, oder "Freie Eingabe" für einen zusätzlichen, nicht vorgesehenen Eintrag.')
+                    ->afterStateUpdated(function (?string $state, Set $set) {
+                        $req = $state && $state !== 'custom' ? ($this->getMergedRequirements()[$state] ?? null) : null;
+
+                        $set('deployment_location_id', $req['deployment_location_id'] ?? null);
+                        $set('training_route_id', $req['training_route_id'] ?? null);
+                        $set('training_route_section_id', $req['training_route_section_id'] ?? null);
+                        $set('training_location_id', $req['training_location_id'] ?? null);
+                        $set('learning_unit_type_id', $req['learning_unit_type_id'] ?? null);
+                        $set('required_repetitions', $req['required_repetitions'] ?? 1);
+                        $set('applies_to_return_trip', $req['applies_to_return_trip'] ?? false);
+                        $set('__baseline_repetitions', $req['required_repetitions'] ?? null);
+                        $set('__baseline_return_trip', $req['applies_to_return_trip'] ?? null);
+                    })
+                    ->columnSpanFull(),
+
+                Forms\Components\Placeholder::make('requirement_summary')
+                    ->label('Ausgewählt')
+                    ->content(function (Get $get) {
+                        if (blank($get('requirement_key')) || $get('requirement_key') === 'custom') {
+                            return '–';
+                        }
+
+                        $routeName = $get('training_route_id') ? TrainingRoute::find($get('training_route_id'))?->name : null;
+                        $sectionName = $get('training_route_section_id') ? TrainingRouteSection::find($get('training_route_section_id'))?->name : null;
+                        $locationName = $get('training_location_id') ? TrainingLocation::find($get('training_location_id'))?->name : null;
+                        $lutName = LearningUnitType::find($get('learning_unit_type_id'))?->name;
+
+                        $label = $routeName ? "Strecke: {$routeName}" : "Ort: {$locationName}";
+
+                        if ($sectionName) {
+                            $label .= " ({$sectionName})";
+                        }
+
+                        return "{$label} — {$lutName}";
+                    })
+                    ->visible(fn (Get $get) => filled($get('requirement_key')) && $get('requirement_key') !== 'custom'),
+
                 Forms\Components\Select::make('deployment_location_id')
                     ->relationship('deploymentLocation', 'name')
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->label('Deployment Location'),
+                    ->label('Einsatzstelle')
+                    ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\Select::make('training_route_id')
                     ->relationship('trainingRoute', 'name')
                     ->searchable()
                     ->preload()
-                    ->reactive()
-                    ->label('Training Route')
-                    ->helperText('Leave empty if this is for a location only'),
+                    ->live()
+                    ->label('Strecke')
+                    ->helperText('Leer lassen, wenn dies nur einen Ort betrifft')
+                    ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\Select::make('training_route_section_id')
                     ->relationship('trainingRouteSection', 'name')
                     ->searchable()
                     ->preload()
-                    ->visible(fn (Get $get) => filled($get('training_route_id')))
-                    ->label('Route Section')
-                    ->helperText('Optional - specify section if needed'),
+                    ->visible(fn (Get $get) => $get('requirement_key') === 'custom' && filled($get('training_route_id')))
+                    ->label('Streckenabschnitt')
+                    ->helperText('Optional'),
 
                 Forms\Components\Select::make('training_location_id')
                     ->relationship('trainingLocation', 'name')
                     ->searchable()
                     ->preload()
-                    ->label('Training Location')
-                    ->helperText('Leave empty if this is for a route only'),
+                    ->label('Ort')
+                    ->helperText('Leer lassen, wenn dies nur eine Strecke betrifft')
+                    ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\Select::make('learning_unit_type_id')
                     ->relationship('learningUnitType', 'name')
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->label('Learning Unit Type')
-                    ->helperText('E.g., Self-driving, Video watching, Night driving'),
+                    ->label('Lerneinheitstyp')
+                    ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\TextInput::make('required_repetitions')
                     ->required()
                     ->numeric()
                     ->minValue(1)
                     ->default(1)
-                    ->label('Required Repetitions'),
+                    ->live()
+                    ->label('Erforderliche Wiederholungen'),
 
-                Forms\Components\TextInput::make('completed_repetitions')
+                Forms\Components\TextInput::make('completed_repetitions_outbound')
                     ->numeric()
                     ->minValue(0)
                     ->default(0)
-                    ->label('Completed Repetitions')
+                    ->label('Absolviert (Hinfahrt)')
                     ->disabled()
                     ->dehydrated(false)
-                    ->helperText('Updated automatically when learning records are confirmed'),
+                    ->helperText('Wird automatisch aktualisiert, sobald Lernnachweise bestätigt werden'),
+
+                Forms\Components\TextInput::make('completed_repetitions_return')
+                    ->numeric()
+                    ->minValue(0)
+                    ->default(0)
+                    ->label('Absolviert (Rückfahrt)')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->visible(fn (Get $get) => (bool) $get('applies_to_return_trip'))
+                    ->helperText('Wird automatisch aktualisiert, sobald Lernnachweise bestätigt werden'),
 
                 Forms\Components\Toggle::make('applies_to_return_trip')
-                    ->label('Applies to Return Trip')
+                    ->label('Hin- und Rückfahrt getrennt nachweisen')
                     ->default(false)
-                    ->helperText('For routes: does this requirement apply to the return direction?'),
+                    ->live()
+                    ->visible(fn (Get $get) => filled($get('training_route_id')))
+                    ->helperText('Aus: nur Hinfahrt wird gezählt. Ein: Hin- UND Rückfahrt müssen je einzeln erforderliche Wiederholungen erreichen (also insgesamt doppelt so viele Sitzungen). Nur für Strecken relevant.'),
+
+                Forms\Components\Hidden::make('__baseline_repetitions'),
+                Forms\Components\Hidden::make('__baseline_return_trip'),
 
                 Forms\Components\Textarea::make('modification_reason')
+                    ->label('Begründung')
                     ->rows(2)
                     ->columnSpanFull()
-                    ->label('Modification Reason')
-                    ->helperText('Required when reducing requirements'),
+                    ->required(fn (Get $get) => $this->deviatesFromBaseline($get))
+                    ->helperText('Erforderlich, wenn vom vorgesehenen Umfang der Einsatzstelle abgewichen wird (weniger, mehr, oder ein zusätzlicher Eintrag).'),
             ]);
+    }
+
+    protected function deviatesFromBaseline(Get $get): bool
+    {
+        if (blank($get('requirement_key'))) {
+            return false;
+        }
+
+        if ($get('requirement_key') === 'custom') {
+            return true;
+        }
+
+        $baselineReps = $get('__baseline_repetitions');
+
+        if (blank($baselineReps)) {
+            return true;
+        }
+
+        return (int) ($get('required_repetitions') ?? 0) !== (int) $baselineReps
+            || (bool) ($get('applies_to_return_trip') ?? false) !== (bool) $get('__baseline_return_trip');
+    }
+
+    /**
+     * Merged deployment-location requirements for this assignment's employee, keyed the same way
+     * as TrainingAssignmentService::getMergedRouteLocationRequirements(), based on the deployment
+     * locations already represented among this assignment's items.
+     */
+    protected function getMergedRequirements(): array
+    {
+        $assignment = $this->getOwnerRecord();
+
+        $deploymentLocationIds = $assignment->routeLocationItems()
+            ->whereNotNull('deployment_location_id')
+            ->distinct()
+            ->pluck('deployment_location_id')
+            ->all();
+
+        if (empty($deploymentLocationIds)) {
+            return [];
+        }
+
+        return app(TrainingAssignmentService::class)->getMergedRouteLocationRequirements(
+            $assignment->professional_experience_type_id,
+            $deploymentLocationIds
+        );
+    }
+
+    protected function getRequirementSelectOptions(): array
+    {
+        $merged = $this->getMergedRequirements();
+
+        $existingKeys = $this->getOwnerRecord()->routeLocationItems->map(
+            fn ($item) => ($item->training_route_id ? 'route_'.$item->training_route_id : 'location_'.$item->training_location_id)
+                .'_sec_'.($item->training_route_section_id ?? 'none')
+                .'_'.$item->learning_unit_type_id
+        )->all();
+
+        $routeNames = TrainingRoute::whereIn('id', collect($merged)->pluck('training_route_id')->filter())->pluck('name', 'id');
+        $locationNames = TrainingLocation::whereIn('id', collect($merged)->pluck('training_location_id')->filter())->pluck('name', 'id');
+        $sectionNames = TrainingRouteSection::whereIn('id', collect($merged)->pluck('training_route_section_id')->filter())->pluck('name', 'id');
+        $lutNames = LearningUnitType::whereIn('id', collect($merged)->pluck('learning_unit_type_id')->unique())->pluck('name', 'id');
+
+        $options = ['custom' => '— Freie Eingabe (außerhalb der Vorgabe) —'];
+
+        foreach ($merged as $key => $req) {
+            if (in_array($key, $existingKeys)) {
+                continue;
+            }
+
+            $name = $req['training_route_id']
+                ? 'Strecke: '.($routeNames[$req['training_route_id']] ?? '?')
+                : 'Ort: '.($locationNames[$req['training_location_id']] ?? '?');
+
+            if ($req['training_route_section_id'] ?? null) {
+                $name .= ' ('.($sectionNames[$req['training_route_section_id']] ?? '?').')';
+            }
+
+            $lutName = $lutNames[$req['learning_unit_type_id']] ?? '?';
+
+            $options[$key] = "{$name} — {$lutName} (Vorgabe: {$req['required_repetitions']}x)";
+        }
+
+        return $options;
+    }
+
+    protected function getBaselineForItem(TrainingAssignmentRouteLocationItem $item): ?array
+    {
+        if (! $item->deployment_location_id) {
+            return null;
+        }
+
+        $routeReq = DeploymentLocationRouteRequirement::where('deployment_location_id', $item->deployment_location_id)
+            ->where('professional_experience_type_id', $this->getOwnerRecord()->professional_experience_type_id)
+            ->where($item->training_route_id ? 'training_route_id' : 'training_location_id', $item->training_route_id ?: $item->training_location_id)
+            ->first();
+
+        $learningReq = $routeReq?->learningRequirements()->where('learning_unit_type_id', $item->learning_unit_type_id)->first();
+
+        if (! $learningReq) {
+            return null;
+        }
+
+        return [
+            'required_repetitions' => $learningReq->required_repetitions,
+            'applies_to_return_trip' => $learningReq->applies_to_return_trip,
+        ];
+    }
+
+    protected function buildItemPayload(array $data): array
+    {
+        return [
+            'deployment_location_id' => $data['deployment_location_id'],
+            'training_route_id' => $data['training_route_id'] ?? null,
+            'training_route_section_id' => $data['training_route_section_id'] ?? null,
+            'training_location_id' => $data['training_location_id'] ?? null,
+            'learning_unit_type_id' => $data['learning_unit_type_id'],
+            'required_repetitions' => $data['required_repetitions'],
+            'applies_to_return_trip' => $data['applies_to_return_trip'] ?? false,
+        ];
     }
 
     public function table(Table $table): Table
@@ -135,11 +327,20 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->sortable()
                     ->alignCenter(),
 
-                Tables\Columns\TextColumn::make('completed_repetitions')
-                    ->label('Completed')
+                Tables\Columns\TextColumn::make('completed_repetitions_outbound')
+                    ->label('Completed (Hin)')
                     ->sortable()
                     ->alignCenter()
-                    ->color(fn ($record) => $record->isCompleted() ? 'success' : 'warning'),
+                    ->color(fn ($record) => $record->completed_repetitions_outbound >= $record->required_repetitions ? 'success' : 'warning'),
+
+                Tables\Columns\TextColumn::make('completed_repetitions_return')
+                    ->label('Completed (Rück)')
+                    ->sortable()
+                    ->alignCenter()
+                    ->formatStateUsing(fn ($record, $state) => $record->applies_to_return_trip ? $state : '–')
+                    ->color(fn ($record) => ! $record->applies_to_return_trip
+                        ? 'gray'
+                        : ($record->completed_repetitions_return >= $record->required_repetitions ? 'success' : 'warning')),
 
                 Tables\Columns\TextColumn::make('progress')
                     ->label('Progress')
@@ -155,13 +356,22 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
                     ->falseColor('gray'),
+
+                Tables\Columns\TextColumn::make('modification_reason')
+                    ->label('Begründung')
+                    ->limit(30)
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_completed')
                     ->label('Completed')
                     ->queries(
-                        true: fn ($query) => $query->whereColumn('completed_repetitions', '>=', 'required_repetitions'),
-                        false: fn ($query) => $query->whereColumn('completed_repetitions', '<', 'required_repetitions'),
+                        true: fn ($query) => $query->whereColumn('completed_repetitions_outbound', '>=', 'required_repetitions')
+                            ->where(fn ($q) => $q->where('applies_to_return_trip', false)
+                                ->orWhereColumn('completed_repetitions_return', '>=', 'required_repetitions')),
+                        false: fn ($query) => $query->where(fn ($q) => $q->whereColumn('completed_repetitions_outbound', '<', 'required_repetitions')
+                            ->orWhere(fn ($q2) => $q2->where('applies_to_return_trip', true)
+                                ->whereColumn('completed_repetitions_return', '<', 'required_repetitions'))),
                     ),
 
                 Tables\Filters\SelectFilter::make('deployment_location_id')
@@ -177,15 +387,135 @@ class RouteLocationItemsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make()
                     ->label('Add Route/Location Item')
-                    ->modalHeading('Add Route/Location Learning Item'),
+                    ->modalHeading('Add Route/Location Learning Item')
+                    ->using(function (array $data) {
+                        app(TrainingAssignmentService::class)->modifyAssignmentItems(
+                            $this->getOwnerRecord(),
+                            ['route_location_items' => [$this->buildItemPayload($data)]],
+                            $data['modification_reason'] ?? null
+                        );
+
+                        return $this->getOwnerRecord()->routeLocationItems()->latest('id')->first();
+                    }),
             ])
             ->actions([
-                Actions\EditAction::make(),
-                Actions\DeleteAction::make(),
+                // Recording learning sessions now happens via the assignment-wide
+                // TrainingAssignmentRouteLocationMatrix (tree + slot matrix on the View page),
+                // which supersedes this row-scoped action: it lets you select slots across
+                // multiple routes/locations, learning-unit-types, and directions in one go,
+                // instead of being limited to sections within a single row here.
+                Actions\Action::make('view_records')
+                    ->label('View Records')
+                    ->icon('heroicon-o-eye')
+                    ->color('info')
+                    ->modalHeading('Learning Records')
+                    ->modalContent(fn (TrainingAssignmentRouteLocationItem $record) => view('filament.admin.components.route-location-learning-records-list', [
+                        'records' => $record->learningRecords()->with(['trainer', 'trainee', 'trainingRouteSection'])->latest('completed_date')->get(),
+                    ]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Close')
+                    ->visible(fn (TrainingAssignmentRouteLocationItem $record) => $record->learningRecords()->exists()),
+
+                Actions\EditAction::make()
+                    ->mutateRecordDataUsing(function (array $data, TrainingAssignmentRouteLocationItem $record): array {
+                        $baseline = $this->getBaselineForItem($record);
+                        $data['requirement_key'] = 'existing';
+                        $data['__baseline_repetitions'] = $baseline['required_repetitions'] ?? null;
+                        $data['__baseline_return_trip'] = $baseline['applies_to_return_trip'] ?? null;
+
+                        return $data;
+                    })
+                    ->form(fn (Schema $schema) => $schema->components([
+                        Forms\Components\Hidden::make('requirement_key')->default('existing'),
+
+                        Forms\Components\Placeholder::make('requirement_summary')
+                            ->label('Strecke/Ort — Lerneinheitstyp')
+                            ->content(function (TrainingAssignmentRouteLocationItem $record) {
+                                $name = $record->trainingRoute ? 'Strecke: '.$record->trainingRoute->name : 'Ort: '.($record->trainingLocation?->name ?? '?');
+
+                                return $name.' — '.$record->learningUnitType?->name;
+                            }),
+
+                        Forms\Components\TextInput::make('required_repetitions')
+                            ->required()
+                            ->numeric()
+                            ->minValue(1)
+                            ->live()
+                            ->label('Erforderliche Wiederholungen'),
+
+                        Forms\Components\Toggle::make('applies_to_return_trip')
+                            ->label('Hin- und Rückfahrt getrennt nachweisen')
+                            ->live()
+                            ->helperText('Aus: nur Hinfahrt wird gezählt. Ein: Hin- UND Rückfahrt müssen je einzeln erforderliche Wiederholungen erreichen.')
+                            ->visible(fn (TrainingAssignmentRouteLocationItem $record) => filled($record->training_route_id)),
+
+                        Forms\Components\Hidden::make('__baseline_repetitions'),
+                        Forms\Components\Hidden::make('__baseline_return_trip'),
+
+                        Forms\Components\Textarea::make('modification_reason')
+                            ->label('Begründung')
+                            ->rows(2)
+                            ->columnSpanFull()
+                            ->required(fn (Get $get) => $this->deviatesFromBaseline($get))
+                            ->helperText('Erforderlich, wenn vom vorgesehenen Umfang der Einsatzstelle abgewichen wird.'),
+                    ]))
+                    ->using(function (TrainingAssignmentRouteLocationItem $record, array $data) {
+                        app(TrainingAssignmentService::class)->modifyAssignmentItems(
+                            $this->getOwnerRecord(),
+                            ['route_location_items' => [[
+                                'id' => $record->id,
+                                'required_repetitions' => $data['required_repetitions'],
+                                'applies_to_return_trip' => $data['applies_to_return_trip'] ?? false,
+                            ]]],
+                            $data['modification_reason'] ?? null
+                        );
+
+                        return $record->fresh();
+                    }),
+
+                Actions\Action::make('remove')
+                    ->label('Entfernen')
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading('Eintrag entfernen')
+                    ->modalDescription('Das Entfernen eines vorgesehenen Strecken-/Ortseintrags muss begründet werden.')
+                    ->schema([
+                        Forms\Components\Textarea::make('reason')
+                            ->label('Begründung')
+                            ->required()
+                            ->rows(2),
+                    ])
+                    ->action(function (TrainingAssignmentRouteLocationItem $record, array $data) {
+                        app(TrainingAssignmentService::class)->modifyAssignmentItems(
+                            $this->getOwnerRecord(),
+                            ['remove_route_location_item_ids' => [$record->id]],
+                            $data['reason']
+                        );
+                    }),
             ])
             ->bulkActions([
                 Actions\BulkActionGroup::make([
-                    Actions\DeleteBulkAction::make(),
+                    Actions\BulkAction::make('remove_bulk')
+                        ->label('Entfernen')
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalDescription('Das Entfernen vorgesehener Strecken-/Ortseinträge muss begründet werden.')
+                        ->schema([
+                            Forms\Components\Textarea::make('reason')
+                                ->label('Begründung')
+                                ->required()
+                                ->rows(2),
+                        ])
+                        ->action(function ($records, array $data) {
+                            app(TrainingAssignmentService::class)->modifyAssignmentItems(
+                                $this->getOwnerRecord(),
+                                ['remove_route_location_item_ids' => $records->pluck('id')->all()],
+                                $data['reason']
+                            );
+                        })
+                        ->deselectRecordsAfterCompletion(),
                 ]),
             ]);
     }

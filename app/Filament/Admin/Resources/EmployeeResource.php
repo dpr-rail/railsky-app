@@ -26,13 +26,15 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeResource extends Resource
 {
-    use HasModuleAccess;
+    use HasEmployeeAccessControl, HasModuleAccess {
+        HasEmployeeAccessControl::canView insteadof HasModuleAccess;
+        HasEmployeeAccessControl::canEdit insteadof HasModuleAccess;
+        HasEmployeeAccessControl::canDelete insteadof HasModuleAccess;
+    }
 
     protected static ?string $requiredModule = 'personal_management';
 
     protected static ?string $requiredFeature = null;
-
-    use HasEmployeeAccessControl;
 
     protected static ?string $navigationModule = 'personnel';
 

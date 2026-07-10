@@ -106,6 +106,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -119,7 +120,12 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors($this->getThemeColors())
             ->brandName('RailSky')
-            ->favicon(asset('favicon.ico'))
+            ->brandLogo(new HtmlString(
+                '<img src="'.e(asset('images/railsky-icon-192.png')).'" alt="RailSky" class="h-full w-auto shrink-0 mr-2" />'
+                .'<span>RailSky</span>'
+            ))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.ico').'?v='.filemtime(public_path('favicon.ico')))
             ->resources([
                 // Personnel Management
                 EmployeeResource::class,

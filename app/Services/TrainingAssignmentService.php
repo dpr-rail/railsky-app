@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\DeploymentLocationRouteRequirement;
 use App\Models\Employee;
-use App\Models\RouteLocationLearningRequirement;
 use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentContentItem;
 use App\Models\TrainingAssignmentRouteLocationItem;
@@ -66,46 +65,134 @@ class TrainingAssignmentService
     }
 
     /**
+     * Merge deployment location requirements by (route/location, section, learning unit type): if
+     * multiple deployment locations require the same combination, it only needs to be satisfied
+     * once, at the stricter (higher) repetition count — never summed.
+     *
+     * A route-level requirement expands into one merged entry per Abschnitt when the route has
+     * sections defined (the same required_repetitions/applies_to_return_trip apply independently
+     * to each section), or a single whole-route entry (section id null) when it has none. Location
+     * requirements never expand — locations don't have sections.
+     *
+     * @param  int[]  $deploymentLocationIds
+     * @return array<string, array{deployment_location_id: int, training_route_id: ?int, training_route_section_id: ?int, training_location_id: ?int, learning_unit_type_id: int, required_repetitions: int, applies_to_return_trip: bool}>
+     */
+    public function getMergedRouteLocationRequirements(int $experienceTypeId, array $deploymentLocationIds): array
+    {
+        $merged = [];
+
+        foreach ($deploymentLocationIds as $deploymentLocationId) {
+            $routeRequirements = DeploymentLocationRouteRequirement::where('deployment_location_id', $deploymentLocationId)
+                ->where('professional_experience_type_id', $experienceTypeId)
+                ->with(['learningRequirements', 'trainingRoute.sections'])
+                ->get();
+
+            foreach ($routeRequirements as $req) {
+                $sectionIds = ($req->training_route_id && $req->trainingRoute && $req->trainingRoute->sections->isNotEmpty())
+                    ? $req->trainingRoute->sections->pluck('id')->all()
+                    : [null];
+
+                foreach ($req->learningRequirements as $learningReq) {
+                    foreach ($sectionIds as $sectionId) {
+                        $key = ($req->training_route_id ? 'route_'.$req->training_route_id : 'location_'.$req->training_location_id)
+                            .'_sec_'.($sectionId ?? 'none')
+                            .'_'.$learningReq->learning_unit_type_id;
+
+                        $existing = $merged[$key] ?? null;
+
+                        $merged[$key] = [
+                            'deployment_location_id' => $existing['deployment_location_id'] ?? $deploymentLocationId,
+                            'training_route_id' => $req->training_route_id,
+                            'training_route_section_id' => $sectionId,
+                            'training_location_id' => $req->training_location_id,
+                            'learning_unit_type_id' => $learningReq->learning_unit_type_id,
+                            'required_repetitions' => max($existing['required_repetitions'] ?? 0, $learningReq->required_repetitions),
+                            'applies_to_return_trip' => ($existing['applies_to_return_trip'] ?? false) || $learningReq->applies_to_return_trip,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $merged;
+    }
+
+    /**
      * Auto-fill route/location items based on deployment locations
      */
     protected function autoFillRouteLocationItems(TrainingAssignment $assignment, array $deploymentLocationIds): void
     {
-        $experienceTypeId = $assignment->professional_experience_type_id;
+        $merged = $this->getMergedRouteLocationRequirements($assignment->professional_experience_type_id, $deploymentLocationIds);
 
-        foreach ($deploymentLocationIds as $deploymentLocationId) {
-            // Get route/location requirements for this deployment location
-            $routeRequirements = DeploymentLocationRouteRequirement::where('deployment_location_id', $deploymentLocationId)
-                ->where('professional_experience_type_id', $experienceTypeId)
-                ->get();
-
-            foreach ($routeRequirements as $req) {
-                // Get learning unit requirements for this route/location
-                $learningRequirements = RouteLocationLearningRequirement::where('deployment_location_id', $deploymentLocationId)
-                    ->where('professional_experience_type_id', $experienceTypeId)
-                    ->where(function ($query) use ($req) {
-                        if ($req->training_route_id) {
-                            $query->where('training_route_id', $req->training_route_id);
-                        } else {
-                            $query->where('training_location_id', $req->training_location_id);
-                        }
-                    })
-                    ->get();
-
-                foreach ($learningRequirements as $learningReq) {
-                    TrainingAssignmentRouteLocationItem::create([
-                        'training_assignment_id' => $assignment->id,
-                        'deployment_location_id' => $deploymentLocationId,
-                        'training_route_id' => $learningReq->training_route_id,
-                        'training_route_section_id' => null,
-                        'training_location_id' => $learningReq->training_location_id,
-                        'learning_unit_type_id' => $learningReq->learning_unit_type_id,
-                        'required_repetitions' => $learningReq->required_repetitions,
-                        'completed_repetitions' => 0,
-                        'applies_to_return_trip' => $learningReq->applies_to_return_trip,
-                    ]);
-                }
-            }
+        foreach ($merged as $item) {
+            TrainingAssignmentRouteLocationItem::create([
+                'training_assignment_id' => $assignment->id,
+                'deployment_location_id' => $item['deployment_location_id'],
+                'training_route_id' => $item['training_route_id'],
+                'training_route_section_id' => $item['training_route_section_id'],
+                'training_location_id' => $item['training_location_id'],
+                'learning_unit_type_id' => $item['learning_unit_type_id'],
+                'required_repetitions' => $item['required_repetitions'],
+                'completed_repetitions_outbound' => 0,
+                'completed_repetitions_return' => 0,
+                'applies_to_return_trip' => $item['applies_to_return_trip'],
+            ]);
         }
+    }
+
+    /**
+     * Add deployment locations to an existing assignment after creation. Merges the new
+     * locations' requirements together with whatever is already on the assignment (same
+     * max-wins rule as at creation time): existing items are only ever bumped up if a newly
+     * added location demands more, never removed or reduced. New (route/location, learning
+     * type) combinations not yet present are added as new items.
+     */
+    public function addDeploymentLocations(TrainingAssignment $assignment, array $newDeploymentLocationIds): void
+    {
+        DB::transaction(function () use ($assignment, $newDeploymentLocationIds) {
+            $existingLocationIds = $assignment->routeLocationItems()
+                ->whereNotNull('deployment_location_id')
+                ->distinct()
+                ->pluck('deployment_location_id')
+                ->all();
+
+            $allLocationIds = array_values(array_unique(array_merge($existingLocationIds, $newDeploymentLocationIds)));
+
+            $merged = $this->getMergedRouteLocationRequirements($assignment->professional_experience_type_id, $allLocationIds);
+
+            foreach ($merged as $item) {
+                $existing = TrainingAssignmentRouteLocationItem::where('training_assignment_id', $assignment->id)
+                    ->where('learning_unit_type_id', $item['learning_unit_type_id'])
+                    ->where(
+                        $item['training_route_id'] ? 'training_route_id' : 'training_location_id',
+                        $item['training_route_id'] ?: $item['training_location_id']
+                    )
+                    ->where('training_route_section_id', $item['training_route_section_id'])
+                    ->first();
+
+                if ($existing) {
+                    $existing->update([
+                        'required_repetitions' => max($existing->required_repetitions, $item['required_repetitions']),
+                        'applies_to_return_trip' => $existing->applies_to_return_trip || $item['applies_to_return_trip'],
+                    ]);
+
+                    continue;
+                }
+
+                TrainingAssignmentRouteLocationItem::create([
+                    'training_assignment_id' => $assignment->id,
+                    'deployment_location_id' => $item['deployment_location_id'],
+                    'training_route_id' => $item['training_route_id'],
+                    'training_route_section_id' => $item['training_route_section_id'],
+                    'training_location_id' => $item['training_location_id'],
+                    'learning_unit_type_id' => $item['learning_unit_type_id'],
+                    'required_repetitions' => $item['required_repetitions'],
+                    'completed_repetitions_outbound' => 0,
+                    'completed_repetitions_return' => 0,
+                    'applies_to_return_trip' => $item['applies_to_return_trip'],
+                ]);
+            }
+        });
     }
 
     /**
@@ -125,6 +212,13 @@ class TrainingAssignmentService
             // Handle route/location item modifications
             if (isset($modifications['route_location_items'])) {
                 $this->modifyRouteLocationItems($assignment, $modifications['route_location_items'], $justification);
+            }
+
+            // Handle removal of route/location items (always requires a justification, enforced by the caller)
+            if (isset($modifications['remove_route_location_item_ids'])) {
+                TrainingAssignmentRouteLocationItem::whereIn('id', $modifications['remove_route_location_item_ids'])
+                    ->where('training_assignment_id', $assignment->id)
+                    ->delete();
             }
 
             // Update assignment justification if provided
@@ -171,6 +265,7 @@ class TrainingAssignmentService
                 $item = TrainingAssignmentRouteLocationItem::findOrFail($itemData['id']);
                 $item->update([
                     'required_repetitions' => $itemData['required_repetitions'],
+                    'applies_to_return_trip' => $itemData['applies_to_return_trip'] ?? $item->applies_to_return_trip,
                     'modification_reason' => $justification,
                 ]);
             } else {
@@ -183,7 +278,8 @@ class TrainingAssignmentService
                     'training_location_id' => $itemData['training_location_id'] ?? null,
                     'learning_unit_type_id' => $itemData['learning_unit_type_id'],
                     'required_repetitions' => $itemData['required_repetitions'],
-                    'completed_repetitions' => 0,
+                    'completed_repetitions_outbound' => 0,
+                    'completed_repetitions_return' => 0,
                     'applies_to_return_trip' => $itemData['applies_to_return_trip'] ?? false,
                     'modification_reason' => $justification,
                 ]);

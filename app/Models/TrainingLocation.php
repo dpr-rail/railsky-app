@@ -34,14 +34,14 @@ class TrainingLocation extends Model
         return $this->hasMany(DeploymentLocationRouteRequirement::class);
     }
 
-    public function learningRequirements(): HasMany
-    {
-        return $this->hasMany(RouteLocationLearningRequirement::class);
-    }
-
     public function assignmentRouteLocationItems(): HasMany
     {
         return $this->hasMany(TrainingAssignmentRouteLocationItem::class);
+    }
+
+    public function defaultLearningRequirements(): HasMany
+    {
+        return $this->hasMany(TrainingRouteLocationDefaultLearningRequirement::class);
     }
 
     public function scopeActive($query)

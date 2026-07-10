@@ -16,13 +16,6 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
 {
     protected static string $resource = EmployeeFunctionAssignmentResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        $data['tenant_id'] = current_tenant_id();
-
-        return $data;
-    }
-
     protected function afterCreate(): void
     {
         // Check if this is a driver function (Tf-Funktion)

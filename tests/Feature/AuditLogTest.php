@@ -11,7 +11,6 @@ beforeEach(function () {
     $this->actingAs($this->user);
 
     $this->division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Test Division',
         'code' => 'AUDIT-TEST',
         'type' => 'evu',

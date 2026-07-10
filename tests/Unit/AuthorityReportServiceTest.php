@@ -46,7 +46,6 @@ class AuthorityReportServiceTest extends TestCase
 
         // Create driver function (Tf-function) required by employment reports
         $this->driverFunction = EmployeeFunction::create([
-            'tenant_id' => $this->tenant->id,
             'name' => 'Train Driver',
             'code' => 'TF-'.$this->tenant->id,
             'is_driver_function' => true,
@@ -54,7 +53,6 @@ class AuthorityReportServiceTest extends TestCase
 
         // Create active function assignment
         $this->driverAssignment = EmployeeFunctionAssignment::create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'employee_function_id' => $this->driverFunction->id,
             'assigned_at' => now()->subYear(),
@@ -94,7 +92,6 @@ class AuthorityReportServiceTest extends TestCase
     {
         // Mark the existing assignment as ended
         $endedAssignment = EmployeeFunctionAssignment::create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'employee_function_id' => $this->driverFunction->id,
             'assigned_at' => now()->subYears(2),
@@ -121,7 +118,6 @@ class AuthorityReportServiceTest extends TestCase
 
         // Need a completed monitoring event execution linked to this employee
         $monitoring = \App\Models\EmployeeMonitoring::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
         ]);
 
@@ -158,7 +154,6 @@ class AuthorityReportServiceTest extends TestCase
     public function test_queues_report_for_sending(): void
     {
         $report = AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'report_type' => AuthorityReport::TYPE_INFORMAL,
             'status' => AuthorityReport::STATUS_DRAFT,
         ]);
@@ -183,9 +178,7 @@ class AuthorityReportServiceTest extends TestCase
 
     public function test_thread_id_generation(): void
     {
-        $report = AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
-        ]);
+        $report = AuthorityReport::factory()->create();
 
         $threadId = $report->generateThreadId();
 
@@ -215,17 +208,14 @@ class AuthorityReportServiceTest extends TestCase
     public function test_report_scopes_work_correctly(): void
     {
         AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'status' => AuthorityReport::STATUS_DRAFT,
         ]);
 
         AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'status' => AuthorityReport::STATUS_SENT,
         ]);
 
         AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'status' => AuthorityReport::STATUS_FAILED,
         ]);
 
@@ -237,12 +227,10 @@ class AuthorityReportServiceTest extends TestCase
     public function test_formal_and_informal_report_distinction(): void
     {
         AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'report_type' => AuthorityReport::TYPE_EMPLOYMENT_START,
         ]);
 
         AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'report_type' => AuthorityReport::TYPE_INFORMAL,
         ]);
 

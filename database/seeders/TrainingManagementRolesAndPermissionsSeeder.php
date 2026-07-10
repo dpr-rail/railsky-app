@@ -48,11 +48,11 @@ class TrainingManagementRolesAndPermissionsSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
         // Create Training Manager Role
-        $trainingManagerRole = Role::create(['name' => 'TrainingManager']);
+        $trainingManagerRole = Role::firstOrCreate(['name' => 'TrainingManager']);
         $trainingManagerRole->givePermissionTo([
             'manage_training_content_types',
             'manage_professional_experience_types',

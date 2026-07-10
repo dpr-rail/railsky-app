@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             RolesAndPermissionsSeeder::class,
+            TrainingManagementRolesAndPermissionsSeeder::class,
             InstalledModuleSeeder::class,
             AdminSeeder::class,
             InfVehicleTypeSeeder::class,

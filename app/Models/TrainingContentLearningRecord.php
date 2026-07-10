@@ -32,6 +32,7 @@ class TrainingContentLearningRecord extends Model
         'trainee_notes',
         'trainer_notes',
         'confirmed_at',
+        'rejection_reason',
     ];
 
     protected $casts = [

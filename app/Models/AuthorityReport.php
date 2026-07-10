@@ -38,7 +38,6 @@ class AuthorityReport extends Model
     const DIRECTION_INCOMING = 'incoming';
 
     protected $fillable = [
-        'tenant_id',
         'employee_id',
         'additional_certificate_id',
         'employee_function_assignment_id',

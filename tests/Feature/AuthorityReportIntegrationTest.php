@@ -38,7 +38,6 @@ class AuthorityReportIntegrationTest extends TestCase
         // Tenant via OperationalDivision::factory() — which would cause the seeder test
         // to see two tenants and hit monitoring_event_types.code's global UNIQUE constraint.
         $division = OperationalDivision::create([
-            'tenant_id' => $this->tenant->id,
             'name' => 'HQ',
             'code' => 'HQ',
             'type' => 'evu',
@@ -57,7 +56,6 @@ class AuthorityReportIntegrationTest extends TestCase
     {
         // Create a driver function
         $driverFunction = EmployeeFunction::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'is_driver_function' => true,
         ]);
 
@@ -69,7 +67,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         // Create function assignment
         $assignment = EmployeeFunctionAssignment::create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'employee_function_id' => $driverFunction->id,
             'assigned_at' => now(),
@@ -91,7 +88,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         // Create monitoring event type with send_authority_email enabled
         $eventType = MonitoringEventType::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'send_authority_email' => true,
         ]);
 
@@ -102,7 +98,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         // Create monitoring event
         $monitoringEvent = MonitoringEvent::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'monitoring_event_type_id' => $eventType->id,
         ]);
 
@@ -127,7 +122,6 @@ class AuthorityReportIntegrationTest extends TestCase
     public function test_download_pdf_for_authority_report(): void
     {
         $report = AuthorityReport::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'pdf_path' => 'test-path.pdf', // Mock path
         ]);
@@ -150,7 +144,6 @@ class AuthorityReportIntegrationTest extends TestCase
     public function test_informal_correspondence_creates_thread(): void
     {
         $firstReport = AuthorityReport::factory()->informal()->create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
         ]);
 
@@ -159,7 +152,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         // Create reply
         $reply = AuthorityReport::factory()->informal()->create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'parent_id' => $firstReport->id,
             'thread_id' => $firstReport->thread_id,
@@ -173,9 +165,7 @@ class AuthorityReportIntegrationTest extends TestCase
 
     public function test_report_state_transitions(): void
     {
-        $report = AuthorityReport::factory()->draft()->create([
-            'tenant_id' => $this->tenant->id,
-        ]);
+        $report = AuthorityReport::factory()->draft()->create();
 
         // Draft -> Queued
         $this->assertTrue($report->canSend());
@@ -196,7 +186,6 @@ class AuthorityReportIntegrationTest extends TestCase
     public function test_failed_report_can_be_retried(): void
     {
         $report = AuthorityReport::factory()->failed()->create([
-            'tenant_id' => $this->tenant->id,
             'retry_count' => 1,
         ]);
 
@@ -208,12 +197,10 @@ class AuthorityReportIntegrationTest extends TestCase
     {
         // Create driver function expiring in 5 days
         $driverFunction = EmployeeFunction::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'is_driver_function' => true,
         ]);
 
         $assignment = EmployeeFunctionAssignment::create([
-            'tenant_id' => $this->tenant->id,
             'employee_id' => $this->employee->id,
             'employee_function_id' => $driverFunction->id,
             'assigned_at' => now(),
@@ -236,7 +223,6 @@ class AuthorityReportIntegrationTest extends TestCase
 
         // Check if competence check event type was created
         $this->assertDatabaseHas('monitoring_event_types', [
-            'tenant_id' => $this->tenant->id,
             'code' => 'competence_check',
         ]);
     }

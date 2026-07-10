@@ -8,11 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateEmployeeMonitoring extends CreateRecord
 {
     protected static string $resource = EmployeeMonitoringResource::class;
-
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        $data['tenant_id'] = current_tenant_id();
-
-        return $data;
-    }
 }

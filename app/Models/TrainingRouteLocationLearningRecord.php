@@ -23,10 +23,12 @@ class TrainingRouteLocationLearningRecord extends Model
         'external_trainer_signature',
         'completed_date',
         'is_return_trip',
+        'train_number',
         'status',
         'trainee_notes',
         'trainer_notes',
         'confirmed_at',
+        'rejection_reason',
     ];
 
     protected $casts = [

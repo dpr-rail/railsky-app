@@ -36,13 +36,19 @@ trait HasEmployeeAccessControl
     }
 
     /**
-     * Check if current user can view this employee record
+     * Check if current user can view this employee record.
+     * Requires both the coarse module CRUD permission (from HasModuleAccess,
+     * always paired with this trait) and per-record hierarchy access.
      */
     public static function canView($record): bool
     {
         $user = Auth::user();
 
         if (! $user) {
+            return false;
+        }
+
+        if (method_exists(static::class, 'hasModulePermission') && ! static::hasModulePermission('view')) {
             return false;
         }
 
@@ -58,6 +64,10 @@ trait HasEmployeeAccessControl
      */
     public static function canEdit($record): bool
     {
+        if (method_exists(static::class, 'hasModulePermission') && ! static::hasModulePermission('update')) {
+            return false;
+        }
+
         // By default, same as view permissions
         return static::canView($record);
     }
@@ -72,6 +82,10 @@ trait HasEmployeeAccessControl
         $user = Auth::user();
 
         if (! $user) {
+            return false;
+        }
+
+        if (method_exists(static::class, 'hasModulePermission') && ! static::hasModulePermission('delete')) {
             return false;
         }
 

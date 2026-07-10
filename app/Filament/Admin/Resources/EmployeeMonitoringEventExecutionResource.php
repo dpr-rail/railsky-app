@@ -585,7 +585,6 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             foreach ($criteriaData as $criterionData) {
                 $type = $criterionData['type'] ?? 'score';
                 $resultData = [
-                    'tenant_id' => current_tenant_id(),
                     'employee_monitoring_event_execution_id' => $record->id,
                     'criteria_name' => $criterionData['name'] ?? '',
                     'criteria_code' => $criterionData['code'] ?? '',

@@ -11,7 +11,6 @@ beforeEach(function () {
 
     // Create operational division
     $this->division = OperationalDivision::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Headquarters',
         'code' => 'HQ',
         'type' => 'evu',
