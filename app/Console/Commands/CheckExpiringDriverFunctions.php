@@ -99,8 +99,12 @@ class CheckExpiringDriverFunctions extends Command
             try {
                 Notification::make()
                     ->warning()
-                    ->title('Triebfahrzeugführer-Funktion läuft bald ab')
-                    ->body("Die Tf-Funktion von {$employee->full_name} läuft am {$expiryDate} ab ({$daysUntilExpiry} Tage). Möchten Sie eine Beendigungs-Meldung erstellen?")
+                    ->title(__('railsky.notifications.driver_function_expiring_title'))
+                    ->body(__('railsky.notifications.driver_function_expiring_body', [
+                        'employee' => $employee->full_name,
+                        'date' => $expiryDate,
+                        'days' => $daysUntilExpiry,
+                    ]))
                     ->actions([
                         NotificationAction::make('create_report')
                             ->label('Meldung erstellen')

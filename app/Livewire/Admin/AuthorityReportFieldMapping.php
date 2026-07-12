@@ -90,21 +90,21 @@ class AuthorityReportFieldMapping extends Component implements HasForms
             if (empty($this->extractedFields)) {
                 Notification::make()
                     ->warning()
-                    ->title('Keine Formularfelder gefunden')
-                    ->body('Das PDF enthält keine AcroForm-Felder. Bitte laden Sie ein PDF mit ausfüllbaren Formularfeldern hoch.')
+                    ->title(__('railsky.admin.authority_report_settings.field_mapping.no_fields_title'))
+                    ->body(__('railsky.admin.authority_report_settings.field_mapping.no_fields_body'))
                     ->send();
             } else {
                 Notification::make()
                     ->success()
-                    ->title('Formularfelder extrahiert')
-                    ->body(count($this->extractedFields).' Felder wurden gefunden.')
+                    ->title(__('railsky.admin.authority_report_settings.field_mapping.fields_extracted_title'))
+                    ->body(__('railsky.admin.authority_report_settings.field_mapping.fields_found_count', ['count' => count($this->extractedFields)]))
                     ->send();
             }
 
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
-                ->title('Fehler beim Extrahieren')
+                ->title(__('railsky.admin.authority_report_settings.field_mapping.extraction_failed_title'))
                 ->body($e->getMessage())
                 ->send();
         }
@@ -140,8 +140,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->success()
-            ->title('Platzhalter hinzugefügt')
-            ->body("'{$placeholder}' zu '{$fieldName}' hinzugefügt")
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.placeholder_added_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.placeholder_added_body', ['placeholder' => $placeholder, 'field' => $fieldName]))
             ->send();
     }
 
@@ -183,8 +183,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->info()
-            ->title('Platzhalter entfernt')
-            ->body("'{$placeholder}' von '{$fieldName}' entfernt")
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.placeholder_removed_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.placeholder_removed_body', ['placeholder' => $placeholder, 'field' => $fieldName]))
             ->send();
     }
 
@@ -202,8 +202,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->info()
-            ->title('Zuordnung entfernt')
-            ->body("'{$fieldName}' wurde von der Zuordnung entfernt.")
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.mapping_removed_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.mapping_removed_body', ['field' => $fieldName]))
             ->send();
     }
 
@@ -223,8 +223,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->success()
-            ->title('Automatische Zuordnung abgeschlossen')
-            ->body('Alle Felder wurden automatisch zugeordnet. Bitte überprüfen Sie die Zuordnungen.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.automap_complete_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.automap_complete_body'))
             ->send();
     }
 
@@ -233,8 +233,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         if (! $this->settingId) {
             Notification::make()
                 ->danger()
-                ->title('Fehler')
-                ->body('Keine Einstellungs-ID gefunden.')
+                ->title(__('railsky.notifications.error'))
+                ->body(__('railsky.admin.authority_report_settings.field_mapping.no_setting_id_body'))
                 ->send();
 
             return;
@@ -244,8 +244,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         if (! $setting) {
             Notification::make()
                 ->danger()
-                ->title('Fehler')
-                ->body('Einstellungen nicht gefunden.')
+                ->title(__('railsky.notifications.error'))
+                ->body(__('railsky.admin.authority_report_settings.field_mapping.setting_not_found_body'))
                 ->send();
 
             return;
@@ -258,8 +258,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->success()
-            ->title('Zuordnung gespeichert')
-            ->body('Die Feld-Zuordnungen wurden erfolgreich gespeichert.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.mapping_saved_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.mapping_saved_body'))
             ->send();
 
         // Emit event to parent component
@@ -276,8 +276,8 @@ class AuthorityReportFieldMapping extends Component implements HasForms
 
         Notification::make()
             ->warning()
-            ->title('Alle Zuordnungen entfernt')
-            ->body('Alle Feld-Zuordnungen wurden zurückgesetzt.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.mappings_cleared_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.mappings_cleared_body'))
             ->send();
     }
 

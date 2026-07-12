@@ -134,7 +134,7 @@ class InfLevelCrossingVerzeichnisPage extends Page
 
                     \Filament\Notifications\Notification::make()
                         ->success()
-                        ->title('BÜ-Nummern aktualisiert')
+                        ->title(__('railsky.infrastructure.level_crossing.verzeichnis.numbers_updated'))
                         ->send();
                 }),
         ];

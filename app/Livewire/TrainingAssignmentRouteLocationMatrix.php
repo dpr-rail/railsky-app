@@ -309,10 +309,12 @@ class TrainingAssignmentRouteLocationMatrix extends Component implements HasActi
                 $this->loadMatrix();
 
                 Notification::make()
-                    ->title($count > 1 ? "{$count} Lerneinträge erfasst" : 'Learning Recorded')
+                    ->title($count > 1
+                        ? __('railsky.training.messages.learning_records_recorded', ['count' => $count])
+                        : __('railsky.training.messages.learning_recorded'))
                     ->body($data['trainer_type'] === 'internal'
-                        ? 'Waiting for trainer confirmation.'
-                        : 'Learning record confirmed.')
+                        ? __('railsky.training.messages.waiting_for_trainer_confirmation')
+                        : __('railsky.training.messages.learning_record_confirmed'))
                     ->success()
                     ->send();
             });

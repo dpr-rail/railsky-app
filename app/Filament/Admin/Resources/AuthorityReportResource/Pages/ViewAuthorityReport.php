@@ -33,13 +33,13 @@ class ViewAuthorityReport extends ViewRecord
 
                         Notification::make()
                             ->success()
-                            ->title('PDF erfolgreich generiert')
-                            ->body('Das PDF wurde erstellt und kann jetzt heruntergeladen werden.')
+                            ->title(__('railsky.admin.authority_report.messages.pdf_generated_title'))
+                            ->body(__('railsky.admin.authority_report.messages.pdf_generated_body'))
                             ->send();
                     } catch (\Exception $e) {
                         Notification::make()
                             ->danger()
-                            ->title('Fehler bei der PDF-Generierung')
+                            ->title(__('railsky.admin.authority_report.messages.pdf_failed_title'))
                             ->body($e->getMessage())
                             ->send();
                     }
@@ -60,15 +60,15 @@ class ViewAuthorityReport extends ViewRecord
 
                         Notification::make()
                             ->success()
-                            ->title('Meldung wird versendet')
-                            ->body('Die Meldung wurde in die Warteschlange eingereiht.')
+                            ->title(__('railsky.admin.authority_report.messages.send_queued_title'))
+                            ->body(__('railsky.admin.authority_report.messages.send_queued_body'))
                             ->send();
 
                         $this->redirect($this->getResource()::getUrl('index'));
                     } catch (\Exception $e) {
                         Notification::make()
                             ->danger()
-                            ->title('Fehler beim Versenden')
+                            ->title(__('railsky.admin.authority_report.messages.send_failed_title'))
                             ->body($e->getMessage())
                             ->send();
                     }

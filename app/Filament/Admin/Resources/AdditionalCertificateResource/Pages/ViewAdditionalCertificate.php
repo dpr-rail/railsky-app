@@ -62,7 +62,7 @@ class ViewAdditionalCertificate extends ViewRecord
                     ]);
 
                     \Filament\Notifications\Notification::make()
-                        ->title('Zusatzbescheinigung ausgesetzt')
+                        ->title(__('railsky.resources.additional_certificate.messages.suspended'))
                         ->success()
                         ->send();
                 });
@@ -90,7 +90,7 @@ class ViewAdditionalCertificate extends ViewRecord
                     ]);
 
                     \Filament\Notifications\Notification::make()
-                        ->title('Zusatzbescheinigung widerrufen')
+                        ->title(__('railsky.resources.additional_certificate.messages.revoked'))
                         ->success()
                         ->send();
                 });

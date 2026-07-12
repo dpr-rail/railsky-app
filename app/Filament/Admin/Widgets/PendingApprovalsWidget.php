@@ -101,10 +101,12 @@ class PendingApprovalsWidget extends BaseWidget
                             'approved_at' => now(),
                         ]);
 
-                        $type = $record['type'] === 'absence' ? 'Abwesenheit' : 'Arbeitszeit';
+                        $type = $record['type'] === 'absence'
+                            ? __('railsky.admin.pending_approvals.types.absence')
+                            : __('railsky.admin.pending_approvals.types.time_tracking');
 
                         Notification::make()
-                            ->title("{$type} genehmigt")
+                            ->title(__('railsky.admin.pending_approvals.messages.approved', ['type' => $type]))
                             ->success()
                             ->send();
                     }),
@@ -128,10 +130,12 @@ class PendingApprovalsWidget extends BaseWidget
                             'approved_at' => now(),
                         ]);
 
-                        $type = $record['type'] === 'absence' ? 'Abwesenheit' : 'Arbeitszeit';
+                        $type = $record['type'] === 'absence'
+                            ? __('railsky.admin.pending_approvals.types.absence')
+                            : __('railsky.admin.pending_approvals.types.time_tracking');
 
                         Notification::make()
-                            ->title("{$type} abgelehnt")
+                            ->title(__('railsky.admin.pending_approvals.messages.rejected', ['type' => $type]))
                             ->warning()
                             ->send();
                     }),

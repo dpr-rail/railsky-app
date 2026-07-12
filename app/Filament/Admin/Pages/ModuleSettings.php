@@ -115,7 +115,7 @@ class ModuleSettings extends Page implements HasForms
         }
 
         Notification::make()
-            ->title('Einstellungen gespeichert')
+            ->title(__('railsky.admin.module_settings.settings_saved'))
             ->success()
             ->send();
 
@@ -144,8 +144,8 @@ class ModuleSettings extends Page implements HasForms
         if (! $deletionService->canDeleteModuleData($settings, $moduleCode)) {
             Notification::make()
                 ->danger()
-                ->title('Löschung nicht möglich')
-                ->body('Daten können nur für deaktivierte Module gelöscht werden.')
+                ->title(__('railsky.admin.module_settings.deletion_not_possible_title'))
+                ->body(__('railsky.admin.module_settings.deletion_not_possible_body'))
                 ->send();
 
             return;
@@ -156,15 +156,15 @@ class ModuleSettings extends Page implements HasForms
 
             Notification::make()
                 ->success()
-                ->title('Daten erfolgreich gelöscht')
-                ->body("Alle Daten für '{$moduleCode}' wurden unwiderruflich gelöscht. Gelöschte Datensätze: {$auditLog['total_records_deleted']}. Ein Audit-Log wurde per E-Mail versendet.")
+                ->title(__('railsky.admin.module_settings.deletion_success_title'))
+                ->body(__('railsky.admin.module_settings.deletion_success_body', ['module' => $moduleCode, 'count' => $auditLog['total_records_deleted']]))
                 ->persistent()
                 ->send();
         } catch (\Throwable $e) {
             Notification::make()
                 ->danger()
-                ->title('Löschung fehlgeschlagen')
-                ->body('Fehler: '.$e->getMessage())
+                ->title(__('railsky.admin.module_settings.deletion_failed_title'))
+                ->body(__('railsky.admin.module_settings.deletion_failed_body', ['message' => $e->getMessage()]))
                 ->send();
         }
     }

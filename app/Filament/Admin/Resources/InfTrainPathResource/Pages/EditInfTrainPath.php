@@ -52,8 +52,8 @@ class EditInfTrainPath extends EditRecord
             ])) {
                 Notification::make()
                     ->warning()
-                    ->title('Bearbeitung gesperrt')
-                    ->body('Trassen können nicht bearbeitet werden, wenn die Bestellung bestätigt, abgelehnt oder storniert ist.')
+                    ->title(__('railsky.infrastructure.train_path.messages.editing_locked'))
+                    ->body(__('railsky.infrastructure.train_path.messages.editing_locked_body'))
                     ->send();
                 $this->redirect(InfTrainPathOrderResource::getUrl('edit', ['record' => $orderId]));
             }
@@ -238,7 +238,7 @@ class EditInfTrainPath extends EditRecord
                 \Log::error('mountAction failed', ['error' => $e->getMessage()]);
                 Notification::make()
                     ->danger()
-                    ->title('Fehler beim Öffnen des Modals')
+                    ->title(__('railsky.infrastructure.train_path.messages.modal_open_error'))
                     ->body($e->getMessage())
                     ->send();
             }
@@ -422,7 +422,7 @@ class EditInfTrainPath extends EditRecord
                             return;
                         }
                         InfTrainPathResource::shiftTrainStops($livewire->record, -$mins);
-                        Notification::make()->success()->title("Eigene Trasse um {$mins} Min. vorverlegt")->send();
+                        Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.shift_self_earlier', ['mins' => $mins]))->send();
                         $livewire->redirect(request()->url());
 
                         return;
@@ -434,7 +434,7 @@ class EditInfTrainPath extends EditRecord
                             return;
                         }
                         InfTrainPathResource::shiftTrainStops($livewire->record, $mins);
-                        Notification::make()->success()->title("Eigene Trasse um {$mins} Min. verschoben")->send();
+                        Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.shift_self_later', ['mins' => $mins]))->send();
                         $livewire->redirect(request()->url());
 
                         return;
@@ -449,7 +449,7 @@ class EditInfTrainPath extends EditRecord
                             if ($conflicting) {
                                 InfTrainPathResource::shiftTrainStops($conflicting, $c['shift_to_later']);
                                 Notification::make()->success()
-                                    ->title("Zug {$c['train_number']} um {$c['shift_to_later']} Min. verschoben")
+                                    ->title(__('railsky.infrastructure.train_path.messages.shift_train_later', ['train' => $c['train_number'], 'mins' => $c['shift_to_later']]))
                                     ->send();
                             }
                             $livewire->redirect(request()->url());
@@ -461,7 +461,7 @@ class EditInfTrainPath extends EditRecord
                             if ($conflicting) {
                                 InfTrainPathResource::shiftTrainStops($conflicting, -$c['shift_to_earlier']);
                                 Notification::make()->success()
-                                    ->title("Zug {$c['train_number']} um {$c['shift_to_earlier']} Min. vorverlegt")
+                                    ->title(__('railsky.infrastructure.train_path.messages.shift_train_earlier', ['train' => $c['train_number'], 'mins' => $c['shift_to_earlier']]))
                                     ->send();
                             }
                             $livewire->redirect(request()->url());
@@ -484,7 +484,7 @@ class EditInfTrainPath extends EditRecord
                         'status' => InfTrainPath::STATUS_REQUESTED,
                         'is_processed' => false,
                     ]);
-                    Notification::make()->success()->title('Trasse erneut zur Bearbeitung geöffnet')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.reopened_for_editing'))->send();
                 }),
 
             Actions\Action::make('reject_trasse')
@@ -509,7 +509,7 @@ class EditInfTrainPath extends EditRecord
                         'rejected_reason' => $data['comment'],
                         'is_processed' => true,
                     ]);
-                    Notification::make()->success()->title('Trasse abgelehnt')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.rejected'))->send();
                     $this->redirectToNextOrOrder();
                 }),
 
@@ -816,8 +816,8 @@ class EditInfTrainPath extends EditRecord
 
                 Notification::make()
                     ->success()
-                    ->title("Tagesabweichung für {$date} angelegt")
-                    ->body('Sie werden zur Kopie weitergeleitet.')
+                    ->title(__('railsky.infrastructure.train_path.messages.daily_deviation_created', ['date' => $date]))
+                    ->body(__('railsky.infrastructure.train_path.messages.redirecting_to_copy'))
                     ->send();
 
                 $this->redirect(InfTrainPathResource::getUrl('edit', ['record' => $copy]));

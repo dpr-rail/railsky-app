@@ -148,11 +148,11 @@ class CreateInfTrainPath extends CreateRecord
                         $livewire->dispatch('stopsCalculated', json: $json);
                         if (($freshResult['shift_earlier'] ?? 0) > 0) {
                             Notification::make()->warning()
-                                ->title($successTitle.' — weitere Konflikte vorhanden')
-                                ->body('Bitte erneut "Konflikte prüfen" klicken.')
+                                ->title($successTitle.__('railsky.infrastructure.train_path.messages.conflicts_remaining_suffix'))
+                                ->body(__('railsky.infrastructure.train_path.messages.recheck_hint'))
                                 ->send();
                         } else {
-                            Notification::make()->success()->title($successTitle.' — keine Konflikte mehr')->send();
+                            Notification::make()->success()->title($successTitle.__('railsky.infrastructure.train_path.messages.conflicts_resolved_suffix'))->send();
                         }
                     };
 
@@ -163,7 +163,7 @@ class CreateInfTrainPath extends CreateRecord
                         }
                         $applyAndRecheck(
                             InfTrainPathResource::shiftStopsArray($stops, -$mins),
-                            "Eigene Trasse um {$mins} Min. vorverlegt"
+                            __('railsky.infrastructure.train_path.messages.shift_self_earlier', ['mins' => $mins])
                         );
 
                         return;
@@ -176,7 +176,7 @@ class CreateInfTrainPath extends CreateRecord
                         }
                         $applyAndRecheck(
                             InfTrainPathResource::shiftStopsArray($stops, $mins),
-                            "Eigene Trasse um {$mins} Min. verschoben"
+                            __('railsky.infrastructure.train_path.messages.shift_self_later', ['mins' => $mins])
                         );
 
                         return;
@@ -191,7 +191,7 @@ class CreateInfTrainPath extends CreateRecord
                             if ($conflicting) {
                                 InfTrainPathResource::shiftTrainStops($conflicting, $c['shift_to_later']);
                             }
-                            $applyAndRecheck($stops, "Zug {$c['train_number']} um {$c['shift_to_later']} Min. verschoben");
+                            $applyAndRecheck($stops, __('railsky.infrastructure.train_path.messages.shift_train_later', ['train' => $c['train_number'], 'mins' => $c['shift_to_later']]));
 
                             return;
                         }
@@ -200,7 +200,7 @@ class CreateInfTrainPath extends CreateRecord
                             if ($conflicting) {
                                 InfTrainPathResource::shiftTrainStops($conflicting, -$c['shift_to_earlier']);
                             }
-                            $applyAndRecheck($stops, "Zug {$c['train_number']} um {$c['shift_to_earlier']} Min. vorverlegt");
+                            $applyAndRecheck($stops, __('railsky.infrastructure.train_path.messages.shift_train_earlier', ['train' => $c['train_number'], 'mins' => $c['shift_to_earlier']]));
 
                             return;
                         }
@@ -253,7 +253,7 @@ class CreateInfTrainPath extends CreateRecord
                 \Log::error('mountAction failed', ['error' => $e->getMessage()]);
                 Notification::make()
                     ->danger()
-                    ->title('Fehler beim Öffnen des Modals')
+                    ->title(__('railsky.infrastructure.train_path.messages.modal_open_error'))
                     ->body($e->getMessage())
                     ->send();
             }

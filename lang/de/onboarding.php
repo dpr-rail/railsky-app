@@ -53,6 +53,10 @@ return [
             'tf_certs_info' => 'Zusatzbescheinigungen sind nur für Triebfahrzeugführer erforderlich.',
             'tf_authority_info' => 'Behördenmeldungen sind nur für Triebfahrzeugführer erforderlich.',
             'summary' => 'Mitarbeiter: :name wird als :function beschäftigt.',
+            'required_fields_missing' => 'Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname).',
+            'entry_saved_title' => 'Eintritt gespeichert',
+            'entry_saved_body' => 'Der Mitarbeiter wurde erfolgreich angelegt. Sie können die fehlenden Daten später ergänzen.',
+            'save_error_title' => 'Fehler beim Speichern',
         ],
     ],
 

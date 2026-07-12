@@ -217,11 +217,11 @@ class InfLineResource extends Resource
                                 );
                             }
                             Notification::make()->success()
-                                ->title('Strecke synchronisiert')
-                                ->body('Route-ID: '.($record->trassenflix_route_id ?? '–'))
+                                ->title(__('railsky.infrastructure.line.messages.synced_title'))
+                                ->body(__('railsky.infrastructure.line.messages.synced_body', ['routeId' => $record->trassenflix_route_id ?? '–']))
                                 ->send();
                         } catch (\Throwable $e) {
-                            Notification::make()->danger()->title('Fehler')->body($e->getMessage())->send();
+                            Notification::make()->danger()->title(__('railsky.notifications.error'))->body($e->getMessage())->send();
                         }
                     }),
                 Actions\ViewAction::make(),

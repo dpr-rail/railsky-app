@@ -45,7 +45,7 @@ class MobileAppSetup extends Page
         $user = auth()->user();
 
         if (! $user) {
-            $this->notify('danger', 'User not found');
+            $this->notify('danger', __('railsky.pages.mobile_app_setup.messages.user_not_found'));
 
             return;
         }
@@ -71,7 +71,7 @@ class MobileAppSetup extends Page
                 'hint' => 'Run migration: create_onboarding_tokens_table.php',
             ]);
 
-            $this->notify('danger', 'QR-Code generation failed. Database table missing. Check logs.');
+            $this->notify('danger', __('railsky.pages.mobile_app_setup.messages.generation_failed'));
 
             return;
         }
@@ -94,7 +94,7 @@ class MobileAppSetup extends Page
                 'hint' => 'Check QR_ENCRYPTION_KEY in .env (must be 32 characters)',
             ]);
 
-            $this->notify('danger', 'Encryption failed: '.$e->getMessage());
+            $this->notify('danger', __('railsky.pages.mobile_app_setup.messages.encryption_failed', ['message' => $e->getMessage()]));
 
             return;
         }
@@ -112,7 +112,7 @@ class MobileAppSetup extends Page
             'expires_at' => $expiresAt->toIso8601String(),
         ]);
 
-        $this->notify('success', 'QR-Code generated! Scan within 5 minutes.');
+        $this->notify('success', __('railsky.pages.mobile_app_setup.messages.qr_code_generated'));
     }
 
     /**
@@ -124,7 +124,7 @@ class MobileAppSetup extends Page
         $this->expiresAt = null;
         $this->oneTimeToken = null;
 
-        $this->notify('info', 'QR-Code cleared.');
+        $this->notify('info', __('railsky.pages.mobile_app_setup.messages.qr_code_cleared'));
     }
 
     /**

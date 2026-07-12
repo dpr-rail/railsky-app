@@ -113,8 +113,8 @@ class TrassenflixSettingsForm extends Component implements HasActions, HasForms
         if (empty($settings['url']) || empty($settings['admin_token'])) {
             Notification::make()
                 ->danger()
-                ->title('TrassenFlix nicht konfiguriert')
-                ->body('Bitte TrassenFlix-URL und Admin-Token speichern.')
+                ->title(__('railsky.pages.tenant_settings.trassenflix.not_configured_title'))
+                ->body(__('railsky.pages.tenant_settings.trassenflix.not_configured_body'))
                 ->send();
 
             return;
@@ -125,18 +125,17 @@ class TrassenflixSettingsForm extends Component implements HasActions, HasForms
 
             Notification::make()
                 ->success()
-                ->title('Stammdaten synchronisiert')
-                ->body(sprintf(
-                    '%d EVU-Kunden, %d Strecken, %d Betriebsstellen übertragen.',
-                    $result['companies'],
-                    $result['routes'],
-                    $result['locations']
-                ))
+                ->title(__('railsky.pages.tenant_settings.trassenflix.sync_success_title'))
+                ->body(__('railsky.pages.tenant_settings.trassenflix.sync_success_body', [
+                    'companies' => $result['companies'],
+                    'routes' => $result['routes'],
+                    'locations' => $result['locations'],
+                ]))
                 ->send();
         } catch (\Throwable $e) {
             Notification::make()
                 ->danger()
-                ->title('Synchronisation fehlgeschlagen')
+                ->title(__('railsky.pages.tenant_settings.trassenflix.sync_failed_title'))
                 ->body($e->getMessage())
                 ->persistent()
                 ->send();

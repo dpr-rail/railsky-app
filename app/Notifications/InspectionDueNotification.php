@@ -28,14 +28,14 @@ class InspectionDueNotification extends Notification
         $plannedDate = $this->execution->planned_date?->format('d.m.Y') ?? '—';
 
         return (new MailMessage)
-            ->subject("Prüfung fällig: {$element?->display_name} - {$event?->name}")
+            ->subject(__('railsky.mail.inspection_due.subject', ['element' => $element?->display_name, 'event' => $event?->name]))
             ->greeting("Hallo {$notifiable->name},")
-            ->line("Eine Prüfung ist in {$this->daysUntilDue} Tag(en) fällig.")
-            ->line("**Element:** {$element?->display_name}")
-            ->line("**Prüfart:** {$event?->name}")
-            ->line("**Geplantes Datum:** {$plannedDate}")
+            ->line(__('railsky.mail.inspection_due.intro', ['days' => $this->daysUntilDue]))
+            ->line(__('railsky.mail.inspection.element_line', ['element' => $element?->display_name]))
+            ->line(__('railsky.mail.inspection.type_line', ['event' => $event?->name]))
+            ->line(__('railsky.mail.inspection_due.planned_date_line', ['date' => $plannedDate]))
             ->action('Zur Prüfung', url('/inf-inspection-executions'))
-            ->line('Bitte stellen Sie sicher, dass die Prüfung rechtzeitig durchgeführt wird.');
+            ->line(__('railsky.mail.inspection_due.footer'));
     }
 
     public function toDatabase(object $notifiable): array

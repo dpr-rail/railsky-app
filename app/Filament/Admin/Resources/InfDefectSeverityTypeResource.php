@@ -133,8 +133,8 @@ class InfDefectSeverityTypeResource extends Resource
                             $action->cancel();
                             \Filament\Notifications\Notification::make()
                                 ->danger()
-                                ->title('Nicht löschbar')
-                                ->body('Diese Stufe ist bereits Mängeln zugeordnet.')
+                                ->title(__('railsky.notifications.not_deletable'))
+                                ->body(__('railsky.notifications.defect_severity_type_in_use'))
                                 ->send();
                         }
                     }),

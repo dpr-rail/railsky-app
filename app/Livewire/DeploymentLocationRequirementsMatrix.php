@@ -157,7 +157,7 @@ class DeploymentLocationRequirementsMatrix extends Component
         $this->loadData();
 
         Notification::make()
-            ->title('Anforderungen gespeichert')
+            ->title(__('railsky.notifications.requirements_saved'))
             ->success()
             ->send();
     }
