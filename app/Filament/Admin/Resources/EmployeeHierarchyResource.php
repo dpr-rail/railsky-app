@@ -60,10 +60,10 @@ class EmployeeHierarchyResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Mitarbeiter Hierarchie')
+                Section::make(__('railsky.sections.employee_hierarchy_details'))
                     ->schema([
                         Forms\Components\Select::make('id')
-                            ->label('Mitarbeiter')
+                            ->label(__('railsky.labels.employee'))
                             ->options(function () {
                                 return Employee::query()
                                     ->get()
@@ -74,7 +74,7 @@ class EmployeeHierarchyResource extends Resource
                             ->required()
                             ->searchable(),
                         Forms\Components\Select::make('supervisor_id')
-                            ->label('Vorgesetzter')
+                            ->label(__('railsky.labels.supervisor'))
                             ->options(function () {
                                 return Employee::query()
                                     ->get()
@@ -84,10 +84,10 @@ class EmployeeHierarchyResource extends Resource
                             })
                             ->searchable(),
                         Forms\Components\TextInput::make('position')
-                            ->label('Position')
+                            ->label(__('railsky.labels.position'))
                             ->maxLength(255),
                         Forms\Components\TextInput::make('department')
-                            ->label('Abteilung')
+                            ->label(__('railsky.labels.department'))
                             ->maxLength(255),
                     ])->columns(2),
             ]);
@@ -98,33 +98,33 @@ class EmployeeHierarchyResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
-                    ->label('Mitarbeiter Nr.')
+                    ->label(__('railsky.labels.employee_number_short'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('full_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->first_name.' '.$record->last_name)
                     ->searchable(['first_name', 'last_name']),
                 Tables\Columns\TextColumn::make('position')
-                    ->label('Position')
+                    ->label(__('railsky.labels.position'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('department')
-                    ->label('Abteilung')
+                    ->label(__('railsky.labels.department'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('supervisor.full_name')
-                    ->label('Vorgesetzter')
-                    ->getStateUsing(fn ($record) => $record->supervisor ? $record->supervisor->first_name.' '.$record->supervisor->last_name : 'Kein Vorgesetzter')
+                    ->label(__('railsky.labels.supervisor'))
+                    ->getStateUsing(fn ($record) => $record->supervisor ? $record->supervisor->first_name.' '.$record->supervisor->last_name : __('railsky.labels.no_supervisor'))
                     ->searchable(['supervisor.first_name', 'supervisor.last_name']),
                 Tables\Columns\TextColumn::make('subordinates_count')
-                    ->label('Untergebene')
+                    ->label(__('railsky.labels.subordinates'))
                     ->counts('subordinates'),
                 Tables\Columns\TextColumn::make('operatingUnit.name')
-                    ->label('Betriebsstelle')
+                    ->label(__('railsky.labels.operating_unit_short'))
                     ->searchable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('department')
-                    ->label('Abteilung')
+                    ->label(__('railsky.labels.department'))
                     ->options(function () {
                         return Employee::query()
                             ->whereNotNull('department')
@@ -132,11 +132,11 @@ class EmployeeHierarchyResource extends Resource
                             ->pluck('department', 'department');
                     }),
                 Tables\Filters\SelectFilter::make('supervisor_id')
-                    ->label('Vorgesetzter')
+                    ->label(__('railsky.labels.supervisor'))
                     ->relationship('supervisor', 'last_name')
                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->first_name} {$record->last_name}"),
                 Tables\Filters\Filter::make('no_supervisor')
-                    ->label('Ohne Vorgesetzter')
+                    ->label(__('railsky.labels.no_supervisor'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('supervisor_id')),
             ])
             ->actions([
@@ -151,10 +151,10 @@ class EmployeeHierarchyResource extends Resource
             ->defaultSort('department')
             ->groups([
                 Tables\Grouping\Group::make('department')
-                    ->label('Abteilung')
+                    ->label(__('railsky.labels.department'))
                     ->collapsible(),
                 Tables\Grouping\Group::make('supervisor.full_name')
-                    ->label('Vorgesetzter')
+                    ->label(__('railsky.labels.supervisor'))
                     ->collapsible(),
             ]);
     }

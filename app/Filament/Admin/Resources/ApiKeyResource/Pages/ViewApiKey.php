@@ -19,9 +19,9 @@ class ViewApiKey extends ViewRecord
         return [
             Actions\EditAction::make(),
             Actions\DeleteAction::make()
-                ->label('Revoke Key')
-                ->modalHeading('Revoke API Key')
-                ->modalDescription('This will immediately deactivate the API key. All requests using this key will be rejected.'),
+                ->label(__('railsky.actions.revoke'))
+                ->modalHeading(__('railsky.modals.revoke_api_key'))
+                ->modalDescription(__('railsky.modals.revoke_api_key_description')),
         ];
     }
 
@@ -31,15 +31,15 @@ class ViewApiKey extends ViewRecord
 
         return $schema
             ->components([
-                Section::make('API Key Information')
+                Section::make(__('railsky.sections.api_key_details'))
                     ->schema([
                         TextEntry::make('plain_text_key')
-                            ->label('🔑 API Key (shown only once)')
+                            ->label('🔑 '.__('railsky.labels.api_key_shown_once'))
                             ->state($plainTextKey)
                             ->visible(fn (): bool => $plainTextKey !== null)
                             ->color('success')
                             ->copyable()
-                            ->copyMessage('API key copied to clipboard')
+                            ->copyMessage(__('railsky.messages.key_prefix_copied'))
                             ->copyMessageDuration(2000)
                             ->badge()
                             ->columnSpanFull()
@@ -50,37 +50,37 @@ class ViewApiKey extends ViewRecord
                         Grid::make(2)
                             ->schema([
                                 TextEntry::make('name')
-                                    ->label('Name'),
+                                    ->label(__('railsky.fields.name')),
 
                                 TextEntry::make('key_prefix')
-                                    ->label('Key Prefix')
+                                    ->label(__('railsky.labels.key_prefix'))
                                     ->formatStateUsing(fn (string $state): string => $state.'...')
                                     ->badge()
                                     ->color('gray'),
 
                                 TextEntry::make('is_active')
-                                    ->label('Status')
-                                    ->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')
+                                    ->label(__('railsky.fields.status'))
+                                    ->formatStateUsing(fn (bool $state): string => $state ? __('railsky.options.status.active') : __('railsky.options.status.inactive'))
                                     ->badge()
                                     ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
 
                                 TextEntry::make('rate_limit')
-                                    ->label('Rate Limit')
-                                    ->suffix(' requests/hour')
+                                    ->label(__('railsky.labels.rate_limit'))
+                                    ->suffix(' '.__('railsky.labels.requests_per_hour'))
                                     ->badge()
                                     ->color('primary'),
                             ]),
                     ]),
 
-                Section::make('Module Access')
+                Section::make(__('railsky.sections.module_access'))
                     ->schema([
                         TextEntry::make('allowed_modules')
-                            ->label('Allowed Modules')
+                            ->label(__('railsky.labels.allowed_modules'))
                             ->listWithLineBreaks()
                             ->bulleted()
                             ->formatStateUsing(function ($state) {
                                 if (in_array('*', $state ?? [])) {
-                                    return '⭐ All Modules';
+                                    return '⭐ '.__('railsky.options.all_modules');
                                 }
 
                                 $moduleNames = \App\Models\InstalledModule::query()
@@ -93,13 +93,13 @@ class ViewApiKey extends ViewRecord
                             ->color('primary'),
 
                         TextEntry::make('permissions')
-                            ->label('API Permissions')
+                            ->label(__('railsky.labels.api_permissions'))
                             ->listWithLineBreaks()
                             ->bulleted()
                             ->formatStateUsing(fn ($state): string => collect($state)->map(fn ($perm) => match ($perm) {
-                                'read' => '📖 Read (GET)',
-                                'write' => '✏️ Write (POST, PUT)',
-                                'delete' => '🗑️ Delete (DELETE)',
+                                'read' => '📖 '.__('railsky.options.permission.read'),
+                                'write' => '✏️ '.__('railsky.options.permission.write'),
+                                'delete' => '🗑️ '.__('railsky.options.permission.delete'),
                                 default => $perm,
                             })->join(', ')
                             )
@@ -107,21 +107,21 @@ class ViewApiKey extends ViewRecord
                             ->color('success'),
                     ]),
 
-                Section::make('Security & Restrictions')
+                Section::make(__('railsky.sections.security_restrictions'))
                     ->schema([
                         TextEntry::make('ip_whitelist')
-                            ->label('IP Whitelist')
+                            ->label(__('railsky.labels.ip_whitelist'))
                             ->listWithLineBreaks()
                             ->bulleted()
-                            ->formatStateUsing(fn ($state): string => empty($state) ? '🌐 All IPs allowed' : implode(', ', $state)
+                            ->formatStateUsing(fn ($state): string => empty($state) ? '🌐 '.__('railsky.labels.all_ips_allowed') : implode(', ', $state)
                             )
                             ->badge()
                             ->color(fn ($state): string => empty($state) ? 'warning' : 'success'),
 
                         TextEntry::make('expires_at')
-                            ->label('Expiration Date')
+                            ->label(__('railsky.labels.expiration_date'))
                             ->dateTime()
-                            ->placeholder('Never expires')
+                            ->placeholder(__('railsky.labels.never'))
                             ->badge()
                             ->color(function ($state) {
                                 if (! $state) {
@@ -138,37 +138,37 @@ class ViewApiKey extends ViewRecord
                             }),
                     ]),
 
-                Section::make('Usage Statistics')
+                Section::make(__('railsky.sections.usage_statistics'))
                     ->schema([
                         Grid::make(3)
                             ->schema([
                                 TextEntry::make('last_used_at')
-                                    ->label('Last Used')
+                                    ->label(__('railsky.labels.last_used'))
                                     ->dateTime()
                                     ->since()
-                                    ->placeholder('Never used')
+                                    ->placeholder(__('railsky.labels.never_used'))
                                     ->badge()
                                     ->color('gray'),
 
                                 TextEntry::make('created_at')
-                                    ->label('Created')
+                                    ->label(__('railsky.fields.created_at'))
                                     ->dateTime()
                                     ->since()
                                     ->badge()
                                     ->color('gray'),
 
                                 TextEntry::make('createdBy.name')
-                                    ->label('Created By')
+                                    ->label(__('railsky.labels.created_by'))
                                     ->badge()
                                     ->color('primary'),
                             ]),
                     ]),
 
-                Section::make('Notes')
+                Section::make(__('railsky.sections.notes'))
                     ->schema([
                         TextEntry::make('notes')
-                            ->label('Internal Notes')
-                            ->placeholder('No notes')
+                            ->label(__('railsky.labels.internal_notes'))
+                            ->placeholder(__('railsky.labels.no_notes'))
                             ->columnSpanFull(),
                     ])
                     ->visible(fn ($record): bool => ! empty($record->notes)),

@@ -60,54 +60,54 @@ class LanguageSkillResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Sprachkenntnisse')
+                Section::make(__('railsky.sections.language_skill_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label('Mitarbeiter')
+                            ->label(__('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
                         Forms\Components\Select::make('language')
-                            ->label('Sprache')
+                            ->label(__('railsky.labels.language'))
                             ->options([
-                                'german' => 'Deutsch',
-                                'english' => 'Englisch',
-                                'french' => 'Französisch',
-                                'spanish' => 'Spanisch',
-                                'italian' => 'Italienisch',
-                                'portuguese' => 'Portugiesisch',
-                                'dutch' => 'Niederländisch',
-                                'polish' => 'Polnisch',
-                                'czech' => 'Tschechisch',
-                                'slovak' => 'Slowakisch',
-                                'hungarian' => 'Ungarisch',
-                                'russian' => 'Russisch',
-                                'turkish' => 'Türkisch',
-                                'arabic' => 'Arabisch',
-                                'chinese' => 'Chinesisch',
-                                'japanese' => 'Japanisch',
-                                'other' => 'Andere',
+                                'german' => __('railsky.options.language.german'),
+                                'english' => __('railsky.options.language.english'),
+                                'french' => __('railsky.options.language.french'),
+                                'spanish' => __('railsky.options.language.spanish'),
+                                'italian' => __('railsky.options.language.italian'),
+                                'portuguese' => __('railsky.options.language.portuguese'),
+                                'dutch' => __('railsky.options.language.dutch'),
+                                'polish' => __('railsky.options.language.polish'),
+                                'czech' => __('railsky.options.language.czech'),
+                                'slovak' => __('railsky.options.language.slovak'),
+                                'hungarian' => __('railsky.options.language.hungarian'),
+                                'russian' => __('railsky.options.language.russian'),
+                                'turkish' => __('railsky.options.language.turkish'),
+                                'arabic' => __('railsky.options.language.arabic'),
+                                'chinese' => __('railsky.options.language.chinese'),
+                                'japanese' => __('railsky.options.language.japanese'),
+                                'other' => __('railsky.options.language.other'),
                             ])
                             ->required()
                             ->searchable(),
                         Forms\Components\Select::make('level')
-                            ->label('Sprachniveau')
+                            ->label(__('railsky.labels.language_level'))
                             ->options([
-                                'A1' => 'A1 - Anfänger',
-                                'A2' => 'A2 - Grundlegende Kenntnisse',
-                                'B1' => 'B1 - Fortgeschrittene Sprachverwendung',
-                                'B2' => 'B2 - Selbstständige Sprachverwendung',
-                                'C1' => 'C1 - Fachkundige Sprachkenntnisse',
-                                'C2' => 'C2 - Annähernd muttersprachliche Kenntnisse',
-                                'native' => 'Muttersprache',
+                                'A1' => __('railsky.options.language_level.a1'),
+                                'A2' => __('railsky.options.language_level.a2'),
+                                'B1' => __('railsky.options.language_level.b1'),
+                                'B2' => __('railsky.options.language_level.b2'),
+                                'C1' => __('railsky.options.language_level.c1'),
+                                'C2' => __('railsky.options.language_level.c2'),
+                                'native' => __('railsky.options.language_level.native'),
                             ])
                             ->required(),
                         Forms\Components\TextInput::make('certificate')
-                            ->label('Zertifikat')
+                            ->label(__('railsky.labels.certificate'))
                             ->maxLength(255),
                         Forms\Components\DatePicker::make('certificate_date')
-                            ->label('Zertifikatsdatum'),
+                            ->label(__('railsky.labels.certificate_date')),
                     ])->columns(2),
             ]);
     }
@@ -117,69 +117,69 @@ class LanguageSkillResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label('Mitarbeiter Nr.')
+                    ->label(__('railsky.labels.employee_number_short'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\SelectColumn::make('language')
-                    ->label('Sprache')
+                    ->label(__('railsky.labels.language'))
                     ->options([
-                        'german' => 'Deutsch',
-                        'english' => 'Englisch',
-                        'french' => 'Französisch',
-                        'spanish' => 'Spanisch',
-                        'italian' => 'Italienisch',
-                        'portuguese' => 'Portugiesisch',
-                        'dutch' => 'Niederländisch',
-                        'polish' => 'Polnisch',
-                        'czech' => 'Tschechisch',
-                        'slovak' => 'Slowakisch',
-                        'hungarian' => 'Ungarisch',
-                        'russian' => 'Russisch',
-                        'turkish' => 'Türkisch',
-                        'arabic' => 'Arabisch',
-                        'chinese' => 'Chinesisch',
-                        'japanese' => 'Japanisch',
-                        'other' => 'Andere',
+                        'german' => __('railsky.options.language.german'),
+                        'english' => __('railsky.options.language.english'),
+                        'french' => __('railsky.options.language.french'),
+                        'spanish' => __('railsky.options.language.spanish'),
+                        'italian' => __('railsky.options.language.italian'),
+                        'portuguese' => __('railsky.options.language.portuguese'),
+                        'dutch' => __('railsky.options.language.dutch'),
+                        'polish' => __('railsky.options.language.polish'),
+                        'czech' => __('railsky.options.language.czech'),
+                        'slovak' => __('railsky.options.language.slovak'),
+                        'hungarian' => __('railsky.options.language.hungarian'),
+                        'russian' => __('railsky.options.language.russian'),
+                        'turkish' => __('railsky.options.language.turkish'),
+                        'arabic' => __('railsky.options.language.arabic'),
+                        'chinese' => __('railsky.options.language.chinese'),
+                        'japanese' => __('railsky.options.language.japanese'),
+                        'other' => __('railsky.options.language.other'),
                     ]),
                 Tables\Columns\BadgeColumn::make('level')
-                    ->label('Niveau')
+                    ->label(__('railsky.labels.level_short'))
                     ->colors([
                         'danger' => ['A1', 'A2'],
                         'warning' => ['B1', 'B2'],
                         'success' => ['C1', 'C2', 'native'],
                     ]),
                 Tables\Columns\TextColumn::make('certificate')
-                    ->label('Zertifikat')
+                    ->label(__('railsky.labels.certificate'))
                     ->limit(30),
                 Tables\Columns\TextColumn::make('certificate_date')
-                    ->label('Zertifikatsdatum')
+                    ->label(__('railsky.labels.certificate_date'))
                     ->date()
                     ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('language')
-                    ->label('Sprache')
+                    ->label(__('railsky.labels.language'))
                     ->options([
-                        'german' => 'Deutsch',
-                        'english' => 'Englisch',
-                        'french' => 'Französisch',
-                        'spanish' => 'Spanisch',
-                        'italian' => 'Italienisch',
-                        'other' => 'Andere',
+                        'german' => __('railsky.options.language.german'),
+                        'english' => __('railsky.options.language.english'),
+                        'french' => __('railsky.options.language.french'),
+                        'spanish' => __('railsky.options.language.spanish'),
+                        'italian' => __('railsky.options.language.italian'),
+                        'other' => __('railsky.options.language.other'),
                     ]),
                 Tables\Filters\SelectFilter::make('level')
-                    ->label('Sprachniveau')
+                    ->label(__('railsky.labels.language_level'))
                     ->options([
-                        'A1' => 'A1 - Anfänger',
-                        'A2' => 'A2 - Grundlegende Kenntnisse',
-                        'B1' => 'B1 - Fortgeschrittene Sprachverwendung',
-                        'B2' => 'B2 - Selbstständige Sprachverwendung',
-                        'C1' => 'C1 - Fachkundige Sprachkenntnisse',
-                        'C2' => 'C2 - Annähernd muttersprachliche Kenntnisse',
-                        'native' => 'Muttersprache',
+                        'A1' => __('railsky.options.language_level.a1'),
+                        'A2' => __('railsky.options.language_level.a2'),
+                        'B1' => __('railsky.options.language_level.b1'),
+                        'B2' => __('railsky.options.language_level.b2'),
+                        'C1' => __('railsky.options.language_level.c1'),
+                        'C2' => __('railsky.options.language_level.c2'),
+                        'native' => __('railsky.options.language_level.native'),
                     ]),
             ])
             ->actions([

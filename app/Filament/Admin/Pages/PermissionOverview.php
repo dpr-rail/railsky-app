@@ -35,12 +35,12 @@ class PermissionOverview extends Page implements HasTable
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.administration');
+        return __('railsky.navigation.groups.administration');
     }
 
     public static function getNavigationLabel(): string
     {
-        return 'Permission Overview';
+        return __('railsky.pages.permission_overview.navigation_label');
     }
 
     public function table(Table $table): Table
@@ -49,17 +49,17 @@ class PermissionOverview extends Page implements HasTable
             ->query(FunctionMonitoringEventTypePermission::query())
             ->columns([
                 TextColumn::make('employeeFunction.name')
-                    ->label('Employee Function')
+                    ->label(__('railsky.admin.permission_overview.fields.function'))
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('monitoringEventType.name')
-                    ->label('Event Type')
+                    ->label(__('railsky.admin.permission_overview.fields.event_type'))
                     ->searchable()
                     ->sortable(),
 
                 IconColumn::make('can_view')
-                    ->label('View')
+                    ->label(__('railsky.admin.permission_overview.fields.can_view'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -68,7 +68,7 @@ class PermissionOverview extends Page implements HasTable
                     ->alignCenter(),
 
                 IconColumn::make('can_execute')
-                    ->label('Execute')
+                    ->label(__('railsky.admin.permission_overview.fields.can_execute'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -77,7 +77,7 @@ class PermissionOverview extends Page implements HasTable
                     ->alignCenter(),
 
                 IconColumn::make('can_plan')
-                    ->label('Plan')
+                    ->label(__('railsky.admin.permission_overview.fields.can_plan'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -86,7 +86,7 @@ class PermissionOverview extends Page implements HasTable
                     ->alignCenter(),
 
                 IconColumn::make('can_plan_for_others')
-                    ->label('Plan for Others')
+                    ->label(__('railsky.admin.permission_overview.fields.can_plan_for_others'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -95,33 +95,33 @@ class PermissionOverview extends Page implements HasTable
                     ->alignCenter(),
 
                 TextColumn::make('created_at')
-                    ->label('Created')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('updated_at')
-                    ->label('Updated')
+                    ->label(__('railsky.fields.updated_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('employee_function_id')
-                    ->label('Function')
+                    ->label(__('railsky.admin.permission_overview.fields.function'))
                     ->options(EmployeeFunction::all()->pluck('name', 'id'))
                     ->searchable(),
 
                 SelectFilter::make('monitoring_event_type_id')
-                    ->label('Event Type')
+                    ->label(__('railsky.admin.permission_overview.fields.event_type'))
                     ->options(MonitoringEventType::all()->pluck('name', 'id'))
                     ->searchable(),
 
                 SelectFilter::make('can_execute')
-                    ->label('Can Execute')
+                    ->label(__('railsky.admin.permission_overview.fields.can_execute'))
                     ->options([
-                        1 => 'Yes',
-                        0 => 'No',
+                        1 => __('railsky.admin.permission_overview.options.yes'),
+                        0 => __('railsky.admin.permission_overview.options.no'),
                     ])
                     ->query(function (Builder $query, array $data) {
                         if (isset($data['value'])) {
@@ -130,10 +130,10 @@ class PermissionOverview extends Page implements HasTable
                     }),
 
                 SelectFilter::make('can_plan')
-                    ->label('Can Plan')
+                    ->label(__('railsky.admin.permission_overview.fields.can_plan'))
                     ->options([
-                        1 => 'Yes',
-                        0 => 'No',
+                        1 => __('railsky.admin.permission_overview.options.yes'),
+                        0 => __('railsky.admin.permission_overview.options.no'),
                     ])
                     ->query(function (Builder $query, array $data) {
                         if (isset($data['value'])) {
@@ -145,31 +145,31 @@ class PermissionOverview extends Page implements HasTable
                 Actions\EditAction::make()
                     ->form([
                         Select::make('employee_function_id')
-                            ->label('Employee Function')
+                            ->label(__('railsky.admin.permission_overview.fields.function'))
                             ->options(EmployeeFunction::all()->pluck('name', 'id'))
                             ->required()
                             ->disabled(),
 
                         Select::make('monitoring_event_type_id')
-                            ->label('Monitoring Event Type')
+                            ->label(__('railsky.admin.permission_overview.fields.event_type'))
                             ->options(MonitoringEventType::all()->pluck('name', 'id'))
                             ->required()
                             ->disabled(),
 
                         Toggle::make('can_view')
-                            ->label('Can View Events')
+                            ->label(__('railsky.admin.permission_overview.fields.can_view_events'))
                             ->inline(false),
 
                         Toggle::make('can_execute')
-                            ->label('Can Execute Events')
+                            ->label(__('railsky.admin.permission_overview.fields.can_execute_events'))
                             ->inline(false),
 
                         Toggle::make('can_plan')
-                            ->label('Can Plan Events')
+                            ->label(__('railsky.admin.permission_overview.fields.can_plan_events'))
                             ->inline(false),
 
                         Toggle::make('can_plan_for_others')
-                            ->label('Can Plan for Others')
+                            ->label(__('railsky.admin.permission_overview.fields.can_plan_for_others'))
                             ->inline(false),
                     ])
                     ->modalWidth('md'),
@@ -189,7 +189,7 @@ class PermissionOverview extends Page implements HasTable
     {
         return [
             Actions\Action::make('bulk_manage')
-                ->label('Bulk Permission Management')
+                ->label(__('railsky.admin.permission_overview.actions.bulk_permission_management'))
                 ->icon('heroicon-o-cog-6-tooth')
                 ->url(route('filament.admin.pages.bulk-permission-management'))
                 ->color('primary'),

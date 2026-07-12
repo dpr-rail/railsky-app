@@ -14,7 +14,7 @@ class ManageAuthorityReportSettings extends ManageRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label('Einstellungen erstellen')
+                ->label(__('railsky.admin.authority_report_settings.actions.create_settings'))
                 ->mutateFormDataUsing(function (array $data): array {
 
                     return $data;
@@ -25,12 +25,12 @@ class ManageAuthorityReportSettings extends ManageRecords
 
     public function getTitle(): string
     {
-        return 'Behördenmeldungen - Einstellungen';
+        return __('railsky.admin.authority_report_settings.navigation_label');
     }
 
     public function getHeading(): string
     {
-        return 'Behördenmeldungen - Einstellungen';
+        return __('railsky.admin.authority_report_settings.navigation_label');
     }
 
     protected function getHeaderWidgets(): array
@@ -47,11 +47,11 @@ class ManageAuthorityReportSettings extends ManageRecords
             Actions\EditAction::make(),
 
             Actions\Action::make('configure_employment_mapping')
-                ->label('Feld-Mapping: Beschäftigungserklärung')
+                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->employment_declaration_template))
-                ->modalHeading('Feld-Mapping konfigurieren: Beschäftigungserklärung')
+                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,
@@ -59,11 +59,11 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ])),
 
             Actions\Action::make('configure_competence_mapping')
-                ->label('Feld-Mapping: Fachkenntnisüberprüfung')
+                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->competence_check_template))
-                ->modalHeading('Feld-Mapping konfigurieren: Fachkenntnisüberprüfung')
+                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,
@@ -71,11 +71,11 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ])),
 
             Actions\Action::make('configure_certificate_mapping')
-                ->label('Feld-Mapping: Zusatzbescheinigung')
+                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->certificate_proof_template))
-                ->modalHeading('Feld-Mapping konfigurieren: Zusatzbescheinigung')
+                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,

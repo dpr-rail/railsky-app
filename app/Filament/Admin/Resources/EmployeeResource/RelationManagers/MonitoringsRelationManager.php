@@ -32,12 +32,12 @@ class MonitoringsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('status')
                     ->label(__('railsky.labels.status')),
                 Tables\Columns\TextColumn::make('events_summary')
-                    ->label('Events Übersicht')
+                    ->label(__('railsky.labels.events_summary'))
                     ->html()
                     ->state(function ($record) {
                         $executions = $record->eventExecutions()->get();
                         if ($executions->isEmpty()) {
-                            return '<span class="text-gray-400 text-sm">Keine Events</span>';
+                            return '<span class="text-gray-400 text-sm">'.__('railsky.messages.no_events').'</span>';
                         }
 
                         $total = $executions->count();
@@ -45,13 +45,18 @@ class MonitoringsRelationManager extends RelationManager
                         $planned = $executions->whereNotNull('planned_date')->whereNull('executed_at')->count();
                         $initial = $executions->where('status', 'initial')->count();
 
+                        $completedLabel = __('railsky.labels.executed');
+                        $plannedLabel = __('railsky.labels.planned');
+                        $initialLabel = __('railsky.labels.initial');
+                        $eventsLabel = __('railsky.labels.events');
+
                         return "
                             <div class='flex items-center space-x-2'>
-                                <div class='text-xs font-medium'>$total Events</div>
+                                <div class='text-xs font-medium'>$total $eventsLabel</div>
                                 <div class='flex space-x-1'>
-                                    <div class='w-3 h-3 bg-green-500 rounded' title='$completed ausgeführt'></div>
-                                    <div class='w-3 h-3 bg-orange-500 rounded' title='$planned geplant'></div>
-                                    <div class='w-3 h-3 bg-gray-400 rounded' title='$initial initial'></div>
+                                    <div class='w-3 h-3 bg-green-500 rounded' title='$completed $completedLabel'></div>
+                                    <div class='w-3 h-3 bg-orange-500 rounded' title='$planned $plannedLabel'></div>
+                                    <div class='w-3 h-3 bg-gray-400 rounded' title='$initial $initialLabel'></div>
                                 </div>
                             </div>
                         ";
@@ -60,9 +65,9 @@ class MonitoringsRelationManager extends RelationManager
             ->actions([
                 Actions\ViewAction::make(),
                 Actions\Action::make('gantt_chart')
-                    ->label('Gantt Chart')
+                    ->label(__('railsky.actions.gantt_chart'))
                     ->icon('heroicon-o-chart-bar')
-                    ->modalHeading(fn ($record) => 'Gantt Chart: '.$record->monitoringCycle?->name)
+                    ->modalHeading(fn ($record) => __('railsky.pages.gantt_chart.modal_heading', ['name' => $record->monitoringCycle?->name]))
                     ->modalContent(function ($record) {
                         $executions = $record->eventExecutions()
                             ->orderBy('due_date')

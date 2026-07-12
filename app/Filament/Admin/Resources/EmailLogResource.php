@@ -26,17 +26,17 @@ class EmailLogResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'E-Mail-Protokoll';
+        return __('railsky.resources.email_log.navigation_label');
     }
 
     public static function getLabel(): string
     {
-        return 'E-Mail';
+        return __('railsky.resources.email_log.label');
     }
 
     public static function getPluralLabel(): string
     {
-        return 'E-Mail-Protokoll';
+        return __('railsky.resources.email_log.plural_label');
     }
 
     public static function getNavigationGroup(): ?string
@@ -53,11 +53,11 @@ class EmailLogResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('E-Mail-Details')->schema([
+            Section::make(__('railsky.admin.email_log.sections.details'))->schema([
                 Grid::make(2)->schema([
-                    TextEntry::make('subject')->label('Betreff'),
+                    TextEntry::make('subject')->label(__('railsky.admin.email_log.fields.subject')),
                     TextEntry::make('status')
-                        ->label('Status')
+                        ->label(__('railsky.fields.status'))
                         ->badge()
                         ->color(fn (string $state) => match ($state) {
                             'sent' => 'success',
@@ -65,39 +65,39 @@ class EmailLogResource extends Resource
                             default => 'gray',
                         })
                         ->formatStateUsing(fn (string $state) => match ($state) {
-                            'sent' => 'Gesendet',
-                            'failed' => 'Fehlgeschlagen',
+                            'sent' => __('railsky.admin.email_log.status.sent'),
+                            'failed' => __('railsky.admin.email_log.status.failed'),
                             default => $state,
                         }),
-                    TextEntry::make('recipient_email')->label('Empfänger'),
-                    TextEntry::make('sent_at')->label('Gesendet am')->dateTime('d.m.Y H:i:s'),
-                    TextEntry::make('sentBy.name')->label('Gesendet von')->placeholder('–'),
+                    TextEntry::make('recipient_email')->label(__('railsky.admin.email_log.fields.recipient')),
+                    TextEntry::make('sent_at')->label(__('railsky.admin.email_log.fields.sent_at'))->dateTime('d.m.Y H:i:s'),
+                    TextEntry::make('sentBy.name')->label(__('railsky.admin.email_log.fields.sent_by'))->placeholder('–'),
                     TextEntry::make('mailable_type')
-                        ->label('E-Mail-Typ')
+                        ->label(__('railsky.admin.email_log.fields.email_type'))
                         ->formatStateUsing(fn (?string $state) => $state ? class_basename($state) : '–'),
                 ]),
                 TextEntry::make('attachment_names')
-                    ->label('Anhänge')
+                    ->label(__('railsky.admin.email_log.fields.attachments'))
                     ->formatStateUsing(fn ($state) => is_array($state) ? implode(', ', $state) : '–')
-                    ->placeholder('Keine Anhänge'),
+                    ->placeholder(__('railsky.admin.email_log.fields.no_attachments')),
                 TextEntry::make('body_preview')
-                    ->label('Vorschau')
+                    ->label(__('railsky.admin.email_log.fields.preview'))
                     ->placeholder('–')
                     ->columnSpanFull(),
                 TextEntry::make('error_message')
-                    ->label('Fehlermeldung')
+                    ->label(__('railsky.admin.email_log.fields.error_message'))
                     ->placeholder('–')
                     ->color('danger')
                     ->columnSpanFull()
                     ->visible(fn (EmailLog $record) => $record->status === 'failed'),
             ]),
 
-            Section::make('Verknüpftes Objekt')->schema([
+            Section::make(__('railsky.admin.email_log.sections.linked_object'))->schema([
                 Grid::make(2)->schema([
                     TextEntry::make('related_type')
-                        ->label('Typ')
+                        ->label(__('railsky.labels.type'))
                         ->formatStateUsing(fn (?string $state) => $state ? class_basename($state) : '–'),
-                    TextEntry::make('related_id')->label('ID')->placeholder('–'),
+                    TextEntry::make('related_id')->label(__('railsky.labels.id'))->placeholder('–'),
                 ]),
             ])->collapsed(),
         ]);
@@ -108,36 +108,36 @@ class EmailLogResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('sent_at')
-                    ->label('Zeitpunkt')
+                    ->label(__('railsky.admin.email_log.fields.sent_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('subject')
-                    ->label('Betreff')
+                    ->label(__('railsky.admin.email_log.fields.subject'))
                     ->searchable()
                     ->limit(50),
                 Tables\Columns\TextColumn::make('recipient_email')
-                    ->label('Empfänger')
+                    ->label(__('railsky.admin.email_log.fields.recipient'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('mailable_type')
-                    ->label('Typ')
+                    ->label(__('railsky.labels.type'))
                     ->formatStateUsing(fn (?string $state) => $state ? class_basename($state) : '–')
                     ->placeholder('–'),
                 Tables\Columns\TextColumn::make('attachment_names')
-                    ->label('Anhänge')
-                    ->formatStateUsing(fn ($state) => is_array($state) ? count($state).' Datei(en)' : '–')
+                    ->label(__('railsky.admin.email_log.fields.attachments'))
+                    ->formatStateUsing(fn ($state) => is_array($state) ? __('railsky.admin.email_log.fields.file_count', ['count' => count($state)]) : '–')
                     ->placeholder('–'),
                 Tables\Columns\TextColumn::make('sentBy.name')
-                    ->label('Gesendet von')
+                    ->label(__('railsky.admin.email_log.fields.sent_by'))
                     ->placeholder('–'),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->colors([
                         'success' => 'sent',
                         'danger' => 'failed',
                     ])
                     ->formatStateUsing(fn (string $state) => match ($state) {
-                        'sent' => 'Gesendet',
-                        'failed' => 'Fehlgeschlagen',
+                        'sent' => __('railsky.admin.email_log.status.sent'),
+                        'failed' => __('railsky.admin.email_log.status.failed'),
                         default => $state,
                     }),
             ])
@@ -145,13 +145,13 @@ class EmailLogResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'sent' => 'Gesendet',
-                        'failed' => 'Fehlgeschlagen',
+                        'sent' => __('railsky.admin.email_log.status.sent'),
+                        'failed' => __('railsky.admin.email_log.status.failed'),
                     ]),
                 Tables\Filters\Filter::make('sent_at')
                     ->form([
-                        \Filament\Forms\Components\DatePicker::make('from')->label('Von'),
-                        \Filament\Forms\Components\DatePicker::make('until')->label('Bis'),
+                        \Filament\Forms\Components\DatePicker::make('from')->label(__('railsky.labels.date_from')),
+                        \Filament\Forms\Components\DatePicker::make('until')->label(__('railsky.labels.date_until')),
                     ])
                     ->query(function ($query, array $data) {
                         return $query

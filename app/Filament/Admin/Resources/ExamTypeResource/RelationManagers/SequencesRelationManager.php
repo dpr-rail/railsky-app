@@ -21,46 +21,46 @@ class SequencesRelationManager extends RelationManager
                 Forms\Components\TextInput::make('name')
                     ->required()
                     ->maxLength(255)
-                    ->label('Sequence Name')
-                    ->helperText('e.g., "Sim Prüfung", "Erstversuch", "1. Wiederholung"'),
+                    ->label(__('railsky.training.labels.sequence_name'))
+                    ->helperText(__('railsky.training.help.sequence_name_examples')),
 
                 Forms\Components\TextInput::make('name_de')
                     ->maxLength(255)
-                    ->label('Sequence Name (German)'),
+                    ->label(__('railsky.training.labels.sequence_name_german')),
 
                 Forms\Components\TextInput::make('code')
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->regex('/^[A-Z0-9_]+$/')
-                    ->helperText('Use uppercase letters, numbers, and underscores only')
-                    ->label('Sequence Code'),
+                    ->helperText(__('railsky.training.help.uppercase_code_hint'))
+                    ->label(__('railsky.training.labels.sequence_code')),
 
                 Forms\Components\TextInput::make('sequence_order')
                     ->required()
                     ->numeric()
                     ->minValue(1)
                     ->default(1)
-                    ->label('Order'),
+                    ->label(__('railsky.training.labels.order')),
 
                 Forms\Components\Select::make('prerequisite_sequence_id')
                     ->relationship('prerequisiteSequence', 'name')
-                    ->label('Prerequisite Sequence')
-                    ->helperText('Candidate must complete this sequence before this one'),
+                    ->label(__('railsky.training.labels.prerequisite_sequence'))
+                    ->helperText(__('railsky.training.help.prerequisite_sequence_help')),
 
                 Forms\Components\Select::make('prerequisite_result')
                     ->options([
-                        'any' => 'Any Result',
-                        'passed' => 'Must Pass',
-                        'failed' => 'Must Fail',
+                        'any' => __('railsky.training.options.prerequisite_result.any'),
+                        'passed' => __('railsky.training.options.prerequisite_result.passed'),
+                        'failed' => __('railsky.training.options.prerequisite_result.failed'),
                     ])
                     ->default('any')
-                    ->label('Required Prerequisite Result')
+                    ->label(__('railsky.training.labels.required_prerequisite_result'))
                     ->visible(fn (Get $get) => $get('prerequisite_sequence_id')),
 
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
-                    ->label('Active'),
+                    ->label(__('railsky.labels.active')),
             ]);
     }
 
@@ -70,11 +70,11 @@ class SequencesRelationManager extends RelationManager
             ->recordTitleAttribute('name')
             ->columns([
                 Tables\Columns\TextColumn::make('sequence_order')
-                    ->label('Order')
+                    ->label(__('railsky.training.labels.order'))
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label('Name')
+                    ->label(__('railsky.labels.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
@@ -84,7 +84,7 @@ class SequencesRelationManager extends RelationManager
                     ->badge(),
 
                 Tables\Columns\TextColumn::make('prerequisiteSequence.name')
-                    ->label('Prerequisite')
+                    ->label(__('railsky.training.labels.prerequisite'))
                     ->default('None'),
 
                 Tables\Columns\TextColumn::make('prerequisite_result')
@@ -93,7 +93,7 @@ class SequencesRelationManager extends RelationManager
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label('Active'),
+                    ->label(__('railsky.labels.active')),
             ])
             ->defaultSort('sequence_order')
             ->filters([
