@@ -66,6 +66,9 @@ class SuspensionReasonResource extends Resource
                             ->label('Name')
                             ->required()
                             ->maxLength(255),
+                        Forms\Components\TextInput::make('name_de')
+                            ->label('Name (Deutsch)')
+                            ->maxLength(255),
                         Forms\Components\TextInput::make('code')
                             ->label('Code')
                             ->required()
@@ -73,6 +76,9 @@ class SuspensionReasonResource extends Resource
                             ->unique(ignoreRecord: true),
                         Forms\Components\Textarea::make('description')
                             ->label('Beschreibung')
+                            ->rows(3),
+                        Forms\Components\Textarea::make('description_de')
+                            ->label('Beschreibung (Deutsch)')
                             ->rows(3),
                         Forms\Components\Select::make('category')
                             ->label('Kategorie')
@@ -144,10 +150,11 @@ class SuspensionReasonResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
                     ->label('Code')
                     ->searchable(),

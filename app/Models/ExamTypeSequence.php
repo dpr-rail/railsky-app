@@ -15,6 +15,7 @@ class ExamTypeSequence extends Model
     protected $fillable = [
         'exam_type_id',
         'name',
+        'name_de',
         'code',
         'sequence_order',
         'prerequisite_sequence_id',
@@ -26,6 +27,13 @@ class ExamTypeSequence extends Model
         'is_active' => 'boolean',
         'sequence_order' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
 
     /**
      * Get the exam type this sequence belongs to

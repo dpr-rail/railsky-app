@@ -65,6 +65,9 @@ class MonitoringCycleResource extends Resource
                             ->label(__('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
+                        Forms\Components\TextInput::make('name_de')
+                            ->label('Name (Deutsch)')
+                            ->maxLength(255),
                         Forms\Components\TextInput::make('code')
                             ->label(__('railsky.labels.code'))
                             ->required()
@@ -73,6 +76,9 @@ class MonitoringCycleResource extends Resource
                             ->alphaDash(),
                         Forms\Components\Textarea::make('description')
                             ->label(__('railsky.fields.description'))
+                            ->rows(3),
+                        Forms\Components\Textarea::make('description_de')
+                            ->label('Beschreibung (Deutsch)')
                             ->rows(3),
                         Forms\Components\TextInput::make('frequency_months')
                             ->label(__('railsky.labels.frequency_months'))
@@ -115,10 +121,11 @@ class MonitoringCycleResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label(__('railsky.fields.name'))
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
                     ->label(__('railsky.labels.code'))
                     ->searchable()

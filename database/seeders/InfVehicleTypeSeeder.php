@@ -17,6 +17,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'VT_642',
                 'name' => 'Siemens Desiro VT 642',
+                'name_de' => 'Siemens Desiro VT 642',
                 'manufacturer' => 'Siemens',
                 'vehicle_category' => 'dmu',
                 'mass_t' => 68.0,
@@ -42,6 +43,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'VT_628',
                 'name' => 'DB VT 628.4',
+                'name_de' => 'DB VT 628.4',
                 'manufacturer' => 'MAN / Duewag',
                 'vehicle_category' => 'dmu',
                 'mass_t' => 60.0,
@@ -67,6 +69,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'LINT_41',
                 'name' => 'Alstom Coradia LINT 41',
+                'name_de' => 'Alstom Coradia LINT 41',
                 'manufacturer' => 'Alstom',
                 'vehicle_category' => 'dmu',
                 'mass_t' => 55.0,
@@ -92,6 +95,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'FLIRT_3',
                 'name' => 'Stadler FLIRT 3 (3-teilig)',
+                'name_de' => 'Stadler FLIRT 3 (3-teilig)',
                 'manufacturer' => 'Stadler Rail',
                 'vehicle_category' => 'emu',
                 'mass_t' => 108.0,
@@ -117,6 +121,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'BR_218',
                 'name' => 'DB BR 218',
+                'name_de' => 'DB BR 218 (Diesellokomotive)',
                 'manufacturer' => 'Krupp / MaK',
                 'vehicle_category' => 'loco_diesel',
                 'mass_t' => 80.0,
@@ -143,6 +148,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'BR_185',
                 'name' => 'Bombardier TRAXX AC2 (BR 185)',
+                'name_de' => 'Bombardier TRAXX AC2 (BR 185, Elektrolokomotive)',
                 'manufacturer' => 'Bombardier (now Alstom)',
                 'vehicle_category' => 'loco_electric',
                 'mass_t' => 87.0,
@@ -168,6 +174,7 @@ class InfVehicleTypeSeeder extends Seeder
             [
                 'code' => 'GUETER_800T',
                 'name' => 'Güterzug typisch 800 t',
+                'name_de' => 'Güterzug typisch 800 t',
                 'manufacturer' => null,
                 'vehicle_category' => 'freight',
                 'mass_t' => 800.0,

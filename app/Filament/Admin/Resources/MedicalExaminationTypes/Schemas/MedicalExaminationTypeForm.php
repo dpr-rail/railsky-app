@@ -24,6 +24,10 @@ class MedicalExaminationTypeForm
                             ->required()
                             ->maxLength(255),
 
+                        TextInput::make('name_de')
+                            ->label('Name (Deutsch)')
+                            ->maxLength(255),
+
                         TextInput::make('code')
                             ->label('Code')
                             ->required()
@@ -32,6 +36,10 @@ class MedicalExaminationTypeForm
 
                         Textarea::make('description')
                             ->label('Beschreibung')
+                            ->rows(3),
+
+                        Textarea::make('description_de')
+                            ->label('Beschreibung (Deutsch)')
                             ->rows(3),
 
                         Select::make('type')

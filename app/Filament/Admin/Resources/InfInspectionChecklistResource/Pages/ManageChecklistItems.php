@@ -65,8 +65,18 @@ class ManageChecklistItems extends ManageRelatedRecords
                         ->maxLength(255)
                         ->columnSpanFull(),
 
+                    Forms\Components\TextInput::make('name_de')
+                        ->label('Name (Deutsch)')
+                        ->maxLength(255)
+                        ->columnSpanFull(),
+
                     Forms\Components\Textarea::make('description')
                         ->label(__('railsky.fields.description'))
+                        ->rows(2)
+                        ->columnSpanFull(),
+
+                    Forms\Components\Textarea::make('description_de')
+                        ->label('Beschreibung (Deutsch)')
                         ->rows(2)
                         ->columnSpanFull(),
 
@@ -195,9 +205,10 @@ class ManageChecklistItems extends ManageRelatedRecords
                     ->label(__('railsky.labels.code'))
                     ->placeholder('—'),
 
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label(__('railsky.fields.name'))
-                    ->searchable()
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
                     ->limit(60),
 
                 Tables\Columns\BadgeColumn::make('item_type')

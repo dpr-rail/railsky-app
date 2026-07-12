@@ -13,8 +13,10 @@ class MonitoringCycle extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'frequency_months',
         'is_active',
         'template_file',
@@ -32,6 +34,20 @@ class MonitoringCycle extends Model
         'min_score_threshold' => 'decimal:2',
         'max_score_threshold' => 'decimal:2',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     // Cycle Types wurden entfernt - Event Types sind jetzt in MonitoringEventType definiert
 

@@ -29,7 +29,9 @@ class InfInspectionEvent extends Model
         'inspection_cycle_id',
         'code',
         'name',
+        'name_de',
         'description',
+        'description_de',
         'is_mandatory',
         'evaluation_criteria',
         'instructions',
@@ -49,6 +51,20 @@ class InfInspectionEvent extends Model
         'window_start_month' => 'integer',
         'window_end_month' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     // ========================================
     // Relationships

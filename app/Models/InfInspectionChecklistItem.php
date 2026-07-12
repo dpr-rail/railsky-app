@@ -30,7 +30,9 @@ class InfInspectionChecklistItem extends Model
         'checklist_id',
         'code',
         'name',
+        'name_de',
         'description',
+        'description_de',
         'item_type',
         'sort_order',
         'is_required',
@@ -58,6 +60,20 @@ class InfInspectionChecklistItem extends Model
         'srlim_lower' => 'decimal:4',
         'srlim_upper' => 'decimal:4',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     public function checklist(): BelongsTo
     {

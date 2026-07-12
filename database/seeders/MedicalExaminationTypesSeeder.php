@@ -13,7 +13,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'TfV',
                 'name' => 'TfV',
+                'name_de' => 'TfV',
                 'description' => 'Tauglichkeitsuntersuchung für Triebfahrzeugführer nach TfV (Triebfahrzeugführerscheinverordnung)',
+                'description_de' => 'Tauglichkeitsuntersuchung für Triebfahrzeugführer nach TfV (Triebfahrzeugführerscheinverordnung)',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -28,7 +30,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G25',
                 'name' => 'G25 - Fahr-, Steuer- und Überwachungstätigkeiten',
+                'name_de' => 'G25 - Fahr-, Steuer- und Überwachungstätigkeiten',
                 'description' => 'Ärztliche Untersuchung für Triebfahrzeugführer und andere sicherheitsrelevante Tätigkeiten',
+                'description_de' => 'Ärztliche Untersuchung für Triebfahrzeugführer und andere sicherheitsrelevante Tätigkeiten',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -43,7 +47,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G37',
                 'name' => 'G37 - Bildschirmarbeitsplätze',
+                'name_de' => 'G37 - Bildschirmarbeitsplätze',
                 'description' => 'Ärztliche Untersuchung für Bildschirmarbeit',
+                'description_de' => 'Ärztliche Untersuchung für Bildschirmarbeit',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -58,7 +64,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G41',
                 'name' => 'G41 - Arbeiten mit Absturzgefahr',
+                'name_de' => 'G41 - Arbeiten mit Absturzgefahr',
                 'description' => 'Ärztliche Untersuchung für Arbeiten mit Absturzgefahr',
+                'description_de' => 'Ärztliche Untersuchung für Arbeiten mit Absturzgefahr',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -73,7 +81,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G20',
                 'name' => 'G20 - Lärm',
+                'name_de' => 'G20 - Lärm',
                 'description' => 'Ärztliche Untersuchung bei Lärmexposition',
+                'description_de' => 'Ärztliche Untersuchung bei Lärmexposition',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -88,7 +98,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G24',
                 'name' => 'G24 - Hauterkrankungen',
+                'name_de' => 'G24 - Hauterkrankungen',
                 'description' => 'Ärztliche Untersuchung bei hautgefährdenden Stoffen',
+                'description_de' => 'Ärztliche Untersuchung bei hautgefährdenden Stoffen',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -102,7 +114,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G35',
                 'name' => 'G35 - Arbeitsaufenthalt im Ausland',
+                'name_de' => 'G35 - Arbeitsaufenthalt im Ausland',
                 'description' => 'Ärztliche Untersuchung für Auslandsaufenthalte',
+                'description_de' => 'Ärztliche Untersuchung für Auslandsaufenthalte',
                 'type' => 'medical',
                 'validity_months' => 12,
                 'age_requirements' => [
@@ -116,7 +130,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'G42',
                 'name' => 'G42 - Infektionsgefährdung',
+                'name_de' => 'G42 - Infektionsgefährdung',
                 'description' => 'Ärztliche Untersuchung bei Infektionsgefährdung',
+                'description_de' => 'Ärztliche Untersuchung bei Infektionsgefährdung',
                 'type' => 'medical',
                 'validity_months' => 36,
                 'age_requirements' => [
@@ -130,7 +146,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'PSYCHO',
                 'name' => 'Psychologische Eignungsuntersuchung',
+                'name_de' => 'Psychologische Eignungsuntersuchung',
                 'description' => 'Psychologische Eignungsuntersuchung für sicherheitsrelevante Tätigkeiten',
+                'description_de' => 'Psychologische Eignungsuntersuchung für sicherheitsrelevante Tätigkeiten',
                 'type' => 'psychological',
                 'validity_months' => 60,
                 'age_requirements' => [
@@ -146,7 +164,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'DRUG',
                 'name' => 'Drogentest',
+                'name_de' => 'Drogentest',
                 'description' => 'Drogenscreening für sicherheitsrelevante Tätigkeiten',
+                'description_de' => 'Drogenscreening für sicherheitsrelevante Tätigkeiten',
                 'type' => 'medical',
                 'validity_months' => 12,
                 'age_requirements' => [
@@ -160,7 +180,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'ALCOHOL',
                 'name' => 'Alkoholtest',
+                'name_de' => 'Alkoholtest',
                 'description' => 'Alkoholscreening für sicherheitsrelevante Tätigkeiten',
+                'description_de' => 'Alkoholscreening für sicherheitsrelevante Tätigkeiten',
                 'type' => 'medical',
                 'validity_months' => 12,
                 'age_requirements' => [
@@ -174,7 +196,9 @@ class MedicalExaminationTypesSeeder extends Seeder
             [
                 'code' => 'GENERAL',
                 'name' => 'Allgemeine Untersuchung',
+                'name_de' => 'Allgemeine Untersuchung',
                 'description' => 'Allgemeine arbeitsmedizinische Untersuchung',
+                'description_de' => 'Allgemeine arbeitsmedizinische Untersuchung',
                 'type' => 'medical',
                 'validity_months' => 24,
                 'age_requirements' => [

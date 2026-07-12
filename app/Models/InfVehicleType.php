@@ -19,6 +19,7 @@ class InfVehicleType extends Model
     protected $fillable = [
         'code',
         'name',
+        'name_de',
         'manufacturer',
         'vehicle_category',
         'mass_t',
@@ -49,6 +50,13 @@ class InfVehicleType extends Model
         'traction_curve_data' => 'array',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
 
     /**
      * Get traction force [kN] at a given speed using linear interpolation of the traction curve.
