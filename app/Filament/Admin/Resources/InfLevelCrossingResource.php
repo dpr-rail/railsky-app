@@ -97,45 +97,45 @@ class InfLevelCrossingResource extends Resource
                                 ->default(fn () => app(InfLineAccessService::class)->getActiveLine()?->id),
 
                             // Daten aus InfElement (read-only)
-                            Section::make('Infrastrukturelement')
+                            Section::make(__('railsky.infrastructure.level_crossing.sections.linked_infrastructure_element'))
                                 ->columns(4)
                                 ->schema([
                                     Placeholder::make('element_code')
-                                        ->label('BÜ-Nr. (Kennzeichen)')
+                                        ->label(__('railsky.infrastructure.level_crossing.labels.element_code'))
                                         ->content(fn ($record) => $record?->element?->code ?? '–'),
 
                                     Placeholder::make('element_info')
-                                        ->label('Bezeichnung')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.designation'))
                                         ->content(fn ($record) => $record?->element?->name ?? '–'),
 
                                     Placeholder::make('element_km')
-                                        ->label('km-Lage')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.km_position'))
                                         ->content(fn ($record) => $record?->element
                                             ? 'km '.number_format((float) $record->element->km_from, 3, ',', '.')
                                             : '–'),
 
                                     Placeholder::make('element_state')
-                                        ->label('Status')
+                                        ->label(__('railsky.labels.status'))
                                         ->content(fn ($record) => match ($record?->element?->state) {
-                                            'operational' => 'In Betrieb',
-                                            'planned' => 'Geplant',
-                                            'closed' => 'Gesperrt',
-                                            'dismantled' => 'Abgebaut',
+                                            'operational' => __('railsky.infrastructure.level_crossing.options.element_operational_state.operational'),
+                                            'planned' => __('railsky.infrastructure.level_crossing.options.element_operational_state.planned'),
+                                            'closed' => __('railsky.infrastructure.level_crossing.options.element_operational_state.closed'),
+                                            'dismantled' => __('railsky.infrastructure.level_crossing.options.element_operational_state.dismantled'),
                                             default => '–',
                                         }),
                                 ])
                                 ->visibleOn('edit'),
 
-                            Section::make('Technische Sicherung & Geschwindigkeit')
+                            Section::make(__('railsky.infrastructure.level_crossing.sections.security_speed'))
                                 ->columns(4)
-                                ->description('Art des Weges und technische Sicherung werden am verknüpften Infrastrukturelement gepflegt.')
+                                ->description(__('railsky.infrastructure.level_crossing.help.road_type_managed_on_element'))
                                 ->schema([
                                     Placeholder::make('road_type_display')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.road_type'))
                                         ->content(fn ($record) => $record
                                             ? (self::roadTypeOptions()[$record->road_type] ?? ($record->road_type ?? '–'))
                                             : '–')
-                                        ->helperText('Bestimmt den Berechnungspfad (Straße / Privatweg / Fußweg)'),
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.calc_path_from_road_type')),
 
                                     Placeholder::make('technical_security_display')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.technical_security'))
@@ -144,66 +144,66 @@ class InfLevelCrossingResource extends Resource
                                             : '–'),
 
                                     TextInput::make('veue_ri_kmh')
-                                        ->label('VEÜ Richtung')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.veue_ri'))
                                         ->numeric()
                                         ->suffix('km/h')
-                                        ->helperText('Genehmigte Zuggeschwindigkeit am BÜ'),
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.veue_ri_permitted_speed')),
 
                                     TextInput::make('veue_geri_kmh')
-                                        ->label('VEÜ Gegenrichtung')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.veue_geri'))
                                         ->numeric()
                                         ->suffix('km/h'),
                                 ]),
 
-                            Section::make('Bremsweg (Schiene)')
+                            Section::make(__('railsky.infrastructure.level_crossing.sections.braking'))
                                 ->schema([
                                     Toggle::make('is_in_braking_distance')
-                                        ->label('BÜ liegt im Bremsweg eines Signals')
-                                        ->helperText('Der BÜ befindet sich im Bremsweg des nächsten Hauptsignals. Relevant für Signalplanung nach BÜV NE.')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.is_in_braking_distance'))
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.in_braking_distance_hint'))
                                         ->columnSpanFull(),
                                 ]),
 
-                            Section::make('Sperrstrecke (Straße)')
+                            Section::make(__('railsky.infrastructure.level_crossing.sections.blocking_distance_road'))
                                 ->columns(2)
                                 ->schema([
                                     TextInput::make('blocking_distance_ldb_m')
-                                        ->label('Sperrstrecke ldb [m]')
-                                        ->helperText('Links der Bahn – gilt für Quadrant II (Ri/ldb) und III (GeRi/rdb)')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.blocking_distance_ldb'))
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.blocking_distance_ldb_hint'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('m'),
 
                                     TextInput::make('blocking_distance_rdb_m')
-                                        ->label('Sperrstrecke rdb [m]')
-                                        ->helperText('Rechts der Bahn – gilt für Quadrant I (Ri/rdb) und IV (GeRi/ldb)')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.blocking_distance_rdb'))
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.blocking_distance_rdb_hint'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('m'),
                                 ]),
 
-                            Section::make('Längsneigung & Sichthindernis')
+                            Section::make(__('railsky.infrastructure.level_crossing.sections.grade_visibility'))
                                 ->columns(2)
                                 ->schema([
                                     TextInput::make('grade_ldb_pct')
-                                        ->label('Längsneigung links der Bahn')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.grade_ldb'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('%')
-                                        ->helperText('Zuschlag ab >7 % bei Sichtberechnung'),
+                                        ->helperText(__('railsky.infrastructure.level_crossing.help.grade_surcharge')),
 
                                     TextInput::make('grade_rdb_pct')
-                                        ->label('Längsneigung rechts der Bahn')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.grade_rdb'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('%'),
 
                                     Textarea::make('visibility_reason')
-                                        ->label('Sichthindernis / Grund eingeschränkter Sicht')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.visibility_reason'))
                                         ->rows(2)
                                         ->columnSpanFull(),
 
                                     Select::make('traffic_load_category')
-                                        ->label('Verkehrsbelastung')
+                                        ->label(__('railsky.infrastructure.level_crossing.fields.traffic_load_category'))
                                         ->options(self::trafficLoadCategoryOptions())
                                         ->nullable(),
                                 ]),
@@ -295,7 +295,7 @@ class InfLevelCrossingResource extends Resource
                     ->searchable(),
 
                 TextColumn::make('km_position')
-                    ->label('km')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.km_short'))
                     ->numeric(3)
                     ->sortable(),
 
@@ -321,12 +321,12 @@ class InfLevelCrossingResource extends Resource
                     }),
 
                 TextColumn::make('veue_ri_kmh')
-                    ->label('VEÜ Ri')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.veue_ri_abbr'))
                     ->suffix(' km/h')
                     ->sortable(),
 
                 TextColumn::make('veue_geri_kmh')
-                    ->label('VEÜ GeRi')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.veue_geri_abbr'))
                     ->suffix(' km/h')
                     ->sortable(),
 
@@ -336,13 +336,13 @@ class InfLevelCrossingResource extends Resource
                     ->toggleable(),
 
                 TextColumn::make('element.state')
-                    ->label('Status')
+                    ->label(__('railsky.labels.status'))
                     ->badge()
                     ->formatStateUsing(fn ($state) => match ($state) {
-                        'operational' => 'In Betrieb',
-                        'planned' => 'Geplant',
-                        'closed' => 'Gesperrt',
-                        'dismantled' => 'Abgebaut',
+                        'operational' => __('railsky.infrastructure.level_crossing.options.element_operational_state.operational'),
+                        'planned' => __('railsky.infrastructure.level_crossing.options.element_operational_state.planned'),
+                        'closed' => __('railsky.infrastructure.level_crossing.options.element_operational_state.closed'),
+                        'dismantled' => __('railsky.infrastructure.level_crossing.options.element_operational_state.dismantled'),
                         default => '–',
                     })
                     ->color(fn ($state) => match ($state) {
