@@ -25,14 +25,14 @@ class EditInfTrainPathOrder extends EditRecord
         return [
             Actions\Action::make('push_buchfahrplan')
                 ->label(fn () => $this->getRecord()->trassenflix_no_offer
-                    ? 'Buchfahrplan senden (Auslieferung)'
-                    : 'Buchfahrplan senden (Angebot)')
+                    ? __('railsky.infrastructure.train_path_order.messages.action_label_delivery')
+                    : __('railsky.infrastructure.train_path_order.messages.action_label_offer'))
                 ->icon('heroicon-o-paper-airplane')
                 ->color('info')
-                ->modalHeading('Buchfahrplan an TrassenFlix senden')
+                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label('Kommentar für den Kunden (optional)')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.comment_for_customer'))
                         ->rows(3)
                         ->maxLength(500),
                 ])
@@ -51,7 +51,7 @@ class EditInfTrainPathOrder extends EditRecord
                     }
                     $error = app(TrassenFlixSyncService::class)->pushBuchfahrplan($record);
                     if ($error) {
-                        Notification::make()->danger()->title('Übertragung fehlgeschlagen')->body($error)->send();
+                        Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.push_failed'))->body($error)->send();
 
                         return;
                     }
@@ -59,17 +59,17 @@ class EditInfTrainPathOrder extends EditRecord
                     if ($record->trassenflix_no_offer) {
                         $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
                         $service->pushOrderStatus($record->fresh());
-                        Notification::make()->success()->title('Buchfahrplan gesendet — Bestellung ausgeliefert')->send();
+                        Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_delivered'))->send();
                     } else {
                         $record->update(['status' => InfTrainPathOrder::STATUS_OFFERED]);
                         $service->pushOrderStatus($record->fresh());
-                        Notification::make()->success()->title('Buchfahrplan gesendet — Angebot übermittelt')->send();
+                        Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_offered'))->send();
                     }
                     $this->redirect(static::getUrl(['record' => $record->id]));
                 }),
 
             Actions\Action::make('confirm')
-                ->label('Bestätigen')
+                ->label(__('railsky.infrastructure.train_path.labels.confirm'))
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->requiresConfirmation()
@@ -80,16 +80,16 @@ class EditInfTrainPathOrder extends EditRecord
                         'status' => InfTrainPathOrder::STATUS_CONFIRMED,
                         'confirmed_at' => now(),
                     ]);
-                    Notification::make()->success()->title('Bestellung bestätigt')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_confirmed'))->send();
                 }),
 
             Actions\Action::make('reject_order')
-                ->label('Ablehnen')
+                ->label(__('railsky.infrastructure.train_path.labels.reject'))
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label('Ablehnungsgrund')
+                        ->label(__('railsky.infrastructure.train_path.labels.rejection_reason'))
                         ->required()
                         ->rows(3)
                         ->maxLength(500),
@@ -101,17 +101,17 @@ class EditInfTrainPathOrder extends EditRecord
                     $record->trainPaths()->update(['status' => InfTrainPath::STATUS_REJECTED]);
                     // Observer pusht 'abgelehnt' + notes zu TrassenFlix
                     $record->update(['status' => InfTrainPathOrder::STATUS_REJECTED]);
-                    Notification::make()->success()->title('Bestellung abgelehnt')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_rejected'))->send();
                 }),
 
             Actions\Action::make('cancel_order')
-                ->label('Stornieren')
+                ->label(__('railsky.infrastructure.train_path_order.labels.cancel'))
                 ->icon('heroicon-o-no-symbol')
                 ->color('danger')
-                ->modalHeading('Bestellung stornieren')
+                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.cancel_order'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label('Stornierungsgrund (optional)')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.cancellation_reason_optional'))
                         ->rows(3)
                         ->maxLength(500),
                 ])
@@ -127,19 +127,19 @@ class EditInfTrainPathOrder extends EditRecord
                     }
                     // Observer cascades STATUS_CANCELLED to trainPaths and pushes 'storniert' to TrassenFlix
                     $record->update(['status' => InfTrainPathOrder::STATUS_CANCELLED]);
-                    Notification::make()->success()->title('Bestellung storniert')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_cancelled'))->send();
                 }),
 
             Actions\Action::make('reopen')
-                ->label('Wiedereröffnen')
+                ->label(__('railsky.infrastructure.train_path_order.labels.reopen'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->modalHeading('Bestellung wiedereröffnen')
-                ->modalDescription('Die Bestellung wird auf "In Bearbeitung" zurückgesetzt.')
+                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.reopen_order'))
+                ->modalDescription(__('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label('Kommentar (optional)')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.comment_optional'))
                         ->rows(2)
                         ->maxLength(500),
                 ])
@@ -160,7 +160,7 @@ class EditInfTrainPathOrder extends EditRecord
                     if ($record->trassenflix_source && $record->trassenflix_order_id) {
                         app(TrassenFlixSyncService::class)->reopenInTrassenFlix($record);
                     }
-                    Notification::make()->success()->title('Bestellung wiedereröffnet')->send();
+                    Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_reopened'))->send();
                 }),
 
             Actions\DeleteAction::make(),

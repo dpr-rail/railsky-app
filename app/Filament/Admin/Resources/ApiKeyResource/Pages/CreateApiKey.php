@@ -55,8 +55,8 @@ class CreateApiKey extends CreateRecord
 
         return Notification::make()
             ->success()
-            ->title('API Key Created')
-            ->body("**IMPORTANT**: Save this API key now. It won't be shown again.\n\n```\n{$plainTextKey}\n```")
+            ->title(__('railsky.admin.api_key.messages.created_title'))
+            ->body(__('railsky.admin.api_key.messages.created_body', ['key' => $plainTextKey]))
             ->persistent()
             ->duration(null); // Never auto-dismiss
         // Note: Notification actions removed - copy button available on view page

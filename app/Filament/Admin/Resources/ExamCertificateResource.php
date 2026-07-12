@@ -38,81 +38,81 @@ class ExamCertificateResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Certificate Information')
+                Section::make(__('railsky.training.sections.certificate_information'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
                             ->relationship('employee', 'first_name')
-                            ->label('Candidate')
+                            ->label(__('railsky.training.labels.candidate'))
                             ->required()
                             ->searchable()
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->first_name.' '.$record->last_name),
 
                         Forms\Components\Select::make('exam_type_id')
                             ->relationship('examType', 'name')
-                            ->label('Exam Type')
+                            ->label(__('railsky.training.labels.exam_type'))
                             ->required(),
 
                         Forms\Components\Select::make('exam_certificate_layout_id')
                             ->relationship('certificateLayout', 'name')
-                            ->label('Certificate Layout'),
+                            ->label(__('railsky.training.labels.certificate_layout')),
 
                         Forms\Components\TextInput::make('certificate_number')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->label('Certificate Number')
-                            ->helperText('Format: {AUTHORITY}-{TYPE}-{YEAR}-{NUMBER}'),
+                            ->label(__('railsky.training.labels.certificate_number'))
+                            ->helperText(__('railsky.training.help.certificate_number_format_help')),
 
                         Forms\Components\DatePicker::make('issue_date')
                             ->required()
                             ->default(now())
-                            ->label('Issue Date'),
+                            ->label(__('railsky.training.labels.issue_date')),
 
                         Forms\Components\DatePicker::make('valid_until')
-                            ->label('Valid Until')
-                            ->helperText('Leave empty for no expiration'),
+                            ->label(__('railsky.training.labels.valid_until'))
+                            ->helperText(__('railsky.training.help.valid_until_help')),
 
                         Forms\Components\Select::make('status')
                             ->options([
-                                'draft' => 'Draft',
-                                'issued' => 'Issued',
-                                'revoked' => 'Revoked',
+                                'draft' => __('railsky.training.status.draft'),
+                                'issued' => __('railsky.training.status.issued'),
+                                'revoked' => __('railsky.training.status.revoked'),
                             ])
                             ->default('draft')
                             ->required(),
                     ])
                     ->columns(2),
 
-                Section::make('Included Assessments')
+                Section::make(__('railsky.training.sections.included_assessments'))
                     ->schema([
                         Forms\Components\Repeater::make('included_assessments')
-                            ->label('Assessment IDs')
+                            ->label(__('railsky.training.labels.assessment_ids'))
                             ->simple(
                                 Forms\Components\TextInput::make('assessment_id')
                                     ->numeric()
                                     ->required()
                             )
-                            ->helperText('IDs of approved exam assessments to include in certificate'),
+                            ->helperText(__('railsky.training.help.assessment_ids_help')),
                     ])
                     ->collapsed(),
 
-                Section::make('Certificate Data')
+                Section::make(__('railsky.training.sections.certificate_data'))
                     ->schema([
                         Forms\Components\KeyValue::make('certificate_data')
-                            ->label('Compiled Certificate Data')
+                            ->label(__('railsky.training.labels.compiled_certificate_data'))
                             ->disabled()
-                            ->helperText('Automatically compiled from assessments'),
+                            ->helperText(__('railsky.training.help.compiled_data_help')),
                     ])
                     ->collapsed(),
 
-                Section::make('Revocation')
+                Section::make(__('railsky.training.sections.revocation'))
                     ->schema([
                         Forms\Components\Textarea::make('revocation_reason')
-                            ->label('Revocation Reason')
+                            ->label(__('railsky.training.labels.revocation_reason'))
                             ->rows(3),
 
                         Forms\Components\DateTimePicker::make('revoked_at')
-                            ->label('Revoked At')
+                            ->label(__('railsky.training.labels.revoked_at'))
                             ->disabled(),
                     ])
                     ->visible(fn (Get $get) => $get('status') === 'revoked')
@@ -127,16 +127,16 @@ class ExamCertificateResource extends Resource
                 Tables\Columns\TextColumn::make('certificate_number')
                     ->searchable()
                     ->sortable()
-                    ->label('Certificate No.'),
+                    ->label(__('railsky.training.labels.certificate_no')),
 
                 Tables\Columns\TextColumn::make('employee.first_name')
-                    ->label('Candidate')
+                    ->label(__('railsky.training.labels.candidate'))
                     ->formatStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employees.first_name', 'employees.last_name'])
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examType.name')
-                    ->label('Exam Type')
+                    ->label(__('railsky.training.labels.exam_type'))
                     ->searchable()
                     ->sortable(),
 
@@ -147,10 +147,10 @@ class ExamCertificateResource extends Resource
                 Tables\Columns\TextColumn::make('valid_until')
                     ->date()
                     ->sortable()
-                    ->placeholder('No expiration'),
+                    ->placeholder(__('railsky.training.labels.no_expiration')),
 
                 Tables\Columns\IconColumn::make('is_valid')
-                    ->label('Valid')
+                    ->label(__('railsky.training.labels.valid'))
                     ->boolean()
                     ->getStateUsing(fn ($record) => $record->isValid())
                     ->trueColor('success')
@@ -168,18 +168,18 @@ class ExamCertificateResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'issued' => 'Issued',
-                        'revoked' => 'Revoked',
+                        'draft' => __('railsky.training.status.draft'),
+                        'issued' => __('railsky.training.status.issued'),
+                        'revoked' => __('railsky.training.status.revoked'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('exam_type_id')
                     ->relationship('examType', 'name')
-                    ->label('Exam Type'),
+                    ->label(__('railsky.training.labels.exam_type')),
 
                 Tables\Filters\Filter::make('valid_only')
                     ->query(fn ($query) => $query->valid())
-                    ->label('Valid Certificates Only'),
+                    ->label(__('railsky.training.filters.valid_certificates_only')),
             ])
             ->actions([
                 Actions\ViewAction::make(),
@@ -200,7 +200,7 @@ class ExamCertificateResource extends Resource
                     ->form([
                         Forms\Components\Textarea::make('reason')
                             ->required()
-                            ->label('Revocation Reason'),
+                            ->label(__('railsky.training.labels.revocation_reason')),
                     ])
                     ->action(function (ExamCertificate $record, array $data) {
                         $service = app(\App\Services\ExamCertificateService::class);

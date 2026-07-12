@@ -194,10 +194,10 @@ class QualificationResource extends Resource
                     ->visible(fn ($record) => $record->status === 'expiring' || $record->status === 'expired')
                     ->form([
                         Forms\Components\DatePicker::make('new_expiry_date')
-                            ->label('Neues Ablaufdatum')
+                            ->label(__('railsky.labels.new_expiry_date'))
                             ->required(),
                         Forms\Components\TextInput::make('new_certificate_number')
-                            ->label('Neue Zertifikatsnummer'),
+                            ->label(__('railsky.labels.new_certificate_number')),
                     ])
                     ->action(function ($record, array $data) {
                         $record->update([
@@ -208,7 +208,7 @@ class QualificationResource extends Resource
                         ]);
 
                         Notification::make()
-                            ->title('Qualifikation verlängert')
+                            ->title(__('railsky.notifications.qualification_renewed'))
                             ->success()
                             ->send();
                     }),

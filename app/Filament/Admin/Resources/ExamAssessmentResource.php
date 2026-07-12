@@ -37,11 +37,11 @@ class ExamAssessmentResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Assessment Information')
+                Section::make(__('railsky.training.sections.assessment_information'))
                     ->schema([
                         Forms\Components\Select::make('exam_session_id')
                             ->relationship('examSession', 'id')
-                            ->label('Exam Session')
+                            ->label(__('railsky.training.labels.exam_session'))
                             ->required()
                             ->searchable()
                             ->getOptionLabelFromRecordUsing(function ($record) {
@@ -53,26 +53,26 @@ class ExamAssessmentResource extends Resource
 
                         Forms\Components\Select::make('exam_assessment_form_id')
                             ->relationship('assessmentForm', 'name')
-                            ->label('Assessment Form')
+                            ->label(__('railsky.training.labels.assessment_form'))
                             ->required(),
 
                         Forms\Components\Select::make('result')
                             ->options([
-                                'pending' => 'Pending',
-                                'passed' => 'Passed',
-                                'failed' => 'Failed',
+                                'pending' => __('railsky.status.pending'),
+                                'passed' => __('railsky.training.status.passed'),
+                                'failed' => __('railsky.training.status.failed'),
                             ])
                             ->default('pending')
                             ->required(),
 
                         Forms\Components\Select::make('status')
                             ->options([
-                                'draft' => 'Draft',
-                                'submitted' => 'Submitted',
-                                'pending_examiner_approval' => 'Pending Examiner Approval',
-                                'pending_manager_approval' => 'Pending Manager Approval',
-                                'approved' => 'Approved',
-                                'rejected' => 'Rejected',
+                                'draft' => __('railsky.training.status.draft'),
+                                'submitted' => __('railsky.training.status.submitted'),
+                                'pending_examiner_approval' => __('railsky.training.status.pending_examiner_approval'),
+                                'pending_manager_approval' => __('railsky.training.status.pending_manager_approval'),
+                                'approved' => __('railsky.training.status.approved'),
+                                'rejected' => __('railsky.training.status.rejected'),
                             ])
                             ->default('draft')
                             ->required()
@@ -80,11 +80,11 @@ class ExamAssessmentResource extends Resource
                     ])
                     ->columns(2),
 
-                Section::make('Assessment Data')
+                Section::make(__('railsky.training.sections.assessment_data'))
                     ->schema([
                         Forms\Components\KeyValue::make('assessment_data')
-                            ->label('Assessment Form Responses')
-                            ->addActionLabel('Add Field')
+                            ->label(__('railsky.training.labels.assessment_form_responses'))
+                            ->addActionLabel(__('railsky.training.actions.add_field'))
                             ->reorderable(false),
                     ]),
             ]);
@@ -95,7 +95,7 @@ class ExamAssessmentResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('examSession.examRegistration.employee.first_name')
-                    ->label('Candidate')
+                    ->label(__('railsky.training.labels.candidate'))
                     ->formatStateUsing(function ($record) {
                         $employee = $record->examSession->examRegistration->employee;
 
@@ -105,12 +105,12 @@ class ExamAssessmentResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examSession.examRegistration.examType.name')
-                    ->label('Exam Type')
+                    ->label(__('railsky.training.labels.exam_type'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examSession.scheduled_date')
-                    ->label('Exam Date')
+                    ->label(__('railsky.training.labels.exam_date'))
                     ->dateTime()
                     ->sortable(),
 
@@ -136,7 +136,7 @@ class ExamAssessmentResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('approvals')
-                    ->label('Approvals')
+                    ->label(__('railsky.training.labels.approvals'))
                     ->formatStateUsing(function ($record) {
                         $total = $record->approvals()->count();
                         $approved = $record->approvals()->where('approved', true)->count();
@@ -152,19 +152,19 @@ class ExamAssessmentResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'submitted' => 'Submitted',
-                        'pending_examiner_approval' => 'Pending Examiner',
-                        'pending_manager_approval' => 'Pending Manager',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
+                        'draft' => __('railsky.training.status.draft'),
+                        'submitted' => __('railsky.training.status.submitted'),
+                        'pending_examiner_approval' => __('railsky.training.status.pending_examiner'),
+                        'pending_manager_approval' => __('railsky.training.status.pending_manager'),
+                        'approved' => __('railsky.training.status.approved'),
+                        'rejected' => __('railsky.training.status.rejected'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('result')
                     ->options([
-                        'pending' => 'Pending',
-                        'passed' => 'Passed',
-                        'failed' => 'Failed',
+                        'pending' => __('railsky.status.pending'),
+                        'passed' => __('railsky.training.status.passed'),
+                        'failed' => __('railsky.training.status.failed'),
                     ]),
             ])
             ->actions([

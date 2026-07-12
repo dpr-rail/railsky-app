@@ -63,15 +63,15 @@ class SignsRelationManager extends RelationManager
                     ->formatStateUsing(fn ($state) => InfLevelCrossingSign::typeOptions()[$state] ?? $state),
 
                 TextColumn::make('count_rdb')
-                    ->label('rdb')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.rdb_abbr'))
                     ->alignCenter(),
 
                 TextColumn::make('count_ldb')
-                    ->label('ldb')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.ldb_abbr'))
                     ->alignCenter(),
 
                 TextColumn::make('speed_kmh')
-                    ->label('v')
+                    ->label(__('railsky.infrastructure.level_crossing.labels.speed_abbr'))
                     ->suffix(' km/h')
                     ->placeholder('–'),
 

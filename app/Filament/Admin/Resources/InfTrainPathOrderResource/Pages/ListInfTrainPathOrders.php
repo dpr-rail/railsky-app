@@ -119,14 +119,14 @@ class ListInfTrainPathOrders extends ListRecords
 
         if ($this->modalType === 'reject') {
             if (empty(trim($this->modalComment))) {
-                Notification::make()->danger()->title('Ablehnungsgrund erforderlich')->send();
+                Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.rejection_reason_required'))->send();
 
                 return;
             }
             $order->update(['notes' => $this->modalComment]);
             $order->trainPaths()->update(['status' => InfTrainPath::STATUS_REJECTED]);
             $order->update(['status' => InfTrainPathOrder::STATUS_REJECTED]);
-            Notification::make()->success()->title('Bestellung abgelehnt')->send();
+            Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_rejected'))->send();
 
         } elseif ($this->modalType === 'buchfahrplan') {
             if (! empty(trim($this->modalComment))) {
@@ -135,7 +135,7 @@ class ListInfTrainPathOrders extends ListRecords
             $service = app(TrassenFlixSyncService::class);
             $error = $service->pushBuchfahrplan($order);
             if ($error) {
-                Notification::make()->danger()->title('Übertragung fehlgeschlagen')->body($error)->send();
+                Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.push_failed'))->body($error)->send();
                 $this->closeOrderModal();
 
                 return;
@@ -143,11 +143,11 @@ class ListInfTrainPathOrders extends ListRecords
             if ($order->trassenflix_no_offer) {
                 $order->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
                 $service->pushOrderStatus($order->fresh());
-                Notification::make()->success()->title('Buchfahrplan gesendet — Bestellung ausgeliefert')->send();
+                Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_delivered'))->send();
             } else {
                 $order->update(['status' => InfTrainPathOrder::STATUS_OFFERED]);
                 $service->pushOrderStatus($order->fresh());
-                Notification::make()->success()->title('Buchfahrplan gesendet — Angebot übermittelt')->send();
+                Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_offered'))->send();
             }
         }
 
@@ -193,13 +193,13 @@ class ListInfTrainPathOrders extends ListRecords
     {
         return [
             Actions\Action::make('pull_trassenflix')
-                ->label('TrassenFlix-Bestellungen abholen')
+                ->label(__('railsky.infrastructure.train_path_order.actions.pull_trassenflix'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
                     $tenant = current_tenant();
                     if (! $tenant) {
-                        Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
+                        Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 
                         return;
                     }
@@ -212,24 +212,24 @@ class ListInfTrainPathOrders extends ListRecords
                     if ($result['error']) {
                         Notification::make()
                             ->danger()
-                            ->title('TrassenFlix-Fehler')
+                            ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_error_title'))
                             ->body($result['error'])
                             ->send();
 
                         return;
                     }
 
-                    $body = "Neu importiert: {$result['imported']}";
+                    $body = __('railsky.infrastructure.train_path_order.messages.trassenflix_imported', ['count' => $result['imported']]);
                     if ($result['cancelled'] > 0) {
-                        $body .= " | Storniert: {$result['cancelled']}";
+                        $body .= ' | '.__('railsky.infrastructure.train_path_order.messages.trassenflix_cancelled_count', ['count' => $result['cancelled']]);
                     }
                     if ($result['imported'] === 0 && $result['cancelled'] === 0) {
-                        $body = 'Keine neuen Bestellungen vorhanden.';
+                        $body = __('railsky.infrastructure.train_path_order.messages.no_new_orders');
                     }
 
                     Notification::make()
                         ->success()
-                        ->title('TrassenFlix synchronisiert')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_synced'))
                         ->body($body)
                         ->send();
 
@@ -295,48 +295,48 @@ class ListInfTrainPathOrders extends ListRecords
     private function buildDayExportAction(): Actions\Action
     {
         return Actions\Action::make('day_export')
-            ->label('Tagesexport')
+            ->label(__('railsky.infrastructure.train_path_order.actions.day_export'))
             ->icon('heroicon-o-calendar-days')
             ->color('info')
-            ->modalHeading('Tagesexport')
-            ->modalSubmitActionLabel('Exportieren / Senden')
+            ->modalHeading(__('railsky.infrastructure.train_path_order.actions.day_export'))
+            ->modalSubmitActionLabel(__('railsky.infrastructure.train_path_order.actions.export_send'))
             ->form(function () {
                 $dateOptions = $this->getDateOptions();
 
                 return [
                     Forms\Components\Select::make('operating_date')
-                        ->label('Verkehrstag')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.operating_date'))
                         ->options($dateOptions)
                         ->required()
                         ->searchable()
-                        ->helperText(empty($dateOptions) ? '⚠ Keine aktive Linie oder keine Trassen gefunden.' : null),
+                        ->helperText(empty($dateOptions) ? __('railsky.infrastructure.train_path_order.help.no_active_line_or_paths') : null),
 
                     Forms\Components\Toggle::make('include_overview')
-                        ->label('Übersichtsseite voranstellen')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.include_overview'))
                         ->default(true),
 
                     Forms\Components\Radio::make('bildfahrplan_mode')
-                        ->label('Bildfahrplan')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.bildfahrplan_mode'))
                         ->options([
-                            'none' => 'Kein Bildfahrplan',
-                            'combined' => 'Bildfahrplan als erste Seite einbetten',
-                            'separate' => 'Bildfahrplan als separate PDF-Datei',
+                            'none' => __('railsky.infrastructure.train_path_order.options.bildfahrplan_mode.none'),
+                            'combined' => __('railsky.infrastructure.train_path_order.options.bildfahrplan_mode.combined'),
+                            'separate' => __('railsky.infrastructure.train_path_order.options.bildfahrplan_mode.separate'),
                         ])
                         ->default('none')
                         ->live(),
 
                     Forms\Components\Radio::make('action_type')
-                        ->label('Aktion')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.action_type'))
                         ->options([
-                            'download' => 'Herunterladen',
-                            'email' => 'Per E-Mail senden',
+                            'download' => __('railsky.infrastructure.train_path_order.options.action_type.download'),
+                            'email' => __('railsky.infrastructure.train_path_order.options.action_type.email'),
                         ])
                         ->default('download')
                         ->live(),
 
                     // ── E-Mail fields (visible only when action_type = email) ──
                     Forms\Components\CheckboxList::make('fixed_recipients')
-                        ->label('Feste Empfänger')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.fixed_recipients'))
                         ->options(function () {
                             $tenant = current_tenant();
                             $recipients = $tenant?->timetable_recipients ?? [];
@@ -356,13 +356,13 @@ class ListInfTrainPathOrders extends ListRecords
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
 
                     Forms\Components\TextInput::make('extra_email')
-                        ->label('Zusätzliche E-Mail-Adresse')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.extra_email'))
                         ->email()
-                        ->placeholder('zusaetzlich@beispiel.de')
+                        ->placeholder(__('railsky.infrastructure.train_path_order.labels.extra_email_placeholder'))
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
 
                     Forms\Components\Textarea::make('message')
-                        ->label('Nachricht (optional)')
+                        ->label(__('railsky.infrastructure.train_path.labels.message_optional'))
                         ->rows(3)
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
                 ];
@@ -373,8 +373,8 @@ class ListInfTrainPathOrders extends ListRecords
                 if (! $line) {
                     Notification::make()
                         ->danger()
-                        ->title('Keine aktive Linie')
-                        ->body('Bitte zuerst eine Linie auswählen.')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.no_active_line'))
+                        ->body(__('railsky.infrastructure.train_path_order.messages.select_line_first'))
                         ->send();
 
                     return;
@@ -389,8 +389,8 @@ class ListInfTrainPathOrders extends ListRecords
                 if (empty($ids)) {
                     Notification::make()
                         ->warning()
-                        ->title('Keine Trassen')
-                        ->body('Für den gewählten Verkehrstag wurden keine Trassen gefunden.')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.no_train_paths'))
+                        ->body(__('railsky.infrastructure.train_path_order.messages.no_train_paths_for_date'))
                         ->send();
 
                     return;
@@ -418,11 +418,11 @@ class ListInfTrainPathOrders extends ListRecords
                         ]);
                         Notification::make()
                             ->info()
-                            ->title('Bildfahrplan bereit')
-                            ->body('Der Buchfahrplan-Download startet. Klicken Sie den Button für den Bildfahrplan.')
+                            ->title(__('railsky.infrastructure.train_path_order.messages.bildfahrplan_ready'))
+                            ->body(__('railsky.infrastructure.train_path_order.messages.bildfahrplan_ready_body'))
                             ->actions([
                                 Actions\Action::make('download_bf')
-                                    ->label('Bildfahrplan herunterladen')
+                                    ->label(__('railsky.infrastructure.train_path_order.actions.download_bildfahrplan'))
                                     ->url($bfUrl)
                                     ->openUrlInNewTab(),
                             ])
@@ -449,8 +449,8 @@ class ListInfTrainPathOrders extends ListRecords
                 if (empty($recipients)) {
                     Notification::make()
                         ->warning()
-                        ->title('Keine Empfänger')
-                        ->body('Bitte mindestens eine E-Mail-Adresse angeben.')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.no_recipients'))
+                        ->body(__('railsky.infrastructure.train_path_order.messages.provide_email'))
                         ->send();
 
                     return;
@@ -495,7 +495,7 @@ class ListInfTrainPathOrders extends ListRecords
 
                 Notification::make()
                     ->success()
-                    ->title("{$sentCount} ".($sentCount === 1 ? 'Mail' : 'Mails').' versandt')
+                    ->title(__('railsky.infrastructure.train_path_order.messages.mails_sent', ['count' => $sentCount]))
                     ->send();
             });
     }
@@ -507,32 +507,32 @@ class ListInfTrainPathOrders extends ListRecords
     private function buildDayExportByOperatorAction(): Actions\Action
     {
         return Actions\Action::make('day_export_by_operator')
-            ->label('Tagesexport nach Kunden')
+            ->label(__('railsky.infrastructure.train_path_order.actions.day_export_by_operator'))
             ->icon('heroicon-o-building-office')
             ->color('warning')
-            ->modalHeading('Tagesexport nach Kunden (EVU)')
-            ->modalSubmitActionLabel('E-Mails senden')
+            ->modalHeading(__('railsky.infrastructure.train_path_order.modal.day_export_by_operator'))
+            ->modalSubmitActionLabel(__('railsky.infrastructure.train_path_order.actions.send_emails'))
             ->form(function () {
                 $dateOptions = $this->getDateOptions();
 
                 return [
                     Forms\Components\Select::make('operating_date')
-                        ->label('Verkehrstag')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.operating_date'))
                         ->options($dateOptions)
                         ->required()
                         ->searchable()
-                        ->helperText(empty($dateOptions) ? '⚠ Keine aktive Linie oder keine Trassen gefunden.' : null),
+                        ->helperText(empty($dateOptions) ? __('railsky.infrastructure.train_path_order.help.no_active_line_or_paths') : null),
 
                     Forms\Components\Toggle::make('include_overview')
-                        ->label('Übersichtsseite voranstellen')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.include_overview'))
                         ->default(true),
 
                     Forms\Components\Toggle::make('send_bildfahrplan')
-                        ->label('Bildfahrplan als separaten Anhang mitsenden')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.send_bildfahrplan_attachment'))
                         ->default(false),
 
                     Forms\Components\Textarea::make('message')
-                        ->label('Nachricht an alle Kunden (optional)')
+                        ->label(__('railsky.infrastructure.train_path_order.labels.message_all_customers'))
                         ->rows(3),
                 ];
             })
@@ -542,8 +542,8 @@ class ListInfTrainPathOrders extends ListRecords
                 if (! $line) {
                     Notification::make()
                         ->danger()
-                        ->title('Keine aktive Linie')
-                        ->body('Bitte zuerst eine Linie auswählen.')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.no_active_line'))
+                        ->body(__('railsky.infrastructure.train_path_order.messages.select_line_first'))
                         ->send();
 
                     return;
@@ -565,8 +565,8 @@ class ListInfTrainPathOrders extends ListRecords
                 if ($paths->isEmpty()) {
                     Notification::make()
                         ->warning()
-                        ->title('Keine Trassen')
-                        ->body('Für den gewählten Verkehrstag wurden keine Trassen gefunden.')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.no_train_paths'))
+                        ->body(__('railsky.infrastructure.train_path_order.messages.no_train_paths_for_date'))
                         ->send();
 
                     return;
@@ -636,13 +636,13 @@ class ListInfTrainPathOrders extends ListRecords
 
                 Notification::make()
                     ->success()
-                    ->title("{$sentCount} ".($sentCount === 1 ? 'Mail' : 'Mails').' versandt')
+                    ->title(__('railsky.infrastructure.train_path_order.messages.mails_sent', ['count' => $sentCount]))
                     ->send();
 
                 if (! empty($skippedOperators)) {
                     Notification::make()
                         ->warning()
-                        ->title('Übersprungen (keine E-Mail):')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.skipped_no_email'))
                         ->body(implode(', ', $skippedOperators))
                         ->persistent()
                         ->send();

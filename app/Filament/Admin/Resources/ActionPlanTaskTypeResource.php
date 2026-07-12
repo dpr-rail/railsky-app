@@ -56,93 +56,93 @@ class ActionPlanTaskTypeResource extends Resource
     {
         return $schema
             ->schema([
-                Tabs::make('Aufgabentyp Details')
+                Tabs::make(__('railsky.sections.action_plan_task_type_details'))
                     ->tabs([
-                        Tabs\Tab::make('Grunddaten')
+                        Tabs\Tab::make(__('railsky.tabs.basic_data'))
                             ->schema([
-                                Section::make('Bezeichnung')
+                                Section::make(__('railsky.sections.designation'))
                                     ->schema([
                                         Forms\Components\TextInput::make('code')
-                                            ->label('Code')
+                                            ->label(__('railsky.labels.code'))
                                             ->required()
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255)
                                             ->helperText(__('railsky.help.unique_identifier_example')),
                                         Forms\Components\TextInput::make('name')
-                                            ->label('Name (Englisch)')
+                                            ->label(__('railsky.labels.name_english'))
                                             ->required()
                                             ->maxLength(255),
                                         Forms\Components\TextInput::make('name_de')
-                                            ->label('Name (Deutsch)')
+                                            ->label(__('railsky.labels.name_german'))
                                             ->maxLength(255),
                                     ])->columns(3),
 
-                                Section::make('Beschreibung')
+                                Section::make(__('railsky.sections.description'))
                                     ->schema([
                                         Forms\Components\Textarea::make('description')
-                                            ->label('Beschreibung (Englisch)')
+                                            ->label(__('railsky.labels.description_english'))
                                             ->rows(3),
                                         Forms\Components\Textarea::make('description_de')
-                                            ->label('Beschreibung (Deutsch)')
+                                            ->label(__('railsky.labels.description_german'))
                                             ->rows(3),
                                     ])->columns(2),
 
-                                Section::make('Konfiguration')
+                                Section::make(__('railsky.sections.configuration'))
                                     ->schema([
                                         Forms\Components\Select::make('category')
-                                            ->label('Kategorie')
+                                            ->label(__('railsky.labels.category'))
                                             ->options(ActionPlanTaskType::CATEGORIES)
                                             ->default('optional'),
                                         Forms\Components\Select::make('responsible_role')
-                                            ->label('Standardverantwortliche Rolle')
+                                            ->label(__('railsky.labels.default_responsible_role'))
                                             ->options(ActionPlanTaskType::RESPONSIBLE_ROLES)
                                             ->nullable(),
                                         Forms\Components\TextInput::make('default_estimated_hours')
-                                            ->label('Standard-Zeitschätzung (Stunden)')
+                                            ->label(__('railsky.labels.default_estimated_hours'))
                                             ->numeric()
                                             ->step(0.5)
                                             ->minValue(0),
                                         Forms\Components\Toggle::make('requires_approval_by_default')
-                                            ->label('Standardmäßig Genehmigung erforderlich')
+                                            ->label(__('railsky.labels.requires_approval_by_default'))
                                             ->default(false),
                                     ])->columns(2),
 
-                                Section::make('Status')
+                                Section::make(__('railsky.sections.status'))
                                     ->schema([
                                         Forms\Components\Toggle::make('is_active')
-                                            ->label('Aktiv')
+                                            ->label(__('railsky.fields.active'))
                                             ->default(true),
                                         Forms\Components\TextInput::make('sort_order')
-                                            ->label('Sortierreihenfolge')
+                                            ->label(__('railsky.labels.sort_order'))
                                             ->numeric()
                                             ->default(0),
                                     ])->columns(2),
                             ]),
 
-                        Tabs\Tab::make('Standard-Bewertungskriterien')
+                        Tabs\Tab::make(__('railsky.tabs.default_verification_criteria'))
                             ->schema([
-                                Section::make('Bewertungskriterien')
+                                Section::make(__('railsky.sections.evaluation_criteria'))
                                     ->schema([
                                         Forms\Components\Repeater::make('default_verification_criteria')
-                                            ->label('Standard-Bewertungskriterien')
+                                            ->label(__('railsky.labels.default_verification_criteria'))
                                             ->schema([
                                                 Forms\Components\TextInput::make('criterion')
-                                                    ->label('Kriterium')
+                                                    ->label(__('railsky.labels.criterion'))
                                                     ->required(),
                                                 Forms\Components\Textarea::make('description')
-                                                    ->label('Beschreibung')
+                                                    ->label(__('railsky.fields.description'))
                                                     ->rows(2),
                                                 Forms\Components\Select::make('required')
-                                                    ->label('Pflichtkriterium')
+                                                    ->label(__('railsky.labels.mandatory_criterion'))
                                                     ->options([
-                                                        true => 'Ja',
-                                                        false => 'Nein',
+                                                        true => __('railsky.labels.yes'),
+                                                        false => __('railsky.labels.no'),
                                                     ])
                                                     ->default(true),
                                             ])
                                             ->columns(3)
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['criterion'] ?? 'Neues Kriterium'),
+                                            ->itemLabel(fn (array $state): ?string => $state['criterion'] ?? __('railsky.labels.new_criterion')),
                                     ]),
                             ]),
                     ])
@@ -155,15 +155,15 @@ class ActionPlanTaskTypeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de']),
                 Tables\Columns\BadgeColumn::make('category')
-                    ->label('Kategorie')
+                    ->label(__('railsky.labels.category'))
                     ->colors([
                         'success' => 'mandatory',
                         'warning' => 'conditional',
@@ -171,32 +171,32 @@ class ActionPlanTaskTypeResource extends Resource
                     ])
                     ->formatStateUsing(fn ($state) => ActionPlanTaskType::CATEGORIES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('responsible_role')
-                    ->label('Standardrolle')
+                    ->label(__('railsky.labels.default_role_short'))
                     ->formatStateUsing(fn ($state) => ActionPlanTaskType::RESPONSIBLE_ROLES[$state] ?? $state)
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('default_estimated_hours')
-                    ->label('Std. Stunden')
+                    ->label(__('railsky.labels.default_hours_short'))
                     ->suffix(' h')
                     ->placeholder('-'),
                 Tables\Columns\IconColumn::make('requires_approval_by_default')
-                    ->label('Genehmigung')
+                    ->label(__('railsky.labels.approval_short'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label('Aktiv')
+                    ->label(__('railsky.fields.active'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label('Reihenfolge')
+                    ->label(__('railsky.labels.order_short'))
                     ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category')
-                    ->label('Kategorie')
+                    ->label(__('railsky.labels.category'))
                     ->options(ActionPlanTaskType::CATEGORIES),
                 Tables\Filters\SelectFilter::make('responsible_role')
-                    ->label('Rolle')
+                    ->label(__('railsky.labels.role'))
                     ->options(ActionPlanTaskType::RESPONSIBLE_ROLES),
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label('Aktiv'),
+                    ->label(__('railsky.fields.active')),
             ])
             ->actions([
                 Actions\EditAction::make(),

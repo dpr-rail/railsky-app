@@ -38,36 +38,36 @@ class ExamTypeResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Basic Information')
+                Section::make(__('railsky.sections.basic_information'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->label('Exam Type Name'),
+                            ->label(__('railsky.training.labels.exam_type_name')),
 
                         Forms\Components\TextInput::make('name_de')
                             ->maxLength(255)
-                            ->label('Name (German)'),
+                            ->label(__('railsky.training.labels.name_german')),
 
                         Forms\Components\TextInput::make('code')
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
                             ->regex('/^[A-Z0-9_]+$/')
-                            ->helperText('Use uppercase letters, numbers, and underscores only')
-                            ->label('Exam Type Code'),
+                            ->helperText(__('railsky.training.help.uppercase_code_hint'))
+                            ->label(__('railsky.training.labels.exam_type_code')),
 
                         Forms\Components\Textarea::make('description')
                             ->rows(3)
-                            ->label('Description'),
+                            ->label(__('railsky.labels.description')),
 
                         Forms\Components\Textarea::make('description_de')
                             ->rows(3)
-                            ->label('Description (German)'),
+                            ->label(__('railsky.training.labels.description_german')),
 
                         Forms\Components\Toggle::make('is_active')
                             ->default(true)
-                            ->label('Active'),
+                            ->label(__('railsky.labels.active')),
                     ])
                     ->columns(2),
             ]);
@@ -81,27 +81,27 @@ class ExamTypeResource extends Resource
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction))
-                    ->label('Exam Type'),
+                    ->label(__('railsky.training.labels.exam_type')),
 
                 Tables\Columns\TextColumn::make('code')
                     ->searchable()
                     ->sortable()
                     ->badge()
-                    ->label('Code'),
+                    ->label(__('railsky.labels.code')),
 
                 Tables\Columns\TextColumn::make('sequences_count')
                     ->counts('sequences')
-                    ->label('Sequences')
+                    ->label(__('railsky.training.labels.sequences_count'))
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('registrations_count')
                     ->counts('registrations')
-                    ->label('Registrations')
+                    ->label(__('railsky.training.labels.registrations_count'))
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label('Active'),
+                    ->label(__('railsky.labels.active')),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
@@ -110,10 +110,10 @@ class ExamTypeResource extends Resource
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label('Active')
+                    ->label(__('railsky.labels.active'))
                     ->boolean()
-                    ->trueLabel('Active only')
-                    ->falseLabel('Inactive only')
+                    ->trueLabel(__('railsky.training.filters.active_only'))
+                    ->falseLabel(__('railsky.training.filters.inactive_only'))
                     ->native(false),
             ])
             ->actions([

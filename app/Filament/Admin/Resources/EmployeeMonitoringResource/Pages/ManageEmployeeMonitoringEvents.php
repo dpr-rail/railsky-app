@@ -44,8 +44,8 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             if (empty($formData)) {
                 \Filament\Notifications\Notification::make()
                     ->warning()
-                    ->title('Keine Daten')
-                    ->body('Formulardaten konnten nicht gelesen werden.')
+                    ->title(__('railsky.notifications.no_data'))
+                    ->body(__('railsky.messages.form_data_not_readable'))
                     ->send();
 
                 return;
@@ -65,7 +65,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             \Filament\Notifications\Notification::make()
                 ->success()
                 ->title(__('railsky.notifications.draft_saved'))
-                ->body('Der aktuelle Stand wurde gespeichert.')
+                ->body(__('railsky.messages.current_state_saved'))
                 ->send();
 
         } catch (\Exception $e) {
@@ -76,7 +76,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
             \Filament\Notifications\Notification::make()
                 ->danger()
-                ->title('Fehler')
+                ->title(__('railsky.notifications.error'))
                 ->body($e->getMessage())
                 ->send();
         }
@@ -84,12 +84,14 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
     public function getTitle(): string
     {
-        return "Manage Events for {$this->getOwnerRecord()->employee->first_name} {$this->getOwnerRecord()->employee->last_name}";
+        return __('railsky.pages.manage_employee_monitoring_events.title', [
+            'name' => "{$this->getOwnerRecord()->employee->first_name} {$this->getOwnerRecord()->employee->last_name}",
+        ]);
     }
 
     public static function getNavigationLabel(): string
     {
-        return 'Events';
+        return __('railsky.tabs.employee.events');
     }
 
     public function table(Table $table): Table
@@ -98,25 +100,25 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             ->recordTitleAttribute('name')
             ->columns([
                 Tables\Columns\TextColumn::make('due_date')
-                    ->label('Due Date')
+                    ->label(__('railsky.labels.due_date'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('window_start_date')
-                    ->label('Window Start')
+                    ->label(__('railsky.labels.window_start'))
                     ->date()
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('window_end_date')
-                    ->label('Window End')
+                    ->label(__('railsky.labels.window_end'))
                     ->date()
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('event_type')
-                    ->label('Event Type')
+                    ->label(__('railsky.labels.event_type'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Event Name')
+                    ->label(__('railsky.labels.event_name'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'allocated' => 'info',
@@ -128,43 +130,43 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         default => 'gray',
                     }),
                 Tables\Columns\TextColumn::make('planned_date')
-                    ->label('Planned Date')
+                    ->label(__('railsky.fields.planned_date'))
                     ->date()
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('executed_at')
-                    ->label('Executed At')
+                    ->label(__('railsky.labels.executed_at'))
                     ->dateTime()
                     ->placeholder('-')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('completed_at')
-                    ->label('Completed At')
+                    ->label(__('railsky.labels.completed_at'))
                     ->dateTime()
                     ->placeholder('-')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('overall_score')
-                    ->label('Score')
+                    ->label(__('railsky.labels.score'))
                     ->numeric(decimalPlaces: 1)
                     ->placeholder('-'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'allocated' => 'Allocated',
-                        'scheduled' => 'Scheduled',
-                        'in_progress' => 'In Progress',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
-                        'overdue' => 'Overdue',
+                        'allocated' => __('railsky.status.allocated'),
+                        'scheduled' => __('railsky.status.scheduled'),
+                        'in_progress' => __('railsky.status.in_progress'),
+                        'completed' => __('railsky.status.completed'),
+                        'cancelled' => __('railsky.status.cancelled'),
+                        'overdue' => __('railsky.status.overdue'),
                     ]),
                 Tables\Filters\SelectFilter::make('event_type')
-                    ->label('Event Type'),
+                    ->label(__('railsky.labels.event_type')),
             ])
             ->headerActions([
                 Actions\CreateAction::make()
-                    ->label('Add Event')
+                    ->label(__('railsky.actions.add_event'))
                     ->form([
                         Forms\Components\Select::make('monitoring_event_id')
-                            ->label('Event Template')
+                            ->label(__('railsky.labels.event_template'))
                             ->options(function () {
                                 return MonitoringEvent::where('monitoring_cycle_id', $this->getOwnerRecord()->monitoring_cycle_id)
                                     ->pluck('name', 'id')
@@ -192,30 +194,30 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                 }
                             }),
                         Forms\Components\TextInput::make('event_type')
-                            ->label('Event Type')
+                            ->label(__('railsky.labels.event_type'))
                             ->disabled(),
                         Forms\Components\TextInput::make('name')
-                            ->label('Event Name')
+                            ->label(__('railsky.labels.event_name'))
                             ->required(),
                         Forms\Components\DatePicker::make('due_date')
-                            ->label('Due Date')
+                            ->label(__('railsky.labels.due_date'))
                             ->required(),
                         Forms\Components\DatePicker::make('window_start_date')
-                            ->label('Window Start Date'),
+                            ->label(__('railsky.labels.window_start')),
                         Forms\Components\DatePicker::make('window_end_date')
-                            ->label('Window End Date'),
+                            ->label(__('railsky.labels.window_end')),
                         Forms\Components\Select::make('status')
-                            ->label('Status')
+                            ->label(__('railsky.fields.status'))
                             ->options([
-                                'allocated' => 'Allocated',
-                                'scheduled' => 'Scheduled',
-                                'in_progress' => 'In Progress',
-                                'completed' => 'Completed',
-                                'cancelled' => 'Cancelled',
+                                'allocated' => __('railsky.status.allocated'),
+                                'scheduled' => __('railsky.status.scheduled'),
+                                'in_progress' => __('railsky.status.in_progress'),
+                                'completed' => __('railsky.status.completed'),
+                                'cancelled' => __('railsky.status.cancelled'),
                             ])
                             ->default('allocated'),
                         Forms\Components\Textarea::make('notes')
-                            ->label('Notes')
+                            ->label(__('railsky.labels.notes'))
                             ->rows(3),
                     ])
                     ->mutateFormDataUsing(function (array $data): array {
@@ -226,7 +228,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             ])
             ->actions([
                 Actions\Action::make('schedule')
-                    ->label('Schedule Event')
+                    ->label(__('railsky.actions.schedule_event'))
                     ->icon('heroicon-o-calendar')
                     ->color('info')
                     ->form(function ($record) {
@@ -289,32 +291,32 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         }
 
                         // Helper text based on permissions
-                        $helperText = 'No employees with execute permission configured for this event type';
+                        $helperText = __('railsky.help.no_execute_permission_employees');
                         if (! empty($suitableExecutors)) {
                             if ($canPlanForOthers) {
-                                $helperText = 'You can assign this to any employee with execute permission';
+                                $helperText = __('railsky.help.can_assign_any_executor');
                             } else {
-                                $helperText = 'You can only assign this to yourself (need "can_plan_for_others" permission to assign to others)';
+                                $helperText = __('railsky.help.can_assign_self_only');
                             }
                         }
 
                         return [
                             Forms\Components\DateTimePicker::make('planned_date')
-                                ->label('Planned Date')
+                                ->label(__('railsky.fields.planned_date'))
                                 ->required()
                                 ->default(now())
-                                ->helperText('Setting a planned date will change the status to "Scheduled"'),
+                                ->helperText(__('railsky.help.planned_date_changes_status')),
                             Forms\Components\Select::make('executor_employee_id')
-                                ->label('Executor (optional)')
-                                ->placeholder('Not yet assigned')
+                                ->label(__('railsky.labels.executor_optional'))
+                                ->placeholder(__('railsky.placeholders.not_yet_assigned'))
                                 ->options($suitableExecutors)
                                 ->default($defaultExecutor)
                                 ->searchable()
                                 ->helperText($helperText),
                             Forms\Components\Textarea::make('notes')
-                                ->label('Planning Notes (optional)')
+                                ->label(__('railsky.labels.planning_notes_optional'))
                                 ->rows(3)
-                                ->placeholder('Add notes about the planning...'),
+                                ->placeholder(__('railsky.placeholders.add_planning_notes')),
                         ];
                     })
                     ->action(function (array $data, $record) {
@@ -369,20 +371,20 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                 Actions\EditAction::make()
                     ->form([
                         Forms\Components\TextInput::make('name')
-                            ->label('Event Name')
+                            ->label(__('railsky.labels.event_name'))
                             ->required(),
                         Forms\Components\TextInput::make('event_type')
-                            ->label('Event Type')
+                            ->label(__('railsky.labels.event_type'))
                             ->required(),
                         Forms\Components\DatePicker::make('due_date')
-                            ->label('Due Date')
+                            ->label(__('railsky.labels.due_date'))
                             ->required(),
                         Forms\Components\DatePicker::make('window_start_date')
-                            ->label('Window Start Date'),
+                            ->label(__('railsky.labels.window_start')),
                         Forms\Components\DatePicker::make('window_end_date')
-                            ->label('Window End Date'),
+                            ->label(__('railsky.labels.window_end')),
                         Forms\Components\DateTimePicker::make('planned_date')
-                            ->label('Planned Date')
+                            ->label(__('railsky.fields.planned_date'))
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
                                 // Automatically change status from 'allocated' to 'scheduled' when planned_date is set
@@ -391,30 +393,30 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                 }
                             }),
                         Forms\Components\Select::make('status')
-                            ->label('Status')
+                            ->label(__('railsky.fields.status'))
                             ->options([
-                                'allocated' => 'Allocated',
-                                'scheduled' => 'Scheduled',
-                                'in_progress' => 'In Progress',
-                                'completed' => 'Completed',
-                                'cancelled' => 'Cancelled',
+                                'allocated' => __('railsky.status.allocated'),
+                                'scheduled' => __('railsky.status.scheduled'),
+                                'in_progress' => __('railsky.status.in_progress'),
+                                'completed' => __('railsky.status.completed'),
+                                'cancelled' => __('railsky.status.cancelled'),
                             ])
                             ->required(),
                         Forms\Components\TextInput::make('score')
-                            ->label('Score')
+                            ->label(__('railsky.labels.score'))
                             ->numeric()
                             ->step(0.1)
                             ->visible(fn ($get) => $get('status') === 'completed'),
                         Forms\Components\Textarea::make('observations')
-                            ->label('Observations')
+                            ->label(__('railsky.labels.observations'))
                             ->rows(4)
                             ->visible(fn ($get) => in_array($get('status'), ['completed', 'in_progress'])),
                         Forms\Components\Textarea::make('recommendations')
-                            ->label('Recommendations')
+                            ->label(__('railsky.labels.recommendations'))
                             ->rows(3)
                             ->visible(fn ($get) => $get('status') === 'completed'),
                         Forms\Components\Textarea::make('notes')
-                            ->label('Notes')
+                            ->label(__('railsky.labels.notes'))
                             ->rows(3),
                     ]),
                 Actions\Action::make('execute')
@@ -530,7 +532,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                         });
 
                                         // Try to find the submit button by text content
-                                        let submitBtn = Array.from(allButtons).find(btn => btn.textContent.includes("Event abschließen"));
+                                        let submitBtn = Array.from(allButtons).find(btn => btn.textContent.includes("'.__('railsky.actions.complete_event').'"));
                                         console.log("Submit button by text:", submitBtn);
 
                                         if (submitBtn) {
@@ -546,12 +548,12 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                     ->visible(fn ($record) => in_array($record->status, ['allocated', 'scheduled', 'in_progress']))
                     ->modalWidth('7xl'),
                 Actions\Action::make('substitute')
-                    ->label('Substitute Event')
+                    ->label(__('railsky.actions.substitute_event'))
                     ->icon('heroicon-o-arrow-path')
                     ->color('warning')
                     ->form([
                         Forms\Components\Select::make('new_monitoring_event_id')
-                            ->label('New Event Template')
+                            ->label(__('railsky.labels.new_event_template'))
                             ->options(function () {
                                 return MonitoringEvent::where('monitoring_cycle_id', $this->getOwnerRecord()->monitoring_cycle_id)
                                     ->pluck('name', 'id')
@@ -559,9 +561,9 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             })
                             ->required(),
                         Forms\Components\Textarea::make('substitution_reason')
-                            ->label('Reason for Substitution')
+                            ->label(__('railsky.labels.substitution_reason'))
                             ->required()
-                            ->placeholder('e.g., Employee acquired new competency B'),
+                            ->placeholder(__('railsky.placeholders.substitution_reason_example')),
                     ])
                     ->action(function (array $data, $record) {
                         $newEvent = MonitoringEvent::find($data['new_monitoring_event_id']);
@@ -590,12 +592,12 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
     {
         return [
             Actions\Action::make('view_timeline')
-                ->label('Timeline anzeigen')
+                ->label(__('railsky.actions.view_timeline'))
                 ->icon('heroicon-o-chart-bar')
                 ->color('info')
                 ->url(fn (): string => static::getResource()::getUrl('timeline', ['record' => $this->getOwnerRecord()->id])),
             Actions\Action::make('back')
-                ->label('Back to Monitoring')
+                ->label(__('railsky.actions.back_to_monitoring'))
                 ->url(fn (): string => static::getResource()::getUrl('view', ['record' => $this->getOwnerRecord()->id])),
         ];
     }

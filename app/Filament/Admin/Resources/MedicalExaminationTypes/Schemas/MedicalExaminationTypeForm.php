@@ -17,72 +17,72 @@ class MedicalExaminationTypeForm
     {
         return $schema
             ->schema([
-                Section::make('Untersuchungsart Details')
+                Section::make(__('railsky.sections.medical_examination_type_details'))
                     ->schema([
                         TextInput::make('name')
-                            ->label('Name')
+                            ->label(__('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
 
                         TextInput::make('name_de')
-                            ->label('Name (Deutsch)')
+                            ->label(__('railsky.labels.name_german'))
                             ->maxLength(255),
 
                         TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50),
 
                         Textarea::make('description')
-                            ->label('Beschreibung')
+                            ->label(__('railsky.fields.description'))
                             ->rows(3),
 
                         Textarea::make('description_de')
-                            ->label('Beschreibung (Deutsch)')
+                            ->label(__('railsky.labels.description_german'))
                             ->rows(3),
 
                         Select::make('type')
-                            ->label('Untersuchungstyp')
+                            ->label(__('railsky.labels.examination_base_type'))
                             ->options([
-                                'medical' => 'Medizinische Untersuchung',
-                                'psychological' => 'Psychologische Untersuchung',
-                                'combined' => 'Kombinierte Untersuchung',
+                                'medical' => __('railsky.options.examination_type.medical'),
+                                'psychological' => __('railsky.options.examination_type.psychological'),
+                                'combined' => __('railsky.options.examination_type.combined'),
                             ])
                             ->required()
                             ->helperText(__('railsky.help.examination_base_type')),
 
                         TextInput::make('validity_months')
-                            ->label('Gültigkeitsdauer (Monate)')
+                            ->label(__('railsky.labels.validity_duration_months'))
                             ->numeric()
                             ->required()
                             ->default(36)
                             ->helperText(__('railsky.help.default_validity_duration')),
 
                         TextInput::make('renewal_reminder_days')
-                            ->label('Erinnerung vor Ablauf (Tage)')
+                            ->label(__('railsky.labels.renewal_reminder_days'))
                             ->numeric()
                             ->default(60),
 
                         Toggle::make('is_mandatory')
-                            ->label('Pflichtuntersuchung')
+                            ->label(__('railsky.labels.mandatory_examination'))
                             ->default(false),
 
                         Toggle::make('is_active')
-                            ->label('Aktiv')
+                            ->label(__('railsky.fields.active'))
                             ->default(true),
 
                         TextInput::make('sort_order')
-                            ->label('Sortierreihenfolge')
+                            ->label(__('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
 
-                Section::make('Funktionszuordnung')
-                    ->description('Für welche Funktionen ist diese Untersuchung erforderlich?')
+                Section::make(__('railsky.sections.function_assignment'))
+                    ->description(__('railsky.help.functions_requiring_examination'))
                     ->schema([
                         Select::make('required_for_functions')
-                            ->label('Erforderlich für Funktionen')
+                            ->label(__('railsky.labels.required_for_functions'))
                             ->multiple()
                             ->options(EmployeeFunction::pluck('name', 'id'))
                             ->searchable()
@@ -90,28 +90,28 @@ class MedicalExaminationTypeForm
                             ->helperText(__('railsky.help.select_required_functions')),
                     ]),
 
-                Section::make('Altersabhängige Anforderungen')
-                    ->description('Definieren Sie unterschiedliche Untersuchungsintervalle basierend auf dem Alter')
+                Section::make(__('railsky.sections.age_dependent_requirements'))
+                    ->description(__('railsky.help.age_dependent_requirements'))
                     ->schema([
                         Repeater::make('age_requirements')
-                            ->label('Altersabhängige Intervalle')
+                            ->label(__('railsky.labels.age_dependent_intervals'))
                             ->schema([
                                 TextInput::make('min_age')
-                                    ->label('Mindestalter')
+                                    ->label(__('railsky.labels.min_age'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(16)
                                     ->maxValue(99),
 
                                 TextInput::make('max_age')
-                                    ->label('Höchstalter')
+                                    ->label(__('railsky.labels.max_age'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(16)
                                     ->maxValue(99),
 
                                 TextInput::make('interval_months')
-                                    ->label('Intervall (Monate)')
+                                    ->label(__('railsky.labels.interval_months'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(1)
@@ -123,19 +123,19 @@ class MedicalExaminationTypeForm
                             ->collapsible(),
                     ]),
 
-                Section::make('Externe Anbieter')
+                Section::make(__('railsky.sections.external_providers'))
                     ->schema([
                         Toggle::make('requires_external_provider')
-                            ->label('Externer Anbieter erforderlich')
+                            ->label(__('railsky.labels.requires_external_provider'))
                             ->reactive(),
 
                         Textarea::make('external_provider_requirements')
-                            ->label('Anforderungen an externe Anbieter')
+                            ->label(__('railsky.labels.external_provider_requirements'))
                             ->rows(3)
                             ->visible(fn ($get) => $get('requires_external_provider')),
 
                         TextInput::make('standard_cost')
-                            ->label('Standardkosten (EUR)')
+                            ->label(__('railsky.labels.standard_cost'))
                             ->numeric()
                             ->step(0.01)
                             ->prefix('€'),

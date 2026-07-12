@@ -42,23 +42,23 @@ class ExamRegistrationResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Registration Information')
+                Section::make(__('railsky.training.sections.registration_information'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
                             ->relationship('employee', 'first_name')
-                            ->label('Candidate')
+                            ->label(__('railsky.training.labels.candidate'))
                             ->required()
                             ->searchable()
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->first_name.' '.$record->last_name),
 
                         Forms\Components\Select::make('exam_type_id')
                             ->relationship('examType', 'name')
-                            ->label('Exam Type')
+                            ->label(__('railsky.training.labels.exam_type'))
                             ->required()
                             ->reactive(),
 
                         Forms\Components\Select::make('exam_type_sequence_id')
-                            ->label('Exam Sequence')
+                            ->label(__('railsky.training.labels.exam_sequence'))
                             ->required()
                             ->options(function (Get $get) {
                                 $examTypeId = $get('exam_type_id');
@@ -74,7 +74,7 @@ class ExamRegistrationResource extends Resource
                             ->reactive(),
 
                         Forms\Components\Select::make('exam_registration_form_id')
-                            ->label('Registration Form')
+                            ->label(__('railsky.training.labels.registration_form'))
                             ->required()
                             ->options(function (Get $get) {
                                 $examTypeId = $get('exam_type_id');
@@ -89,43 +89,43 @@ class ExamRegistrationResource extends Resource
 
                         Forms\Components\Select::make('status')
                             ->options([
-                                'draft' => 'Draft',
-                                'submitted' => 'Submitted',
-                                'approved' => 'Approved',
-                                'rejected' => 'Rejected',
-                                'scheduled' => 'Scheduled',
-                                'completed' => 'Completed',
+                                'draft' => __('railsky.training.status.draft'),
+                                'submitted' => __('railsky.training.status.submitted'),
+                                'approved' => __('railsky.training.status.approved'),
+                                'rejected' => __('railsky.training.status.rejected'),
+                                'scheduled' => __('railsky.training.status.scheduled'),
+                                'completed' => __('railsky.status.completed'),
                             ])
                             ->default('draft')
                             ->required(),
 
                         Forms\Components\DateTimePicker::make('scheduled_date')
-                            ->label('Scheduled Date')
+                            ->label(__('railsky.training.labels.scheduled_date_field'))
                             ->visible(fn (Get $get) => in_array($get('status'), ['scheduled', 'completed'])),
                     ])
                     ->columns(2),
 
-                Section::make('Form Responses')
+                Section::make(__('railsky.training.sections.form_responses'))
                     ->schema([
                         Forms\Components\KeyValue::make('form_responses')
-                            ->label('Registration Form Data')
-                            ->addActionLabel('Add Field'),
+                            ->label(__('railsky.training.labels.registration_form_data'))
+                            ->addActionLabel(__('railsky.training.actions.add_field')),
                     ])
                     ->collapsed(),
 
-                Section::make('Approval')
+                Section::make(__('railsky.training.sections.approval'))
                     ->schema([
                         Forms\Components\Select::make('approved_by_user_id')
                             ->relationship('approvedBy', 'name')
-                            ->label('Approved By')
+                            ->label(__('railsky.training.labels.approved_by'))
                             ->disabled(),
 
                         Forms\Components\DateTimePicker::make('approved_at')
-                            ->label('Approval Date')
+                            ->label(__('railsky.training.labels.approval_date'))
                             ->disabled(),
 
                         Forms\Components\Textarea::make('rejection_reason')
-                            ->label('Rejection Reason')
+                            ->label(__('railsky.training.labels.rejection_reason'))
                             ->rows(3)
                             ->visible(fn (Get $get) => $get('status') === 'rejected'),
                     ])
@@ -139,18 +139,18 @@ class ExamRegistrationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.first_name')
-                    ->label('Candidate')
+                    ->label(__('railsky.training.labels.candidate'))
                     ->formatStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employees.first_name', 'employees.last_name'])
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examType.name')
-                    ->label('Exam Type')
+                    ->label(__('railsky.training.labels.exam_type'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examTypeSequence.name')
-                    ->label('Sequence')
+                    ->label(__('railsky.training.labels.sequence'))
                     ->badge(),
 
                 Tables\Columns\TextColumn::make('status')
@@ -178,17 +178,17 @@ class ExamRegistrationResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'submitted' => 'Submitted',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
-                        'scheduled' => 'Scheduled',
-                        'completed' => 'Completed',
+                        'draft' => __('railsky.training.status.draft'),
+                        'submitted' => __('railsky.training.status.submitted'),
+                        'approved' => __('railsky.training.status.approved'),
+                        'rejected' => __('railsky.training.status.rejected'),
+                        'scheduled' => __('railsky.training.status.scheduled'),
+                        'completed' => __('railsky.status.completed'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('exam_type_id')
                     ->relationship('examType', 'name')
-                    ->label('Exam Type'),
+                    ->label(__('railsky.training.labels.exam_type')),
             ])
             ->actions([
                 Actions\ViewAction::make(),
@@ -208,7 +208,7 @@ class ExamRegistrationResource extends Resource
                     ->form([
                         Forms\Components\Textarea::make('rejection_reason')
                             ->required()
-                            ->label('Rejection Reason'),
+                            ->label(__('railsky.training.labels.rejection_reason')),
                     ])
                     ->action(function (ExamRegistration $record, array $data) {
                         $service = app(\App\Services\ExamRegistrationService::class);

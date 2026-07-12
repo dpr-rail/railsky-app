@@ -35,17 +35,17 @@ class InfTravelTimeResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Fahrzeiten-Vorlagen';
+        return __('railsky.infrastructure.resources.travel_time.navigation_label');
     }
 
     public static function getLabel(): string
     {
-        return 'Fahrzeit-Vorlage';
+        return __('railsky.infrastructure.resources.travel_time.label');
     }
 
     public static function getPluralLabel(): string
     {
-        return 'Fahrzeiten-Vorlagen';
+        return __('railsky.infrastructure.resources.travel_time.plural_label');
     }
 
     public static function getNavigationGroup(): ?string
@@ -63,36 +63,36 @@ class InfTravelTimeResource extends Resource
             : [];
 
         return $schema->schema([
-            Section::make('Fahrzeit-Vorlage')->schema([
+            Section::make(__('railsky.infrastructure.travel_time.sections.template'))->schema([
                 Grid::make(2)->schema([
                     Forms\Components\Select::make('from_element_id')
-                        ->label('Von Betriebsstelle')
+                        ->label(__('railsky.infrastructure.travel_time.fields.from_element'))
                         ->options($elementOptions)
                         ->required()
                         ->searchable(),
                     Forms\Components\Select::make('to_element_id')
-                        ->label('Bis Betriebsstelle')
+                        ->label(__('railsky.infrastructure.travel_time.fields.to_element'))
                         ->options($elementOptions)
                         ->required()
                         ->searchable(),
                 ]),
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('travel_time_minutes')
-                        ->label('Fahrzeit Personenzug (Min.)')
+                        ->label(__('railsky.infrastructure.travel_time.fields.travel_time_passenger'))
                         ->required()
                         ->numeric()
                         ->minValue(1),
                     Forms\Components\TextInput::make('travel_time_freight_minutes')
-                        ->label('Fahrzeit Güterzug (Min.)')
+                        ->label(__('railsky.infrastructure.travel_time.fields.travel_time_freight'))
                         ->numeric()
                         ->minValue(1),
                 ]),
                 Grid::make(2)->schema([
                     Forms\Components\DatePicker::make('valid_from')
-                        ->label('Gültig ab')
+                        ->label(__('railsky.infrastructure.timetable_price.labels.valid_from'))
                         ->required(),
                     Forms\Components\DatePicker::make('valid_to')
-                        ->label('Gültig bis'),
+                        ->label(__('railsky.infrastructure.timetable_price.labels.valid_to')),
                 ]),
             ]),
         ]);
@@ -105,12 +105,12 @@ class InfTravelTimeResource extends Resource
                 'line_id', app(InfLineAccessService::class)->getActiveLine()?->id
             ))
             ->columns([
-                Tables\Columns\TextColumn::make('fromElement.name')->label('Von')->searchable(),
-                Tables\Columns\TextColumn::make('toElement.name')->label('Bis')->searchable(),
-                Tables\Columns\TextColumn::make('travel_time_minutes')->label('PZ (Min.)')->numeric(),
-                Tables\Columns\TextColumn::make('travel_time_freight_minutes')->label('GZ (Min.)')->numeric(),
-                Tables\Columns\TextColumn::make('valid_from')->label('Ab')->date(),
-                Tables\Columns\TextColumn::make('valid_to')->label('Bis')->date(),
+                Tables\Columns\TextColumn::make('fromElement.name')->label(__('railsky.infrastructure.travel_time.labels.from_short'))->searchable(),
+                Tables\Columns\TextColumn::make('toElement.name')->label(__('railsky.infrastructure.timetable_price.labels.to_short'))->searchable(),
+                Tables\Columns\TextColumn::make('travel_time_minutes')->label(__('railsky.infrastructure.travel_time.labels.passenger_short'))->numeric(),
+                Tables\Columns\TextColumn::make('travel_time_freight_minutes')->label(__('railsky.infrastructure.travel_time.labels.freight_short'))->numeric(),
+                Tables\Columns\TextColumn::make('valid_from')->label(__('railsky.infrastructure.timetable_price.labels.from_short'))->date(),
+                Tables\Columns\TextColumn::make('valid_to')->label(__('railsky.infrastructure.timetable_price.labels.to_short'))->date(),
             ])
             ->defaultSort('line_id')
             ->actions([

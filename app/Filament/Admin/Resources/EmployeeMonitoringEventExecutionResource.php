@@ -63,44 +63,44 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\IconColumn::make('executed_at')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->icon(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'heroicon-o-check-circle' : 'heroicon-o-clock'
                     )
                     ->color(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'success' : 'gray'
                     )
-                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'Durchgeführt' : 'Ausstehend'
+                    ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? __('railsky.labels.executed') : __('railsky.status.pending')
                     )
                     ->alignCenter()
                     ->width('50px'),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.last_name')
-                    ->label('Name')
+                    ->label(__('railsky.fields.name'))
                     ->sortable()
                     ->searchable()
                     ->limit(15),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.first_name')
-                    ->label('Vorname')
+                    ->label(__('railsky.labels.first_name'))
                     ->sortable()
                     ->searchable()
                     ->limit(15),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.deploymentLocation.name')
-                    ->label('Einsatzst.')
+                    ->label(__('railsky.labels.deployment_location_short'))
                     ->sortable()
                     ->searchable()
                     ->limit(15)
                     ->tooltip(fn ($record) => $record->employeeMonitoring->employee->deploymentLocation->name ?? ''),
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Event')
+                    ->label(__('railsky.labels.event'))
                     ->sortable()
                     ->searchable()
                     ->limit(20)
                     ->wrap(),
                 Tables\Columns\TextColumn::make('window_start_date')
-                    ->label('Von')
+                    ->label(__('railsky.labels.from_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('window_end_date')
-                    ->label('Bis')
+                    ->label(__('railsky.labels.until_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn (EmployeeMonitoringEventExecution $record): string => self::getWindowEndColor($record)
@@ -110,13 +110,13 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ])
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('executed_at')
-                    ->label('Durchgef.')
+                    ->label(__('railsky.labels.executed_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->placeholder('-')
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('planned_date')
-                    ->label('Geplant')
+                    ->label(__('railsky.labels.planned'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->placeholder('-')
@@ -142,7 +142,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     )
                     ->width('90px'),
                 Tables\Columns\TextColumn::make('executor.full_name')
-                    ->label('Zugeordnet')
+                    ->label(__('railsky.labels.assigned'))
                     ->sortable()
                     ->searchable(['first_name', 'last_name'])
                     ->placeholder('-')
@@ -172,12 +172,12 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->limit(15),
                 // Toggleable columns - hidden by default
                 Tables\Columns\TextColumn::make('employeeMonitoring.monitoringCycle.name')
-                    ->label('Zyklus')
+                    ->label(__('railsky.labels.cycle'))
                     ->sortable()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('employeeMonitoring.end_date')
-                    ->label('Zyklusende')
+                    ->label(__('railsky.labels.cycle_end'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

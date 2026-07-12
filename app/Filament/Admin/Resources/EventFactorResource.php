@@ -56,59 +56,59 @@ class EventFactorResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Ereignisfaktor Details')
+                Section::make(__('railsky.sections.event_factor_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->maxLength(50)
                             ->unique(ignoreRecord: true),
 
                         Forms\Components\Select::make('type')
-                            ->label('Typ')
+                            ->label(__('railsky.labels.type'))
                             ->options([
-                                'contributing' => 'Beitragend (Contributing)',
-                                'systemic' => 'Systemisch (Systemic)',
+                                'contributing' => __('railsky.options.event_factor_type.contributing'),
+                                'systemic' => __('railsky.options.event_factor_type.systemic'),
                             ])
                             ->required(),
 
                         Forms\Components\TextInput::make('broader')
-                            ->label('Übergeordnet')
+                            ->label(__('railsky.labels.broader'))
                             ->maxLength(50)
                             ->helperText(__('railsky.help.parent_code_hierarchy')),
 
                         Forms\Components\TextInput::make('top_concept_of')
-                            ->label('Top-Konzept von')
+                            ->label(__('railsky.labels.top_concept_of'))
                             ->maxLength(50),
 
                         Forms\Components\TextInput::make('name')
-                            ->label('Name (Englisch)')
+                            ->label(__('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('name_de')
-                            ->label('Name (Deutsch)')
+                            ->label(__('railsky.labels.name_german'))
                             ->maxLength(255),
 
                         Forms\Components\Textarea::make('definition')
-                            ->label('Definition (Englisch)')
+                            ->label(__('railsky.labels.definition_english'))
                             ->rows(4),
 
                         Forms\Components\Textarea::make('definition_de')
-                            ->label('Definition (Deutsch)')
+                            ->label(__('railsky.labels.definition_german'))
                             ->rows(4),
 
                         Forms\Components\ColorPicker::make('color')
-                            ->label('Farbe')
+                            ->label(__('railsky.labels.color'))
                             ->hex()
                             ->default('#6B7280'),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Aktiv')
+                            ->label(__('railsky.fields.active'))
                             ->default(true),
 
                         Forms\Components\TextInput::make('sort_order')
-                            ->label('Sortierreihenfolge')
+                            ->label(__('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -120,12 +120,12 @@ class EventFactorResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('type')
-                    ->label('Typ')
+                    ->label(__('railsky.labels.type'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'contributing' => 'success',
@@ -133,33 +133,33 @@ class EventFactorResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'contributing' => 'Beitragend',
-                        'systemic' => 'Systemisch',
+                        'contributing' => __('railsky.options.event_factor_type.contributing_short'),
+                        'systemic' => __('railsky.options.event_factor_type.systemic_short'),
                         default => $state,
                     }),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Name (EN)')
+                    ->label(__('railsky.labels.name_en_short'))
                     ->searchable()
                     ->limit(50),
 
                 Tables\Columns\TextColumn::make('name_de')
-                    ->label('Name (DE)')
+                    ->label(__('railsky.labels.name_de_short'))
                     ->searchable()
                     ->limit(50),
 
                 Tables\Columns\TextColumn::make('broader')
-                    ->label('Übergeordnet')
+                    ->label(__('railsky.labels.broader'))
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\ColorColumn::make('color')
-                    ->label('Farbe'),
+                    ->label(__('railsky.labels.color')),
 
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label('Aktiv'),
+                    ->label(__('railsky.fields.active')),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -168,17 +168,17 @@ class EventFactorResource extends Resource
                 Tables\Filters\TrashedFilter::make(),
 
                 Tables\Filters\SelectFilter::make('type')
-                    ->label('Typ')
+                    ->label(__('railsky.labels.type'))
                     ->options([
-                        'contributing' => 'Beitragend',
-                        'systemic' => 'Systemisch',
+                        'contributing' => __('railsky.options.event_factor_type.contributing_short'),
+                        'systemic' => __('railsky.options.event_factor_type.systemic_short'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        '1' => 'Aktiv',
-                        '0' => 'Inaktiv',
+                        '1' => __('railsky.options.status.active'),
+                        '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
             ->actions([

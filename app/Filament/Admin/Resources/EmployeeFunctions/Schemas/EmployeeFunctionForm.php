@@ -14,40 +14,40 @@ class EmployeeFunctionForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->label('Funktionsname')
+                    ->label(__('railsky.labels.function_name'))
                     ->required()
                     ->maxLength(255),
 
                 TextInput::make('code')
-                    ->label('Funktionscode')
+                    ->label(__('railsky.labels.function_code'))
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true),
 
                 Textarea::make('description')
-                    ->label('Beschreibung')
+                    ->label(__('railsky.fields.description'))
                     ->rows(3)
                     ->columnSpanFull(),
 
                 Toggle::make('requires_medical_exam')
-                    ->label('Erfordert medizinische Untersuchung')
+                    ->label(__('railsky.labels.requires_medical_exam'))
                     ->default(false),
 
                 Toggle::make('is_safety_critical')
-                    ->label('Sicherheitskritische Funktion')
+                    ->label(__('railsky.labels.is_safety_critical'))
                     ->default(false),
 
                 Toggle::make('is_driver_function')
-                    ->label('Triebfahrzeugführer-Funktion')
+                    ->label(__('railsky.labels.is_driver_function'))
                     ->helperText(__('railsky.help.single_train_driver_function'))
                     ->default(false),
 
                 Toggle::make('is_active')
-                    ->label('Aktiv')
+                    ->label(__('railsky.fields.active'))
                     ->default(true),
 
                 TextInput::make('sort_order')
-                    ->label('Sortierreihenfolge')
+                    ->label(__('railsky.labels.sort_order'))
                     ->numeric()
                     ->default(0),
             ]);

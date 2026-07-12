@@ -21,85 +21,85 @@ class CertificateLayoutsRelationManager extends RelationManager
     {
         return $schema
             ->components([
-                Section::make('Basic Information')
+                Section::make(__('railsky.sections.basic_information'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->label('Layout Name'),
+                            ->label(__('railsky.training.labels.layout_name')),
 
                         Forms\Components\Textarea::make('description')
                             ->rows(2)
-                            ->label('Description'),
+                            ->label(__('railsky.labels.description')),
                     ]),
 
-                Section::make('Competency Display Configuration')
-                    ->description('Configure how competencies are displayed on the certificate')
+                Section::make(__('railsky.training.sections.competency_display_configuration'))
+                    ->description(__('railsky.training.help.competency_config_description'))
                     ->schema([
                         Forms\Components\Toggle::make('competency_display_config.show_competencies')
-                            ->label('Show Competencies')
+                            ->label(__('railsky.training.labels.show_competencies'))
                             ->default(true)
                             ->live()
-                            ->helperText('Display the list of assessed competencies on the certificate'),
+                            ->helperText(__('railsky.training.help.show_competencies_help')),
 
                         Forms\Components\Select::make('competency_display_config.display_style')
-                            ->label('Display Style')
+                            ->label(__('railsky.training.labels.display_style'))
                             ->options([
-                                'list' => 'Simple List',
-                                'table' => 'Table Format',
-                                'grouped' => 'Grouped by Exam Part',
+                                'list' => __('railsky.training.options.display_style.list'),
+                                'table' => __('railsky.training.options.display_style.table'),
+                                'grouped' => __('railsky.training.options.display_style.grouped'),
                             ])
                             ->default('list')
                             ->visible(fn (Get $get) => $get('competency_display_config.show_competencies')),
 
                         Forms\Components\TextInput::make('competency_display_config.competency_section_title')
-                            ->label('Section Title')
+                            ->label(__('railsky.training.labels.section_title'))
                             ->default('Nachgewiesene Kompetenzen')
                             ->visible(fn (Get $get) => $get('competency_display_config.show_competencies')),
 
                         Grid::make(3)
                             ->schema([
                                 Forms\Components\Toggle::make('competency_display_config.show_assessment_date')
-                                    ->label('Show Assessment Date')
+                                    ->label(__('railsky.training.labels.show_assessment_date'))
                                     ->default(true),
 
                                 Forms\Components\Toggle::make('competency_display_config.show_examiner_name')
-                                    ->label('Show Examiner Name')
+                                    ->label(__('railsky.training.labels.show_examiner_name'))
                                     ->default(false),
 
                                 Forms\Components\Toggle::make('competency_display_config.show_pass_fail_status')
-                                    ->label('Show Pass/Fail Status')
+                                    ->label(__('railsky.training.labels.show_pass_fail_status'))
                                     ->default(true),
                             ])
                             ->visible(fn (Get $get) => $get('competency_display_config.show_competencies')),
 
                         Forms\Components\Toggle::make('competency_display_config.group_by_exam_part')
-                            ->label('Group by Exam Part')
+                            ->label(__('railsky.training.labels.group_by_exam_part'))
                             ->default(false)
-                            ->helperText('Group competencies by the exam sequence they were assessed in')
+                            ->helperText(__('railsky.training.help.group_by_exam_part_help'))
                             ->visible(fn (Get $get) => $get('competency_display_config.show_competencies') && $get('competency_display_config.display_style') === 'grouped'),
                     ]),
 
-                Section::make('Header & Footer')
+                Section::make(__('railsky.training.sections.header_footer'))
                     ->schema([
                         Forms\Components\RichEditor::make('header_html')
-                            ->label('Header HTML')
-                            ->helperText('HTML content for certificate header. Available placeholders: {{candidate_name}}, {{certificate_number}}, {{issue_date}}, {{exam_type}}'),
+                            ->label(__('railsky.training.labels.header_html'))
+                            ->helperText(__('railsky.training.help.header_html_help')),
 
                         Forms\Components\RichEditor::make('footer_html')
-                            ->label('Footer HTML')
-                            ->helperText('HTML content for certificate footer. Available placeholders: {{issuer_name}}, {{issuer_signature}}, {{valid_until}}'),
+                            ->label(__('railsky.training.labels.footer_html'))
+                            ->helperText(__('railsky.training.help.footer_html_help')),
                     ])
                     ->collapsed(),
 
-                Section::make('Layout Configuration')
+                Section::make(__('railsky.training.sections.layout_configuration'))
                     ->schema([
                         Forms\Components\KeyValue::make('layout_config')
-                            ->label('Style Configuration')
-                            ->helperText('Key-value pairs for CSS styles')
-                            ->addActionLabel('Add Style Property')
-                            ->keyLabel('CSS Property')
-                            ->valueLabel('CSS Value')
+                            ->label(__('railsky.training.labels.style_configuration'))
+                            ->helperText(__('railsky.training.help.layout_style_config_help'))
+                            ->addActionLabel(__('railsky.training.actions.add_style_property'))
+                            ->keyLabel(__('railsky.training.labels.css_property'))
+                            ->valueLabel(__('railsky.training.labels.css_value'))
                             ->default([
                                 'header_style' => 'text-align: center; padding: 20px;',
                                 'footer_style' => 'text-align: center; padding: 10px; font-size: 12px;',
@@ -110,7 +110,7 @@ class CertificateLayoutsRelationManager extends RelationManager
 
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
-                    ->label('Active'),
+                    ->label(__('railsky.labels.active')),
             ]);
     }
 
@@ -129,7 +129,7 @@ class CertificateLayoutsRelationManager extends RelationManager
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label('Active'),
+                    ->label(__('railsky.labels.active')),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
@@ -144,11 +144,11 @@ class CertificateLayoutsRelationManager extends RelationManager
             ])
             ->actions([
                 Actions\Action::make('preview')
-                    ->label('Preview')
+                    ->label(__('railsky.training.labels.preview'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
-                    ->modalHeading('Certificate Preview')
-                    ->modalDescription('Preview of the certificate layout with sample data')
+                    ->modalHeading(__('railsky.training.labels.certificate_preview'))
+                    ->modalDescription(__('railsky.training.help.certificate_preview_description'))
                     ->modalWidth('5xl')
                     ->modalContent(function (ExamCertificateLayout $record) {
                         return view('filament.admin.modals.certificate-layout-preview', [
@@ -157,7 +157,7 @@ class CertificateLayoutsRelationManager extends RelationManager
                         ]);
                     })
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close'),
+                    ->modalCancelActionLabel(__('railsky.actions.close')),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

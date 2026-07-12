@@ -60,65 +60,65 @@ class EventTypeResource extends Resource
     {
         return $schema
             ->schema([
-                Section::make('Ereignistyp Details')
+                Section::make(__('railsky.sections.event_type_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label('Code')
+                            ->label(__('railsky.labels.code'))
                             ->required()
                             ->maxLength(50)
                             ->unique(ignoreRecord: true),
 
                         Forms\Components\Select::make('category')
-                            ->label('Kategorie')
+                            ->label(__('railsky.labels.category'))
                             ->options([
-                                'A' => 'A - Unfälle',
-                                'B' => 'B - Betriebsstörungen',
-                                'C' => 'C - Systemleistung',
+                                'A' => __('railsky.options.event_category.accidents'),
+                                'B' => __('railsky.options.event_category.operational_incidents'),
+                                'C' => __('railsky.options.event_category.system_performance'),
                             ])
                             ->required(),
 
                         Forms\Components\TextInput::make('broader')
-                            ->label('Übergeordnet')
+                            ->label(__('railsky.labels.broader'))
                             ->maxLength(50)
                             ->helperText(__('railsky.help.parent_code_hierarchy')),
 
                         Forms\Components\TextInput::make('name')
-                            ->label('Name (Englisch)')
+                            ->label(__('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('name_de')
-                            ->label('Name (Deutsch)')
+                            ->label(__('railsky.labels.name_german'))
                             ->maxLength(255),
 
                         Forms\Components\Textarea::make('description')
-                            ->label('Beschreibung (Englisch)')
+                            ->label(__('railsky.labels.description_english'))
                             ->rows(3),
 
                         Forms\Components\Textarea::make('description_de')
-                            ->label('Beschreibung (Deutsch)')
+                            ->label(__('railsky.labels.description_german'))
                             ->rows(3),
 
                         Forms\Components\ColorPicker::make('color')
-                            ->label('Farbe')
+                            ->label(__('railsky.labels.color'))
                             ->hex()
                             ->default('#6B7280'),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Aktiv')
+                            ->label(__('railsky.fields.active'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('requires_immediate_notification')
-                            ->label('Sofortige Benachrichtigung erforderlich'),
+                            ->label(__('railsky.labels.requires_immediate_notification')),
 
                         Forms\Components\Select::make('default_severity_level_id')
-                            ->label('Standard Schweregrad')
+                            ->label(__('railsky.labels.default_severity_level'))
                             ->relationship('defaultSeverityLevel', 'name')
                             ->searchable()
                             ->preload(),
 
                         Forms\Components\TextInput::make('sort_order')
-                            ->label('Sortierreihenfolge')
+                            ->label(__('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -130,12 +130,12 @@ class EventTypeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label('Code')
+                    ->label(__('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('category')
-                    ->label('Kategorie')
+                    ->label(__('railsky.labels.category'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'A' => 'danger',
@@ -144,39 +144,39 @@ class EventTypeResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'A' => 'A - Unfälle',
-                        'B' => 'B - Betriebsstörungen',
-                        'C' => 'C - Systemleistung',
+                        'A' => __('railsky.options.event_category.accidents'),
+                        'B' => __('railsky.options.event_category.operational_incidents'),
+                        'C' => __('railsky.options.event_category.system_performance'),
                         default => $state,
                     }),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Name (EN)')
+                    ->label(__('railsky.labels.name_en_short'))
                     ->searchable()
                     ->limit(50),
 
                 Tables\Columns\TextColumn::make('name_de')
-                    ->label('Name (DE)')
+                    ->label(__('railsky.labels.name_de_short'))
                     ->searchable()
                     ->limit(50),
 
                 Tables\Columns\TextColumn::make('broader')
-                    ->label('Übergeordnet')
+                    ->label(__('railsky.labels.broader'))
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\ColorColumn::make('color')
-                    ->label('Farbe'),
+                    ->label(__('railsky.labels.color')),
 
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label('Aktiv'),
+                    ->label(__('railsky.fields.active')),
 
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label('Reihenfolge')
+                    ->label(__('railsky.labels.order_short'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Erstellt am')
+                    ->label(__('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -185,18 +185,18 @@ class EventTypeResource extends Resource
                 Tables\Filters\TrashedFilter::make(),
 
                 Tables\Filters\SelectFilter::make('category')
-                    ->label('Kategorie')
+                    ->label(__('railsky.labels.category'))
                     ->options([
-                        'A' => 'A - Unfälle',
-                        'B' => 'B - Betriebsstörungen',
-                        'C' => 'C - Systemleistung',
+                        'A' => __('railsky.options.event_category.accidents'),
+                        'B' => __('railsky.options.event_category.operational_incidents'),
+                        'C' => __('railsky.options.event_category.system_performance'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label(__('railsky.fields.status'))
                     ->options([
-                        '1' => 'Aktiv',
-                        '0' => 'Inaktiv',
+                        '1' => __('railsky.options.status.active'),
+                        '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
             ->actions([

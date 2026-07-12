@@ -51,16 +51,16 @@ class FieldMapping extends Page
             } else {
                 Notification::make()
                     ->warning()
-                    ->title('Template-Datei nicht gefunden')
-                    ->body("Die Datei '{$this->templatePath}' wurde nicht gefunden. Bitte laden Sie das Template erneut hoch.")
+                    ->title(__('railsky.admin.authority_report_settings.field_mapping.template_not_found_title'))
+                    ->body(__('railsky.admin.authority_report_settings.field_mapping.template_not_found_body', ['path' => $this->templatePath]))
                     ->persistent()
                     ->send();
             }
         } else {
             Notification::make()
                 ->warning()
-                ->title('Kein Template hochgeladen')
-                ->body('Bitte laden Sie zuerst ein PDF-Template mit AcroForm-Feldern in den Einstellungen hoch.')
+                ->title(__('railsky.admin.authority_report_settings.field_mapping.no_template_title'))
+                ->body(__('railsky.admin.authority_report_settings.field_mapping.no_template_body'))
                 ->persistent()
                 ->send();
         }
@@ -91,7 +91,7 @@ class FieldMapping extends Page
         } catch (\Exception $e) {
             Notification::make()
                 ->danger()
-                ->title('Fehler beim Extrahieren')
+                ->title(__('railsky.admin.authority_report_settings.field_mapping.extraction_failed_title'))
                 ->body($e->getMessage())
                 ->send();
         }
@@ -137,8 +137,8 @@ class FieldMapping extends Page
 
         Notification::make()
             ->success()
-            ->title('Automatische Zuordnung abgeschlossen')
-            ->body('Alle Felder wurden automatisch zugeordnet. Bitte überprüfen Sie die Zuordnungen.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.automap_complete_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.automap_complete_body'))
             ->send();
     }
 
@@ -150,8 +150,8 @@ class FieldMapping extends Page
 
         Notification::make()
             ->success()
-            ->title('Zuordnung gespeichert')
-            ->body('Die Feld-Zuordnungen wurden erfolgreich gespeichert.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.mapping_saved_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.mapping_saved_body'))
             ->send();
     }
 
@@ -165,27 +165,27 @@ class FieldMapping extends Page
 
         Notification::make()
             ->warning()
-            ->title('Alle Zuordnungen entfernt')
-            ->body('Alle Feld-Zuordnungen wurden zurückgesetzt.')
+            ->title(__('railsky.admin.authority_report_settings.field_mapping.mappings_cleared_title'))
+            ->body(__('railsky.admin.authority_report_settings.field_mapping.mappings_cleared_body'))
             ->send();
     }
 
     public function getTitle(): string
     {
         $titles = [
-            'employment_declaration' => 'Feld-Mapping: Beschäftigungserklärung',
-            'competence_check' => 'Feld-Mapping: Fachkenntnisüberprüfung',
-            'certificate_proof' => 'Feld-Mapping: Zusatzbescheinigung',
+            'employment_declaration' => __('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]),
+            'competence_check' => __('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]),
+            'certificate_proof' => __('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]),
         ];
 
-        return $titles[$this->reportType] ?? 'Feld-Mapping';
+        return $titles[$this->reportType] ?? __('railsky.admin.authority_report_settings.field_mapping.title_default');
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Actions\Action::make('back')
-                ->label('Zurück')
+                ->label(__('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(AuthorityReportSettingResource::getUrl('index')),
         ];

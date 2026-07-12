@@ -30,18 +30,20 @@ class EmployeeMonitoringTimeline extends Page
 
     public function getTitle(): string
     {
-        return "Timeline für {$this->record->employee->first_name} {$this->record->employee->last_name}";
+        return __('railsky.pages.employee_monitoring_timeline.title', [
+            'name' => "{$this->record->employee->first_name} {$this->record->employee->last_name}",
+        ]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Actions\Action::make('back_to_events')
-                ->label('Zurück zu Events')
+                ->label(__('railsky.actions.back_to_events'))
                 ->icon('heroicon-o-calendar-days')
                 ->url(fn (): string => static::getResource()::getUrl('events', ['record' => $this->record->id])),
             Actions\Action::make('back')
-                ->label('Zurück zur Übersicht')
+                ->label(__('railsky.actions.back_to_overview'))
                 ->url(fn (): string => static::getResource()::getUrl('view', ['record' => $this->record->id])),
         ];
     }

@@ -47,8 +47,8 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
             // No certificate - warn user
             Notification::make()
                 ->warning()
-                ->title('Zusatzbescheinigung fehlt')
-                ->body("Der Mitarbeiter {$employee->full_name} benötigt eine gültige Zusatzbescheinigung, bevor eine Behördenmeldung erstellt werden kann.")
+                ->title(__('railsky.notifications.additional_certificate_missing'))
+                ->body(__('railsky.messages.additional_certificate_required_for_authority_report', ['employee' => $employee->full_name]))
                 ->persistent()
                 ->send();
 
@@ -65,8 +65,8 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
             // Report already exists - just notify
             Notification::make()
                 ->info()
-                ->title('Behördenmeldung bereits vorhanden')
-                ->body("Für {$employee->full_name} existiert bereits eine Beschäftigungsaufnahme-Meldung.")
+                ->title(__('railsky.notifications.authority_report_already_exists'))
+                ->body(__('railsky.messages.employment_start_report_already_exists', ['employee' => $employee->full_name]))
                 ->send();
 
             return;
@@ -75,11 +75,11 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
         // Suggest creating the report
         Notification::make()
             ->success()
-            ->title('Triebfahrzeugführer-Funktion zugewiesen')
-            ->body("Möchten Sie jetzt eine Beschäftigungsaufnahme-Meldung für {$employee->full_name} erstellen?")
+            ->title(__('railsky.notifications.driver_function_assigned'))
+            ->body(__('railsky.messages.create_employment_start_report_prompt', ['employee' => $employee->full_name]))
             ->actions([
                 NotificationAction::make('create_report')
-                    ->label('Meldung erstellen')
+                    ->label(__('railsky.actions.create_report'))
                     ->url(AuthorityReportResource::getUrl('create', [
                         'employee_id' => $employee->id,
                         'additional_certificate_id' => $certificate->id,
@@ -88,7 +88,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
                     ->button()
                     ->markAsRead(),
                 NotificationAction::make('dismiss')
-                    ->label('Später')
+                    ->label(__('railsky.actions.later'))
                     ->close()
                     ->markAsRead(),
             ])
