@@ -6,7 +6,6 @@ use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SignaturePad;
 use App\Models\EmployeeMonitoringEventExecution;
-use App\Models\Translation;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -51,12 +50,12 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return Translation::getTranslation('railsky.resources.monitoring_event_execution', 'Überwachungsevent');
+        return __('railsky.resources.monitoring_event_execution');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return Translation::getTranslation('railsky.resources.monitoring_event_executions', 'Überwachungsevents');
+        return __('railsky.resources.monitoring_event_executions');
     }
 
     public static function table(Table $table): Table
@@ -126,7 +125,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\DatePicker::make('planned_date')
-                                    ->label(Translation::getTranslation('railsky.fields.planned_date', 'Geplantes Datum'))
+                                    ->label(__('railsky.fields.planned_date'))
                                     ->minDate(now()->toDateString())
                                     ->native(false)
                                     ->displayFormat('d.m.Y'),
@@ -134,11 +133,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->action(function (EmployeeMonitoringEventExecution $record, array $data): void {
                                 $record->update(['planned_date' => $data['planned_date']]);
                             })
-                            ->modalHeading(Translation::getTranslation('railsky.actions.set_planned_date', 'Geplantes Datum festlegen'))
-                            ->modalSubmitActionLabel(Translation::getTranslation('railsky.actions.save', 'Speichern'))
+                            ->modalHeading(__('railsky.actions.set_planned_date'))
+                            ->modalSubmitActionLabel(__('railsky.actions.save'))
                     )
                     ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
-                            ? Translation::getTranslation('railsky.tooltips.click_to_edit', 'Klicken zum Bearbeiten')
+                            ? __('railsky.tooltips.click_to_edit')
                             : ''
                     )
                     ->width('90px'),
@@ -152,7 +151,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\Select::make('executor_employee_id')
-                                    ->label(Translation::getTranslation('railsky.fields.assigned_to', 'Zugeordnet zu'))
+                                    ->label(__('railsky.fields.assigned_to'))
                                     ->relationship('executor', 'first_name')
                                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->full_name)
                                     ->searchable(['first_name', 'last_name'])
@@ -163,11 +162,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->action(function (EmployeeMonitoringEventExecution $record, array $data): void {
                                 $record->update(['executor_employee_id' => $data['executor_employee_id']]);
                             })
-                            ->modalHeading(Translation::getTranslation('railsky.actions.assign_event', 'Event zuordnen'))
-                            ->modalSubmitActionLabel(Translation::getTranslation('railsky.actions.save', 'Speichern'))
+                            ->modalHeading(__('railsky.actions.assign_event'))
+                            ->modalSubmitActionLabel(__('railsky.actions.save'))
                     )
                     ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
-                            ? Translation::getTranslation('railsky.tooltips.click_to_assign', 'Klicken zum Zuordnen')
+                            ? __('railsky.tooltips.click_to_assign')
                             : ''
                     )
                     ->limit(15),
@@ -187,10 +186,10 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             ->defaultSort('window_end_date', 'asc')
             ->filters([
                 Tables\Filters\TernaryFilter::make('executed')
-                    ->label(Translation::getTranslation('railsky.filters.execution_status', 'Durchführungsstatus'))
-                    ->placeholder(Translation::getTranslation('railsky.filters.all_events', 'Alle Events'))
-                    ->trueLabel(Translation::getTranslation('railsky.filters.executed_events', 'Durchgeführte Events'))
-                    ->falseLabel(Translation::getTranslation('railsky.filters.pending_events', 'Noch nicht durchgeführt'))
+                    ->label(__('railsky.filters.execution_status'))
+                    ->placeholder(__('railsky.filters.all_events'))
+                    ->trueLabel(__('railsky.filters.executed_events'))
+                    ->falseLabel(__('railsky.filters.pending_events'))
                     ->queries(
                         true: fn (Builder $query) => $query->whereNotNull('executed_at'),
                         false: fn (Builder $query) => $query->whereNull('executed_at'),
@@ -199,11 +198,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->default(false),
 
                 Tables\Filters\Filter::make('unplanned')
-                    ->label(Translation::getTranslation('railsky.filters.unplanned_events', 'Ungeplante Events'))
+                    ->label(__('railsky.filters.unplanned_events'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('planned_date')),
 
                 Tables\Filters\SelectFilter::make('deployment_location_id')
-                    ->label(Translation::getTranslation('railsky.filters.workplace', 'Einsatzstelle'))
+                    ->label(__('railsky.filters.workplace'))
                     ->query(function ($query, $data) {
                         if ($data['value']) {
                             return $query->whereHas('employeeMonitoring.employee', function ($q) use ($data) {
@@ -217,7 +216,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->searchable(),
 
                 Tables\Filters\Filter::make('my_planned_events')
-                    ->label(Translation::getTranslation('railsky.filters.my_planned_events', 'Meine geplanten Events'))
+                    ->label(__('railsky.filters.my_planned_events'))
                     ->query(fn (Builder $query): Builder => $query
                         ->where('executor_employee_id', auth()->id())
                         ->whereNotNull('planned_date')
@@ -225,17 +224,17 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             ])
             ->actions([
                 Actions\Action::make('execute_event')
-                    ->label(Translation::getTranslation('railsky.actions.execute', 'Durchführen'))
+                    ->label(__('railsky.actions.execute'))
                     ->icon('heroicon-o-play')
                     ->color('success')
                     ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
-                    ->modalHeading(Translation::getTranslation('railsky.actions.execute_event', 'Event durchführen'))
+                    ->modalHeading(__('railsky.actions.execute_event'))
                     ->form(fn (EmployeeMonitoringEventExecution $record) => self::getExecuteEventFormSchema($record))
                     ->action(fn (array $data, EmployeeMonitoringEventExecution $record) => self::executeEvent($data, $record))
                     ->modalWidth('7xl')
-                    ->modalSubmitActionLabel(Translation::getTranslation('railsky.actions.save', 'Speichern')),
+                    ->modalSubmitActionLabel(__('railsky.actions.save')),
                 Actions\ViewAction::make()
-                    ->label(Translation::getTranslation('railsky.actions.view', 'Ansehen')),
+                    ->label(__('railsky.actions.view')),
             ])
             ->bulkActions([]);
     }
@@ -317,10 +316,10 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         }
 
         $formFields = [
-            Section::make(Translation::getTranslation('railsky.sections.execution_details', 'Durchführungsdetails'))
+            Section::make(__('railsky.sections.execution_details'))
                 ->schema([
                     Forms\Components\Select::make('executor_employee_id')
-                        ->label(Translation::getTranslation('railsky.labels.executor', 'Durchführender'))
+                        ->label(__('railsky.labels.executor'))
                         ->options(\App\Models\Employee::where('status', 'active')->get()->pluck('full_name', 'id'))
                         ->searchable()
                         ->required()
@@ -335,23 +334,23 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             return null;
                         }),
                     Forms\Components\TextInput::make('location')
-                        ->label(Translation::getTranslation('railsky.labels.location', 'Ort')),
+                        ->label(__('railsky.labels.location')),
                     Forms\Components\DateTimePicker::make('executed_at')
-                        ->label(Translation::getTranslation('railsky.labels.executed_at', 'Ausgeführt am'))
+                        ->label(__('railsky.labels.executed_at'))
                         ->default(now())
                         ->required(),
                     Forms\Components\Select::make('status')
-                        ->label(Translation::getTranslation('railsky.labels.status', 'Status'))
+                        ->label(__('railsky.labels.status'))
                         ->options([
-                            'in_progress' => Translation::getTranslation('railsky.status.in_progress', 'In Bearbeitung'),
-                            'completed' => Translation::getTranslation('railsky.status.completed', 'Abgeschlossen'),
-                            'cancelled' => Translation::getTranslation('railsky.status.cancelled', 'Storniert'),
+                            'in_progress' => __('railsky.status.in_progress'),
+                            'completed' => __('railsky.status.completed'),
+                            'cancelled' => __('railsky.status.cancelled'),
                         ])
                         ->default('completed')
                         ->required()
                         ->reactive(),
                     Forms\Components\Textarea::make('cancellation_reason')
-                        ->label(Translation::getTranslation('railsky.labels.cancellation_reason', 'Begründung für Stornierung'))
+                        ->label(__('railsky.labels.cancellation_reason'))
                         ->required()
                         ->rows(3)
                         ->visible(fn ($get) => $get('status') === 'cancelled'),
@@ -367,7 +366,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                 // Criterion name/label
                 $fieldSchema[] = Forms\Components\Placeholder::make("criterion_{$index}_name")
-                    ->label(Translation::getTranslation('railsky.labels.criterion', 'Kriterium'))
+                    ->label(__('railsky.labels.criterion'))
                     ->content($criterion['name'] ?? '');
 
                 // Build field based on type
@@ -376,20 +375,20 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                 switch ($type) {
                     case 'score':
                         $fieldSchema[] = Forms\Components\TextInput::make("criteria.{$index}.score")
-                            ->label(Translation::getTranslation('railsky.labels.score', 'Punkte'))
+                            ->label(__('railsky.labels.score'))
                             ->numeric()
                             ->minValue(0)
                             ->maxValue($criterion['max_score'] ?? 10)
                             ->default(0)
                             ->required($isRequired)
-                            ->helperText(Translation::getTranslation('railsky.help.max_score', 'Max').': '.($criterion['max_score'] ?? 10));
+                            ->helperText(__('railsky.help.max_score').': '.($criterion['max_score'] ?? 10));
                         break;
 
                     case 'likert':
                         $likertScale = $criterion['likert_scale'] ?? '5';
                         $likertOptions = self::getLikertOptions($likertScale);
                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
-                            ->label(Translation::getTranslation('railsky.labels.rating', 'Bewertung'))
+                            ->label(__('railsky.labels.rating'))
                             ->options($likertOptions)
                             ->required($isRequired)
                             ->inline(count($likertOptions) <= 5);
@@ -397,21 +396,21 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                     case 'timestamp':
                         $fieldSchema[] = Forms\Components\DateTimePicker::make("criteria.{$index}.timestamp_value")
-                            ->label(Translation::getTranslation('railsky.labels.timestamp', 'Zeitstempel'))
+                            ->label(__('railsky.labels.timestamp'))
                             ->default(now())
                             ->required($isRequired);
                         break;
 
                     case 'checkbox':
                         $fieldSchema[] = Forms\Components\Checkbox::make("criteria.{$index}.boolean_value")
-                            ->label(Translation::getTranslation('railsky.labels.value', 'Wert'))
+                            ->label(__('railsky.labels.value'))
                             ->required($isRequired);
                         break;
 
                     case 'checkbox_group':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
-                            ->label(Translation::getTranslation('railsky.labels.options', 'Optionen'))
+                            ->label(__('railsky.labels.options'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
@@ -419,7 +418,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'select':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\Select::make("criteria.{$index}.text_value")
-                            ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
+                            ->label(__('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
@@ -427,14 +426,14 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'radio_group':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
-                            ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
+                            ->label(__('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
 
                     case 'text':
                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.text_value")
-                            ->label(Translation::getTranslation('railsky.labels.text', 'Text'))
+                            ->label(__('railsky.labels.text'))
                             ->rows(2)
                             ->required($isRequired);
                         break;
@@ -442,18 +441,18 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'select_with_note':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
-                            ->label(Translation::getTranslation('railsky.labels.selection', 'Auswahl'))
+                            ->label(__('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.note_value")
-                            ->label(Translation::getTranslation('railsky.labels.note', 'Bemerkung'))
+                            ->label(__('railsky.labels.note'))
                             ->rows(1);
                         break;
 
                     case 'signature':
                         $fieldSchema[] = SignaturePad::make("criteria.{$index}.signature_data")
-                            ->label(Translation::getTranslation('railsky.labels.signature', 'Unterschrift'))
-                            ->helperText(Translation::getTranslation('railsky.help.signature_pad', 'Bitte unterschreiben Sie mit der Maus oder dem Finger'))
+                            ->label(__('railsky.labels.signature'))
+                            ->helperText(__('railsky.help.signature_pad'))
                             ->required($isRequired)
                             ->canvasHeight(200)
                             ->penColor('#000000');
@@ -472,7 +471,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                 }
             }
 
-            $formFields[] = Section::make(Translation::getTranslation('railsky.sections.evaluation_criteria', 'Bewertungskriterien'))
+            $formFields[] = Section::make(__('railsky.sections.evaluation_criteria'))
                 ->schema($criteriaFields)
                 ->collapsible()
                 ->visible(fn ($get) => $get('status') !== 'cancelled');
@@ -491,9 +490,9 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             }
 
             $observationSchema[] = Forms\Components\Select::make('observation_template_select')
-                ->label(Translation::getTranslation('railsky.labels.insert_template', 'Textbaustein einfügen'))
+                ->label(__('railsky.labels.insert_template'))
                 ->options($templateOptions)
-                ->placeholder(Translation::getTranslation('railsky.placeholders.select_template', 'Textbaustein auswählen...'))
+                ->placeholder(__('railsky.placeholders.select_template'))
                 ->reactive()
                 ->afterStateUpdated(function ($state, callable $set, callable $get) use ($observationTemplates) {
                     if ($state !== null && isset($observationTemplates[$state])) {
@@ -512,7 +511,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         }
 
         $observationSchema[] = Forms\Components\Textarea::make('observations')
-            ->label(Translation::getTranslation('railsky.labels.observations', 'Beobachtungen'))
+            ->label(__('railsky.labels.observations'))
             ->rows(4);
 
         // Recommendation templates
@@ -524,9 +523,9 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             }
 
             $recommendationSchema[] = Forms\Components\Select::make('recommendation_template_select')
-                ->label(Translation::getTranslation('railsky.labels.insert_template', 'Textbaustein einfügen'))
+                ->label(__('railsky.labels.insert_template'))
                 ->options($templateOptions)
-                ->placeholder(Translation::getTranslation('railsky.placeholders.select_template', 'Textbaustein auswählen...'))
+                ->placeholder(__('railsky.placeholders.select_template'))
                 ->reactive()
                 ->afterStateUpdated(function ($state, callable $set, callable $get) use ($recommendationTemplates) {
                     if ($state !== null && isset($recommendationTemplates[$state])) {
@@ -545,16 +544,16 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         }
 
         $recommendationSchema[] = Forms\Components\Textarea::make('recommendations')
-            ->label(Translation::getTranslation('railsky.labels.recommendations', 'Empfehlungen'))
+            ->label(__('railsky.labels.recommendations'))
             ->rows(3);
 
-        $formFields[] = Section::make(Translation::getTranslation('railsky.sections.observations_recommendations', 'Beobachtungen & Empfehlungen'))
+        $formFields[] = Section::make(__('railsky.sections.observations_recommendations'))
             ->schema(array_merge(
                 $observationSchema,
                 $recommendationSchema,
                 [
                     Forms\Components\Textarea::make('notes')
-                        ->label(Translation::getTranslation('railsky.labels.notes', 'Notizen'))
+                        ->label(__('railsky.labels.notes'))
                         ->rows(3)
                         ->columnSpanFull(),
                 ]
@@ -692,41 +691,41 @@ class EmployeeMonitoringEventExecutionResource extends Resource
     {
         $options = [
             '5' => [
-                '1' => Translation::getTranslation('railsky.likert.strongly_disagree', 'Stimme überhaupt nicht zu'),
-                '2' => Translation::getTranslation('railsky.likert.disagree', 'Stimme nicht zu'),
-                '3' => Translation::getTranslation('railsky.likert.neutral', 'Neutral'),
-                '4' => Translation::getTranslation('railsky.likert.agree', 'Stimme zu'),
-                '5' => Translation::getTranslation('railsky.likert.strongly_agree', 'Stimme voll zu'),
+                '1' => __('railsky.likert.strongly_disagree'),
+                '2' => __('railsky.likert.disagree'),
+                '3' => __('railsky.likert.neutral'),
+                '4' => __('railsky.likert.agree'),
+                '5' => __('railsky.likert.strongly_agree'),
             ],
             '7' => [
-                '1' => Translation::getTranslation('railsky.likert.strongly_disagree', 'Stimme überhaupt nicht zu'),
-                '2' => Translation::getTranslation('railsky.likert.disagree', 'Stimme nicht zu'),
-                '3' => Translation::getTranslation('railsky.likert.somewhat_disagree', 'Stimme eher nicht zu'),
-                '4' => Translation::getTranslation('railsky.likert.neutral', 'Neutral'),
-                '5' => Translation::getTranslation('railsky.likert.somewhat_agree', 'Stimme eher zu'),
-                '6' => Translation::getTranslation('railsky.likert.agree', 'Stimme zu'),
-                '7' => Translation::getTranslation('railsky.likert.strongly_agree', 'Stimme voll zu'),
+                '1' => __('railsky.likert.strongly_disagree'),
+                '2' => __('railsky.likert.disagree'),
+                '3' => __('railsky.likert.somewhat_disagree'),
+                '4' => __('railsky.likert.neutral'),
+                '5' => __('railsky.likert.somewhat_agree'),
+                '6' => __('railsky.likert.agree'),
+                '7' => __('railsky.likert.strongly_agree'),
             ],
             'satisfaction_5' => [
-                '1' => Translation::getTranslation('railsky.likert.very_unsatisfied', 'Sehr unzufrieden'),
-                '2' => Translation::getTranslation('railsky.likert.unsatisfied', 'Unzufrieden'),
-                '3' => Translation::getTranslation('railsky.likert.neutral', 'Neutral'),
-                '4' => Translation::getTranslation('railsky.likert.satisfied', 'Zufrieden'),
-                '5' => Translation::getTranslation('railsky.likert.very_satisfied', 'Sehr zufrieden'),
+                '1' => __('railsky.likert.very_unsatisfied'),
+                '2' => __('railsky.likert.unsatisfied'),
+                '3' => __('railsky.likert.neutral'),
+                '4' => __('railsky.likert.satisfied'),
+                '5' => __('railsky.likert.very_satisfied'),
             ],
             'frequency_5' => [
-                '1' => Translation::getTranslation('railsky.likert.never', 'Nie'),
-                '2' => Translation::getTranslation('railsky.likert.rarely', 'Selten'),
-                '3' => Translation::getTranslation('railsky.likert.sometimes', 'Manchmal'),
-                '4' => Translation::getTranslation('railsky.likert.often', 'Oft'),
-                '5' => Translation::getTranslation('railsky.likert.always', 'Immer'),
+                '1' => __('railsky.likert.never'),
+                '2' => __('railsky.likert.rarely'),
+                '3' => __('railsky.likert.sometimes'),
+                '4' => __('railsky.likert.often'),
+                '5' => __('railsky.likert.always'),
             ],
             'quality_5' => [
-                '1' => Translation::getTranslation('railsky.likert.very_poor', 'Sehr schlecht'),
-                '2' => Translation::getTranslation('railsky.likert.poor', 'Schlecht'),
-                '3' => Translation::getTranslation('railsky.likert.fair', 'Ausreichend'),
-                '4' => Translation::getTranslation('railsky.likert.good', 'Gut'),
-                '5' => Translation::getTranslation('railsky.likert.excellent', 'Ausgezeichnet'),
+                '1' => __('railsky.likert.very_poor'),
+                '2' => __('railsky.likert.poor'),
+                '3' => __('railsky.likert.fair'),
+                '4' => __('railsky.likert.good'),
+                '5' => __('railsky.likert.excellent'),
             ],
         ];
 
