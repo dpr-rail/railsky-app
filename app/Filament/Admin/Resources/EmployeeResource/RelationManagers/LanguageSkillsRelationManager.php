@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Translation;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -14,7 +13,7 @@ class LanguageSkillsRelationManager extends RelationManager
 
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
-        return Translation::getTranslation('railsky.tabs.employee.language_skills', app()->getLocale(), 'Language Skills');
+        return __('railsky.tabs.employee.language_skills');
     }
 
     public function table(Table $table): Table
@@ -23,13 +22,13 @@ class LanguageSkillsRelationManager extends RelationManager
             ->recordTitleAttribute('language')
             ->columns([
                 Tables\Columns\TextColumn::make('language')
-                    ->label(Translation::getTranslation('railsky.labels.language', app()->getLocale(), 'Language')),
+                    ->label(__('railsky.labels.language')),
                 Tables\Columns\TextColumn::make('speaking_level')
-                    ->label(Translation::getTranslation('railsky.labels.speaking_level', app()->getLocale(), 'Speaking Level')),
+                    ->label(__('railsky.labels.speaking_level')),
                 Tables\Columns\TextColumn::make('writing_level')
-                    ->label(Translation::getTranslation('railsky.labels.writing_level', app()->getLocale(), 'Writing Level')),
+                    ->label(__('railsky.labels.writing_level')),
                 Tables\Columns\TextColumn::make('reading_level')
-                    ->label(Translation::getTranslation('railsky.labels.reading_level', app()->getLocale(), 'Reading Level')),
+                    ->label(__('railsky.labels.reading_level')),
             ])
             ->actions([
                 Actions\ViewAction::make(),
