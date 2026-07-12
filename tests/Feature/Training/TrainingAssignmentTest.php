@@ -446,7 +446,7 @@ it('renders the plain edit page with the Deployment Locations section (no longer
     $response = $this->get(\App\Filament\Admin\Resources\TrainingAssignmentResource::getUrl('edit', ['record' => $assignment]));
 
     $response->assertSuccessful();
-    $response->assertSee('Deployment Locations');
+    $response->assertSee(__('railsky.training.labels.deployment_locations'));
 });
 
 it('adds a new deployment location to an existing assignment, merging without duplicating', function () {
