@@ -64,6 +64,10 @@ class InfVehicleTypeResource extends Resource
                         ->required()
                         ->maxLength(255)
                         ->columnSpan(2),
+                    Forms\Components\TextInput::make('name_de')
+                        ->label('Name (Deutsch)')
+                        ->maxLength(255)
+                        ->columnSpan(2),
                 ]),
                 Grid::make(3)->schema([
                     Forms\Components\TextInput::make('manufacturer')
@@ -203,10 +207,11 @@ class InfVehicleTypeResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->copyable(),
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label(__('railsky.vehicle_types.fields.name'))
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('vehicle_category')
                     ->label(__('railsky.vehicle_types.fields.vehicle_category'))
                     ->formatStateUsing(fn ($state) => __("railsky.vehicle_types.categories.{$state}", [], 'de') ?: $state)

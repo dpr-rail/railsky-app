@@ -13,8 +13,10 @@ class ProfessionalExperienceType extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'sort_order',
         'is_active',
     ];
@@ -23,6 +25,20 @@ class ProfessionalExperienceType extends Model
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the content requirements for this experience type

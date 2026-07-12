@@ -31,7 +31,9 @@ class InfInspectionCycle extends Model
         'line_id',
         'code',
         'name',
+        'name_de',
         'description',
+        'description_de',
         'cycle_duration_months',
         'warning_days_before',
         'is_active',
@@ -42,6 +44,20 @@ class InfInspectionCycle extends Model
         'warning_days_before' => 'integer',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     // ========================================
     // Boot

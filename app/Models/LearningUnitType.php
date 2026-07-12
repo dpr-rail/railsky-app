@@ -13,8 +13,10 @@ class LearningUnitType extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'category',
         'requires_trainer_confirmation',
         'is_active',
@@ -24,6 +26,20 @@ class LearningUnitType extends Model
         'requires_trainer_confirmation' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the route/location learning requirements for this type

@@ -24,6 +24,10 @@ class SequencesRelationManager extends RelationManager
                     ->label('Sequence Name')
                     ->helperText('e.g., "Sim Prüfung", "Erstversuch", "1. Wiederholung"'),
 
+                Forms\Components\TextInput::make('name_de')
+                    ->maxLength(255)
+                    ->label('Sequence Name (German)'),
+
                 Forms\Components\TextInput::make('code')
                     ->required()
                     ->maxLength(255)
@@ -69,9 +73,11 @@ class SequencesRelationManager extends RelationManager
                     ->label('Order')
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('name')
-                    ->searchable()
-                    ->sortable(),
+                Tables\Columns\TextColumn::make('display_name')
+                    ->label('Name')
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
 
                 Tables\Columns\TextColumn::make('code')
                     ->searchable()

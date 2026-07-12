@@ -152,11 +152,11 @@ class CSMASLPSeeder extends Seeder
         }
 
         $severityLevels = [
-            ['code' => 'LOW', 'name' => 'Niedrig', 'description' => 'Geringe Auswirkungen'],
-            ['code' => 'MED', 'name' => 'Mittel', 'description' => 'Moderate Auswirkungen'],
-            ['code' => 'HIGH', 'name' => 'Hoch', 'description' => 'Erhebliche Auswirkungen'],
-            ['code' => 'CRIT', 'name' => 'Kritisch', 'description' => 'Schwerwiegende Auswirkungen'],
-            ['code' => 'CAT', 'name' => 'Katastrophal', 'description' => 'Katastrophale Auswirkungen'],
+            ['code' => 'LOW', 'name' => 'Niedrig', 'name_de' => 'Niedrig', 'description' => 'Geringe Auswirkungen', 'description_de' => 'Geringe Auswirkungen'],
+            ['code' => 'MED', 'name' => 'Mittel', 'name_de' => 'Mittel', 'description' => 'Moderate Auswirkungen', 'description_de' => 'Moderate Auswirkungen'],
+            ['code' => 'HIGH', 'name' => 'Hoch', 'name_de' => 'Hoch', 'description' => 'Erhebliche Auswirkungen', 'description_de' => 'Erhebliche Auswirkungen'],
+            ['code' => 'CRIT', 'name' => 'Kritisch', 'name_de' => 'Kritisch', 'description' => 'Schwerwiegende Auswirkungen', 'description_de' => 'Schwerwiegende Auswirkungen'],
+            ['code' => 'CAT', 'name' => 'Katastrophal', 'name_de' => 'Katastrophal', 'description' => 'Katastrophale Auswirkungen', 'description_de' => 'Katastrophale Auswirkungen'],
         ];
 
         foreach ($severityLevels as $level) {
@@ -172,13 +172,13 @@ class CSMASLPSeeder extends Seeder
         }
 
         $eventStatuses = [
-            ['code' => 'REP', 'name' => 'Gemeldet'],
-            ['code' => 'PROG', 'name' => 'In Bearbeitung'],
-            ['code' => 'INV', 'name' => 'Unter Untersuchung'],
-            ['code' => 'PEND', 'name' => 'Warten auf Rückmeldung'],
-            ['code' => 'RES', 'name' => 'Gelöst'],
-            ['code' => 'CLOSED', 'name' => 'Geschlossen'],
-            ['code' => 'CANC', 'name' => 'Abgebrochen'],
+            ['code' => 'REP', 'name' => 'Gemeldet', 'name_de' => 'Gemeldet'],
+            ['code' => 'PROG', 'name' => 'In Bearbeitung', 'name_de' => 'In Bearbeitung'],
+            ['code' => 'INV', 'name' => 'Unter Untersuchung', 'name_de' => 'Unter Untersuchung'],
+            ['code' => 'PEND', 'name' => 'Warten auf Rückmeldung', 'name_de' => 'Warten auf Rückmeldung'],
+            ['code' => 'RES', 'name' => 'Gelöst', 'name_de' => 'Gelöst'],
+            ['code' => 'CLOSED', 'name' => 'Geschlossen', 'name_de' => 'Geschlossen'],
+            ['code' => 'CANC', 'name' => 'Abgebrochen', 'name_de' => 'Abgebrochen'],
         ];
 
         foreach ($eventStatuses as $status) {

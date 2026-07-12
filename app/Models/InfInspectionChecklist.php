@@ -24,7 +24,9 @@ class InfInspectionChecklist extends Model
     protected $fillable = [
         'element_type_id',
         'name',
+        'name_de',
         'description',
+        'description_de',
         'photos',
         'is_active',
         'sort_order',
@@ -35,6 +37,20 @@ class InfInspectionChecklist extends Model
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     public function elementType(): BelongsTo
     {

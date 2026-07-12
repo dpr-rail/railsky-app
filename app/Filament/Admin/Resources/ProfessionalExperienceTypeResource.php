@@ -44,6 +44,10 @@ class ProfessionalExperienceTypeResource extends Resource
                             ->maxLength(255)
                             ->label('Name'),
 
+                        Forms\Components\TextInput::make('name_de')
+                            ->maxLength(255)
+                            ->label('Name (German)'),
+
                         Forms\Components\TextInput::make('code')
                             ->required()
                             ->unique(ignoreRecord: true)
@@ -56,6 +60,11 @@ class ProfessionalExperienceTypeResource extends Resource
                             ->columnSpanFull()
                             ->label('Description'),
 
+                        Forms\Components\Textarea::make('description_de')
+                            ->rows(3)
+                            ->columnSpanFull()
+                            ->label('Description (German)'),
+
                         Forms\Components\Toggle::make('is_active')
                             ->default(true)
                             ->label('Active'),
@@ -67,9 +76,10 @@ class ProfessionalExperienceTypeResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
-                    ->searchable()
-                    ->sortable()
+                Tables\Columns\TextColumn::make('display_name')
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction))
                     ->label('Name'),
 
                 Tables\Columns\TextColumn::make('code')

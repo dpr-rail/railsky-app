@@ -33,11 +33,11 @@ class EventManagementSeeder extends Seeder
 
         // Severity Levels
         $severityLevels = [
-            ['name' => 'Niedrig', 'description' => 'Geringe Auswirkungen'],
-            ['name' => 'Mittel', 'description' => 'Moderate Auswirkungen'],
-            ['name' => 'Hoch', 'description' => 'Erhebliche Auswirkungen'],
-            ['name' => 'Kritisch', 'description' => 'Schwerwiegende Auswirkungen'],
-            ['name' => 'Katastrophal', 'description' => 'Katastrophale Auswirkungen'],
+            ['name' => 'Niedrig', 'name_de' => 'Niedrig', 'description' => 'Geringe Auswirkungen', 'description_de' => 'Geringe Auswirkungen'],
+            ['name' => 'Mittel', 'name_de' => 'Mittel', 'description' => 'Moderate Auswirkungen', 'description_de' => 'Moderate Auswirkungen'],
+            ['name' => 'Hoch', 'name_de' => 'Hoch', 'description' => 'Erhebliche Auswirkungen', 'description_de' => 'Erhebliche Auswirkungen'],
+            ['name' => 'Kritisch', 'name_de' => 'Kritisch', 'description' => 'Schwerwiegende Auswirkungen', 'description_de' => 'Schwerwiegende Auswirkungen'],
+            ['name' => 'Katastrophal', 'name_de' => 'Katastrophal', 'description' => 'Katastrophale Auswirkungen', 'description_de' => 'Katastrophale Auswirkungen'],
         ];
 
         foreach ($severityLevels as $severityLevel) {
@@ -46,13 +46,13 @@ class EventManagementSeeder extends Seeder
 
         // Event Statuses
         $eventStatuses = [
-            ['name' => 'Gemeldet'],
-            ['name' => 'In Bearbeitung'],
-            ['name' => 'Unter Untersuchung'],
-            ['name' => 'Warten auf Rückmeldung'],
-            ['name' => 'Gelöst'],
-            ['name' => 'Geschlossen'],
-            ['name' => 'Abgebrochen'],
+            ['name' => 'Gemeldet', 'name_de' => 'Gemeldet'],
+            ['name' => 'In Bearbeitung', 'name_de' => 'In Bearbeitung'],
+            ['name' => 'Unter Untersuchung', 'name_de' => 'Unter Untersuchung'],
+            ['name' => 'Warten auf Rückmeldung', 'name_de' => 'Warten auf Rückmeldung'],
+            ['name' => 'Gelöst', 'name_de' => 'Gelöst'],
+            ['name' => 'Geschlossen', 'name_de' => 'Geschlossen'],
+            ['name' => 'Abgebrochen', 'name_de' => 'Abgebrochen'],
         ];
 
         foreach ($eventStatuses as $eventStatus) {

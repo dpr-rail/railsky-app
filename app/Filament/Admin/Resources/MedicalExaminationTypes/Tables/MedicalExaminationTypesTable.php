@@ -13,10 +13,11 @@ class MedicalExaminationTypesTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
+                TextColumn::make('display_name')
                     ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 TextColumn::make('code')
                     ->label('Code')
                     ->searchable(),

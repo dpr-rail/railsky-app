@@ -15,8 +15,10 @@ class EventStatus extends Model
     protected $fillable = [
         // 'tenant_id', // Not needed - each tenant has their own database
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'color',
         'is_active',
         'is_final_status',
@@ -30,6 +32,20 @@ class EventStatus extends Model
         'is_final_status' => 'boolean',
         'requires_approval' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     public function securityEvents(): HasMany
     {

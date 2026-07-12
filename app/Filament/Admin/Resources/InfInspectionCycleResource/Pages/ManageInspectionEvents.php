@@ -60,8 +60,15 @@ class ManageInspectionEvents extends ManageRelatedRecords
                             ->label(__('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
+                        Forms\Components\TextInput::make('name_de')
+                            ->label('Name (Deutsch)')
+                            ->maxLength(255),
                         Forms\Components\Textarea::make('description')
                             ->label(__('railsky.fields.description'))
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        Forms\Components\Textarea::make('description_de')
+                            ->label('Beschreibung (Deutsch)')
                             ->rows(2)
                             ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_mandatory')
@@ -178,10 +185,11 @@ class ManageInspectionEvents extends ManageRelatedRecords
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label('#')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label(__('railsky.fields.name'))
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
                     ->label(__('railsky.labels.code')),
                 Tables\Columns\IconColumn::make('is_mandatory')

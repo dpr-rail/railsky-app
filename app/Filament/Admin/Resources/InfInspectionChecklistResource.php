@@ -65,8 +65,17 @@ class InfInspectionChecklistResource extends Resource
                     ->required()
                     ->maxLength(255),
 
+                Forms\Components\TextInput::make('name_de')
+                    ->label('Name (Deutsch)')
+                    ->maxLength(255),
+
                 Forms\Components\Textarea::make('description')
                     ->label(__('railsky.fields.description'))
+                    ->rows(3)
+                    ->columnSpanFull(),
+
+                Forms\Components\Textarea::make('description_de')
+                    ->label('Beschreibung (Deutsch)')
                     ->rows(3)
                     ->columnSpanFull(),
 
@@ -93,10 +102,11 @@ class InfInspectionChecklistResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                Tables\Columns\TextColumn::make('display_name')
                     ->label(__('railsky.fields.name'))
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record) => $record->display_name)
+                    ->searchable(['name', 'name_de'])
+                    ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
 
                 Tables\Columns\TextColumn::make('elementType.name_de')
                     ->label(__('railsky.infrastructure.labels.element_type'))

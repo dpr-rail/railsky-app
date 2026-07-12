@@ -13,14 +13,30 @@ class ExamType extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the sequences for this exam type

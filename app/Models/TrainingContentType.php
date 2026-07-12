@@ -14,8 +14,10 @@ class TrainingContentType extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'measurement_unit',
         'minimum_duration',
         'has_alternative_ratio',
@@ -30,6 +32,20 @@ class TrainingContentType extends Model
         'alternative_ratio_value' => 'decimal:2',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the requirements for this content type

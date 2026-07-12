@@ -12,8 +12,10 @@ class EmployeeFunction extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'requires_medical_exam',
         'required_medical_exam_types',
         'is_safety_critical',
@@ -29,6 +31,20 @@ class EmployeeFunction extends Model
         'is_driver_function' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the required medical examination types for this function

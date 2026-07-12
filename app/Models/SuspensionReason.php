@@ -13,8 +13,10 @@ class SuspensionReason extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'category',
         'default_duration_days',
         'max_duration_days',
@@ -40,6 +42,20 @@ class SuspensionReason extends Model
         'appeal_period_days' => 'integer',
         'sort_order' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     // Categories
     const CATEGORIES = [

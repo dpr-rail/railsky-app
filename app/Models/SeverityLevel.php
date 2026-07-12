@@ -13,8 +13,10 @@ class SeverityLevel extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'color',
         'numeric_value',
         'csm_mapping',
@@ -29,6 +31,20 @@ class SeverityLevel extends Model
         'requires_immediate_escalation' => 'boolean',
         'numeric_value' => 'integer',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     public function securityEvents(): HasMany
     {

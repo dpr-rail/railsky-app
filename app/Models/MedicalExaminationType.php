@@ -12,8 +12,10 @@ class MedicalExaminationType extends Model
 
     protected $fillable = [
         'name',
+        'name_de',
         'code',
         'description',
+        'description_de',
         'type',
         'validity_months',
         'renewal_reminder_days',
@@ -35,6 +37,20 @@ class MedicalExaminationType extends Model
         'is_mandatory' => 'boolean',
         'is_active' => 'boolean',
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return app()->getLocale() === 'de' && $this->name_de
+            ? $this->name_de
+            : $this->name;
+    }
+
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return app()->getLocale() === 'de' && $this->description_de
+            ? $this->description_de
+            : $this->description;
+    }
 
     /**
      * Get the examination interval in months based on employee age
