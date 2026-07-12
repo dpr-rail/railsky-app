@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Translation;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -14,7 +13,7 @@ class FunctionAssignmentsRelationManager extends RelationManager
 
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
-        return Translation::getTranslation('railsky.tabs.employee.functions', app()->getLocale(), 'Functions');
+        return __('railsky.tabs.employee.functions');
     }
 
     public function table(Table $table): Table
@@ -23,12 +22,12 @@ class FunctionAssignmentsRelationManager extends RelationManager
             ->recordTitleAttribute('employeeFunction.name')
             ->columns([
                 Tables\Columns\TextColumn::make('employeeFunction.name')
-                    ->label(Translation::getTranslation('railsky.labels.function', app()->getLocale(), 'Function')),
+                    ->label(__('railsky.labels.function')),
                 Tables\Columns\TextColumn::make('assigned_at')
-                    ->label(Translation::getTranslation('railsky.labels.assigned_date', app()->getLocale(), 'Assigned Date'))
+                    ->label(__('railsky.labels.assigned_date'))
                     ->date(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(Translation::getTranslation('railsky.labels.active', app()->getLocale(), 'Active')),
+                    ->label(__('railsky.labels.active')),
             ])
             ->filters([
                 //

@@ -6,7 +6,6 @@ use App\Filament\Admin\Resources\EmployeeResource\Pages;
 use App\Filament\Concerns\HasEmployeeAccessControl;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\Employee;
-use App\Models\Translation;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -46,17 +45,17 @@ class EmployeeResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return Translation::getTranslation('railsky.resources.employee.navigation_label', 'Employees');
+        return __('railsky.resources.employee.navigation_label');
     }
 
     public static function getLabel(): string
     {
-        return Translation::getTranslation('railsky.resources.employee.label', 'Employee');
+        return __('railsky.resources.employee.label');
     }
 
     public static function getPluralLabel(): string
     {
-        return Translation::getTranslation('railsky.resources.employee.plural_label', 'Employees');
+        return __('railsky.resources.employee.plural_label');
     }
 
     public static function getNavigationGroup(): ?string
@@ -68,172 +67,172 @@ class EmployeeResource extends Resource
     {
         return $schema
             ->schema([
-                Tabs::make(Translation::getTranslation('railsky.labels.employee_data', 'Employee Data'))
+                Tabs::make(__('railsky.labels.employee_data'))
                     ->tabs([
-                        Tabs\Tab::make(Translation::getTranslation('railsky.labels.master_data', 'Master Data'))
+                        Tabs\Tab::make(__('railsky.labels.master_data'))
                             ->schema([
-                                Section::make(Translation::getTranslation('railsky.sections.personal_data', 'Personal Data'))
+                                Section::make(__('railsky.sections.personal_data'))
                                     ->schema([
                                         Forms\Components\TextInput::make('employee_number')
-                                            ->label(Translation::getTranslation('railsky.labels.employee_number', 'Employee Number'))
+                                            ->label(__('railsky.labels.employee_number'))
                                             ->required()
                                             ->unique(ignoreRecord: true),
                                         Forms\Components\Select::make('user_id')
-                                            ->label(Translation::getTranslation('railsky.labels.linked_user', 'Linked User'))
+                                            ->label(__('railsky.labels.linked_user'))
                                             ->relationship('user', 'name')
                                             ->searchable(['name', 'email'])
                                             ->getOptionLabelFromRecordUsing(fn ($record) => $record ? "{$record->name} ({$record->email})" : null)
                                             ->preload()
                                             ->nullable()
-                                            ->helperText(Translation::getTranslation('railsky.help.link_employee_to_user', 'Link this employee to a user account for app access')),
+                                            ->helperText(__('railsky.help.link_employee_to_user')),
                                         Forms\Components\TextInput::make('first_name')
-                                            ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
+                                            ->label(__('railsky.labels.first_name'))
                                             ->required(),
                                         Forms\Components\TextInput::make('last_name')
-                                            ->label(Translation::getTranslation('railsky.labels.last_name', 'Last Name'))
+                                            ->label(__('railsky.labels.last_name'))
                                             ->required(),
                                         Forms\Components\TextInput::make('title')
-                                            ->label(Translation::getTranslation('railsky.labels.title', 'Title')),
+                                            ->label(__('railsky.labels.title')),
                                         Forms\Components\DatePicker::make('birth_date')
-                                            ->label(Translation::getTranslation('railsky.labels.birth_date', 'Birth Date'))
+                                            ->label(__('railsky.labels.birth_date'))
                                             ->required(),
                                         Forms\Components\TextInput::make('birth_place')
-                                            ->label(Translation::getTranslation('railsky.labels.birth_place', 'Birth Place')),
+                                            ->label(__('railsky.labels.birth_place')),
                                         Forms\Components\Select::make('nationality_code')
-                                            ->label(Translation::getTranslation('railsky.labels.nationality', 'Nationality'))
+                                            ->label(__('railsky.labels.nationality'))
                                             ->options(\App\Models\Nationality::getForSelect())
                                             ->searchable()
                                             ->required()
                                             ->default(fn () => current_tenant()->default_nationality_code ?? 'DE'),
                                         Forms\Components\Select::make('gender')
-                                            ->label(Translation::getTranslation('railsky.labels.gender', 'Gender'))
+                                            ->label(__('railsky.labels.gender'))
                                             ->options([
-                                                'male' => Translation::getTranslation('railsky.options.gender.male', 'Male'),
-                                                'female' => Translation::getTranslation('railsky.options.gender.female', 'Female'),
-                                                'other' => Translation::getTranslation('railsky.options.gender.other', 'Other'),
+                                                'male' => __('railsky.options.gender.male'),
+                                                'female' => __('railsky.options.gender.female'),
+                                                'other' => __('railsky.options.gender.other'),
                                             ])
                                             ->required(),
                                         \App\Filament\Forms\Components\PassportPhotoCrop::make('passport_photo')
-                                            ->label(Translation::getTranslation('railsky.labels.passport_photo', 'Passport Photo'))
+                                            ->label(__('railsky.labels.passport_photo'))
                                             ->directory('passport-photos')
                                             ->maxSize(5120)
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
                                             ->columnSpanFull(),
                                     ])->columns(2),
 
-                                Section::make(Translation::getTranslation('railsky.sections.contact_data', 'Contact Data'))
+                                Section::make(__('railsky.sections.contact_data'))
                                     ->schema([
                                         Forms\Components\TextInput::make('email')
-                                            ->label(Translation::getTranslation('railsky.labels.email', 'Email'))
+                                            ->label(__('railsky.labels.email'))
                                             ->email()
                                             ->required(),
                                         Forms\Components\TextInput::make('phone')
-                                            ->label(Translation::getTranslation('railsky.labels.phone', 'Phone'))
+                                            ->label(__('railsky.labels.phone'))
                                             ->tel()
                                             ->required(),
                                         Forms\Components\TextInput::make('mobile')
-                                            ->label(Translation::getTranslation('railsky.labels.mobile', 'Mobile'))
+                                            ->label(__('railsky.labels.mobile'))
                                             ->tel(),
                                         Forms\Components\TextInput::make('emergency_contact')
-                                            ->label(Translation::getTranslation('railsky.labels.emergency_contact', 'Emergency Contact')),
+                                            ->label(__('railsky.labels.emergency_contact')),
                                         Forms\Components\TextInput::make('emergency_phone')
-                                            ->label(Translation::getTranslation('railsky.labels.emergency_phone', 'Emergency Phone'))
+                                            ->label(__('railsky.labels.emergency_phone'))
                                             ->tel(),
                                     ])->columns(2),
 
-                                Section::make(Translation::getTranslation('railsky.sections.address', 'Address'))
+                                Section::make(__('railsky.sections.address'))
                                     ->schema([
                                         Forms\Components\TextInput::make('street')
-                                            ->label(Translation::getTranslation('railsky.labels.street', 'Street'))
+                                            ->label(__('railsky.labels.street'))
                                             ->required(),
                                         Forms\Components\TextInput::make('house_number')
-                                            ->label(Translation::getTranslation('railsky.labels.house_number', 'House Number'))
+                                            ->label(__('railsky.labels.house_number'))
                                             ->required(),
                                         Forms\Components\TextInput::make('postal_code')
-                                            ->label(Translation::getTranslation('railsky.labels.postal_code', 'Postal Code'))
+                                            ->label(__('railsky.labels.postal_code'))
                                             ->required(),
                                         Forms\Components\TextInput::make('city')
-                                            ->label(Translation::getTranslation('railsky.labels.city', 'City'))
+                                            ->label(__('railsky.labels.city'))
                                             ->required(),
                                         Forms\Components\TextInput::make('country')
-                                            ->label(Translation::getTranslation('railsky.labels.country', 'Country'))
+                                            ->label(__('railsky.labels.country'))
                                             ->default('Germany'),
                                     ])->columns(3),
                             ]),
 
-                        Tabs\Tab::make(Translation::getTranslation('railsky.labels.employment', 'Employment'))
+                        Tabs\Tab::make(__('railsky.labels.employment'))
                             ->schema([
-                                Section::make(Translation::getTranslation('railsky.sections.employment_data', 'Employment Data'))
+                                Section::make(__('railsky.sections.employment_data'))
                                     ->schema([
                                         Forms\Components\Select::make('operational_division_id')
-                                            ->label(Translation::getTranslation('railsky.labels.operational_division', 'Operational Division'))
+                                            ->label(__('railsky.labels.operational_division'))
                                             ->relationship('operationalDivision', 'name')
                                             ->required(),
                                         Forms\Components\Select::make('deployment_location_id')
-                                            ->label(Translation::getTranslation('railsky.labels.deployment_location', 'Deployment Location'))
+                                            ->label(__('railsky.labels.deployment_location'))
                                             ->relationship('deploymentLocation', 'name')
                                             ->required(),
                                         Forms\Components\DatePicker::make('entry_date')
-                                            ->label(Translation::getTranslation('railsky.labels.entry_date', 'Entry Date'))
+                                            ->label(__('railsky.labels.entry_date'))
                                             ->required(),
                                         Forms\Components\DatePicker::make('exit_date')
-                                            ->label(Translation::getTranslation('railsky.labels.exit_date', 'Exit Date')),
+                                            ->label(__('railsky.labels.exit_date')),
                                         Forms\Components\Select::make('employment_type')
-                                            ->label(Translation::getTranslation('railsky.labels.employment_type', 'Employment Type'))
+                                            ->label(__('railsky.labels.employment_type'))
                                             ->options([
-                                                'full_time' => Translation::getTranslation('railsky.options.employment_type.full_time', 'Full Time'),
-                                                'part_time' => Translation::getTranslation('railsky.options.employment_type.part_time', 'Part Time'),
-                                                'mini_job' => Translation::getTranslation('railsky.options.employment_type.mini_job', 'Mini Job'),
-                                                'working_student' => Translation::getTranslation('railsky.options.employment_type.working_student', 'Working Student'),
-                                                'apprentice' => Translation::getTranslation('railsky.options.employment_type.apprentice', 'Apprentice'),
-                                                'intern' => Translation::getTranslation('railsky.options.employment_type.intern', 'Intern'),
+                                                'full_time' => __('railsky.options.employment_type.full_time'),
+                                                'part_time' => __('railsky.options.employment_type.part_time'),
+                                                'mini_job' => __('railsky.options.employment_type.mini_job'),
+                                                'working_student' => __('railsky.options.employment_type.working_student'),
+                                                'apprentice' => __('railsky.options.employment_type.apprentice'),
+                                                'intern' => __('railsky.options.employment_type.intern'),
                                             ])
                                             ->required(),
                                         Forms\Components\Select::make('contract_type')
-                                            ->label(Translation::getTranslation('railsky.labels.contract_type', 'Contract Type'))
+                                            ->label(__('railsky.labels.contract_type'))
                                             ->options([
-                                                'permanent' => Translation::getTranslation('railsky.options.contract_type.permanent', 'Permanent'),
-                                                'temporary' => Translation::getTranslation('railsky.options.contract_type.temporary', 'Temporary'),
-                                                'freelance' => Translation::getTranslation('railsky.options.contract_type.freelance', 'Freelance'),
+                                                'permanent' => __('railsky.options.contract_type.permanent'),
+                                                'temporary' => __('railsky.options.contract_type.temporary'),
+                                                'freelance' => __('railsky.options.contract_type.freelance'),
                                             ])
                                             ->required(),
                                         Forms\Components\DatePicker::make('contract_end_date')
-                                            ->label(Translation::getTranslation('railsky.labels.contract_end_date', 'Contract End Date')),
+                                            ->label(__('railsky.labels.contract_end_date')),
                                         Forms\Components\TextInput::make('weekly_hours')
-                                            ->label(Translation::getTranslation('railsky.labels.weekly_hours', 'Weekly Hours'))
+                                            ->label(__('railsky.labels.weekly_hours'))
                                             ->numeric()
                                             ->step(0.5)
                                             ->required(),
                                         Forms\Components\TextInput::make('vacation_days')
-                                            ->label(Translation::getTranslation('railsky.labels.vacation_days', 'Vacation Days'))
+                                            ->label(__('railsky.labels.vacation_days'))
                                             ->numeric()
                                             ->default(30),
                                         Forms\Components\TextInput::make('department')
-                                            ->label(Translation::getTranslation('railsky.labels.department', 'Department')),
+                                            ->label(__('railsky.labels.department')),
                                         Forms\Components\TextInput::make('position')
-                                            ->label(Translation::getTranslation('railsky.labels.position', 'Position'))
+                                            ->label(__('railsky.labels.position'))
                                             ->required(),
                                         Forms\Components\Select::make('supervisor_id')
-                                            ->label(Translation::getTranslation('railsky.labels.supervisor', 'Supervisor'))
+                                            ->label(__('railsky.labels.supervisor'))
                                             ->relationship('supervisor', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->first_name} {$record->last_name}"),
                                         Forms\Components\Select::make('status')
-                                            ->label(Translation::getTranslation('railsky.labels.status', 'Status'))
+                                            ->label(__('railsky.labels.status'))
                                             ->options([
-                                                'active' => Translation::getTranslation('railsky.options.status.active', 'Active'),
-                                                'inactive' => Translation::getTranslation('railsky.options.status.inactive', 'Inactive'),
-                                                'suspended' => Translation::getTranslation('railsky.options.status.suspended', 'Suspended'),
-                                                'terminated' => Translation::getTranslation('railsky.options.status.terminated', 'Terminated'),
+                                                'active' => __('railsky.options.status.active'),
+                                                'inactive' => __('railsky.options.status.inactive'),
+                                                'suspended' => __('railsky.options.status.suspended'),
+                                                'terminated' => __('railsky.options.status.terminated'),
                                             ])
                                             ->default('active')
                                             ->required(),
                                     ])->columns(2),
                             ]),
 
-                        Tabs\Tab::make(Translation::getTranslation('railsky.labels.notes', 'Notes'))
+                        Tabs\Tab::make(__('railsky.labels.notes'))
                             ->schema([
                                 Forms\Components\Textarea::make('notes')
-                                    ->label(Translation::getTranslation('railsky.labels.notes', 'Notes'))
+                                    ->label(__('railsky.labels.notes'))
                                     ->rows(5),
                             ]),
                     ])
@@ -246,50 +245,50 @@ class EmployeeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
-                    ->label(Translation::getTranslation('railsky.labels.employee_number', 'Employee Number'))
+                    ->label(__('railsky.labels.employee_number'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('first_name')
-                    ->label(Translation::getTranslation('railsky.labels.first_name', 'First Name'))
+                    ->label(__('railsky.labels.first_name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('last_name')
-                    ->label(Translation::getTranslation('railsky.labels.last_name', 'Last Name'))
+                    ->label(__('railsky.labels.last_name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('position')
-                    ->label(Translation::getTranslation('railsky.labels.position', 'Position'))
+                    ->label(__('railsky.labels.position'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('user.email')
-                    ->label(Translation::getTranslation('railsky.labels.linked_user', 'Linked User'))
+                    ->label(__('railsky.labels.linked_user'))
                     ->searchable()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('department')
-                    ->label(Translation::getTranslation('railsky.labels.department', 'Department'))
+                    ->label(__('railsky.labels.department'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('operationalDivision.name')
-                    ->label(Translation::getTranslation('railsky.labels.operational_division', 'Operational Division'))
+                    ->label(__('railsky.labels.operational_division'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('deploymentLocation.name')
-                    ->label(Translation::getTranslation('railsky.labels.deployment_location', 'Deployment Location'))
+                    ->label(__('railsky.labels.deployment_location'))
                     ->sortable(),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(Translation::getTranslation('railsky.labels.status', 'Status'))
+                    ->label(__('railsky.labels.status'))
                     ->colors([
                         'success' => 'active',
                         'warning' => 'inactive',
                         'danger' => ['suspended', 'terminated'],
                     ])
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'active' => Translation::getTranslation('railsky.options.status.active', 'Active'),
-                        'inactive' => Translation::getTranslation('railsky.options.status.inactive', 'Inactive'),
-                        'suspended' => Translation::getTranslation('railsky.options.status.suspended', 'Suspended'),
-                        'terminated' => Translation::getTranslation('railsky.options.status.terminated', 'Terminated'),
+                        'active' => __('railsky.options.status.active'),
+                        'inactive' => __('railsky.options.status.inactive'),
+                        'suspended' => __('railsky.options.status.suspended'),
+                        'terminated' => __('railsky.options.status.terminated'),
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('entry_date')
-                    ->label(Translation::getTranslation('railsky.labels.entry_date', 'Entry Date'))
+                    ->label(__('railsky.labels.entry_date'))
                     ->date()
                     ->sortable(),
             ])
@@ -298,8 +297,8 @@ class EmployeeResource extends Resource
                 Tables\Filters\Filter::make('last_name')
                     ->form([
                         Forms\Components\TextInput::make('last_name')
-                            ->label(Translation::getTranslation('railsky.labels.last_name', 'Last Name'))
-                            ->placeholder(Translation::getTranslation('railsky.placeholders.search_by_surname', 'Search by surname')),
+                            ->label(__('railsky.labels.last_name'))
+                            ->placeholder(__('railsky.placeholders.search_by_surname')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
@@ -308,25 +307,25 @@ class EmployeeResource extends Resource
                         );
                     }),
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(Translation::getTranslation('railsky.labels.status', 'Status'))
+                    ->label(__('railsky.labels.status'))
                     ->options([
-                        'active' => Translation::getTranslation('railsky.options.status.active', 'Active'),
-                        'inactive' => Translation::getTranslation('railsky.options.status.inactive', 'Inactive'),
-                        'suspended' => Translation::getTranslation('railsky.options.status.suspended', 'Suspended'),
-                        'terminated' => Translation::getTranslation('railsky.options.status.terminated', 'Terminated'),
+                        'active' => __('railsky.options.status.active'),
+                        'inactive' => __('railsky.options.status.inactive'),
+                        'suspended' => __('railsky.options.status.suspended'),
+                        'terminated' => __('railsky.options.status.terminated'),
                     ]),
                 Tables\Filters\SelectFilter::make('operational_division_id')
-                    ->label(Translation::getTranslation('railsky.labels.operational_division', 'Operational Division'))
+                    ->label(__('railsky.labels.operational_division'))
                     ->relationship('operationalDivision', 'name'),
                 Tables\Filters\SelectFilter::make('deployment_location_id')
-                    ->label(Translation::getTranslation('railsky.labels.deployment_location', 'Deployment Location'))
+                    ->label(__('railsky.labels.deployment_location'))
                     ->relationship('deploymentLocation', 'name'),
                 Tables\Filters\Filter::make('entry_date')
                     ->form([
                         Forms\Components\DatePicker::make('entry_from')
-                            ->label(Translation::getTranslation('railsky.labels.entry_from', 'Entry From')),
+                            ->label(__('railsky.labels.entry_from')),
                         Forms\Components\DatePicker::make('entry_until')
-                            ->label(Translation::getTranslation('railsky.labels.entry_until', 'Entry Until')),
+                            ->label(__('railsky.labels.entry_until')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query

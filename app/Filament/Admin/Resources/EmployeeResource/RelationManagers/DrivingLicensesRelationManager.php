@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Translation;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -14,7 +13,7 @@ class DrivingLicensesRelationManager extends RelationManager
 
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
-        return Translation::getTranslation('railsky.tabs.employee.driving_licenses', app()->getLocale(), 'Driving Licenses');
+        return __('railsky.tabs.employee.driving_licenses');
     }
 
     public function table(Table $table): Table
@@ -23,15 +22,15 @@ class DrivingLicensesRelationManager extends RelationManager
             ->recordTitleAttribute('license_class')
             ->columns([
                 Tables\Columns\TextColumn::make('license_class')
-                    ->label(Translation::getTranslation('railsky.labels.license_class', app()->getLocale(), 'License Class')),
+                    ->label(__('railsky.labels.license_class')),
                 Tables\Columns\TextColumn::make('issued_date')
-                    ->label(Translation::getTranslation('railsky.labels.issued_date', app()->getLocale(), 'Issued Date'))
+                    ->label(__('railsky.labels.issued_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(Translation::getTranslation('railsky.labels.expiry_date', app()->getLocale(), 'Expiry Date'))
+                    ->label(__('railsky.labels.expiry_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('issuing_authority')
-                    ->label(Translation::getTranslation('railsky.labels.issuing_authority', app()->getLocale(), 'Issuing Authority')),
+                    ->label(__('railsky.labels.issuing_authority')),
             ])
             ->actions([
                 Actions\ViewAction::make(),

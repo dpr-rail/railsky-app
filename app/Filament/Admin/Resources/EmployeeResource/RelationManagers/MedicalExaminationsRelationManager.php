@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Translation;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -14,7 +13,7 @@ class MedicalExaminationsRelationManager extends RelationManager
 
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
-        return Translation::getTranslation('railsky.tabs.employee.medical_examinations', app()->getLocale(), 'Medical Examinations');
+        return __('railsky.tabs.employee.medical_examinations');
     }
 
     public function table(Table $table): Table
@@ -23,15 +22,15 @@ class MedicalExaminationsRelationManager extends RelationManager
             ->recordTitleAttribute('medicalExaminationType.name')
             ->columns([
                 Tables\Columns\TextColumn::make('medicalExaminationType.name')
-                    ->label(Translation::getTranslation('railsky.labels.examination_type', app()->getLocale(), 'Examination Type')),
+                    ->label(__('railsky.labels.examination_type')),
                 Tables\Columns\TextColumn::make('examination_date')
-                    ->label(Translation::getTranslation('railsky.labels.examination_date', app()->getLocale(), 'Examination Date'))
+                    ->label(__('railsky.labels.examination_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('next_examination_date')
-                    ->label(Translation::getTranslation('railsky.labels.next_examination_date', app()->getLocale(), 'Next Examination'))
+                    ->label(__('railsky.labels.next_examination_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('result')
-                    ->label(Translation::getTranslation('railsky.labels.result', app()->getLocale(), 'Result')),
+                    ->label(__('railsky.labels.result')),
             ])
             ->actions([
                 Actions\ViewAction::make(),

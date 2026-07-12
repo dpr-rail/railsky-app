@@ -2,7 +2,6 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Translation;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -14,7 +13,7 @@ class SuspensionsRelationManager extends RelationManager
 
     public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
     {
-        return Translation::getTranslation('railsky.tabs.employee.suspensions', app()->getLocale(), 'Suspensions');
+        return __('railsky.tabs.employee.suspensions');
     }
 
     public function table(Table $table): Table
@@ -23,15 +22,15 @@ class SuspensionsRelationManager extends RelationManager
             ->recordTitleAttribute('suspensionReason.name')
             ->columns([
                 Tables\Columns\TextColumn::make('suspensionReason.name')
-                    ->label(Translation::getTranslation('railsky.labels.suspension_reason', app()->getLocale(), 'Suspension Reason')),
+                    ->label(__('railsky.labels.suspension_reason')),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label(Translation::getTranslation('railsky.labels.start_date', app()->getLocale(), 'Start Date'))
+                    ->label(__('railsky.labels.start_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label(Translation::getTranslation('railsky.labels.end_date', app()->getLocale(), 'End Date'))
+                    ->label(__('railsky.labels.end_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(Translation::getTranslation('railsky.labels.status', app()->getLocale(), 'Status')),
+                    ->label(__('railsky.labels.status')),
             ])
             ->actions([
                 Actions\ViewAction::make(),
