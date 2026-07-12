@@ -33,17 +33,17 @@ class InfZuglaufmeldungTypeResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'ZLM-Typen';
+        return __('railsky.infrastructure.resources.zuglaufmeldung_type.navigation_label');
     }
 
     public static function getLabel(): string
     {
-        return 'ZLM-Typ';
+        return __('railsky.infrastructure.resources.zuglaufmeldung_type.label');
     }
 
     public static function getPluralLabel(): string
     {
-        return 'ZLM-Typen';
+        return __('railsky.infrastructure.resources.zuglaufmeldung_type.plural_label');
     }
 
     public static function getNavigationGroup(): ?string
@@ -54,45 +54,45 @@ class InfZuglaufmeldungTypeResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->schema([
-            Section::make('ZLM-Typ-Code')->schema([
+            Section::make(__('railsky.infrastructure.zuglaufmeldung_type.sections.code'))->schema([
                 Grid::make(3)->schema([
                     Forms\Components\TextInput::make('code')
-                        ->label('Code')
+                        ->label(__('railsky.labels.code'))
                         ->required()
                         ->maxLength(50)
                         ->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('zmb_code')
-                        ->label('Code Zugmeldebuch')
+                        ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.zmb_code'))
                         ->maxLength(10)
                         ->nullable()
                         ->placeholder('z.B. Fe, Ak, Ve')
-                        ->helperText('Kürzel im Zugmeldebuch (ZLB-Modul)'),
+                        ->helperText(__('railsky.infrastructure.zuglaufmeldung_type.help.zmb_code')),
                     Forms\Components\TextInput::make('sort_order')
-                        ->label('Reihenfolge')
+                        ->label(__('railsky.labels.sort_order'))
                         ->numeric()
                         ->default(0),
                 ]),
                 Forms\Components\TextInput::make('label')
-                    ->label('Bezeichnung')
+                    ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.designation'))
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
             ]),
-            Section::make('Automatische Zuordnung')->schema([
+            Section::make(__('railsky.infrastructure.zuglaufmeldung_type.sections.auto_assignment'))->schema([
                 Forms\Components\Toggle::make('use_for_regular')
-                    ->label('Für Regelfall (kein Kreuzung/Überholung)'),
+                    ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.regular_case')),
                 Forms\Components\Toggle::make('use_for_crossing')
-                    ->label('Für Kreuzung'),
+                    ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.crossing')),
                 Forms\Components\Toggle::make('use_for_overtaking')
-                    ->label('Für Überholung'),
+                    ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.overtaking')),
                 Forms\Components\Toggle::make('is_active')
-                    ->label('Aktiv')
+                    ->label(__('railsky.labels.active'))
                     ->default(true),
             ]),
-            Section::make('ZLB-Verhalten')->schema([
+            Section::make(__('railsky.infrastructure.zuglaufmeldung_type.sections.zlb_behavior'))->schema([
                 Forms\Components\Toggle::make('is_station_release')
-                    ->label('Streckenabschnitt freimelden (wie Vm)')
-                    ->helperText('Wenn aktiv, wird beim Speichern dieser Meldung der Streckenabschnitt an der Betriebsstelle freigegeben — z.B. für Abstellmeldung.')
+                    ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.release_section'))
+                    ->helperText(__('railsky.infrastructure.zuglaufmeldung_type.help.release_section'))
                     ->default(false),
             ]),
         ]);
@@ -102,15 +102,15 @@ class InfZuglaufmeldungTypeResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('code')->label('Code')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('zmb_code')->label('ZMB-Code')->placeholder('—'),
-                Tables\Columns\TextColumn::make('label')->label('Bezeichnung')->searchable(),
-                Tables\Columns\IconColumn::make('use_for_regular')->label('Regelfall')->boolean(),
-                Tables\Columns\IconColumn::make('use_for_crossing')->label('Kreuzung')->boolean(),
-                Tables\Columns\IconColumn::make('use_for_overtaking')->label('Überholung')->boolean(),
-                Tables\Columns\TextColumn::make('sort_order')->label('#')->sortable(),
-                Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
-                Tables\Columns\IconColumn::make('is_station_release')->label('Frei (wie Vm)')->boolean(),
+                Tables\Columns\TextColumn::make('code')->label(__('railsky.labels.code'))->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('zmb_code')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.zmb_code_short'))->placeholder('—'),
+                Tables\Columns\TextColumn::make('label')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.designation'))->searchable(),
+                Tables\Columns\IconColumn::make('use_for_regular')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.regular_short'))->boolean(),
+                Tables\Columns\IconColumn::make('use_for_crossing')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.crossing_short'))->boolean(),
+                Tables\Columns\IconColumn::make('use_for_overtaking')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.overtaking_short'))->boolean(),
+                Tables\Columns\TextColumn::make('sort_order')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.sort_order_short'))->sortable(),
+                Tables\Columns\IconColumn::make('is_active')->label(__('railsky.labels.active'))->boolean(),
+                Tables\Columns\IconColumn::make('is_station_release')->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.release_short'))->boolean(),
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
