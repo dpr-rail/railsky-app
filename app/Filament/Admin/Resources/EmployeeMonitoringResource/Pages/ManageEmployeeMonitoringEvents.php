@@ -469,7 +469,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             \Filament\Notifications\Notification::make()
                                 ->success()
                                 ->title(__('railsky.notifications.draft_saved'))
-                                ->body('Der aktuelle Stand wurde gespeichert.')
+                                ->body(__('railsky.notifications.draft_saved_body'))
                                 ->send();
 
                             \Log::info('💾 Notification sent');

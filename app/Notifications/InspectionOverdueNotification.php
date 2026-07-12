@@ -28,14 +28,14 @@ class InspectionOverdueNotification extends Notification
         $daysOverdue = $this->execution->days_overdue;
 
         return (new MailMessage)
-            ->subject("⚠️ Überfällige Prüfung: {$element?->display_name}")
+            ->subject(__('railsky.mail.inspection_overdue.subject', ['element' => $element?->display_name]))
             ->greeting("Hallo {$notifiable->name},")
-            ->line("Eine Prüfung ist seit {$daysOverdue} Tag(en) überfällig!")
-            ->line("**Element:** {$element?->display_name}")
-            ->line("**Prüfart:** {$event?->name}")
-            ->line("**Fälligkeit war:** {$plannedDate}")
+            ->line(__('railsky.mail.inspection_overdue.intro', ['days' => $daysOverdue]))
+            ->line(__('railsky.mail.inspection.element_line', ['element' => $element?->display_name]))
+            ->line(__('railsky.mail.inspection.type_line', ['event' => $event?->name]))
+            ->line(__('railsky.mail.inspection_overdue.due_date_line', ['date' => $plannedDate]))
             ->action('Zur Prüfung', url('/inf-inspection-executions'))
-            ->line('Bitte führen Sie diese Prüfung umgehend durch.');
+            ->line(__('railsky.mail.inspection_overdue.footer'));
     }
 
     public function toDatabase(object $notifiable): array

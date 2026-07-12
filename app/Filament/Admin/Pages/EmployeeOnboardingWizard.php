@@ -1077,8 +1077,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             if (empty($formData['employee']['first_name']) ||
                 empty($formData['employee']['last_name'])) {
                 \Filament\Notifications\Notification::make()
-                    ->title('Fehler')
-                    ->body('Bitte füllen Sie mindestens die Pflichtfelder in Schritt 1 aus (Vorname, Nachname).')
+                    ->title(__('railsky.notifications.error'))
+                    ->body(__('onboarding.wizard.messages.required_fields_missing'))
                     ->danger()
                     ->send();
 
@@ -1091,8 +1091,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             });
 
             \Filament\Notifications\Notification::make()
-                ->title('Eintritt gespeichert')
-                ->body('Der Mitarbeiter wurde erfolgreich angelegt. Sie können die fehlenden Daten später ergänzen.')
+                ->title(__('onboarding.wizard.messages.entry_saved_title'))
+                ->body(__('onboarding.wizard.messages.entry_saved_body'))
                 ->success()
                 ->send();
 
@@ -1100,7 +1100,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
         } catch (\Exception $exception) {
             \Filament\Notifications\Notification::make()
-                ->title('Fehler beim Speichern')
+                ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body($exception->getMessage())
                 ->danger()
                 ->send();
@@ -1145,7 +1145,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             }
 
             \Filament\Notifications\Notification::make()
-                ->title('Fehler beim Speichern')
+                ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body(implode("\n\n", $errorMessages))
                 ->danger()
                 ->send();
@@ -1154,7 +1154,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         } catch (\Exception $e) {
             \Log::error('Wizard submit error:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             \Filament\Notifications\Notification::make()
-                ->title('Fehler beim Speichern')
+                ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body($e->getMessage())
                 ->danger()
                 ->send();

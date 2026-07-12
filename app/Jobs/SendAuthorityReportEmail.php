@@ -106,8 +106,11 @@ class SendAuthorityReportEmail implements ShouldQueue
         if ($this->report->sentByUser) {
             Notification::make()
                 ->success()
-                ->title('Behördenmeldung versendet')
-                ->body("Die Meldung für {$this->report->employee->full_name} wurde erfolgreich an {$this->report->email_to} versendet.")
+                ->title(__('railsky.admin.authority_report.messages.email_sent_title'))
+                ->body(__('railsky.admin.authority_report.messages.email_sent_body', [
+                    'employee' => $this->report->employee->full_name,
+                    'email' => $this->report->email_to,
+                ]))
                 ->sendToDatabase($this->report->sentByUser);
         }
     }
@@ -125,8 +128,12 @@ class SendAuthorityReportEmail implements ShouldQueue
         foreach ($admins as $admin) {
             Notification::make()
                 ->danger()
-                ->title('Behördenmeldung fehlgeschlagen')
-                ->body("Die Meldung #{$this->report->id} für {$this->report->employee->full_name} konnte nicht versendet werden. Fehler: {$exception->getMessage()}")
+                ->title(__('railsky.admin.authority_report.messages.email_failed_title'))
+                ->body(__('railsky.admin.authority_report.messages.email_failed_body', [
+                    'id' => $this->report->id,
+                    'employee' => $this->report->employee->full_name,
+                    'error' => $exception->getMessage(),
+                ]))
                 ->actions([
                     \Filament\Notifications\Actions\Action::make('view')
                         ->label('Meldung ansehen')

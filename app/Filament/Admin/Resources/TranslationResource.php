@@ -292,7 +292,7 @@ class TranslationResource extends Resource
                         }
 
                         Notification::make()
-                            ->title('Missing translations created')
+                            ->title(__('railsky.admin.translation.messages.missing_created'))
                             ->success()
                             ->send();
                     }),
@@ -327,7 +327,7 @@ class TranslationResource extends Resource
                     ->before(function (Translation $record) {
                         if ($record->is_system) {
                             Notification::make()
-                                ->title('Cannot delete system translation')
+                                ->title(__('railsky.admin.translation.messages.cannot_delete_system'))
                                 ->danger()
                                 ->send();
 
@@ -353,7 +353,7 @@ class TranslationResource extends Resource
                     ])
                     ->action(function (array $data) {
                         Notification::make()
-                            ->title('Import feature coming soon')
+                            ->title(__('railsky.admin.translation.messages.import_coming_soon'))
                             ->info()
                             ->send();
                     }),
@@ -384,7 +384,7 @@ class TranslationResource extends Resource
                     ])
                     ->action(function (array $data) {
                         Notification::make()
-                            ->title('Export started')
+                            ->title(__('railsky.admin.translation.messages.export_started'))
                             ->success()
                             ->send();
                     }),
@@ -419,7 +419,7 @@ class TranslationResource extends Resource
                             $records->each->update(['group' => $data['group']]);
 
                             Notification::make()
-                                ->title('Groups updated successfully')
+                                ->title(__('railsky.admin.translation.messages.groups_updated'))
                                 ->success()
                                 ->send();
                         })
@@ -434,7 +434,7 @@ class TranslationResource extends Resource
                             $records->each->update(['is_system' => true]);
 
                             Notification::make()
-                                ->title('Marked as system translations')
+                                ->title(__('railsky.admin.translation.messages.marked_as_system'))
                                 ->success()
                                 ->send();
                         })
@@ -446,8 +446,8 @@ class TranslationResource extends Resource
 
                             if ($systemTranslations->count() > 0) {
                                 Notification::make()
-                                    ->title('Cannot delete system translations')
-                                    ->body('Some selected translations are system translations and cannot be deleted.')
+                                    ->title(__('railsky.admin.translation.messages.cannot_delete_system_bulk'))
+                                    ->body(__('railsky.admin.translation.messages.cannot_delete_system_bulk_body'))
                                     ->danger()
                                     ->send();
 

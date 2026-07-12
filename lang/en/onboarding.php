@@ -53,6 +53,10 @@ return [
             'tf_certs_info' => 'Additional certificates are only required for train drivers.',
             'tf_authority_info' => 'Authority notifications are only required for train drivers.',
             'summary' => 'Employee: :name will be employed as :function.',
+            'required_fields_missing' => 'Please fill in at least the required fields in step 1 (first name, last name).',
+            'entry_saved_title' => 'Employee Record Saved',
+            'entry_saved_body' => 'The employee was created successfully. You can add the missing data later.',
+            'save_error_title' => 'Error Saving',
         ],
     ],
 

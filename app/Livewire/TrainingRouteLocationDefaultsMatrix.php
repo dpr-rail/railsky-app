@@ -98,7 +98,7 @@ class TrainingRouteLocationDefaultsMatrix extends Component
         $this->loadData();
 
         Notification::make()
-            ->title('Standard-Lerneinheiten gespeichert')
+            ->title(__('railsky.training.messages.defaults_saved'))
             ->success()
             ->send();
     }

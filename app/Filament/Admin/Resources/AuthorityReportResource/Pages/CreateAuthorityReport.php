@@ -63,8 +63,8 @@ class CreateAuthorityReport extends CreateRecord
     {
         Notification::make()
             ->success()
-            ->title('Meldung erstellt')
-            ->body('Die Behördenmeldung wurde als Entwurf gespeichert. Sie können sie nun überprüfen und absenden.')
+            ->title(__('railsky.admin.authority_report.messages.created_title'))
+            ->body(__('railsky.admin.authority_report.messages.created_body'))
             ->send();
     }
 

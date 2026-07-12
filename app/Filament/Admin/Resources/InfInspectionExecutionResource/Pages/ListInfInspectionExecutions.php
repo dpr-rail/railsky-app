@@ -24,7 +24,7 @@ class ListInfInspectionExecutions extends ListRecords
                     Notification::make()
                         ->success()
                         ->title(__('railsky.actions.generate_inspections'))
-                        ->body("{$result['generated']} generated, {$result['skipped']} skipped")
+                        ->body(__('railsky.actions.generate_inspections_result', ['generated' => $result['generated'], 'skipped' => $result['skipped']]))
                         ->send();
                 }),
         ];

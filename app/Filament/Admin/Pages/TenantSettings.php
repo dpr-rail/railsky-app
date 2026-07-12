@@ -169,7 +169,7 @@ class TenantSettings extends Page implements HasForms
                                     if ($theme) {
                                         \Filament\Notifications\Notification::make()
                                             ->title(__('railsky.labels.theme_preview'))
-                                            ->body("Theme '{$theme->name}' - {$theme->description}")
+                                            ->body(__('railsky.labels.theme_preview_body', ['name' => $theme->name, 'description' => $theme->description]))
                                             ->info()
                                             ->send();
                                     }

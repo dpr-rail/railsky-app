@@ -209,7 +209,7 @@ class UserProfile extends Page implements HasForms
         $user = Auth::user();
 
         if (! $user) {
-            \Filament\Notifications\Notification::make()->danger()->title('User nicht gefunden')->send();
+            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.user_not_found'))->send();
 
             return;
         }
@@ -228,7 +228,7 @@ class UserProfile extends Page implements HasForms
             ]);
         } catch (\Exception $e) {
             \Log::error('Failed to create onboarding token', ['error' => $e->getMessage()]);
-            \Filament\Notifications\Notification::make()->danger()->title('QR-Code-Generierung fehlgeschlagen. Prüfen Sie die Logs.')->send();
+            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.qr_generation_failed'))->send();
 
             return;
         }
@@ -244,14 +244,14 @@ class UserProfile extends Page implements HasForms
         try {
             $encryptedPayload = QrEncryption::encrypt($payload);
         } catch (\Exception $e) {
-            \Filament\Notifications\Notification::make()->danger()->title('Verschlüsselung fehlgeschlagen: '.$e->getMessage())->send();
+            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.encryption_failed', ['message' => $e->getMessage()]))->send();
 
             return;
         }
 
         $this->qrCodeSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(300)->margin(2)->errorCorrection('M')->format('svg')->generate($encryptedPayload);
 
-        \Filament\Notifications\Notification::make()->success()->title('QR-Code generiert! Innerhalb von 5 Minuten scannen.')->send();
+        \Filament\Notifications\Notification::make()->success()->title(__('railsky.admin.user_profile.qr_code_generated'))->send();
     }
 
     public function clearQrCode(): void

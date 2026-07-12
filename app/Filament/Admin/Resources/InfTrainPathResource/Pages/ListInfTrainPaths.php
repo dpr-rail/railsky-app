@@ -91,7 +91,7 @@ class ListInfTrainPaths extends ListRecords
                 ->action(function () {
                     $tenant = current_tenant();
                     if (! $tenant) {
-                        Notification::make()->danger()->title('Kein Tenant-Kontext')->send();
+                        Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 
                         return;
                     }
@@ -104,24 +104,25 @@ class ListInfTrainPaths extends ListRecords
                     if ($result['error']) {
                         Notification::make()
                             ->danger()
-                            ->title('TrassenFlix-Fehler')
+                            ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_error_title'))
                             ->body($result['error'])
                             ->send();
 
                         return;
                     }
 
-                    $body = "Neu importiert: {$result['imported']}";
-                    if ($result['cancelled'] > 0) {
-                        $body .= " | Storniert: {$result['cancelled']}";
-                    }
                     if ($result['imported'] === 0 && $result['cancelled'] === 0) {
-                        $body = 'Keine neuen Bestellungen vorhanden.';
+                        $body = __('railsky.infrastructure.train_path_order.messages.no_new_orders');
+                    } else {
+                        $body = __('railsky.infrastructure.train_path_order.messages.trassenflix_imported', ['count' => $result['imported']]);
+                        if ($result['cancelled'] > 0) {
+                            $body .= ' | '.__('railsky.infrastructure.train_path_order.messages.trassenflix_cancelled_count', ['count' => $result['cancelled']]);
+                        }
                     }
 
                     Notification::make()
                         ->success()
-                        ->title('TrassenFlix synchronisiert')
+                        ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_synced'))
                         ->body($body)
                         ->send();
 

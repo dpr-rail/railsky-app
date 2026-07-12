@@ -37,17 +37,17 @@ class EventPlannedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Neues Monitoring Event geplant')
-            ->line('Ein neues Monitoring Event wurde für Sie geplant.')
-            ->line("Event: {$this->execution->monitoringEvent->name}")
-            ->line("Event-Typ: {$this->execution->monitoringEvent->monitoringEventType->name}")
-            ->line("Geplant für: {$this->execution->planned_date->format('d.m.Y H:i')}")
-            ->line("Geplant von: {$this->planner->full_name}")
+            ->subject(__('railsky.mail.event_planned.subject'))
+            ->line(__('railsky.mail.event_planned.intro'))
+            ->line(__('railsky.mail.event_planned.event_line', ['name' => $this->execution->monitoringEvent->name]))
+            ->line(__('railsky.mail.event_planned.event_type_line', ['type' => $this->execution->monitoringEvent->monitoringEventType->name]))
+            ->line(__('railsky.mail.event_planned.planned_for_line', ['date' => $this->execution->planned_date->format('d.m.Y H:i')]))
+            ->line(__('railsky.mail.event_planned.planned_by_line', ['planner' => $this->planner->full_name]))
             ->when($this->execution->notes, function ($mail) {
-                return $mail->line("Notizen: {$this->execution->notes}");
+                return $mail->line(__('railsky.mail.event_planned.notes_line', ['notes' => $this->execution->notes]));
             })
             ->action('Event ansehen', url('/'))
-            ->line('Bitte bestätigen Sie die Teilnahme.');
+            ->line(__('railsky.mail.event_planned.confirm_line'));
     }
 
     /**

@@ -28,8 +28,8 @@ class EditAuthorityReport extends EditRecord
         if ($this->record->is_sent) {
             Notification::make()
                 ->danger()
-                ->title('Bearbeitung nicht möglich')
-                ->body('Versendete Meldungen können nicht mehr bearbeitet werden.')
+                ->title(__('railsky.admin.authority_report.messages.edit_blocked_title'))
+                ->body(__('railsky.admin.authority_report.messages.edit_blocked_body'))
                 ->send();
 
             $this->halt();
@@ -40,8 +40,8 @@ class EditAuthorityReport extends EditRecord
     {
         Notification::make()
             ->success()
-            ->title('Meldung aktualisiert')
-            ->body('Die Änderungen wurden gespeichert.')
+            ->title(__('railsky.admin.authority_report.messages.updated_title'))
+            ->body(__('railsky.admin.authority_report.messages.updated_body'))
             ->send();
     }
 
