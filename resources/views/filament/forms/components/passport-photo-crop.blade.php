@@ -30,8 +30,8 @@
             <label class="cursor-pointer block w-full">
                 <div class="px-8 py-6 bg-blue-600 text-white border-2 border-blue-700 rounded-lg shadow-lg hover:bg-blue-700 hover:shadow-xl active:transform active:scale-98 focus-within:ring-4 focus-within:ring-blue-300 transition-all duration-200 text-center font-bold"
                      style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1e40af;">
-                    <div class="text-lg mb-2">📁 DATEI HOCHLADEN</div>
-                    <div class="text-sm font-normal opacity-90">JPG, PNG, PDF • Max. {{ number_format($maxSize / 1024, 0) }}MB</div>
+                    <div class="text-lg mb-2">{{ __('railsky.components.passport_photo.upload_button_heading') }}</div>
+                    <div class="text-sm font-normal opacity-90">{{ __('railsky.components.passport_photo.upload_button_sub', ['size' => number_format($maxSize / 1024, 0)]) }}</div>
                 </div>
                 <input
                     type="file"
@@ -51,13 +51,13 @@
                 style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: 2px solid #065f46;"
                 :disabled="isDisabled"
             >
-                <div class="text-lg mb-2">📋 AUS ZWISCHENABLAGE EINFÜGEN</div>
-                <div class="text-sm font-normal opacity-90">Screenshot oder kopiertes Bild direkt verwenden</div>
+                <div class="text-lg mb-2">{{ __('railsky.components.passport_photo.paste_button_heading') }}</div>
+                <div class="text-sm font-normal opacity-90">{{ __('railsky.components.passport_photo.paste_button_sub') }}</div>
             </button>
 
             <!-- Instructions -->
             <div class="text-center text-xs text-gray-500 bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p><strong>💡 Tipp:</strong> Screenshot von PDF machen → Strg+V oder "Aus Zwischenablage einfügen" klicken</p>
+                <p><strong>{{ __('railsky.components.passport_photo.tip_label') }}</strong> {{ __('railsky.components.passport_photo.tip_text') }}</p>
             </div>
         </div>
 
@@ -65,11 +65,11 @@
         <div x-show="state && !cropperModal && !pdfPageSelector && !pdfIncompatibleWarning" class="mb-4">
             <div class="flex items-center space-x-3 p-3 border border-gray-300 rounded-md bg-white">
                 <div class="flex-shrink-0">
-                    <img :src="getPhotoUrl(state)" class="w-16 h-20 object-cover border border-gray-200 rounded" alt="Passfoto">
+                    <img :src="getPhotoUrl(state)" class="w-16 h-20 object-cover border border-gray-200 rounded" alt="{{ __('railsky.components.passport_photo.photo_title') }}">
                 </div>
                 <div class="flex-grow">
-                    <p class="text-sm font-medium text-gray-900">Passfoto (20×25mm)</p>
-                    <p class="text-xs text-gray-500">Bereit für PDF-Export</p>
+                    <p class="text-sm font-medium text-gray-900">{{ __('railsky.components.passport_photo.photo_title') }}</p>
+                    <p class="text-xs text-gray-500">{{ __('railsky.components.passport_photo.photo_ready') }}</p>
                 </div>
                 <div class="flex-shrink-0 flex flex-col space-y-2">
                     <button
@@ -79,7 +79,7 @@
                         :disabled="isDisabled"
                         style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1e40af;"
                     >
-                        ✏️ BEARBEITEN
+                        {{ __('railsky.components.passport_photo.edit_button') }}
                     </button>
                     <button
                         type="button"
@@ -88,7 +88,7 @@
                         :disabled="isDisabled"
                         style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border: 2px solid #b91c1c;"
                     >
-                        🗑️ ENTFERNEN
+                        {{ __('railsky.components.passport_photo.remove_button') }}
                     </button>
                 </div>
             </div>
@@ -105,22 +105,22 @@
                     </div>
                     <div class="ml-3 flex-1">
                         <h3 class="text-sm font-medium text-red-800">
-                            PDF-Datei nicht kompatibel
+                            {{ __('railsky.components.passport_photo.pdf_incompatible_title') }}
                         </h3>
                         <div class="mt-2 text-sm text-red-700">
-                            <p>Diese PDF-Datei kann leider nicht verarbeitet werden. Das kann verschiedene Gründe haben:</p>
+                            <p>{{ __('railsky.components.passport_photo.pdf_incompatible_intro') }}</p>
                             <ul class="mt-1 list-disc pl-5">
-                                <li>Passwort-geschützte PDF</li>
-                                <li>Spezielle PDF-Verschlüsselung</li>
-                                <li>Inkompatible PDF-Version</li>
+                                <li>{{ __('railsky.components.passport_photo.pdf_incompatible_reason_password') }}</li>
+                                <li>{{ __('railsky.components.passport_photo.pdf_incompatible_reason_encryption') }}</li>
+                                <li>{{ __('railsky.components.passport_photo.pdf_incompatible_reason_version') }}</li>
                             </ul>
                         </div>
                         <div class="mt-4">
-                            <h4 class="text-sm font-medium text-red-800 mb-2">Lösungsvorschläge:</h4>
+                            <h4 class="text-sm font-medium text-red-800 mb-2">{{ __('railsky.components.passport_photo.solutions_heading') }}</h4>
                             <div class="text-sm text-red-700 space-y-1">
-                                <p>• <strong>Screenshot erstellen:</strong> Öffnen Sie die PDF und machen einen Screenshot der Seite mit dem Passfoto</p>
-                                <p>• <strong>PDF konvertieren:</strong> Verwenden Sie einen Online-Konverter um die PDF in JPG/PNG umzuwandeln</p>
-                                <p>• <strong>Direktes Foto:</strong> Laden Sie das originale Passfoto hoch, falls verfügbar</p>
+                                <p>• <strong>{{ __('railsky.components.passport_photo.solution_screenshot') }}</strong> {{ __('railsky.components.passport_photo.solution_screenshot_text') }}</p>
+                                <p>• <strong>{{ __('railsky.components.passport_photo.solution_convert') }}</strong> {{ __('railsky.components.passport_photo.solution_convert_text') }}</p>
+                                <p>• <strong>{{ __('railsky.components.passport_photo.solution_direct') }}</strong> {{ __('railsky.components.passport_photo.solution_direct_text') }}</p>
                             </div>
                         </div>
                         <div class="mt-4">
@@ -130,7 +130,7 @@
                                 class="px-6 py-3 text-sm font-bold bg-blue-600 text-white border-2 border-blue-700 rounded-lg shadow-lg hover:bg-blue-700 hover:shadow-xl active:transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-200 cursor-pointer"
                                 style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1e40af;"
                             >
-                                📁 ANDERE DATEI WÄHLEN
+                                {{ __('railsky.components.passport_photo.choose_other_file') }}
                             </button>
                         </div>
                     </div>
@@ -156,26 +156,25 @@
                 <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
                     <div class="mb-4">
                         <h3 class="text-lg leading-6 font-medium text-gray-900">
-                            PDF-Seite auswählen
+                            {{ __('railsky.components.passport_photo.select_pdf_page_heading') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-500">
-                            Die PDF-Datei hat <span x-text="pdfNumPages"></span> Seite(n). Wählen Sie die Seite mit dem Passfoto aus:
+                        <p class="mt-2 text-sm text-gray-500" x-text="{{ Js::from(__('railsky.components.passport_photo.select_pdf_page_description', ['pages' => '__PAGES__'])) }}.replace('__PAGES__', pdfNumPages)">
                         </p>
                         <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-md">
                             <p class="text-xs text-blue-800">
-                                💡 <strong>Tipp:</strong> Falls eine Seite nicht geladen werden kann, versuchen Sie eine andere Seite oder konvertieren Sie das PDF in ein Bildformat (JPG/PNG).
+                                {{ __('railsky.components.passport_photo.select_pdf_page_tip') }}
                             </p>
                         </div>
                     </div>
 
                     <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Seite:</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('railsky.components.passport_photo.page_label') }}</label>
                         <select
                             x-model.number="selectedPdfPage"
                             class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                         >
                             <template x-for="page in Array.from({length: pdfNumPages}, (_, i) => i + 1)" :key="page">
-                                <option :value="page" x-text="`Seite ${page}`"></option>
+                                <option :value="page" x-text="{{ Js::from(__('railsky.components.passport_photo.page_option')) }}.replace(':page', page)"></option>
                             </template>
                         </select>
                     </div>
@@ -187,7 +186,7 @@
                             class="px-6 py-3 text-sm font-bold bg-gray-200 text-gray-800 border-2 border-gray-400 rounded-lg shadow-lg hover:bg-gray-300 hover:shadow-xl active:transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-gray-300 transition-all duration-200 cursor-pointer"
                             style="background: linear-gradient(135deg, #f3f4f6 0%, #d1d5db 100%); border: 2px solid #9ca3af;"
                         >
-                            ❌ ABBRECHEN
+                            {{ __('railsky.components.passport_photo.cancel_button') }}
                         </button>
                         <button
                             type="button"
@@ -195,7 +194,7 @@
                             class="px-6 py-3 text-sm font-bold bg-blue-600 text-white border-2 border-blue-700 rounded-lg shadow-lg hover:bg-blue-700 hover:shadow-xl active:transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-200 cursor-pointer"
                             style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1e40af;"
                         >
-                            ▶️ SEITE LADEN
+                            {{ __('railsky.components.passport_photo.load_page_button') }}
                         </button>
                     </div>
                 </div>
@@ -220,10 +219,10 @@
                 <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full sm:p-6">
                     <div class="mb-4">
                         <h3 class="text-lg leading-6 font-medium text-gray-900">
-                            Passfoto zuschneiden
+                            {{ __('railsky.components.passport_photo.crop_heading') }}
                         </h3>
                         <p class="mt-2 text-sm text-gray-500">
-                            Ziehen Sie das Rechteck über den gewünschten Bildausschnitt. Das Rechteck hat ein festes Verhältnis von 20mm x 25mm (4:5).
+                            {{ __('railsky.components.passport_photo.crop_description') }}
                         </p>
                     </div>
 
@@ -240,7 +239,7 @@
                             class="px-6 py-3 text-sm font-bold bg-gray-200 text-gray-800 border-2 border-gray-400 rounded-lg shadow-lg hover:bg-gray-300 hover:shadow-xl active:transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-gray-300 transition-all duration-200 cursor-pointer"
                             style="background: linear-gradient(135deg, #f3f4f6 0%, #d1d5db 100%); border: 2px solid #9ca3af;"
                         >
-                            ❌ ABBRECHEN
+                            {{ __('railsky.components.passport_photo.cancel_button') }}
                         </button>
                         <button
                             type="button"
@@ -248,7 +247,7 @@
                             class="px-6 py-3 text-sm font-bold bg-green-600 text-white border-2 border-green-700 rounded-lg shadow-lg hover:bg-green-700 hover:shadow-xl active:transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-200 cursor-pointer"
                             style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: 2px solid #065f46;"
                         >
-                            ✂️ ZUSCHNITT SPEICHERN
+                            {{ __('railsky.components.passport_photo.save_crop_button') }}
                         </button>
                     </div>
                 </div>
@@ -280,14 +279,14 @@
 
                     // Validate file size
                     if (file.size > this.maxSize * 1024) {
-                        alert(`Datei ist zu groß. Maximum: ${this.maxSize / 1024}MB`);
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.file_too_large', ['size' => '__SIZE__'])) }}.replace('__SIZE__', this.maxSize / 1024));
                         return;
                     }
 
                     // Validate file type
                     const allowedTypes = this.acceptedFileTypes.split(',');
                     if (!allowedTypes.includes(file.type)) {
-                        alert('Dateityp nicht unterstützt. Nur JPG, PNG und PDF erlaubt.');
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.unsupported_file_type')) }});
                         return;
                     }
 
@@ -327,7 +326,7 @@
                         console.log('PDF loaded successfully, pages:', pdf.numPages);
 
                         if (pdf.numPages === 0) {
-                            throw new Error('PDF-Datei enthält keine Seiten');
+                            throw new Error({{ Js::from(__('railsky.components.passport_photo.errors.pdf_no_pages')) }});
                         }
 
                         this.pdfDocument = pdf;
@@ -335,7 +334,7 @@
 
                     } catch (error) {
                         console.error('PDF loading error:', error);
-                        alert('Fehler beim Laden der PDF-Datei: ' + error.message);
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.pdf_load_failed', ['message' => ''])) }} + error.message);
                         this.$refs.fileInput.value = '';
                         this.pdfDocument = null;
                     }
@@ -353,11 +352,11 @@
                         console.log('Loading PDF page:', pageNum, 'of', this.pdfNumPages);
 
                         if (pageNum < 1 || pageNum > this.pdfNumPages) {
-                            throw new Error(`Ungültige Seitennummer: ${pageNum}`);
+                            throw new Error({{ Js::from(__('railsky.components.passport_photo.errors.invalid_page_number', ['page' => ''])) }} + pageNum);
                         }
 
                         if (!this.pdfDocument) {
-                            throw new Error('PDF-Dokument nicht verfügbar');
+                            throw new Error({{ Js::from(__('railsky.components.passport_photo.errors.pdf_not_available')) }});
                         }
 
                         let page;
@@ -418,13 +417,13 @@
                             if (renderTask && renderTask.cancel) {
                                 renderTask.cancel();
                             }
-                            throw new Error('Fehler beim Rendern der PDF-Seite');
+                            throw new Error({{ Js::from(__('railsky.components.passport_photo.errors.render_failed')) }});
                         }
 
                         // Convert canvas to blob and treat as image
                         canvas.toBlob((blob) => {
                             if (!blob) {
-                                throw new Error('Fehler beim Erstellen des Bildes');
+                                throw new Error({{ Js::from(__('railsky.components.passport_photo.errors.image_creation_failed')) }});
                             }
                             console.log('Canvas converted to blob, size:', blob.size);
                             const imageFile = new File([blob], `pdf-page-${pageNum}.png`, { type: 'image/png' });
@@ -441,7 +440,7 @@
                             return;
                         }
 
-                        alert('Fehler beim Laden der PDF-Seite: ' + errorMessage);
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.pdf_page_load_failed', ['message' => ''])) }} + errorMessage);
                         this.pdfPageSelector = false;
                         this.$refs.fileInput.value = '';
                     }
@@ -524,10 +523,10 @@
                                 this.state = result.filename;
                                 this.closeCropModal();
                             } else {
-                                alert('Fehler beim Speichern: ' + result.message);
+                                alert({{ Js::from(__('railsky.components.passport_photo.errors.save_failed', ['message' => ''])) }} + result.message);
                             }
                         } catch (error) {
-                            alert('Fehler beim Speichern des Fotos');
+                            alert({{ Js::from(__('railsky.components.passport_photo.errors.save_failed_generic')) }});
                             console.error(error);
                         }
                     }, 'image/jpeg', 0.9);
@@ -584,7 +583,7 @@
                 },
 
                 async removePhoto() {
-                    if (!confirm('Möchten Sie das Passfoto wirklich entfernen?')) {
+                    if (!confirm({{ Js::from(__('railsky.components.passport_photo.errors.remove_confirm')) }})) {
                         return;
                     }
 
@@ -611,11 +610,11 @@
                             // Trigger Livewire to update the component
                             this.$wire.call('$refresh');
                         } else {
-                            alert('Fehler beim Entfernen des Fotos: ' + (result.message || 'Unbekannter Fehler'));
+                            alert({{ Js::from(__('railsky.components.passport_photo.errors.remove_failed', ['message' => ''])) }} + (result.message || {{ Js::from(__('railsky.components.passport_photo.errors.remove_failed_unknown')) }}));
                         }
                     } catch (error) {
                         console.error('Error removing photo:', error);
-                        alert('Fehler beim Entfernen des Fotos: ' + error.message);
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.remove_failed', ['message' => ''])) }} + error.message);
                     }
                 },
 
@@ -629,7 +628,7 @@
                 async pasteFromClipboard() {
                     try {
                         if (!navigator.clipboard || !navigator.clipboard.read) {
-                            alert('Die Zwischenablage-Funktion wird von diesem Browser nicht unterstützt.');
+                            alert({{ Js::from(__('railsky.components.passport_photo.errors.clipboard_unsupported')) }});
                             return;
                         }
 
@@ -651,15 +650,15 @@
                             }
                         }
 
-                        alert('Kein Bild in der Zwischenablage gefunden. Bitte kopieren Sie zuerst ein Bild oder machen Sie einen Screenshot.');
+                        alert({{ Js::from(__('railsky.components.passport_photo.errors.clipboard_empty')) }});
 
                     } catch (error) {
                         console.error('Clipboard error:', error);
 
                         if (error.name === 'NotAllowedError') {
-                            alert('Zugriff auf die Zwischenablage wurde verweigert. Bitte erlauben Sie den Zugriff in den Browser-Einstellungen.');
+                            alert({{ Js::from(__('railsky.components.passport_photo.errors.clipboard_denied')) }});
                         } else {
-                            alert('Fehler beim Lesen der Zwischenablage: ' + error.message);
+                            alert({{ Js::from(__('railsky.components.passport_photo.errors.clipboard_read_failed', ['message' => ''])) }} + error.message);
                         }
                     }
                 },

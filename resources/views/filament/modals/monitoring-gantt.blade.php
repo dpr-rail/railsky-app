@@ -29,10 +29,10 @@
     <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 p-4 rounded-lg mb-4">
         <div class="flex justify-between items-center mb-2">
             <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                Zeitraum: {{ $startDate->format('d.m.Y') }} - {{ $endDate->format('d.m.Y') }} ({{ $totalDays }} Tage)
+                {{ __('railsky.modals.gantt.period_label', ['start' => $startDate->format('d.m.Y'), 'end' => $endDate->format('d.m.Y'), 'days' => $totalDays]) }}
             </h4>
             <div class="text-xs text-gray-500 dark:text-gray-400">
-                {{ $events->count() }} Events
+                {{ $events->count() }} {{ __('railsky.modals.gantt.events_suffix') }}
             </div>
         </div>
 
@@ -112,8 +112,8 @@
                         <!-- Time Window (Flexible period) -->
                         @if($timelineEvent['windowWidth'] > 0)
                             <div style="position: absolute; top: 0; height: 32px; background: rgba(59, 130, 246, 0.2); border: 2px dashed #3b82f6; border-radius: 8px; opacity: 0.6; display: flex; align-items: center; justify-content: center; left: {{ $timelineEvent['windowStartPercent'] }}%; width: {{ $timelineEvent['windowWidth'] }}%;"
-                                 title="Durchführungsfenster: {{ $timelineEvent['windowStart']->format('d.m.Y') }} - {{ $timelineEvent['windowEnd']->format('d.m.Y') }}">
-                                <span style="font-size: 10px; font-weight: 500; opacity: 0.8;">Zeitfenster</span>
+                                 title="{{ __('railsky.modals.gantt.window_title', ['start' => $timelineEvent['windowStart']->format('d.m.Y'), 'end' => $timelineEvent['windowEnd']->format('d.m.Y')]) }}">
+                                <span style="font-size: 10px; font-weight: 500; opacity: 0.8;">{{ __('railsky.modals.gantt.window_label') }}</span>
                             </div>
                         @endif
 
@@ -132,7 +132,7 @@
                             @endphp
                             <!-- Orange dot for planned date -->
                             <div style="position: absolute; top: 8px; width: 12px; height: 12px; background: #f97316; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); left: {{ $plannedPercent }}%; transform: translateX(-50%);"
-                                 title="Geplant für: {{ $plannedDate->format('d.m.Y') }}">
+                                 title="{{ __('railsky.modals.gantt.planned_title', ['date' => $plannedDate->format('d.m.Y')]) }}">
                             </div>
                         @endif
 
@@ -144,13 +144,13 @@
                             @endphp
                             <!-- Green dot for executed date -->
                             <div style="position: absolute; top: 8px; width: 12px; height: 12px; background: #10b981; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); left: {{ $executedPercent }}%; transform: translateX(-50%);"
-                                 title="Ausgeführt am: {{ $executedDate->format('d.m.Y') }}">
+                                 title="{{ __('railsky.modals.gantt.executed_title', ['date' => $executedDate->format('d.m.Y')]) }}">
                             </div>
                         @endif
 
                         <!-- Due Date Marker -->
                         <div style="position: absolute; top: 0; height: 32px; width: 4px; background: #1f2937; border-radius: 2px; opacity: 0.8; left: {{ $timelineEvent['percentageFromStart'] }}%;"
-                             title="Fälligkeitsdatum: {{ $timelineEvent['dueDate']->format('d.m.Y') }}">
+                             title="{{ __('railsky.modals.gantt.due_date_title', ['date' => $timelineEvent['dueDate']->format('d.m.Y')]) }}">
                         </div>
 
                         <!-- Progress indicator -->
@@ -165,23 +165,23 @@
 
     <!-- Legend -->
     <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-        <h6 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">Legende</h6>
+        <h6 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">{{ __('railsky.modals.gantt.legend_heading') }}</h6>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-xs">
             <div class="flex items-center space-x-2">
                 <div style="width: 12px; height: 12px; background: #10b981; border: 2px solid white; border-radius: 50%;"></div>
-                <span class="text-gray-700 dark:text-gray-300">Ausgeführt</span>
+                <span class="text-gray-700 dark:text-gray-300">{{ __('railsky.modals.gantt.legend_executed') }}</span>
             </div>
             <div class="flex items-center space-x-2">
                 <div style="width: 12px; height: 12px; background: #f97316; border: 2px solid white; border-radius: 50%;"></div>
-                <span class="text-gray-700 dark:text-gray-300">Geplant</span>
+                <span class="text-gray-700 dark:text-gray-300">{{ __('railsky.modals.gantt.legend_planned') }}</span>
             </div>
             <div class="flex items-center space-x-2">
                 <div class="w-6 h-4 bg-blue-100 border-2 border-dashed border-blue-300 dark:bg-blue-900/30 dark:border-blue-600 rounded opacity-60"></div>
-                <span class="text-gray-700 dark:text-gray-300">Zeitfenster</span>
+                <span class="text-gray-700 dark:text-gray-300">{{ __('railsky.modals.gantt.window_label') }}</span>
             </div>
             <div class="flex items-center space-x-2">
                 <div class="w-1 h-4 bg-gray-900 dark:bg-gray-100 rounded-full"></div>
-                <span class="text-gray-700 dark:text-gray-300">Fälligkeitsdatum</span>
+                <span class="text-gray-700 dark:text-gray-300">{{ __('railsky.modals.gantt.legend_due_date') }}</span>
             </div>
         </div>
     </div>
@@ -192,7 +192,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
         </div>
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Keine Events verfügbar</h3>
-        <p class="text-gray-500 dark:text-gray-400">Dieser Überwachung sind noch keine Events zugeordnet.</p>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">{{ __('railsky.modals.gantt.no_events') }}</h3>
+        <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.modals.gantt.no_events_description') }}</p>
     </div>
 @endif
