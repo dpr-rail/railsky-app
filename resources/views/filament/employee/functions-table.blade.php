@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $functionAssignments = $employee->functionAssignments()->with('employeeFunction')->get();
 @endphp
 
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.functions', 'Funktionen') }}
+            {{ __('railsky.tabs.employee.functions') }}
         </h3>
     </div>
 
@@ -19,13 +16,13 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.function', 'Funktion') }}
+                            {{ __('railsky.labels.function') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.assigned_at', 'Zugewiesen am') }}
+                            {{ __('railsky.labels.assigned_at') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.status', 'Status') }}
+                            {{ __('railsky.labels.status') }}
                         </th>
                     </tr>
                 </thead>
@@ -34,7 +31,7 @@
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px;">
                                 <div style="font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                    {{ $assignment->employeeFunction->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                    {{ $assignment->employeeFunction->name ?? __('railsky.labels.not_available') }}
                                 </div>
                                 @if($assignment->employeeFunction->description)
                                     <div style="font-size: 14px; color: rgb(107 114 128);">
@@ -43,14 +40,14 @@
                                 @endif
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); white-space: nowrap;">
-                                {{ $assignment->assigned_at ? $assignment->assigned_at->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $assignment->assigned_at ? $assignment->assigned_at->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; white-space: nowrap;">
                                 <span style="display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; border: 1px solid;
                                     @if($assignment->is_active) background-color: rgb(220 252 231); color: rgb(22 101 52); border-color: rgb(134 239 172);
                                     @else background-color: rgb(254 226 226); color: rgb(153 27 27); border-color: rgb(252 165 165);
                                     @endif">
-                                    {{ $assignment->is_active ? $getTranslation('railsky.labels.active', 'Aktiv') : $getTranslation('railsky.labels.inactive', 'Inaktiv') }}
+                                    {{ $assignment->is_active ? __('railsky.labels.active') : __('railsky.labels.inactive') }}
                                 </span>
                             </td>
                         </tr>
@@ -66,10 +63,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_functions', 'Keine Funktionen zugewiesen') }}
+                {{ __('railsky.messages.no_functions') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_functions_desc', 'Diesem Mitarbeiter sind noch keine Funktionen zugewiesen.') }}
+                {{ __('railsky.messages.no_functions_desc') }}
             </p>
         </div>
     @endif

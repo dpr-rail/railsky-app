@@ -4,7 +4,7 @@
 
         <div class="mt-6">
             <x-filament::button type="submit">
-                Speichern
+                {{ __('railsky.common.save') }}
             </x-filament::button>
         </div>
     </form>

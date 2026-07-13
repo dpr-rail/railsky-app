@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $additionalCertificate = $employee->additionalCertificates->first();
 @endphp
 
 <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
     <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            {{ $getTranslation('railsky.tabs.employee.additional_certificates', 'Zusatzbescheinigungen') }}
+            {{ __('railsky.tabs.employee.additional_certificates') }}
         </h3>
     </div>
 
@@ -19,11 +16,11 @@
                 <div class="flex items-start justify-between mb-4">
                     <div>
                         <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
-                            {{ $getTranslation('railsky.labels.additional_certificate', 'Zusatzbescheinigung') }}
+                            {{ __('railsky.labels.additional_certificate') }}
                         </h4>
                         @if($additionalCertificate->certificate_number)
                         <p class="text-sm text-gray-600 dark:text-gray-400">
-                            {{ $getTranslation('railsky.labels.certificate_number', 'Zertifikatsnummer') }}:
+                            {{ __('railsky.labels.certificate_number') }}:
                             <span class="font-medium text-gray-900 dark:text-gray-100">
                                 {{ $additionalCertificate->certificate_number }}
                             </span>
@@ -37,17 +34,17 @@
                         @else bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200
                         @endif">
                         @if($additionalCertificate->status === 'valid')
-                            {{ $getTranslation('railsky.status.valid', 'Gültig') }}
+                            {{ __('railsky.status.valid') }}
                         @elseif($additionalCertificate->status === 'expired')
-                            {{ $getTranslation('railsky.status.expired', 'Abgelaufen') }}
+                            {{ __('railsky.status.expired') }}
                         @elseif($additionalCertificate->status === 'expiring')
-                            {{ $getTranslation('railsky.status.expiring', 'Läuft ab') }}
+                            {{ __('railsky.status.expiring') }}
                         @elseif($additionalCertificate->status === 'suspended')
-                            {{ $getTranslation('railsky.status.suspended', 'Ausgesetzt') }}
+                            {{ __('railsky.status.suspended') }}
                         @elseif($additionalCertificate->status === 'revoked')
-                            {{ $getTranslation('railsky.status.revoked', 'Widerrufen') }}
+                            {{ __('railsky.status.revoked') }}
                         @else
-                            {{ $getTranslation('railsky.labels.not_available', 'N/A') }}
+                            {{ __('railsky.labels.not_available') }}
                         @endif
                     </span>
                 </div>
@@ -55,16 +52,16 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            {{ $getTranslation('railsky.labels.issue_date', 'Ausstellungsdatum') }}
+                            {{ __('railsky.labels.issue_date') }}
                         </dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
-                            {{ $additionalCertificate->issue_date ? $additionalCertificate->issue_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                            {{ $additionalCertificate->issue_date ? $additionalCertificate->issue_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                         </dd>
                     </div>
                     @if($additionalCertificate->expiry_date)
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            {{ $getTranslation('railsky.labels.expiry_date', 'Ablaufdatum') }}
+                            {{ __('railsky.labels.expiry_date') }}
                         </dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                             {{ $additionalCertificate->expiry_date->format('d.m.Y') }}
@@ -73,16 +70,16 @@
                     @endif
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            {{ $getTranslation('railsky.labels.classes', 'Klassen') }}
+                            {{ __('railsky.labels.classes') }}
                         </dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
-                            {{ $additionalCertificate->classes_display ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                            {{ $additionalCertificate->classes_display ?? __('railsky.labels.not_available') }}
                         </dd>
                     </div>
                     @if($additionalCertificate->issuing_authority)
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            {{ $getTranslation('railsky.labels.issuing_authority', 'Ausstellende Behörde') }}
+                            {{ __('railsky.labels.issuing_authority') }}
                         </dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                             {{ $additionalCertificate->issuing_authority }}
@@ -94,7 +91,7 @@
                 @if($additionalCertificate->formatted_language_skills)
                 <div class="mt-4">
                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                        {{ $getTranslation('railsky.labels.language_skills', 'Sprachkenntnisse') }}
+                        {{ __('railsky.labels.language_skills') }}
                     </dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                         {{ $additionalCertificate->formatted_language_skills }}
@@ -111,10 +108,10 @@
                 </svg>
             </div>
             <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
-                {{ $getTranslation('railsky.messages.no_additional_certificates', 'Keine Zusatzbescheinigung vorhanden') }}
+                {{ __('railsky.messages.no_additional_certificates') }}
             </h3>
             <p class="text-gray-500 dark:text-gray-400">
-                {{ $getTranslation('railsky.messages.no_additional_certificates_desc', 'Für diesen Mitarbeiter ist keine Zusatzbescheinigung erfasst.') }}
+                {{ __('railsky.messages.no_additional_certificates_desc') }}
             </p>
         </div>
     @endif

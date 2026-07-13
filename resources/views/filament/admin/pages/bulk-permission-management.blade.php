@@ -2,10 +2,10 @@
     <div class="space-y-6">
         <x-filament::section>
             <x-slot name="heading">
-                Bulk Permission Management
+                {{ __('railsky.pages.bulk_permission_management.title') }}
             </x-slot>
             <x-slot name="description">
-                Quickly assign permissions for multiple event types to a function at once.
+                {{ __('railsky.pages.bulk_permission_management.section_description') }}
             </x-slot>
 
             <form wire:submit="applyPermissions">
@@ -21,15 +21,15 @@
 
         <x-filament::section>
             <x-slot name="heading">
-                Quick Info
+                {{ __('railsky.pages.bulk_permission_management.quick_info_heading') }}
             </x-slot>
 
             <div class="prose dark:prose-invert max-w-none">
                 <ul>
-                    <li><strong>Can View:</strong> Employee can see events of this type in lists and dashboards</li>
-                    <li><strong>Can Execute:</strong> Employee can perform and complete events of this type</li>
-                    <li><strong>Can Plan:</strong> Employee can schedule events for themselves</li>
-                    <li><strong>Can Plan for Others:</strong> Employee can schedule events for other employees with the same function</li>
+                    <li><strong>{{ __('railsky.pages.bulk_permission_management.legend_can_view_label') }}</strong> {{ __('railsky.pages.bulk_permission_management.legend_can_view_text') }}</li>
+                    <li><strong>{{ __('railsky.pages.bulk_permission_management.legend_can_execute_label') }}</strong> {{ __('railsky.pages.bulk_permission_management.legend_can_execute_text') }}</li>
+                    <li><strong>{{ __('railsky.pages.bulk_permission_management.legend_can_plan_label') }}</strong> {{ __('railsky.pages.bulk_permission_management.legend_can_plan_text') }}</li>
+                    <li><strong>{{ __('railsky.pages.bulk_permission_management.legend_can_plan_others_label') }}</strong> {{ __('railsky.pages.bulk_permission_management.legend_can_plan_others_text') }}</li>
                 </ul>
             </div>
         </x-filament::section>

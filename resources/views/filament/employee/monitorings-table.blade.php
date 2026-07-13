@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $monitorings = $employee->monitorings()->with('monitoringCycle')->get();
 @endphp
 
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.monitorings', 'Überwachungen') }}
+            {{ __('railsky.tabs.employee.monitorings') }}
         </h3>
     </div>
 
@@ -19,16 +16,16 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.type', 'Typ') }}
+                            {{ __('railsky.labels.type') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.start_date', 'Startdatum') }}
+                            {{ __('railsky.labels.start_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.end_date', 'Enddatum') }}
+                            {{ __('railsky.labels.end_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.status', 'Status') }}
+                            {{ __('railsky.labels.status') }}
                         </th>
                     </tr>
                 </thead>
@@ -36,16 +33,16 @@
                     @foreach($monitorings as $monitoring)
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px; font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                {{ $monitoring->monitoring_type ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $monitoring->monitoring_type ?? __('railsky.labels.not_available') }}
                                 @if($monitoring->monitoringCycle)
                                     <div style="font-size: 12px; color: rgb(107 114 128);">{{ $monitoring->monitoringCycle->name }}</div>
                                 @endif
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
-                                {{ $monitoring->start_date ? $monitoring->start_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $monitoring->start_date ? $monitoring->start_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
-                                {{ $monitoring->end_date ? $monitoring->end_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $monitoring->end_date ? $monitoring->end_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
                                 <span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500;
@@ -53,7 +50,7 @@
                                     @elseif($monitoring->status === 'completed') background-color: rgb(219 234 254); color: rgb(30 64 175); border: 1px solid rgb(147 197 253);
                                     @else background-color: rgb(243 244 246); color: rgb(55 65 81); border: 1px solid rgb(209 213 219);
                                     @endif">
-                                    {{ ucfirst($monitoring->status ?? $getTranslation('railsky.labels.not_available', 'N/A')) }}
+                                    {{ ucfirst($monitoring->status ?? __('railsky.labels.not_available')) }}
                                 </span>
                             </td>
                         </tr>
@@ -70,10 +67,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_monitorings', 'Keine Überwachungen vorhanden') }}
+                {{ __('railsky.messages.no_monitorings') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_monitorings_desc', 'Für diesen Mitarbeiter sind noch keine Überwachungen erfasst.') }}
+                {{ __('railsky.messages.no_monitorings_desc') }}
             </p>
         </div>
     @endif

@@ -14,7 +14,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Confirmations</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainer_dashboard.pending_confirmations') }}</p>
                     <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ $data['pendingTotal'] }}</p>
                 </div>
             </div>
@@ -29,7 +29,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Content</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainer_dashboard.pending_content') }}</p>
                     <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ $data['pendingContent'] }}</p>
                 </div>
             </div>
@@ -44,7 +44,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Route/Location</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainer_dashboard.pending_routes') }}</p>
                     <p class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ $data['pendingRoute'] }}</p>
                 </div>
             </div>
@@ -59,7 +59,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Confirmed Today</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainer_dashboard.confirmed_today') }}</p>
                     <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ $data['confirmedToday'] }}</p>
                 </div>
             </div>
@@ -69,8 +69,8 @@
     {{-- Pending Learning Records Table --}}
     <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
         <div class="mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Pending Learning Records</h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Review and confirm or reject learning records submitted by your trainees.</p>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.trainer_dashboard.pending_records') }}</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ __('railsky.pages.trainer_dashboard.pending_records_description') }}</p>
         </div>
         {{ $this->table }}
     </div>

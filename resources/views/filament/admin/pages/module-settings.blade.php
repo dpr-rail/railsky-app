@@ -2,8 +2,7 @@
     @if ($this->isSetupPending())
         <div class="mb-6 rounded-lg border border-primary-300 bg-primary-50 p-4 dark:border-primary-700 dark:bg-primary-950">
             <p class="text-sm font-medium text-primary-800 dark:text-primary-200">
-                Willkommen bei Railsky! Bitte wählen Sie die Module und Features aus, die auf dieser Installation aktiv sein sollen.
-                Sie können diese Auswahl jederzeit später auf dieser Seite ändern.
+                {{ __('railsky.admin.module_settings.welcome_banner') }}
             </p>
         </div>
     @endif
@@ -13,7 +12,7 @@
 
         <div class="mt-6">
             <x-filament::button type="submit">
-                Speichern
+                {{ __('railsky.common.save') }}
             </x-filament::button>
         </div>
     </form>
@@ -21,9 +20,9 @@
     @php $disabledModules = $this->getDisabledModules(); @endphp
     @if ($disabledModules->isNotEmpty())
         <div class="mt-10 rounded-lg border border-danger-300 p-4 dark:border-danger-700">
-            <h3 class="text-base font-semibold text-danger-700 dark:text-danger-400">Gefahrenzone: Daten-Löschung</h3>
+            <h3 class="text-base font-semibold text-danger-700 dark:text-danger-400">{{ __('railsky.admin.module_settings.danger_zone_heading') }}</h3>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Für deaktivierte Module können alle zugehörigen Daten unwiderruflich gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden.
+                {{ __('railsky.admin.module_settings.danger_zone_description') }}
             </p>
 
             <div class="mt-4 space-y-3">
@@ -33,11 +32,11 @@
                         <button
                             type="button"
                             wire:click="deleteModuleData('{{ $module->code }}')"
-                            wire:confirm="Sie sind dabei, ALLE Daten für '{{ $module->name }}' unwiderruflich zu löschen. Diese Aktion kann NICHT rückgängig gemacht werden. Fortfahren?"
-                            onclick="var confirmText = prompt('Bitte geben Sie LÖSCHEN ein (in Großbuchstaben), um die Löschung von {{ $module->name }} zu bestätigen:'); if (confirmText !== 'LÖSCHEN') { alert('Falsche Eingabe. Löschvorgang abgebrochen.'); event.preventDefault(); event.stopImmediatePropagation(); return false; }"
+                            wire:confirm="{{ __('railsky.admin.module_settings.delete_confirm_prompt', ['module' => $module->name]) }}"
+                            onclick="var confirmText = prompt('{{ __('railsky.admin.module_settings.delete_type_prompt', ['word' => __('railsky.admin.module_settings.delete_confirmation_word'), 'module' => $module->name]) }}'); if (confirmText !== '{{ __('railsky.admin.module_settings.delete_confirmation_word') }}') { alert('{{ __('railsky.admin.module_settings.delete_wrong_input') }}'); event.preventDefault(); event.stopImmediatePropagation(); return false; }"
                             class="rounded-md bg-danger-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-danger-700"
                         >
-                            Alle Daten unwiderruflich löschen
+                            {{ __('railsky.admin.module_settings.delete_all_data_button') }}
                         </button>
                     </div>
                 @endforeach

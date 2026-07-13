@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $medicalExaminations = $employee->medicalExaminations()->with('medicalExaminationType')->get();
 @endphp
 
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.medical_examinations', 'Ärztliche Untersuchungen') }}
+            {{ __('railsky.tabs.employee.medical_examinations') }}
         </h3>
     </div>
 
@@ -19,19 +16,19 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.examination_type', 'Untersuchungstyp') }}
+                            {{ __('railsky.labels.examination_type') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.examination_date', 'Untersuchungsdatum') }}
+                            {{ __('railsky.labels.examination_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.next_examination_date', 'Nächste Untersuchung') }}
+                            {{ __('railsky.labels.next_examination_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.result', 'Ergebnis') }}
+                            {{ __('railsky.labels.result') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.doctor', 'Arzt') }}
+                            {{ __('railsky.labels.doctor') }}
                         </th>
                     </tr>
                 </thead>
@@ -43,11 +40,11 @@
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px;">
                                 <div style="font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                    {{ $examination->medicalExaminationType->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                    {{ $examination->medicalExaminationType->name ?? __('railsky.labels.not_available') }}
                                 </div>
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); white-space: nowrap;">
-                                {{ $examination->examination_date ? $examination->examination_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $examination->examination_date ? $examination->examination_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; white-space: nowrap;">
                                 @if($examination->next_examination_date)
@@ -56,7 +53,7 @@
                                     </span>
                                     @if($isUpcoming)
                                         <div style="font-size: 12px; color: rgb(251 146 60);">
-                                            {{ $getTranslation('railsky.labels.upcoming', 'Anstehend') }}
+                                            {{ __('railsky.labels.upcoming') }}
                                         </div>
                                     @endif
                                 @else
@@ -72,27 +69,27 @@
                                         @else background-color: rgb(243 244 246); color: rgb(55 65 81); border-color: rgb(209 213 219);
                                         @endif">
                                         @if($examination->result === 'fit')
-                                            {{ $getTranslation('railsky.medical.fit', 'Tauglich') }}
+                                            {{ __('railsky.medical.fit') }}
                                         @elseif($examination->result === 'unfit')
-                                            {{ $getTranslation('railsky.medical.unfit', 'Untauglich') }}
+                                            {{ __('railsky.medical.unfit') }}
                                         @elseif($examination->result === 'conditional')
-                                            {{ $getTranslation('railsky.medical.conditional', 'Bedingt tauglich') }}
+                                            {{ __('railsky.medical.conditional') }}
                                         @elseif($examination->result === 'pending')
-                                            {{ $getTranslation('railsky.medical.pending', 'Ausstehend') }}
+                                            {{ __('railsky.medical.pending') }}
                                         @elseif($examination->result === 'passed')
-                                            {{ $getTranslation('railsky.medical.passed', 'Bestanden') }}
+                                            {{ __('railsky.medical.passed') }}
                                         @elseif($examination->result === 'failed')
-                                            {{ $getTranslation('railsky.medical.failed', 'Nicht bestanden') }}
+                                            {{ __('railsky.medical.failed') }}
                                         @else
                                             {{ ucfirst($examination->result) }}
                                         @endif
                                     </span>
                                 @else
-                                    <span style="color: rgb(107 114 128);">{{ $getTranslation('railsky.labels.not_available', 'N/A') }}</span>
+                                    <span style="color: rgb(107 114 128);">{{ __('railsky.labels.not_available') }}</span>
                                 @endif
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
-                                {{ $examination->doctor_name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $examination->doctor_name ?? __('railsky.labels.not_available') }}
                             </td>
                         </tr>
                     @endforeach
@@ -107,10 +104,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_medical_examinations', 'Keine ärztlichen Untersuchungen vorhanden') }}
+                {{ __('railsky.messages.no_medical_examinations') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_medical_examinations_desc', 'Für diesen Mitarbeiter sind noch keine ärztlichen Untersuchungen erfasst.') }}
+                {{ __('railsky.messages.no_medical_examinations_desc') }}
             </p>
         </div>
     @endif

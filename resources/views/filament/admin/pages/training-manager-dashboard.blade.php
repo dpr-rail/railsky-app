@@ -14,7 +14,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Assignments</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.total_assignments') }}</p>
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $data['totalAssignments'] }}</p>
                 </div>
             </div>
@@ -30,7 +30,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Active</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.active_assignments') }}</p>
                     <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ $data['activeAssignments'] }}</p>
                 </div>
             </div>
@@ -45,7 +45,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.completed_assignments') }}</p>
                     <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ $data['completedAssignments'] }}</p>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Average Progress</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.overall_progress') }}</p>
                     <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ $data['overallProgress'] }}%</p>
                 </div>
             </div>
@@ -78,7 +78,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Behind Schedule</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.behind_schedule') }}</p>
                     <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ $data['behindScheduleCount'] }}</p>
                 </div>
             </div>
@@ -93,7 +93,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Bad Results Flagged</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.training_manager_dashboard.bad_results') }}</p>
                     <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ $data['badResultsCount'] }}</p>
                 </div>
             </div>
@@ -103,8 +103,8 @@
     {{-- Training Assignments Table --}}
     <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
         <div class="mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Training Assignments Overview</h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Monitor and manage training assignments for your assigned functions.</p>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.training_manager_dashboard.assignments_overview') }}</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ __('railsky.pages.training_manager_dashboard.assignments_overview_description') }}</p>
         </div>
         {{ $this->table }}
     </div>

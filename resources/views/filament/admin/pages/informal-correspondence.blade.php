@@ -3,14 +3,14 @@
         <!-- Left column: Existing threads -->
         <div class="lg:col-span-1">
             <div class="bg-white rounded-lg shadow p-4">
-                <h3 class="text-lg font-semibold mb-4">Bestehende Konversationen</h3>
+                <h3 class="text-lg font-semibold mb-4">{{ __('railsky.pages.informal_correspondence.existing_conversations_heading') }}</h3>
 
                 @php
                     $threads = $this->getExistingThreads();
                 @endphp
 
                 @if($threads->isEmpty())
-                    <p class="text-sm text-gray-500 italic">Keine Konversationen vorhanden</p>
+                    <p class="text-sm text-gray-500 italic">{{ __('railsky.pages.informal_correspondence.no_conversations') }}</p>
                 @else
                     <div class="space-y-3">
                         @foreach($threads as $thread)
@@ -46,10 +46,9 @@
             </div>
 
             <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 class="text-sm font-semibold text-blue-900 mb-2">💡 Hinweis</h4>
+                <h4 class="text-sm font-semibold text-blue-900 mb-2">💡 {{ __('railsky.pages.informal_correspondence.hint_heading') }}</h4>
                 <p class="text-xs text-blue-800">
-                    Wählen Sie einen Mitarbeiter aus, um bestehende Konversationen zu sehen.
-                    Klicken Sie auf eine Konversation, um darauf zu antworten, oder lassen Sie das Feld "Antwort auf" leer, um eine neue Konversation zu starten.
+                    {{ __('railsky.pages.informal_correspondence.hint_text') }}
                 </p>
             </div>
         </div>

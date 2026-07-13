@@ -10,7 +10,7 @@
             <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
-            <span class="text-sm font-medium">This is a preview with sample data. The actual certificate will use real employee and assessment data.</span>
+            <span class="text-sm font-medium">{{ __('railsky.admin.certificate_layout_preview.preview_notice') }}</span>
         </div>
     </div>
 
@@ -24,8 +24,8 @@
             </div>
         @else
             <div class="certificate-header" style="text-align: center; padding: 30px 40px; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white;">
-                <h1 style="margin: 0; font-size: 24px; font-weight: bold;">PRÜFUNGSBESCHEINIGUNG</h1>
-                <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">Certificate of Examination</p>
+                <h1 style="margin: 0; font-size: 24px; font-weight: bold;">{{ __('railsky.admin.certificate_layout_preview.default_title') }}</h1>
+                <p style="margin: 10px 0 0 0; font-size: 14px; opacity: 0.9;">{{ __('railsky.admin.certificate_layout_preview.default_subtitle') }}</p>
             </div>
         @endif
 
@@ -33,23 +33,23 @@
         <div class="certificate-content" style="padding: 40px;">
             {{-- Certificate Number --}}
             <div style="text-align: right; margin-bottom: 20px;">
-                <span style="font-size: 12px; color: #6b7280;">Certificate No.:</span>
+                <span style="font-size: 12px; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.certificate_number_label') }}</span>
                 <span style="font-size: 14px; font-weight: 600; color: #374151;">{{ $sampleData['certificate_number'] }}</span>
             </div>
 
             {{-- Employee Information --}}
             <div style="text-align: center; margin-bottom: 30px;">
-                <p style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">This is to certify that</p>
+                <p style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">{{ __('railsky.admin.certificate_layout_preview.certifies_that') }}</p>
                 <h2 style="font-size: 28px; font-weight: bold; color: #111827; margin: 0;">{{ $sampleData['employee']['name'] }}</h2>
                 <p style="font-size: 14px; color: #6b7280; margin-top: 8px;">
-                    Personnel No.: {{ $sampleData['employee']['personnel_number'] }} |
-                    Date of Birth: {{ $sampleData['employee']['date_of_birth'] }}
+                    {{ __('railsky.admin.certificate_layout_preview.personnel_no_label') }} {{ $sampleData['employee']['personnel_number'] }} |
+                    {{ __('railsky.admin.certificate_layout_preview.date_of_birth_label') }} {{ $sampleData['employee']['date_of_birth'] }}
                 </p>
             </div>
 
             {{-- Exam Type --}}
             <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: #f9fafb; border-radius: 8px;">
-                <p style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">has successfully completed</p>
+                <p style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">{{ __('railsky.admin.certificate_layout_preview.completed_intro') }}</p>
                 <h3 style="font-size: 22px; font-weight: bold; color: #1e40af; margin: 0;">{{ $sampleData['exam_type']['name'] }}</h3>
                 @if($sampleData['exam_type']['description'])
                     <p style="font-size: 13px; color: #6b7280; margin-top: 8px;">{{ $sampleData['exam_type']['description'] }}</p>
@@ -59,16 +59,16 @@
             {{-- Assessments --}}
             <div style="margin-bottom: 30px;">
                 <h4 style="font-size: 16px; font-weight: 600; color: #374151; margin-bottom: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px;">
-                    Completed Examinations
+                    {{ __('railsky.admin.certificate_layout_preview.completed_examinations_heading') }}
                 </h4>
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                     <thead>
                         <tr style="background: #f9fafb;">
-                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Exam Part</th>
-                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Date</th>
-                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Result</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_exam_part') }}</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_date') }}</th>
+                            <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_result') }}</th>
                             @if($competencyConfig['show_examiner_name'])
-                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Examiner(s)</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_examiners') }}</th>
                             @endif
                         </tr>
                     </thead>
@@ -100,7 +100,7 @@
             @if($competencyConfig['show_competencies'] && !empty($sampleData['competencies']))
                 <div style="margin-bottom: 30px;">
                     <h4 style="font-size: 16px; font-weight: 600; color: #374151; margin-bottom: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px;">
-                        {{ $competencyConfig['competency_section_title'] ?? 'Nachgewiesene Kompetenzen' }}
+                        {{ $competencyConfig['competency_section_title'] ?? __('railsky.admin.certificate_layout_preview.default_competency_section_title') }}
                     </h4>
 
                     @if($competencyConfig['display_style'] === 'table')
@@ -108,13 +108,13 @@
                         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                             <thead>
                                 <tr style="background: #f9fafb;">
-                                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Competency</th>
-                                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Category</th>
+                                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_competency') }}</th>
+                                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_category') }}</th>
                                     @if($competencyConfig['show_assessment_date'])
-                                        <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Assessed</th>
+                                        <th style="padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_assessed') }}</th>
                                     @endif
                                     @if($competencyConfig['show_pass_fail_status'])
-                                        <th style="padding: 10px; text-align: center; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Status</th>
+                                        <th style="padding: 10px; text-align: center; border-bottom: 1px solid #e5e7eb; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.th_status') }}</th>
                                     @endif
                                 </tr>
                             </thead>
@@ -190,15 +190,15 @@
             <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-end;">
                     <div>
-                        <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Issue Date</p>
+                        <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">{{ __('railsky.admin.certificate_layout_preview.issue_date_label') }}</p>
                         <p style="font-size: 14px; font-weight: 600; color: #374151;">{{ $sampleData['issue_date'] }}</p>
                     </div>
                     <div style="text-align: center;">
                         <div style="width: 150px; border-bottom: 1px solid #374151; margin-bottom: 5px; height: 40px;"></div>
-                        <p style="font-size: 11px; color: #6b7280;">Authorized Signature</p>
+                        <p style="font-size: 11px; color: #6b7280;">{{ __('railsky.admin.certificate_layout_preview.authorized_signature_label') }}</p>
                     </div>
                     <div style="text-align: right;">
-                        <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Valid Until</p>
+                        <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">{{ __('railsky.admin.certificate_layout_preview.valid_until_label') }}</p>
                         <p style="font-size: 14px; font-weight: 600; color: #374151;">{{ $sampleData['valid_until'] }}</p>
                     </div>
                 </div>
@@ -213,9 +213,9 @@
         @else
             <div class="certificate-footer" style="text-align: center; padding: 20px 40px; background: #f9fafb; border-top: 1px solid #e5e7eb;">
                 <p style="font-size: 11px; color: #9ca3af; margin: 0;">
-                    This certificate was issued electronically and is valid without signature.
+                    {{ __('railsky.admin.certificate_layout_preview.default_footer_text') }}
                     <br>
-                    Verification: {{ $sampleData['certificate_number'] }}
+                    {{ __('railsky.admin.certificate_layout_preview.verification_label', ['number' => $sampleData['certificate_number']]) }}
                 </p>
             </div>
         @endif
@@ -223,23 +223,23 @@
 
     {{-- Layout Configuration Summary --}}
     <div class="mt-4 p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-        <h5 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Layout Configuration</h5>
+        <h5 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{{ __('railsky.admin.certificate_layout_preview.layout_config_summary_heading') }}</h5>
         <div class="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-400">
             <div>
-                <span class="font-medium">Competencies:</span>
-                {{ $competencyConfig['show_competencies'] ? 'Shown' : 'Hidden' }}
+                <span class="font-medium">{{ __('railsky.admin.certificate_layout_preview.competencies_label') }}</span>
+                {{ $competencyConfig['show_competencies'] ? __('railsky.admin.certificate_layout_preview.shown') : __('railsky.admin.certificate_layout_preview.hidden') }}
             </div>
             <div>
-                <span class="font-medium">Display Style:</span>
+                <span class="font-medium">{{ __('railsky.admin.certificate_layout_preview.display_style_label') }}</span>
                 {{ ucfirst($competencyConfig['display_style'] ?? 'list') }}
             </div>
             <div>
-                <span class="font-medium">Show Dates:</span>
-                {{ $competencyConfig['show_assessment_date'] ? 'Yes' : 'No' }}
+                <span class="font-medium">{{ __('railsky.admin.certificate_layout_preview.show_dates_label') }}</span>
+                {{ $competencyConfig['show_assessment_date'] ? __('railsky.admin.permission_overview.options.yes') : __('railsky.admin.permission_overview.options.no') }}
             </div>
             <div>
-                <span class="font-medium">Show Examiner:</span>
-                {{ $competencyConfig['show_examiner_name'] ? 'Yes' : 'No' }}
+                <span class="font-medium">{{ __('railsky.admin.certificate_layout_preview.show_examiner_label') }}</span>
+                {{ $competencyConfig['show_examiner_name'] ? __('railsky.admin.permission_overview.options.yes') : __('railsky.admin.permission_overview.options.no') }}
             </div>
         </div>
     </div>
