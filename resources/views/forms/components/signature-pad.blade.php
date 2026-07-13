@@ -54,7 +54,7 @@
                 @click="clear()"
                 class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"
             >
-                {{ \App\Models\Translation::getTranslation('railsky.actions.clear', 'Löschen') }}
+                {{ __('railsky.actions.clear') }}
             </button>
 
             <button
@@ -62,7 +62,7 @@
                 @click="undo()"
                 class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
             >
-                {{ \App\Models\Translation::getTranslation('railsky.actions.undo', 'Rückgängig') }}
+                {{ __('railsky.actions.undo') }}
             </button>
         </div>
 
