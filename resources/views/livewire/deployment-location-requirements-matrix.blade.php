@@ -1,9 +1,9 @@
 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
     <div class="fi-section-header flex items-center justify-between gap-x-3 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div>
-            <h3 class="text-base font-semibold leading-6 text-gray-950 dark:text-white">Strecken- und Ortskenntnis</h3>
+            <h3 class="text-base font-semibold leading-6 text-gray-950 dark:text-white">{{ __('railsky.training.deployment_matrix.title') }}</h3>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                Wie oft eine Strecke/ein Ort je Lerneinheitstyp und Berufserfahrung gelernt werden muss. Leer lassen = nicht erforderlich.
+                {{ __('railsky.training.deployment_matrix.description') }}
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -11,10 +11,10 @@
                 type="button"
                 wire:click="applyDefaults"
                 wire:loading.attr="disabled"
-                title="Übernimmt die bei den Routen/Orten hinterlegten Standard-Lerneinheiten für alle noch leeren Felder"
+                title="{{ __('railsky.training.deployment_matrix.apply_defaults_tooltip') }}"
                 class="fi-btn fi-btn-size-sm fi-color-gray fi-btn-color-gray inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700"
             >
-                Standardwerte übernehmen
+                {{ __('railsky.training.deployment_matrix.apply_defaults_button') }}
             </button>
             <button
                 type="button"
@@ -22,8 +22,8 @@
                 wire:loading.attr="disabled"
                 class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg"
             >
-                <span wire:loading.remove>Speichern</span>
-                <span wire:loading>Speichern …</span>
+                <span wire:loading.remove>{{ __('railsky.actions.save') }}</span>
+                <span wire:loading>{{ __('railsky.saving') }}</span>
             </button>
         </div>
     </div>
@@ -34,7 +34,7 @@
             <thead>
                 <tr>
                     <th rowspan="2" class="sticky left-0 z-10 bg-white dark:bg-gray-900 px-3 py-2 text-left border-b border-gray-200 dark:border-gray-700 align-bottom">
-                        Strecke / Ort
+                        {{ __('railsky.training.deployment_matrix.route_location_header') }}
                     </th>
                     @forelse($learningUnitTypes as $lut)
                         <th colspan="{{ count($experienceTypes) }}" class="px-2 py-1 text-center border-b border-l border-gray-200 dark:border-gray-700 font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
@@ -42,7 +42,7 @@
                         </th>
                     @empty
                         <th class="px-3 py-2 text-center border-b border-gray-200 dark:border-gray-700 text-gray-400">
-                            Keine Lerneinheitstypen angelegt
+                            {{ __('railsky.training.deployment_matrix.no_learning_unit_types') }}
                         </th>
                     @endforelse
                 </tr>
@@ -60,7 +60,7 @@
                 @if(count($routes))
                     <tr>
                         <td colspan="{{ 1 + $colCount }}" class="sticky left-0 bg-gray-50 dark:bg-gray-800 px-3 py-1 font-semibold text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                            Strecken
+                            {{ __('railsky.training.deployment_matrix.routes_group') }}
                         </td>
                     </tr>
                     @foreach($routes as $route)
@@ -79,13 +79,13 @@
                                                 placeholder="{{ $defaults['route_'.$route['id']][$exp['id']][$lut['id']]['repetitions'] ?? '' }}"
                                                 class="w-20 rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-center text-sm py-1.5 placeholder:text-gray-300 dark:placeholder:text-gray-600"
                                             />
-                                            <label class="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap" title="Aus: nur Hinfahrt wird gezählt. Ein: Hin- UND Rückfahrt müssen je einzeln die Anzahl links erreichen (insgesamt doppelt so viele Sitzungen).">
+                                            <label class="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap" title="{{ __('railsky.training.help.return_trip_toggle_long') }}">
                                                 <input
                                                     type="checkbox"
                                                     wire:model="values.route_{{ $route['id'] }}.{{ $exp['id'] }}.{{ $lut['id'] }}.return_trip"
                                                     class="h-3 w-3 rounded border-gray-300 dark:border-gray-700"
                                                 />
-                                                Rück getrennt
+                                                {{ __('railsky.training.labels.return_separate_short') }}
                                             </label>
                                         </div>
                                     </td>
@@ -98,7 +98,7 @@
                 @if(count($locations))
                     <tr>
                         <td colspan="{{ 1 + $colCount }}" class="sticky left-0 bg-gray-50 dark:bg-gray-800 px-3 py-1 font-semibold text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                            Orte
+                            {{ __('railsky.training.deployment_matrix.locations_group') }}
                         </td>
                     </tr>
                     @foreach($locations as $location)
@@ -126,7 +126,7 @@
                 @if(! count($routes) && ! count($locations))
                     <tr>
                         <td colspan="{{ 1 + $colCount }}" class="px-3 py-6 text-center text-gray-400">
-                            Keine aktiven Trainingsrouten oder -orte angelegt.
+                            {{ __('railsky.training.deployment_matrix.no_routes_or_locations') }}
                         </td>
                     </tr>
                 @endif

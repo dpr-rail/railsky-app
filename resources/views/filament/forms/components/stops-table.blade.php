@@ -76,15 +76,15 @@
         <table class="st-table">
             <thead>
                 <tr>
-                    <th style="min-width:190px;">Betriebsstelle</th>
-                    <th>Ank.</th>
-                    <th>Abf.</th>
-                    <th style="min-width:110px;">Haltart</th>
-                    <th style="min-width:90px;">ZLM</th>
-                    <th style="min-width:80px;">Schl.-Uml.</th>
-                    <th style="min-width:90px;">Gleis</th>
-                    <th style="min-width:46px; text-align:center;">Trap.</th>
-                    <th>Bemerkung</th>
+                    <th style="min-width:190px;">{{ __('railsky.infrastructure.train_path.stops_table.col_station') }}</th>
+                    <th>{{ __('railsky.infrastructure.train_path.stops_table.col_arrival_short') }}</th>
+                    <th>{{ __('railsky.infrastructure.train_path.stops_table.col_departure_short') }}</th>
+                    <th style="min-width:110px;">{{ __('railsky.infrastructure.train_path.stops_table.col_stop_type') }}</th>
+                    <th style="min-width:90px;">{{ __('railsky.infrastructure.train_path.stops_table.col_zlm') }}</th>
+                    <th style="min-width:80px;">{{ __('railsky.infrastructure.train_path.stops_table.col_key_circulation_short') }}</th>
+                    <th style="min-width:90px;">{{ __('railsky.infrastructure.train_path.stops_table.col_track') }}</th>
+                    <th style="min-width:46px; text-align:center;">{{ __('railsky.infrastructure.train_path.stops_table.col_trapezoid_sign_short') }}</th>
+                    <th>{{ __('railsky.infrastructure.train_path.stops_table.col_remark') }}</th>
                 </tr>
             </thead>
             <tbody wire:ignore>
@@ -162,7 +162,7 @@
                 <template x-if="stops.length === 0">
                     <tr>
                         <td colspan="9" class="st-empty">
-                            Kein Laufweg — Von / Bis / Abfahrt wählen und „Laufweg berechnen" klicken.
+                            {{ __('railsky.infrastructure.train_path.stops_table.no_route') }}
                         </td>
                     </tr>
                 </template>

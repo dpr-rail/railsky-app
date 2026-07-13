@@ -12,9 +12,9 @@
 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
     <div class="fi-section-header flex items-center justify-between gap-x-3 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div>
-            <h3 class="text-base font-semibold leading-6 text-gray-950 dark:text-white">Strecken-/Ortskenntnis</h3>
+            <h3 class="text-base font-semibold leading-6 text-gray-950 dark:text-white">{{ __('railsky.training.deployment_matrix.title') }}</h3>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                Zeile links wählen, dann rechts leere Kacheln anklicken (auch mehrere) und erfassen.
+                {{ __('railsky.training.help.matrix_click_instructions') }}
             </p>
         </div>
         {{ $this->recordLearningAction }}
@@ -24,10 +24,8 @@
         {{-- Left: overview list, grouped by route/location --}}
         <div class="md:w-96 flex-shrink-0 border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 max-h-[32rem] overflow-y-auto">
             <p class="px-3 py-2 text-xs text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-800">
-                Je Kästchen ein Durchlauf — Füllgrad = Anteil erfasster Abschnitte, Farbe = Status
-                (<span class="text-green-600 dark:text-green-400">grün</span> bestätigt,
-                <span class="text-yellow-600 dark:text-yellow-400">gelb</span> ausstehend,
-                <span class="text-red-600 dark:text-red-400">rot</span> abgelehnt).
+                {{ __('railsky.training.help.matrix_fill_note_prefix') }}
+                {{ __('railsky.training.deployment_matrix.matrix_color_legend_note') }}
             </p>
             @forelse($matrix as $node)
                 @php $nodeRows = collect($overviewRows)->where('node_key', $node['key']); @endphp
@@ -51,7 +49,7 @@
                             <span class="text-sm text-gray-700 dark:text-gray-200 truncate">
                                 {{ $row['lut_name'] }}
                                 @if(str_starts_with($row['node_key'], 'route_'))
-                                    <span class="text-gray-400 dark:text-gray-500">— {{ $row['direction'] === 'outbound' ? 'Hin' : 'Rück' }}</span>
+                                    <span class="text-gray-400 dark:text-gray-500">— {{ $row['direction'] === 'outbound' ? __('railsky.training.labels.outbound_short') : __('railsky.training.labels.return_short') }}</span>
                                 @endif
                             </span>
 
@@ -74,7 +72,7 @@
                     @endforeach
                 @endif
             @empty
-                <p class="text-sm text-gray-400 p-4">Keine Strecken-/Ortskenntnis-Anforderungen für diesen Auftrag.</p>
+                <p class="text-sm text-gray-400 p-4">{{ __('railsky.training.deployment_matrix.no_requirements_for_assignment') }}</p>
             @endforelse
         </div>
 
@@ -84,7 +82,7 @@
                 <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                     {{ $selectedRow['node_label'] }} — {{ $selectedRow['lut_name'] }}
                     @if(str_starts_with($selectedRow['node_key'], 'route_'))
-                        — {{ $selectedRow['direction'] === 'outbound' ? 'Hinfahrt' : 'Rückfahrt' }}
+                        — {{ $selectedRow['direction'] === 'outbound' ? __('railsky.training.labels.outbound_full') : __('railsky.training.labels.return') }}
                     @endif
                     <span class="text-gray-400 dark:text-gray-500 font-normal">({{ $selectedRow['completed_count'] }}/{{ $selectedRow['total_count'] }})</span>
                 </h4>
@@ -95,7 +93,7 @@
                             <th class="px-2 py-1 text-left text-xs font-normal text-gray-400"></th>
                             @foreach($selectedSections as $section)
                                 <th class="px-2 py-1 text-center text-xs font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                                    {{ $section['section_name'] ?? 'Gesamt' }}
+                                    {{ $section['section_name'] ?? __('railsky.training.deployment_matrix.overall_fallback') }}
                                 </th>
                             @endforeach
                         </tr>
@@ -123,7 +121,7 @@
                                                     'bg-red-500 dark:bg-red-500' => ($slot['record']['status'] ?? null) === 'rejected',
                                                     'ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-gray-900' => $slotSelected,
                                                 ])
-                                                title="{{ $slot['record']['status'] ?? 'offen' }}"
+                                                title="{{ ($slot['record']['status'] ?? null) ? __('railsky.training.status.'.$slot['record']['status']) : __('railsky.training.status.open') }}"
                                             ></button>
                                         @endif
                                     </td>
@@ -134,13 +132,13 @@
                 </table>
 
                 <div class="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mt-3">
-                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 inline-block"></span> offen</span>
-                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-yellow-500 dark:bg-yellow-600 inline-block"></span> ausstehend</span>
-                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-green-600 dark:bg-green-500 inline-block"></span> bestätigt</span>
-                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-red-500 inline-block"></span> abgelehnt</span>
+                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 inline-block"></span> {{ __('railsky.training.status.open') }}</span>
+                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-yellow-500 dark:bg-yellow-600 inline-block"></span> {{ __('railsky.training.status.pending_confirmation') }}</span>
+                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-green-600 dark:bg-green-500 inline-block"></span> {{ __('railsky.training.status.confirmed') }}</span>
+                    <span class="flex items-center gap-1"><span class="h-3 w-3 rounded bg-red-500 inline-block"></span> {{ __('railsky.training.status.rejected') }}</span>
                 </div>
             @else
-                <p class="text-sm text-gray-400">Keine Anforderung ausgewählt.</p>
+                <p class="text-sm text-gray-400">{{ __('railsky.training.deployment_matrix.no_requirement_selected') }}</p>
             @endif
         </div>
     </div>

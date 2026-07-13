@@ -1,21 +1,20 @@
 <div>
     <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-        Übliche Anzahl je Lerneinheitstyp und Berufserfahrung. Wird als änderbare Vorlage vorgeschlagen,
-        wenn diese{{ $this->isRoute() ? ' Strecke' : ' dieser Ort' }} einer Einsatzstelle zugeordnet wird.
+        {{ $this->isRoute() ? __('railsky.training.deployment_matrix.defaults_description_route') : __('railsky.training.deployment_matrix.defaults_description_location') }}
     </p>
 
     <div class="overflow-x-auto">
         <table class="min-w-full border-collapse text-sm">
             <thead>
                 <tr>
-                    <th class="px-2 py-1 text-left border-b border-gray-200 dark:border-gray-700">Lerneinheitstyp</th>
+                    <th class="px-2 py-1 text-left border-b border-gray-200 dark:border-gray-700">{{ __('railsky.training.labels.learning_unit_type') }}</th>
                     @forelse($experienceTypes as $exp)
                         <th class="px-2 py-1 text-center border-b border-l border-gray-200 dark:border-gray-700 font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
                             {{ $exp['name'] }}
                         </th>
                     @empty
                         <th class="px-2 py-1 text-center border-b border-gray-200 dark:border-gray-700 text-gray-400">
-                            Keine Berufserfahrungstypen angelegt
+                            {{ __('railsky.training.deployment_matrix.no_experience_types') }}
                         </th>
                     @endforelse
                 </tr>
@@ -36,13 +35,13 @@
                                         class="w-20 rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-800 text-center text-sm py-1.5"
                                     />
                                     @if($this->isRoute())
-                                        <label class="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap" title="Aus: nur Hinfahrt wird gezählt. Ein: Hin- UND Rückfahrt müssen je einzeln die Anzahl links erreichen (insgesamt doppelt so viele Sitzungen).">
+                                        <label class="flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap" title="{{ __('railsky.training.help.return_trip_toggle_long') }}">
                                             <input
                                                 type="checkbox"
                                                 wire:model="values.{{ $lut['id'] }}.{{ $exp['id'] }}.return_trip"
                                                 class="h-3 w-3 rounded border-gray-300 dark:border-gray-700"
                                             />
-                                            Rück getrennt
+                                            {{ __('railsky.training.labels.return_separate_short') }}
                                         </label>
                                     @endif
                                 </div>
@@ -52,7 +51,7 @@
                 @empty
                     <tr>
                         <td colspan="{{ 1 + count($experienceTypes) }}" class="px-2 py-6 text-center text-gray-400">
-                            Keine aktiven Lerneinheitstypen angelegt.
+                            {{ __('railsky.training.deployment_matrix.no_active_learning_unit_types') }}
                         </td>
                     </tr>
                 @endforelse
@@ -67,8 +66,8 @@
             wire:loading.attr="disabled"
             class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg"
         >
-            <span wire:loading.remove>Speichern</span>
-            <span wire:loading>Speichern …</span>
+            <span wire:loading.remove>{{ __('railsky.actions.save') }}</span>
+            <span wire:loading>{{ __('railsky.saving') }}</span>
         </button>
     </div>
 </div>
