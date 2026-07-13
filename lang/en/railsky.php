@@ -356,6 +356,18 @@ return [
             ],
         ],
 
+        'pdf_field_mapper' => [
+            'auto_suggest_button' => 'Auto-Suggest',
+            'copy_json_button' => 'Copy JSON',
+            'available_placeholders_heading' => 'Available Placeholders (drag these into the fields)',
+            'pdf_form_fields_heading' => 'PDF Form Fields (:count found)',
+            'drop_placeholder_here' => 'Drop placeholder here...',
+            'json_mapping_heading' => 'Generated JSON Mapping',
+            'json_copied_alert' => '✅ JSON copied to clipboard!',
+            'no_pdf_uploaded_title' => 'No PDF Uploaded',
+            'no_pdf_uploaded_body' => 'Upload a PDF template to automatically detect the form fields.',
+        ],
+
         'audit_log' => [
             'sections' => [
                 'event' => 'Event',

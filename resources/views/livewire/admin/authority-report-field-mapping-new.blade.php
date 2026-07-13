@@ -3,10 +3,10 @@
     <div class="flex items-center justify-between mb-6">
         <div>
             <h2 class="text-2xl font-bold tracking-tight">
-                Feld-Zuordnung: {{ ucfirst(str_replace('_', ' ', $reportType)) }}
+                {{ __('railsky.admin.authority_report_settings.field_mapping.title_default') }}: {{ ucfirst(str_replace('_', ' ', $reportType)) }}
             </h2>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Ordnen Sie die PDF-Formularfelder den internen Datenfeldern per Drag & Drop zu.
+                {{ __('railsky.admin.authority_report_settings.field_mapping.subtitle') }}
             </p>
         </div>
 
@@ -17,16 +17,16 @@
                     color="info"
                     size="sm"
                 >
-                    🪄 Auto-Zuordnung
+                    🪄 {{ __('railsky.admin.authority_report_settings.field_mapping.auto_map_button') }}
                 </x-filament::button>
 
                 <x-filament::button
                     wire:click="clearAllMappings"
-                    wire:confirm="Möchten Sie wirklich alle Zuordnungen entfernen?"
+                    wire:confirm="{{ __('railsky.admin.authority_report_settings.field_mapping.clear_all_confirm') }}"
                     color="gray"
                     size="sm"
                 >
-                    🗑️ Alle löschen
+                    🗑️ {{ __('railsky.admin.authority_report_settings.field_mapping.clear_all_button') }}
                 </x-filament::button>
 
                 <x-filament::button
@@ -34,7 +34,7 @@
                     color="success"
                     size="sm"
                 >
-                    💾 Speichern
+                    💾 {{ __('railsky.actions.save') }}
                 </x-filament::button>
             </div>
         @endif
@@ -48,10 +48,10 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
                 </svg>
                 <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                    Kein PDF-Template hochgeladen
+                    {{ __('railsky.admin.authority_report_settings.field_mapping.no_template_title') }}
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Bitte laden Sie zuerst ein PDF-Template mit AcroForm-Feldern in den Einstellungen hoch.
+                    {{ __('railsky.admin.authority_report_settings.field_mapping.no_template_body') }}
                 </p>
             </div>
         </x-filament::section>
@@ -120,7 +120,7 @@
             >
                 <x-filament::section class="mb-6">
                     <x-slot name="heading">
-                        🖼️ PDF-Vorschau mit Feldnamen
+                        🖼️ {{ __('railsky.admin.authority_report_settings.field_mapping.preview_heading') }}
                     </x-slot>
 
                     {{-- Page Navigation --}}
@@ -131,17 +131,16 @@
                                 :disabled="currentPage <= 1"
                                 class="px-3 py-1.5 text-sm font-medium rounded bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
                             >
-                                ← Vorherige
+                                ← {{ __('railsky.admin.authority_report_settings.field_mapping.previous_page') }}
                             </button>
-                            <span class="text-sm font-medium px-4">
-                                Seite <span x-text="currentPage"></span> von <span x-text="totalPages"></span>
+                            <span class="text-sm font-medium px-4" x-text="{{ Js::from(__('railsky.admin.authority_report_settings.field_mapping.page_of', ['current' => '__CUR__', 'total' => '__TOT__'])) }}.replace('__CUR__', currentPage).replace('__TOT__', totalPages)">
                             </span>
                             <button
                                 @click="nextPage()"
                                 :disabled="currentPage >= totalPages"
                                 class="px-3 py-1.5 text-sm font-medium rounded bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
                             >
-                                Nächste →
+                                {{ __('railsky.admin.authority_report_settings.field_mapping.next_page') }} →
                             </button>
                         </div>
 
@@ -152,14 +151,14 @@
                                     x-model="showFieldNames"
                                     class="rounded border-gray-300"
                                 />
-                                Feldnamen anzeigen
+                                {{ __('railsky.admin.authority_report_settings.field_mapping.show_field_names') }}
                             </label>
 
                             <button
                                 @click="openLightbox()"
                                 class="px-3 py-1.5 text-sm font-medium rounded bg-green-600 text-white hover:bg-green-700"
                             >
-                                🔍 Vollbild-Zoom
+                                🔍 {{ __('railsky.admin.authority_report_settings.field_mapping.fullscreen_zoom') }}
                             </button>
                         </div>
                     </div>
@@ -180,11 +179,11 @@
                         {{-- Field Names List (Right) - Filtered by current page with mapping --}}
                         <div style="flex: 0 0 35%; min-width: 0;" x-show="showFieldNames">
                             <h4 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: #111827;" class="dark:text-white">
-                                📋 Felder auf Seite <span x-text="currentPage"></span>
+                                📋 {{ __('railsky.admin.authority_report_settings.field_mapping.fields_on_page', ['page' => '']) }}<span x-text="currentPage"></span>
                                 (<span x-text="(@js($fieldNamesByPage ?? []))[currentPage] ? (@js($fieldNamesByPage ?? []))[currentPage].length : 0"></span>)
                             </h4>
                             <p style="font-size: 0.7rem; color: #6b7280; margin-bottom: 0.75rem;" class="dark:text-gray-400">
-                                💡 Sie können mehrere Platzhalter pro Feld zuordnen (z.B. Straße + Hausnummer)
+                                💡 {{ __('railsky.admin.authority_report_settings.field_mapping.multi_placeholder_hint') }}
                             </p>
                             <div style="background-color: white; border-radius: 0.5rem; border: 1px solid #e5e7eb; padding: 0.75rem; max-height: 650px; overflow-y: auto;" class="dark:bg-gray-800 dark:border-gray-700">
                                 @php
@@ -214,7 +213,7 @@
                                                         @change="$wire.call('mapFieldFromDropdown', fieldName, $event.target.value).then(() => { $event.target.value = ''; })"
                                                         style="width: 100%; padding: 0.375rem; font-size: 11px; border: 1px solid #d1d5db; border-radius: 0.375rem; font-family: monospace;"
                                                         class="dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
-                                                        <option value="">-- Datenfeld wählen --</option>
+                                                        <option value="">{{ __('railsky.admin.authority_report_settings.field_mapping.select_data_field_placeholder') }}</option>
                                                         @foreach($availablePlaceholders as $category => $fields)
                                                             <optgroup label="{{ ucfirst(str_replace('_', ' ', $category)) }}">
                                                                 @foreach($fields as $key => $label)
@@ -246,7 +245,7 @@
                                                                                     wire:click="removePlaceholderFromField('{{ $fieldNameOnPage }}', '{{ $placeholder }}')"
                                                                                     type="button"
                                                                                     style="color: #059669; background: none; border: none; cursor: pointer; padding: 0.125rem;"
-                                                                                    title="Platzhalter entfernen">
+                                                                                    title="{{ __('railsky.admin.authority_report_settings.field_mapping.remove_placeholder_tooltip') }}">
                                                                                     <svg style="width: 0.75rem; height: 0.75rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                                                                                     </svg>
@@ -266,7 +265,7 @@
 
                                 <template x-if="!(@js($fieldsByPageArray))[currentPage] || (@js($fieldsByPageArray))[currentPage].length === 0">
                                     <p style="font-size: 0.75rem; color: #6b7280; text-align: center; padding: 1rem 0;" class="dark:text-gray-400">
-                                        Keine Felder auf dieser Seite
+                                        {{ __('railsky.admin.authority_report_settings.field_mapping.no_fields_on_page') }}
                                     </p>
                                 </template>
                             </div>
@@ -274,7 +273,7 @@
                     </div>
 
                     <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center">
-                        💡 Tipp: Die Feldnamen sind rechts nummeriert aufgelistet. Nutzen Sie die Nummern zur Identifikation beim Mapping.
+                        💡 {{ __('railsky.admin.authority_report_settings.field_mapping.numbering_tip') }}
                     </div>
 
                     {{-- Lightbox Modal --}}
@@ -291,7 +290,7 @@
                                 @click="lightboxOpen = false"
                                 class="absolute top-4 right-4 z-10 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium shadow-lg"
                             >
-                                ✕ Schließen
+                                ✕ {{ __('railsky.admin.authority_report_settings.field_mapping.close') }}
                             </button>
 
                             {{-- Page Navigation in Lightbox --}}
@@ -324,7 +323,7 @@
                                         @change="renderPage()"
                                         class="rounded border-gray-300"
                                     />
-                                    Feldnamen anzeigen
+                                    {{ __('railsky.admin.authority_report_settings.field_mapping.show_field_names') }}
                                 </label>
                             </div>
 
@@ -352,7 +351,7 @@
                 />
                 <div class="flex-1">
                     <h4 class="text-sm font-medium mb-1">
-                        Zuordnungs-Status
+                        {{ __('railsky.admin.authority_report_settings.field_mapping.mapping_status_heading') }}
                     </h4>
                     <p class="text-sm">
                         @php
@@ -360,11 +359,11 @@
                             $totalCount = count($extractedFields);
                             $percentage = $totalCount > 0 ? round(($mappedCount / $totalCount) * 100) : 0;
                         @endphp
-                        <strong>{{ $mappedCount }}</strong> von <strong>{{ $totalCount }}</strong> Feldern zugeordnet ({{ $percentage }}%)
+                        <strong>{{ $mappedCount }}</strong> {{ __('railsky.admin.authority_report_settings.field_mapping.of') }} <strong>{{ $totalCount }}</strong> {{ __('railsky.admin.authority_report_settings.field_mapping.fields_mapped_suffix') }} ({{ $percentage }}%)
                     </p>
                     @if($mappedCount < $totalCount)
                         <p class="text-xs mt-1">
-                            ⚠️ Nicht zugeordnete Felder werden leer gelassen.
+                            ⚠️ {{ __('railsky.admin.authority_report_settings.field_mapping.unmapped_warning') }}
                         </p>
                     @endif
                 </div>
@@ -375,17 +374,17 @@
     {{-- Help Text --}}
     <x-filament::section class="mt-6">
         <x-slot name="heading">
-            💡 Anleitung
+            💡 {{ __('railsky.admin.authority_report_settings.field_mapping.instructions_heading') }}
         </x-slot>
 
         <ul class="text-sm space-y-1 list-disc list-inside">
-            <li>Wechseln Sie durch die PDF-Seiten mit den "Vorherige/Nächste" Buttons</li>
-            <li>Rechts neben der Vorschau sehen Sie alle Felder der aktuellen Seite mit nummeriertem Overlay</li>
-            <li>Wählen Sie für jedes Feld aus dem Dropdown das passende Datenfeld aus</li>
-            <li>Die aktuelle Zuordnung wird grün unterhalb des Dropdowns angezeigt</li>
-            <li>Nutzen Sie die Auto-Zuordnung für eine automatische Vorschlagsfunktion</li>
-            <li>Klicken Sie auf das ❌ um einzelne Zuordnungen zu entfernen</li>
-            <li>Speichern Sie Ihre Änderungen mit dem "Speichern"-Button</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_new_navigate') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_new_fields') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_new_select') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_new_current') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_automap') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_remove') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_save') }}</li>
         </ul>
     </x-filament::section>
 </div>

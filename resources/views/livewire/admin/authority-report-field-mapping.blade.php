@@ -3,10 +3,10 @@
     <div class="flex items-center justify-between mb-4">
         <div>
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                Feld-Zuordnung: {{ ucfirst(str_replace('_', ' ', $reportType)) }}
+                {{ __('railsky.admin.authority_report_settings.field_mapping.title_default') }}: {{ ucfirst(str_replace('_', ' ', $reportType)) }}
             </h3>
             <p class="text-sm text-gray-500 dark:text-gray-400">
-                Ordnen Sie die PDF-Formularfelder den internen Datenfeldern per Drag & Drop zu.
+                {{ __('railsky.admin.authority_report_settings.field_mapping.subtitle') }}
             </p>
         </div>
 
@@ -17,22 +17,22 @@
                     type="button"
                     class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                    🪄 Auto-Zuordnung
+                    🪄 {{ __('railsky.admin.authority_report_settings.field_mapping.auto_map_button') }}
                 </button>
                 <button
                     wire:click="clearAllMappings"
-                    wire:confirm="Möchten Sie wirklich alle Zuordnungen entfernen?"
+                    wire:confirm="{{ __('railsky.admin.authority_report_settings.field_mapping.clear_all_confirm') }}"
                     type="button"
                     class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 dark:bg-gray-700 dark:text-gray-200"
                 >
-                    🗑️ Alle löschen
+                    🗑️ {{ __('railsky.admin.authority_report_settings.field_mapping.clear_all_button') }}
                 </button>
                 <button
                     wire:click="saveMapping"
                     type="button"
                     class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                    💾 Speichern
+                    💾 {{ __('railsky.actions.save') }}
                 </button>
             </div>
         @endif
@@ -46,10 +46,10 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
                 </svg>
                 <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                    Kein PDF-Template hochgeladen
+                    {{ __('railsky.admin.authority_report_settings.field_mapping.no_template_title') }}
                 </h4>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Bitte laden Sie zuerst ein PDF-Template mit AcroForm-Feldern hoch.
+                    {{ __('railsky.admin.authority_report_settings.field_mapping.no_template_body') }}
                 </p>
             </div>
         </div>
@@ -60,7 +60,7 @@
             <div class="col-span-1">
                 <div class="sticky top-4">
                     <h4 class="text-md font-semibold text-gray-900 dark:text-white mb-3">
-                        📦 Verfügbare Datenfelder
+                        📦 {{ __('railsky.admin.authority_report_settings.field_mapping.available_data_fields') }}
                     </h4>
                     <div class="space-y-2 max-h-[600px] overflow-y-auto pr-2">
                         @foreach($availablePlaceholders as $category => $fields)
@@ -76,7 +76,7 @@
                                             draggable="true"
                                             ondragstart="event.dataTransfer.setData('placeholder', '@{{ {{ $category }}.{{ $key }} }}'); event.dataTransfer.effectAllowed = 'copy';"
                                             class="px-3 py-2 text-xs bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded cursor-move hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
-                                            title="Ziehen Sie dieses Feld auf ein PDF-Formularfeld"
+                                            title="{{ __('railsky.admin.authority_report_settings.field_mapping.drag_field_hint') }}"
                                         >
                                             <div class="font-medium text-blue-900 dark:text-blue-300">
                                                 {{ $label }}
@@ -96,7 +96,7 @@
             {{-- Right: PDF Form Fields (Drop Zones) --}}
             <div class="col-span-2">
                 <h4 class="text-md font-semibold text-gray-900 dark:text-white mb-3">
-                    📄 PDF-Formularfelder ({{ count($extractedFields) }} Felder)
+                    📄 {{ __('railsky.admin.authority_report_settings.field_mapping.pdf_form_fields_heading', ['count' => count($extractedFields)]) }}
                 </h4>
                 <div class="space-y-2 max-h-[600px] overflow-y-auto pr-2">
                     @foreach($extractedFields as $index => $field)
@@ -132,7 +132,7 @@
                                                     wire:click="unmapField('{{ $field['name'] }}')"
                                                     type="button"
                                                     class="ml-auto text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200"
-                                                    title="Zuordnung entfernen"
+                                                    title="{{ __('railsky.admin.authority_report_settings.field_mapping.remove_mapping_tooltip') }}"
                                                 >
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -143,7 +143,7 @@
                                     @else
                                         <div class="mt-2 px-3 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded text-center">
                                             <span class="text-sm text-gray-500 dark:text-gray-400">
-                                                ⬅️ Ziehen Sie ein Datenfeld hierher
+                                                ⬅️ {{ __('railsky.admin.authority_report_settings.field_mapping.drop_field_hint') }}
                                             </span>
                                         </div>
                                     @endif
@@ -163,7 +163,7 @@
                 </svg>
                 <div class="flex-1">
                     <h5 class="text-sm font-medium text-blue-900 dark:text-blue-300 mb-1">
-                        Zuordnungs-Status
+                        {{ __('railsky.admin.authority_report_settings.field_mapping.mapping_status_heading') }}
                     </h5>
                     <p class="text-sm text-blue-700 dark:text-blue-400">
                         @php
@@ -171,11 +171,11 @@
                             $totalCount = count($extractedFields);
                             $percentage = $totalCount > 0 ? round(($mappedCount / $totalCount) * 100) : 0;
                         @endphp
-                        <strong>{{ $mappedCount }}</strong> von <strong>{{ $totalCount }}</strong> Feldern zugeordnet ({{ $percentage }}%)
+                        <strong>{{ $mappedCount }}</strong> {{ __('railsky.admin.authority_report_settings.field_mapping.of') }} <strong>{{ $totalCount }}</strong> {{ __('railsky.admin.authority_report_settings.field_mapping.fields_mapped_suffix') }} ({{ $percentage }}%)
                     </p>
                     @if($mappedCount < $totalCount)
                         <p class="text-xs text-blue-600 dark:text-blue-500 mt-1">
-                            ⚠️ Nicht zugeordnete Felder werden leer gelassen.
+                            ⚠️ {{ __('railsky.admin.authority_report_settings.field_mapping.unmapped_warning') }}
                         </p>
                     @endif
                 </div>
@@ -186,13 +186,13 @@
     {{-- Help Text --}}
     <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
         <h5 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
-            💡 Anleitung
+            💡 {{ __('railsky.admin.authority_report_settings.field_mapping.instructions_heading') }}
         </h5>
         <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
-            <li>Ziehen Sie Datenfelder von links auf die PDF-Formularfelder rechts</li>
-            <li>Nutzen Sie die Auto-Zuordnung für eine automatische Vorschlagsfunktion</li>
-            <li>Klicken Sie auf das ❌ um einzelne Zuordnungen zu entfernen</li>
-            <li>Speichern Sie Ihre Änderungen mit dem "Speichern"-Button</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_drag') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_automap') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_remove') }}</li>
+            <li>{{ __('railsky.admin.authority_report_settings.field_mapping.instructions_save') }}</li>
         </ul>
     </div>
 </div>

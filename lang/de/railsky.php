@@ -356,6 +356,18 @@ return [
             ],
         ],
 
+        'pdf_field_mapper' => [
+            'auto_suggest_button' => 'Auto-Vorschlagen',
+            'copy_json_button' => 'JSON kopieren',
+            'available_placeholders_heading' => 'Verfügbare Platzhalter (ziehen Sie diese in die Felder)',
+            'pdf_form_fields_heading' => 'PDF-Formularfelder (:count gefunden)',
+            'drop_placeholder_here' => 'Platzhalter hier ablegen...',
+            'json_mapping_heading' => 'Generiertes JSON-Mapping',
+            'json_copied_alert' => '✅ JSON in Zwischenablage kopiert!',
+            'no_pdf_uploaded_title' => 'Keine PDF hochgeladen',
+            'no_pdf_uploaded_body' => 'Laden Sie eine PDF-Vorlage hoch, um die Formularfelder automatisch zu erkennen.',
+        ],
+
         'audit_log' => [
             'sections' => [
                 'event' => 'Ereignis',

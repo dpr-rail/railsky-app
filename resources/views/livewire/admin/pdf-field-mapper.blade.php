@@ -154,17 +154,17 @@
     @if(count($pdfFields) > 0)
         <div class="action-buttons">
             <button wire:click="autoSuggest" class="btn btn-primary">
-                ✨ Auto-Vorschlagen
+                ✨ {{ __('railsky.admin.pdf_field_mapper.auto_suggest_button') }}
             </button>
             <button onclick="copyJsonToClipboard()" class="btn btn-secondary">
-                📋 JSON kopieren
+                📋 {{ __('railsky.admin.pdf_field_mapper.copy_json_button') }}
             </button>
         </div>
 
         <!-- Available Placeholders (Draggable) -->
         <div style="margin-bottom: 24px; padding: 16px; background: #f9fafb; border-radius: 8px;">
             <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 16px; color: #1f2937;">
-                🎯 Verfügbare Platzhalter (ziehen Sie diese in die Felder)
+                🎯 {{ __('railsky.admin.pdf_field_mapper.available_placeholders_heading') }}
             </h3>
 
             @foreach($availablePlaceholders as $category => $placeholders)
@@ -189,7 +189,7 @@
         <!-- PDF Form Fields (Drop Zones) -->
         <div style="margin-bottom: 24px;">
             <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 16px; color: #1f2937;">
-                📄 PDF-Formularfelder ({{ count($pdfFields) }} gefunden)
+                📄 {{ __('railsky.admin.pdf_field_mapper.pdf_form_fields_heading', ['count' => count($pdfFields)]) }}
             </h3>
 
             @foreach($pdfFields as $fieldName)
@@ -210,7 +210,7 @@
                                 <span class="remove-btn" wire:click="clearMapping('{{ $fieldName }}')">✕</span>
                             </div>
                         @else
-                            <span style="color: #9ca3af; font-size: 0.875rem;">Platzhalter hier ablegen...</span>
+                            <span style="color: #9ca3af; font-size: 0.875rem;">{{ __('railsky.admin.pdf_field_mapper.drop_placeholder_here') }}</span>
                         @endif
                     </div>
                 </div>
@@ -220,7 +220,7 @@
         <!-- JSON Output -->
         <div>
             <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 16px; color: #1f2937;">
-                📝 Generiertes JSON-Mapping
+                📝 {{ __('railsky.admin.pdf_field_mapper.json_mapping_heading') }}
             </h3>
             <div class="json-output" id="json-output">{{ $this->getJsonMapping() }}</div>
         </div>
@@ -270,7 +270,7 @@
             function copyJsonToClipboard() {
                 const jsonText = document.getElementById('json-output').textContent;
                 navigator.clipboard.writeText(jsonText).then(() => {
-                    alert('✅ JSON in Zwischenablage kopiert!');
+                    alert({{ Js::from(__('railsky.admin.pdf_field_mapper.json_copied_alert')) }});
                 }).catch(err => {
                     console.error('Fehler beim Kopieren:', err);
                 });
@@ -285,8 +285,8 @@
     @else
         <div class="empty-state">
             <div class="empty-state-icon">📄</div>
-            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">Keine PDF hochgeladen</h3>
-            <p>Laden Sie eine PDF-Vorlage hoch, um die Formularfelder automatisch zu erkennen.</p>
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">{{ __('railsky.admin.pdf_field_mapper.no_pdf_uploaded_title') }}</h3>
+            <p>{{ __('railsky.admin.pdf_field_mapper.no_pdf_uploaded_body') }}</p>
         </div>
     @endif
 </div>
