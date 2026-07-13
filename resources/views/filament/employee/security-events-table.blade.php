@@ -1,8 +1,5 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     // Get security events where this employee is involved
     $securityEventInvolvements = \App\Models\SecurityEventInvolvedPerson::where('employee_id', $employee->id)
         ->with(['securityEvent.eventType', 'securityEvent.eventStatus'])
@@ -14,7 +11,7 @@
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.security_events', 'Ereignisse') }}
+            {{ __('railsky.tabs.employee.security_events') }}
         </h3>
     </div>
 
@@ -24,19 +21,19 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.event_number', 'Ereignisnummer') }}
+                            {{ __('railsky.labels.event_number') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.event_type', 'Ereignistyp') }}
+                            {{ __('railsky.labels.event_type') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.date', 'Datum') }}
+                            {{ __('railsky.labels.date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.responsibility', 'Verantwortlichkeit') }}
+                            {{ __('railsky.labels.responsibility') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.involvement_type', 'Beteiligungsart') }}
+                            {{ __('railsky.labels.involvement_type') }}
                         </th>
                     </tr>
                 </thead>
@@ -45,29 +42,29 @@
                         @php
                             $event = $involvement->securityEvent;
                             $responsibilityTexts = [
-                                'fully_responsible' => $getTranslation('railsky.responsibility.fully_responsible', 'Voll verantwortlich'),
-                                'not_responsible' => $getTranslation('railsky.responsibility.not_responsible', 'Nicht verantwortlich'),
-                                'partially_responsible' => $getTranslation('railsky.responsibility.partially_responsible', 'Teilweise verantwortlich'),
-                                'unknown' => $getTranslation('railsky.responsibility.unknown', 'Unbekannt')
+                                'fully_responsible' => __('railsky.responsibility.fully_responsible'),
+                                'not_responsible' => __('railsky.responsibility.not_responsible'),
+                                'partially_responsible' => __('railsky.responsibility.partially_responsible'),
+                                'unknown' => __('railsky.responsibility.unknown')
                             ];
                             $involvementTexts = [
-                                'directly_involved' => $getTranslation('railsky.involvement.directly_involved', 'Direkt beteiligt'),
-                                'witness' => $getTranslation('railsky.involvement.witness', 'Zeuge'),
-                                'affected' => $getTranslation('railsky.involvement.affected', 'Betroffen'),
-                                'responsible' => $getTranslation('railsky.involvement.responsible', 'Verantwortlich'),
-                                'supervisor' => $getTranslation('railsky.involvement.supervisor', 'Vorgesetzter'),
-                                'other' => $getTranslation('railsky.involvement.other', 'Sonstiges')
+                                'directly_involved' => __('railsky.involvement.directly_involved'),
+                                'witness' => __('railsky.involvement.witness'),
+                                'affected' => __('railsky.involvement.affected'),
+                                'responsible' => __('railsky.involvement.responsible'),
+                                'supervisor' => __('railsky.involvement.supervisor'),
+                                'other' => __('railsky.involvement.other')
                             ];
                         @endphp
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px; font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                {{ $event->event_number ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $event->event_number ?? __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); max-width: 12rem;">
-                                {{ $event->eventType->{$nameField} ?? $event->eventType->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $event->eventType->{$nameField} ?? $event->eventType->name ?? __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); white-space: nowrap;">
-                                {{ $event->occurrence_date ? $event->occurrence_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $event->occurrence_date ? $event->occurrence_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; white-space: nowrap;">
                                 <span style="display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; border: 1px solid;
@@ -95,10 +92,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_security_events', 'Keine Ereignisse vorhanden') }}
+                {{ __('railsky.messages.no_security_events') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_security_events_desc', 'Für diesen Mitarbeiter sind noch keine Ereignisse erfasst.') }}
+                {{ __('railsky.messages.no_security_events_desc') }}
             </p>
         </div>
     @endif

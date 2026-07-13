@@ -3,13 +3,13 @@
         {{-- Instructions Card --}}
         <x-filament::card>
             <div class="space-y-3">
-                <h3 class="text-lg font-semibold">How to use</h3>
+                <h3 class="text-lg font-semibold">{{ __('railsky.pages.mobile_app_setup.how_to_use_heading') }}</h3>
                 <ol class="list-decimal list-inside space-y-1 text-sm">
-                    <li>Download the Railsky Mobile App from Google Play Store</li>
-                    <li>Open the app and tap on "Scan QR-Code"</li>
-                    <li>Click "Generate QR-Code" button below</li>
-                    <li>Scan the QR-Code with your mobile device</li>
-                    <li>Your app will be automatically configured!</li>
+                    <li>{{ __('railsky.pages.mobile_app_setup.step_1') }}</li>
+                    <li>{{ __('railsky.pages.mobile_app_setup.step_2') }}</li>
+                    <li>{{ __('railsky.pages.mobile_app_setup.step_3') }}</li>
+                    <li>{{ __('railsky.pages.mobile_app_setup.step_4') }}</li>
+                    <li>{{ __('railsky.pages.mobile_app_setup.step_5') }}</li>
                 </ol>
             </div>
         </x-filament::card>
@@ -20,16 +20,16 @@
                 {{-- Generate Button --}}
                 <div class="text-center py-6 space-y-3">
                     <div>
-                        <h3 class="text-base font-medium mb-1">No QR-Code generated yet</h3>
+                        <h3 class="text-base font-medium mb-1">{{ __('railsky.pages.mobile_app_setup.no_qr_heading') }}</h3>
                         <p class="text-sm text-gray-600 dark:text-gray-400">
-                            Click the button below to generate a secure QR-Code for your device.
+                            {{ __('railsky.pages.mobile_app_setup.no_qr_description') }}
                         </p>
                     </div>
                     <div>
                         <x-filament::button
                             wire:click="generateQrCode"
                             icon="heroicon-o-qr-code">
-                            Generate QR-Code
+                            {{ __('railsky.pages.mobile_app_setup.generate_button') }}
                         </x-filament::button>
                     </div>
                 </div>
@@ -38,8 +38,8 @@
                 <div class="space-y-4">
                     {{-- Countdown Timer --}}
                     <x-filament::section
-                        :heading="'Expires in: ' . $expiresAt"
-                        description="This QR-Code is valid for 5 minutes"
+                        :heading="__('railsky.pages.mobile_app_setup.expires_in', ['time' => $expiresAt])"
+                        :description="__('railsky.pages.mobile_app_setup.valid_duration')"
                         icon="heroicon-o-clock">
                         <div class="space-y-2">
                             <div class="text-2xl font-bold text-center" id="countdown">5:00</div>
@@ -63,13 +63,13 @@
 
                     {{-- Security Info --}}
                     <x-filament::section
-                        heading="Security Features"
+                        :heading="__('railsky.pages.mobile_app_setup.security_features_heading')"
                         icon="heroicon-o-shield-check"
                         icon-color="success">
                         <ul class="text-sm space-y-1">
-                            <li>✓ Encrypted with AES-256</li>
-                            <li>✓ One-time use only</li>
-                            <li>✓ Device-bound token</li>
+                            <li>✓ {{ __('railsky.pages.mobile_app_setup.security_feature_encrypted') }}</li>
+                            <li>✓ {{ __('railsky.pages.mobile_app_setup.security_feature_single_use') }}</li>
+                            <li>✓ {{ __('railsky.pages.mobile_app_setup.security_feature_device_bound') }}</li>
                         </ul>
                     </x-filament::section>
 
@@ -79,14 +79,14 @@
                             wire:click="generateQrCode"
                             icon="heroicon-o-arrow-path"
                             color="gray">
-                            Generate New
+                            {{ __('railsky.pages.mobile_app_setup.generate_new_button') }}
                         </x-filament::button>
                         <x-filament::button
                             wire:click="clearQrCode"
                             icon="heroicon-o-x-mark"
                             color="danger"
                             outlined>
-                            Clear
+                            {{ __('railsky.pages.mobile_app_setup.clear_button') }}
                         </x-filament::button>
                     </div>
                 </div>
@@ -95,24 +95,24 @@
 
         {{-- FAQ Card --}}
         <x-filament::card>
-            <h3 class="text-lg font-semibold mb-3">Frequently Asked Questions</h3>
+            <h3 class="text-lg font-semibold mb-3">{{ __('railsky.pages.mobile_app_setup.faq_heading') }}</h3>
             <div class="space-y-3">
                 <div>
-                    <h4 class="font-medium mb-1">What if the QR-Code expires?</h4>
+                    <h4 class="font-medium mb-1">{{ __('railsky.pages.mobile_app_setup.faq_expired_question') }}</h4>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                        Simply click "Generate New" to create a fresh one. You have 5 minutes to scan it.
+                        {{ __('railsky.pages.mobile_app_setup.faq_expired_answer') }}
                     </p>
                 </div>
                 <div>
-                    <h4 class="font-medium mb-1">Can I use it on multiple devices?</h4>
+                    <h4 class="font-medium mb-1">{{ __('railsky.pages.mobile_app_setup.faq_multiple_devices_question') }}</h4>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                        No, each QR-Code can only be used once for security reasons.
+                        {{ __('railsky.pages.mobile_app_setup.faq_multiple_devices_answer') }}
                     </p>
                 </div>
                 <div>
-                    <h4 class="font-medium mb-1">Is my data secure?</h4>
+                    <h4 class="font-medium mb-1">{{ __('railsky.pages.mobile_app_setup.faq_secure_question') }}</h4>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                        Yes! The QR-Code payload is encrypted with AES-256 and expires after 5 minutes.
+                        {{ __('railsky.pages.mobile_app_setup.faq_secure_answer') }}
                     </p>
                 </div>
             </div>

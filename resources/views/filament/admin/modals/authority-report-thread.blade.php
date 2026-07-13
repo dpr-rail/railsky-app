@@ -24,7 +24,7 @@
             </div>
 
             <div class="text-sm">
-                <strong>Betreff:</strong> {{ $message->subject }}
+                <strong>{{ __('railsky.admin.authority_report.thread.subject_label') }}</strong> {{ $message->subject }}
             </div>
 
             @if($message->body)
@@ -35,14 +35,13 @@
 
             @if($message->notes)
                 <div class="mt-2 text-sm text-gray-600 italic">
-                    <strong>Anmerkungen:</strong> {{ $message->notes }}
+                    <strong>{{ __('railsky.admin.authority_report.thread.notes_label') }}</strong> {{ $message->notes }}
                 </div>
             @endif
 
             @if($message->sent_at)
                 <div class="mt-2 text-xs text-gray-500">
-                    Versendet am {{ $message->sent_at->format('d.m.Y H:i') }}
-                    von {{ $message->sentByUser->name ?? 'System' }}
+                    {{ __('railsky.admin.authority_report.thread.sent_by', ['date' => $message->sent_at->format('d.m.Y H:i'), 'user' => $message->sentByUser->name ?? __('railsky.admin.authority_report.thread.system_fallback')]) }}
                 </div>
             @endif
 
@@ -51,14 +50,14 @@
                     <a href="{{ route('authority-report.download-pdf', $message) }}"
                        target="_blank"
                        class="text-xs text-primary-600 hover:text-primary-700 underline">
-                        📄 PDF herunterladen
+                        {{ __('railsky.admin.authority_report.thread.download_pdf_link') }}
                     </a>
                 </div>
             @endif
         </div>
     @empty
         <div class="text-center text-gray-500 py-4">
-            Keine Nachrichten in dieser Konversation.
+            {{ __('railsky.admin.authority_report.thread.no_messages') }}
         </div>
     @endforelse
 </div>

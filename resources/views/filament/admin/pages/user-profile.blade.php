@@ -11,17 +11,17 @@
 
     {{-- Mobile App Setup Section --}}
     <div class="mt-8">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Mobile App</h2>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{{ __('railsky.admin.user_profile.mobile_app_heading') }}</h2>
 
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
             @if(!$qrCodeSvg)
                 <div class="text-center py-4 space-y-3">
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                        QR-Code generieren, um die Railsky Android-App mit diesem Konto zu verbinden. Der Code ist 5 Minuten gültig.
+                        {{ __('railsky.admin.user_profile.qr_generate_instructions') }}
                     </p>
                     <div>
                         <x-filament::button wire:click="generateQrCode" icon="heroicon-o-qr-code">
-                            QR-Code generieren
+                            {{ __('railsky.admin.user_profile.generate_qr_button') }}
                         </x-filament::button>
                     </div>
                 </div>
@@ -35,13 +35,13 @@
                             </div>
                         </div>
                     </div>
-                    <p class="text-xs text-center text-gray-500 dark:text-gray-400">AES-256 verschlüsselt · Einmalig verwendbar · Läuft ab: {{ $expiresAt }}</p>
+                    <p class="text-xs text-center text-gray-500 dark:text-gray-400">{{ __('railsky.admin.user_profile.qr_security_info', ['expires' => $expiresAt]) }}</p>
                     <div class="flex justify-center gap-3">
                         <x-filament::button wire:click="generateQrCode" icon="heroicon-o-arrow-path" color="gray">
-                            Neu generieren
+                            {{ __('railsky.admin.user_profile.regenerate_qr_button') }}
                         </x-filament::button>
                         <x-filament::button wire:click="clearQrCode" icon="heroicon-o-x-mark" color="danger" outlined>
-                            Verwerfen
+                            {{ __('railsky.admin.user_profile.discard_qr_button') }}
                         </x-filament::button>
                     </div>
                 </div>

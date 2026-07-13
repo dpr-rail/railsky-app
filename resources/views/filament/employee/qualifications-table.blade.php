@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $qualifications = $employee->qualifications()->with('qualificationType')->get();
 @endphp
 
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.qualifications', 'Qualifikationen') }}
+            {{ __('railsky.tabs.employee.qualifications') }}
         </h3>
     </div>
 
@@ -19,16 +16,16 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.qualification_type', 'Qualifikationstyp') }}
+                            {{ __('railsky.labels.qualification_type') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.issue_date', 'Ausstellungsdatum') }}
+                            {{ __('railsky.labels.issue_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.expiry_date', 'Ablaufdatum') }}
+                            {{ __('railsky.labels.expiry_date') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.status', 'Status') }}
+                            {{ __('railsky.labels.status') }}
                         </th>
                     </tr>
                 </thead>
@@ -41,19 +38,19 @@
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px;">
                                 <div style="font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                    {{ $qualification->qualificationType->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                    {{ $qualification->qualificationType->name ?? __('railsky.labels.not_available') }}
                                 </div>
                                 @if($qualification->certificate_number)
                                     <div style="font-size: 14px; color: rgb(107 114 128);">
-                                        {{ $getTranslation('railsky.labels.certificate_number', 'Zertifikatsnummer') }}: {{ $qualification->certificate_number }}
+                                        {{ __('railsky.labels.certificate_number') }}: {{ $qualification->certificate_number }}
                                     </div>
                                 @endif
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); white-space: nowrap;">
-                                {{ $qualification->issue_date ? $qualification->issue_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $qualification->issue_date ? $qualification->issue_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39); white-space: nowrap;">
-                                {{ $qualification->expiry_date ? $qualification->expiry_date->format('d.m.Y') : $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $qualification->expiry_date ? $qualification->expiry_date->format('d.m.Y') : __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; white-space: nowrap;">
                                 <span style="display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; border: 1px solid;
@@ -65,9 +62,9 @@
                                     @else background-color: rgb(243 244 246); color: rgb(55 65 81); border-color: rgb(209 213 219);
                                     @endif">
                                     @if($isExpired)
-                                        {{ $getTranslation('railsky.labels.expired', 'Abgelaufen') }}
+                                        {{ __('railsky.labels.expired') }}
                                     @elseif($isExpiringSoon)
-                                        {{ $getTranslation('railsky.labels.expiring_soon', 'Läuft bald ab') }}
+                                        {{ __('railsky.labels.expiring_soon') }}
                                     @else
                                         {{ ucfirst($qualification->status) }}
                                     @endif
@@ -86,10 +83,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_qualifications', 'Keine Qualifikationen vorhanden') }}
+                {{ __('railsky.messages.no_qualifications') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_qualifications_desc', 'Diesem Mitarbeiter sind noch keine Qualifikationen zugeordnet.') }}
+                {{ __('railsky.messages.no_qualifications_desc') }}
             </p>
         </div>
     @endif

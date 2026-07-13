@@ -4,7 +4,7 @@
 
         <div class="mt-6">
             <x-filament::button type="submit">
-                Einstellungen speichern
+                {{ __('railsky.pages.system_settings.save_settings') }}
             </x-filament::button>
         </div>
     </form>

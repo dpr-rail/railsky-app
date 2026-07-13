@@ -1,15 +1,12 @@
 @php
     $employee = $getRecord();
-    $getTranslation = function($key, $fallback) {
-        return \App\Models\Translation::getTranslation($key, $fallback);
-    };
     $languageSkills = $employee->languageSkills()->with(['language', 'proficiencyLevel'])->get();
 @endphp
 
 <div style="background-color: white; border-radius: 8px; border: 1px solid rgb(229 231 235);">
     <div style="padding: 16px 24px; border-bottom: 1px solid rgb(229 231 235);">
         <h3 style="font-size: 18px; font-weight: 600; color: rgb(17 24 39);">
-            {{ $getTranslation('railsky.tabs.employee.language_skills', 'Sprachkenntnisse') }}
+            {{ __('railsky.tabs.employee.language_skills') }}
         </h3>
     </div>
 
@@ -19,13 +16,13 @@
                 <thead style="background-color: rgb(249 250 251); border-bottom: 1px solid rgb(229 231 235);">
                     <tr>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.language', 'Sprache') }}
+                            {{ __('railsky.labels.language') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.level', 'Niveau') }}
+                            {{ __('railsky.labels.level') }}
                         </th>
                         <th style="padding: 12px 24px; text-align: left; font-size: 12px; font-weight: 500; color: rgb(107 114 128); text-transform: uppercase; letter-spacing: 0.05em;">
-                            {{ $getTranslation('railsky.labels.certificate', 'Zertifikat') }}
+                            {{ __('railsky.labels.certificate') }}
                         </th>
                     </tr>
                 </thead>
@@ -33,13 +30,13 @@
                     @foreach($languageSkills as $skill)
                         <tr style="border-bottom: 1px solid rgb(229 231 235);">
                             <td style="padding: 16px 24px; font-size: 14px; font-weight: 500; color: rgb(17 24 39);">
-                                {{ $skill->language->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $skill->language->name ?? __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
-                                {{ $skill->proficiencyLevel->name ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $skill->proficiencyLevel->name ?? __('railsky.labels.not_available') }}
                             </td>
                             <td style="padding: 16px 24px; font-size: 14px; color: rgb(17 24 39);">
-                                {{ $skill->certificate ?? $getTranslation('railsky.labels.not_available', 'N/A') }}
+                                {{ $skill->certificate ?? __('railsky.labels.not_available') }}
                             </td>
                         </tr>
                     @endforeach
@@ -54,10 +51,10 @@
                 </svg>
             </div>
             <h3 style="font-size: 18px; font-weight: 500; color: rgb(17 24 39); margin-bottom: 8px;">
-                {{ $getTranslation('railsky.messages.no_language_skills', 'Keine Sprachkenntnisse vorhanden') }}
+                {{ __('railsky.messages.no_language_skills') }}
             </h3>
             <p style="color: rgb(107 114 128);">
-                {{ $getTranslation('railsky.messages.no_language_skills_desc', 'Für diesen Mitarbeiter sind noch keine Sprachkenntnisse erfasst.') }}
+                {{ __('railsky.messages.no_language_skills_desc') }}
             </p>
         </div>
     @endif
