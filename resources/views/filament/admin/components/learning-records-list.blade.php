@@ -2,12 +2,12 @@
     <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
         <thead>
             <tr style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">
-                <th style="padding: 8px; text-align: left; font-weight: 500;">Datum</th>
-                <th style="padding: 8px; text-align: left; font-weight: 500;">Zeit</th>
-                <th style="padding: 8px; text-align: left; font-weight: 500;">Ausbilder</th>
-                <th style="padding: 8px; text-align: right; font-weight: 500;">Dauer</th>
-                <th style="padding: 8px; text-align: right; font-weight: 500;">Anr.</th>
-                <th style="padding: 8px; text-align: center; font-weight: 500;">Status</th>
+                <th style="padding: 8px; text-align: left; font-weight: 500;">{{ __('railsky.labels.date') }}</th>
+                <th style="padding: 8px; text-align: left; font-weight: 500;">{{ __('railsky.zlb.labels.time') }}</th>
+                <th style="padding: 8px; text-align: left; font-weight: 500;">{{ __('railsky.training.labels.trainer') }}</th>
+                <th style="padding: 8px; text-align: right; font-weight: 500;">{{ __('railsky.training.labels.duration') }}</th>
+                <th style="padding: 8px; text-align: right; font-weight: 500;">{{ __('railsky.training.labels.credited_duration') }}</th>
+                <th style="padding: 8px; text-align: center; font-weight: 500;">{{ __('railsky.labels.status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -29,7 +29,7 @@
                         @elseif($record->hasExternalTrainer())
                             {{ $record->external_trainer_name }}
                             @if($record->external_trainer_company)
-                                <span style="color: #9ca3af;">(ext.)</span>
+                                <span style="color: #9ca3af;">{{ __('railsky.training.labels.external_suffix') }}</span>
                             @endif
                         @else
                             -
@@ -51,11 +51,11 @@
                     </td>
                     <td style="padding: 8px; text-align: center;">
                         @if($record->status === 'confirmed')
-                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e;" title="Bestätigt"></span>
+                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e;" title="{{ __('railsky.training.status.confirmed') }}"></span>
                         @elseif($record->status === 'pending_confirmation')
-                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #eab308;" title="Ausstehend"></span>
+                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #eab308;" title="{{ __('railsky.training.status.pending_confirmation') }}"></span>
                         @elseif($record->status === 'rejected')
-                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #ef4444;" title="Abgelehnt"></span>
+                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #ef4444;" title="{{ __('railsky.training.status.rejected') }}"></span>
                         @else
                             <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #9ca3af;"></span>
                         @endif
@@ -73,7 +73,7 @@
             @empty
                 <tr>
                     <td colspan="6" style="padding: 16px; text-align: center; color: #6b7280;">
-                        Noch keine Lerneinträge vorhanden.
+                        {{ __('railsky.training.messages.no_learning_records_yet') }}
                     </td>
                 </tr>
             @endforelse

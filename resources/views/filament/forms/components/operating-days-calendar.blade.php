@@ -70,17 +70,17 @@
 .dark .od-toolbar-btn { background: #374151; border-color: #4b5563; color: #d1d5db; }
 </style>
 
-<div x-data="operatingDaysPicker(@js($getState() ?: '[]'), @js(array_values($conflictDates)))" x-init="init()">
+<div x-data="operatingDaysPicker(@js($getState() ?: '[]'), @js(array_values($conflictDates)), @js(__('railsky.infrastructure.train_path.calendar.weekday_short')), @js(__('railsky.infrastructure.train_path.calendar.month_short')), @js(__('railsky.infrastructure.train_path.calendar.days_selected')), @js(__('railsky.infrastructure.train_path.calendar.conflict_tooltip')))" x-init="init()">
 
     {{-- Quick-select toolbar --}}
     <div class="od-toolbar">
-        <span style="font-size:11px;font-weight:600;color:#6b7280;margin-right:4px;">Schnellauswahl:</span>
-        <button type="button" class="od-toolbar-btn" @click="selectWeekdays()">Mo–Fr</button>
-        <button type="button" class="od-toolbar-btn" @click="selectSaturdays()">Samstage</button>
-        <button type="button" class="od-toolbar-btn" @click="selectSundays()">Sonntage</button>
-        <button type="button" class="od-toolbar-btn" @click="selectHolidays()">Feiertage (BY)</button>
-        <button type="button" class="od-toolbar-btn od-clear" @click="clearAll()">Alle löschen</button>
-        <span class="od-count" x-text="selectedDates.size + ' Tag(e) gewählt'"></span>
+        <span style="font-size:11px;font-weight:600;color:#6b7280;margin-right:4px;">{{ __('railsky.infrastructure.train_path.calendar.quick_select_label') }}</span>
+        <button type="button" class="od-toolbar-btn" @click="selectWeekdays()">{{ __('railsky.infrastructure.train_path.calendar.weekdays') }}</button>
+        <button type="button" class="od-toolbar-btn" @click="selectSaturdays()">{{ __('railsky.infrastructure.train_path.calendar.saturdays') }}</button>
+        <button type="button" class="od-toolbar-btn" @click="selectSundays()">{{ __('railsky.infrastructure.train_path.calendar.sundays') }}</button>
+        <button type="button" class="od-toolbar-btn" @click="selectHolidays()">{{ __('railsky.infrastructure.train_path.calendar.holidays_by') }}</button>
+        <button type="button" class="od-toolbar-btn od-clear" @click="clearAll()">{{ __('railsky.infrastructure.train_path.calendar.clear_all') }}</button>
+        <span class="od-count" x-text="selectedDates.size + ' ' + daysSelectedLabel"></span>
     </div>
 
     {{-- Scrollable calendar table: one row per month --}}
@@ -88,11 +88,11 @@
         <table class="od-table">
             <thead>
                 <tr>
-                    <th class="od-th-month" style="font-size:9px;">Monat</th>
+                    <th class="od-th-month" style="font-size:9px;">{{ __('railsky.infrastructure.train_path.calendar.month_header') }}</th>
                     <template x-for="i in 37" :key="'h'+i">
                         <th class="od-th-wd"
                             :class="(i-1) % 7 >= 5 ? 'od-weekend-hdr' : ''"
-                            x-text="['Mo','Di','Mi','Do','Fr','Sa','So'][(i-1) % 7]">
+                            x-text="weekdayShort[(i-1) % 7]">
                         </th>
                     </template>
                 </tr>
@@ -113,7 +113,7 @@
                                 <button
                                     type="button"
                                     @click="toggleDay(day.iso)"
-                                    :title="conflictDates.has(day.iso) ? '⚠ Anderer Zug fährt · ' + day.iso : day.iso"
+                                    :title="conflictDates.has(day.iso) ? conflictTooltip.replace(':date', day.iso) : day.iso"
                                     :class="dayClass(day)"
                                     class="od-btn"
                                     x-text="day.d"
@@ -142,10 +142,14 @@
 </div>
 
 <script>
-function operatingDaysPicker(initialJson, conflictDatesArray) {
+function operatingDaysPicker(initialJson, conflictDatesArray, weekdayShort, monthShort, daysSelectedLabel, conflictTooltip) {
     return {
         selectedDates: new Set(),
         conflictDates: new Set(conflictDatesArray || []),
+        weekdayShort,
+        monthShort,
+        daysSelectedLabel,
+        conflictTooltip,
         months: [],
 
         init() {
@@ -178,7 +182,7 @@ function operatingDaysPicker(initialJson, conflictDatesArray) {
             const leadingBlanks = (firstDay.getDay() + 6) % 7; // 0=Mo..6=So
             const trailingBlanks = Math.max(0, 37 - leadingBlanks - daysInMonth);
 
-            const monthNames = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+            const monthNames = this.monthShort;
             const today = new Date(); today.setHours(0,0,0,0);
 
             const days = [];
