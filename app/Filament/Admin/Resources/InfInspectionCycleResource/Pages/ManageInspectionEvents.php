@@ -35,11 +35,11 @@ class ManageInspectionEvents extends ManageRelatedRecords
     {
         return [
             Actions\Action::make('timeline')
-                ->label(__('railsky.inspection.timeline.heading'))
+                ->label(t('railsky.inspection.timeline.heading'))
                 ->icon('heroicon-o-chart-bar')
                 ->url(fn (): string => static::getResource()::getUrl('timeline', ['record' => $this->record->id])),
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn (): string => static::getResource()::getUrl('edit', ['record' => $this->record->id])),
         ];
@@ -52,19 +52,19 @@ class ManageInspectionEvents extends ManageRelatedRecords
                 Section::make(__('railsky.inspection.sections.event_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->maxLength(100)
                             ->alphaDash(),
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.fields.name'))
+                            ->label(t('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
                             ->label('Name (Deutsch)')
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(2)
                             ->columnSpanFull(),
                         Forms\Components\Textarea::make('description_de')
@@ -72,21 +72,21 @@ class ManageInspectionEvents extends ManageRelatedRecords
                             ->rows(2)
                             ->columnSpanFull(),
                         Forms\Components\Toggle::make('is_mandatory')
-                            ->label(__('railsky.inspection.labels.is_mandatory'))
+                            ->label(t('railsky.inspection.labels.is_mandatory'))
                             ->default(true),
                         Forms\Components\TextInput::make('duration_minutes')
-                            ->label(__('railsky.inspection.labels.duration_minutes'))
+                            ->label(t('railsky.inspection.labels.duration_minutes'))
                             ->numeric()
                             ->minValue(0),
                         Forms\Components\TextInput::make('window_start_month')
-                            ->label(__('railsky.inspection.labels.window_start_month'))
+                            ->label(t('railsky.inspection.labels.window_start_month'))
                             ->helperText(t('railsky.inspection.help.window_start_month'))
                             ->numeric()
                             ->required()
                             ->minValue(0)
                             ->default(0),
                         Forms\Components\TextInput::make('window_end_month')
-                            ->label(__('railsky.inspection.labels.window_end_month'))
+                            ->label(t('railsky.inspection.labels.window_end_month'))
                             ->helperText(t('railsky.inspection.help.window_end_month'))
                             ->numeric()
                             ->required()
@@ -94,7 +94,7 @@ class ManageInspectionEvents extends ManageRelatedRecords
                             ->default(12)
                             ->gt('window_start_month'),
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.inspection.labels.sort_order'))
+                            ->label(t('railsky.inspection.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -102,7 +102,7 @@ class ManageInspectionEvents extends ManageRelatedRecords
                 Section::make(__('railsky.inspection.sections.evaluation'))
                     ->schema([
                         Forms\Components\Repeater::make('evaluation_criteria')
-                            ->label(__('railsky.inspection.labels.evaluation_criteria'))
+                            ->label(t('railsky.inspection.labels.evaluation_criteria'))
                             ->schema([
                                 Forms\Components\Hidden::make('order')
                                     ->default(0),
@@ -167,11 +167,11 @@ class ManageInspectionEvents extends ManageRelatedRecords
                 Section::make(__('railsky.inspection.labels.instructions'))
                     ->schema([
                         Forms\Components\Textarea::make('instructions')
-                            ->label(__('railsky.inspection.labels.instructions'))
+                            ->label(t('railsky.inspection.labels.instructions'))
                             ->rows(4)
                             ->columnSpanFull(),
                         Forms\Components\TagsInput::make('required_documentation')
-                            ->label(__('railsky.inspection.labels.required_documentation'))
+                            ->label(t('railsky.inspection.labels.required_documentation'))
                             ->columnSpanFull(),
                     ])
                     ->collapsed(),
@@ -186,25 +186,25 @@ class ManageInspectionEvents extends ManageRelatedRecords
                     ->label('#')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code')),
+                    ->label(t('railsky.labels.code')),
                 Tables\Columns\IconColumn::make('is_mandatory')
-                    ->label(__('railsky.inspection.labels.is_mandatory'))
+                    ->label(t('railsky.inspection.labels.is_mandatory'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('evaluation_criteria')
-                    ->label(__('railsky.inspection.labels.evaluation_criteria'))
+                    ->label(t('railsky.inspection.labels.evaluation_criteria'))
                     ->formatStateUsing(fn ($state) => $state ? count($state).' '.Translation::getTranslation('railsky.labels.criteria', 'Kriterien') : '0')
                     ->badge(),
                 Tables\Columns\TextColumn::make('window_display')
-                    ->label(__('railsky.inspection.labels.time_window'))
+                    ->label(t('railsky.inspection.labels.time_window'))
                     ->getStateUsing(fn ($record) => __('railsky.inspection.labels.month_abbr')." {$record->window_start_month}–{$record->window_end_month}")
                     ->sortable('window_start_month'),
                 Tables\Columns\TextColumn::make('duration_minutes')
-                    ->label(__('railsky.inspection.labels.duration_minutes'))
+                    ->label(t('railsky.inspection.labels.duration_minutes'))
                     ->suffix(' min')
                     ->placeholder('—'),
             ])

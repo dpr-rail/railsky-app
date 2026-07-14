@@ -270,6 +270,8 @@ return [
         ],
         'authority_report_settings' => [
             'navigation_label' => 'Behördenmeldungen - Einstellungen',
+            'label' => 'Behördenmeldungs-Einstellung',
+            'plural_label' => 'Behördenmeldungen - Einstellungen',
             'report_types' => [
                 'employment_declaration' => 'Beschäftigungserklärung',
                 'competence_check' => 'Fachkenntnisüberprüfung',
@@ -2076,11 +2078,15 @@ return [
         ],
         'messages' => [
             'no_attributes_defined' => 'Keine Attribute für diesen Elementtyp definiert.',
+            'no_element_types_defined' => 'Keine Elementtypen definiert.',
         ],
         'filters' => [
             'all_elements' => 'Alle Elemente',
             'external_only' => 'Nur fremde',
             'own_only' => 'Nur eigene',
+            'show_all' => 'Alle anzeigen',
+            'hide_all' => 'Alle ausblenden',
+            'partially_visible' => 'Teilweise sichtbar',
         ],
         'symbol' => [
             'linear_start' => 'Start',
@@ -3664,6 +3670,7 @@ return [
             'repository' => 'Quellcode',
             'changelog' => 'Changelog',
             'third_party_components' => 'Drittkomponenten',
+            'documentation' => 'Dokumentation',
             'imprint' => 'Impressum',
             'imprint_empty' => 'Kein Impressum hinterlegt. Bitte unter Systemeinstellungen ausfüllen.',
             'update_available' => 'Neue Version verfügbar: :version',
@@ -4326,8 +4333,8 @@ return [
             ],
         ],
         'pages' => [
-            'book' => ['navigation_label' => 'Zugmeldebuch'],
-            'telephone_book' => ['navigation_label' => 'Fernsprechbuch'],
+            'book' => ['navigation_label' => 'Zugmeldebuch', 'title' => 'Zugmeldebuch'],
+            'telephone_book' => ['navigation_label' => 'Fernsprechbuch', 'title' => 'Fernsprechbuch'],
         ],
         'sections' => [
             'configuration' => 'Zugleitstrecke konfigurieren',
@@ -4441,6 +4448,7 @@ return [
             'reject_location' => 'Standort ablehnen',
             'new_entry' => 'Eintrag hinzufügen',
             'invalidate' => 'Ungültig markieren',
+            'import_from_line' => 'Aus Strecke übernehmen',
         ],
         'forms' => [
             'new_train' => 'Neuen Zug eintragen',
@@ -4475,6 +4483,11 @@ return [
             'command_revoked' => 'Befehl widerrufen',
             'book_closed' => 'Buch abgeschlossen',
             'book_pdf_generating' => 'PDF wird erzeugt ...',
+            'import_from_line_heading' => 'Konfiguration aus Strecke übernehmen',
+            'import_from_line_description' => 'Übernimmt alle Betriebsstellen der zugeordneten Strecke in aufsteigender Kilometrierung als Zuglaufstellen. Die Betriebsstelle mit der niedrigsten Kilometrierung wird als Anfangsstation, die mit der höchsten als Endstation markiert. Bereits vorhandene Zuglaufstellen dieser Konfiguration werden dabei ersetzt.',
+            'import_from_line_no_line' => 'Dieser Konfiguration ist keine Strecke zugeordnet.',
+            'import_from_line_no_stations' => 'Die zugeordnete Strecke enthält keine Betriebsstellen.',
+            'import_from_line_success' => ':count Zuglaufstellen aus der Strecke übernommen',
             'no_configurations' => 'Keine Zugleitstrecken konfiguriert',
             'select_configuration' => 'Bitte eine Zugleitstrecke auswählen',
             'select_station' => 'Bitte eine Zuglaufstelle auswählen',
@@ -5274,10 +5287,102 @@ return [
             'no_requirement_selected' => 'Keine Anforderung ausgewählt.',
             'overall_fallback' => 'Gesamt',
         ],
+        'resources' => [
+            'exam_assessment' => [
+                'label' => 'Prüfungsbewertung',
+                'plural_label' => 'Prüfungsbewertungen',
+                'navigation_label' => 'Prüfungsbewertungen',
+            ],
+            'exam_certificate' => [
+                'label' => 'Prüfungszertifikat',
+                'plural_label' => 'Prüfungszertifikate',
+                'navigation_label' => 'Prüfungszertifikate',
+            ],
+            'exam_registration' => [
+                'label' => 'Prüfungsanmeldung',
+                'plural_label' => 'Prüfungsanmeldungen',
+                'navigation_label' => 'Prüfungsanmeldungen',
+            ],
+            'exam_session' => [
+                'label' => 'Prüfungstermin',
+                'plural_label' => 'Prüfungstermine',
+                'navigation_label' => 'Prüfungstermine',
+            ],
+            'exam_type' => [
+                'label' => 'Prüfungsart',
+                'plural_label' => 'Prüfungsarten',
+                'navigation_label' => 'Prüfungsarten',
+            ],
+            'learning_unit_type' => [
+                'label' => 'Lerneinheitstyp',
+                'plural_label' => 'Lerneinheitstypen',
+                'navigation_label' => 'Lerneinheitstypen',
+            ],
+            'professional_experience_type' => [
+                'label' => 'Berufserfahrungstyp',
+                'plural_label' => 'Berufserfahrungstypen',
+                'navigation_label' => 'Berufserfahrungstypen',
+            ],
+            'training_assignment' => [
+                'label' => 'Ausbildungsauftrag',
+                'plural_label' => 'Ausbildungsaufträge',
+                'navigation_label' => 'Ausbildungsaufträge',
+            ],
+            'training_content_type' => [
+                'label' => 'Ausbildungsinhaltstyp',
+                'plural_label' => 'Ausbildungsinhaltstypen',
+                'navigation_label' => 'Ausbildungsinhaltstypen',
+            ],
+            'training_feedback_form' => [
+                'label' => 'Feedback-Formular',
+                'plural_label' => 'Feedback-Formulare',
+                'navigation_label' => 'Feedback-Formulare',
+            ],
+            'training_location' => [
+                'label' => 'Ausbildungsort',
+                'plural_label' => 'Ausbildungsorte',
+                'navigation_label' => 'Ausbildungsorte',
+            ],
+            'training_manager_function_assignment' => [
+                'label' => 'Ausbildungsmanager-Zuordnung',
+                'plural_label' => 'Ausbildungsmanager-Zuordnungen',
+                'navigation_label' => 'Ausbildungsmanager-Zuordnungen',
+            ],
+            'training_route' => [
+                'label' => 'Ausbildungsstrecke',
+                'plural_label' => 'Ausbildungsstrecken',
+                'navigation_label' => 'Ausbildungsstrecken',
+            ],
+        ],
     ],
 
     'impersonation' => [
         'banner' => 'Sie verkörpern gerade :name.',
+    ],
+
+    'permission_names' => [
+        'impersonate_users' => 'Benutzer verkörpern',
+        'view_own_training_assignment' => 'Eigenen Ausbildungsauftrag ansehen',
+        'record_own_learning_unit' => 'Eigene Lerneinheit erfassen',
+        'submit_trainee_feedback' => 'Azubi-Feedback abgeben',
+        'view_own_training_progress' => 'Eigenen Ausbildungsfortschritt ansehen',
+        'view_assigned_trainees' => 'Zugewiesene Azubis ansehen',
+        'confirm_learning_record' => 'Lernnachweis bestätigen',
+        'reject_learning_record' => 'Lernnachweis ablehnen',
+        'submit_trainer_feedback' => 'Ausbilder-Feedback abgeben',
+        'manage_training_content_types' => 'Ausbildungsinhalte verwalten',
+        'manage_professional_experience_types' => 'Berufserfahrungstypen verwalten',
+        'manage_learning_unit_types' => 'Lerneinheitstypen verwalten',
+        'manage_training_routes' => 'Ausbildungsstrecken verwalten',
+        'manage_training_locations' => 'Ausbildungsorte verwalten',
+        'manage_training_requirements' => 'Ausbildungsanforderungen verwalten',
+        'create_training_assignment' => 'Ausbildungsauftrag erstellen',
+        'modify_training_assignment' => 'Ausbildungsauftrag ändern',
+        'view_all_training_assignments' => 'Alle Ausbildungsaufträge ansehen',
+        'view_training_progress_reports' => 'Ausbildungsfortschrittsberichte ansehen',
+        'manage_feedback_forms' => 'Feedbackformulare verwalten',
+        'configure_training_management_settings' => 'Ausbildungsmanagement-Einstellungen konfigurieren',
+        'assign_training_managers_to_functions' => 'Ausbildungsmanager Funktionen zuordnen',
     ],
 
     'inline_translate' => [

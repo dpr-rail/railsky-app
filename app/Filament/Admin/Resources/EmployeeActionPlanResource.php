@@ -65,7 +65,7 @@ class EmployeeActionPlanResource extends Resource
                                 Section::make(__('railsky.sections.general_information'))
                                     ->schema([
                                         Forms\Components\Select::make('employee_id')
-                                            ->label(__('railsky.labels.employee'))
+                                            ->label(t('railsky.labels.employee'))
                                             ->relationship('employee', 'employee_number')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                             )
@@ -73,7 +73,7 @@ class EmployeeActionPlanResource extends Resource
                                             ->required(),
 
                                         Forms\Components\Select::make('employee_suspension_id')
-                                            ->label(__('railsky.labels.related_suspension'))
+                                            ->label(t('railsky.labels.related_suspension'))
                                             ->relationship('suspension', 'id')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->suspensionReason->name.' ('.$record->start_date->format('d.m.Y').')'
                                             )
@@ -82,21 +82,21 @@ class EmployeeActionPlanResource extends Resource
                                             ->helperText(t('railsky.help.suspension_optional')),
 
                                         Forms\Components\TextInput::make('title')
-                                            ->label(__('railsky.labels.title'))
+                                            ->label(t('railsky.labels.title'))
                                             ->required()
                                             ->maxLength(255),
 
                                         Forms\Components\Textarea::make('description')
-                                            ->label(__('railsky.labels.description'))
+                                            ->label(t('railsky.labels.description'))
                                             ->rows(3),
 
                                         Forms\Components\DatePicker::make('deadline')
-                                            ->label(__('railsky.labels.deadline'))
+                                            ->label(t('railsky.labels.deadline'))
                                             ->nullable()
                                             ->helperText(t('railsky.help.deadline_standalone')),
 
                                         Forms\Components\Select::make('status')
-                                            ->label(__('railsky.labels.status'))
+                                            ->label(t('railsky.labels.status'))
                                             ->options([
                                                 'pending' => __('railsky.status.pending'),
                                                 'in_progress' => __('railsky.status.in_progress'),
@@ -108,7 +108,7 @@ class EmployeeActionPlanResource extends Resource
                                             ->required(),
 
                                         Forms\Components\Textarea::make('notes')
-                                            ->label(__('railsky.labels.notes'))
+                                            ->label(t('railsky.labels.notes'))
                                             ->rows(3),
                                     ])->columns(2),
                             ]),
@@ -123,37 +123,37 @@ class EmployeeActionPlanResource extends Resource
                                             ->orderColumn('sort_order')
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
-                                                    ->label(__('railsky.labels.title'))
+                                                    ->label(t('railsky.labels.title'))
                                                     ->required()
                                                     ->maxLength(255)
                                                     ->columnSpan(2),
 
                                                 Forms\Components\Textarea::make('description')
-                                                    ->label(__('railsky.labels.description'))
+                                                    ->label(t('railsky.labels.description'))
                                                     ->rows(2)
                                                     ->columnSpan(2),
 
                                                 Forms\Components\Select::make('task_type')
-                                                    ->label(__('railsky.labels.task_type'))
+                                                    ->label(t('railsky.labels.task_type'))
                                                     ->options(EmployeeActionPlanTask::getTaskTypeOptions())
                                                     ->default(EmployeeActionPlanTask::TASK_TYPE_CUSTOM)
                                                     ->required(),
 
                                                 Forms\Components\Select::make('priority')
-                                                    ->label(__('railsky.labels.priority'))
+                                                    ->label(t('railsky.labels.priority'))
                                                     ->options(EmployeeActionPlanTask::PRIORITIES)
                                                     ->default('medium')
                                                     ->required(),
 
                                                 Forms\Components\Select::make('status')
-                                                    ->label(__('railsky.labels.status'))
+                                                    ->label(t('railsky.labels.status'))
                                                     ->options(EmployeeActionPlanTask::STATUSES)
                                                     ->default(EmployeeActionPlanTask::STATUS_PENDING)
                                                     ->required()
                                                     ->reactive(),
 
                                                 Forms\Components\Select::make('assigned_to_employee_id')
-                                                    ->label(__('railsky.labels.assigned_to'))
+                                                    ->label(t('railsky.labels.assigned_to'))
                                                     ->relationship('assignedTo', 'employee_number')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
@@ -161,7 +161,7 @@ class EmployeeActionPlanResource extends Resource
                                                     ->nullable(),
 
                                                 Forms\Components\Select::make('supervisor_employee_id')
-                                                    ->label(__('railsky.labels.supervisor'))
+                                                    ->label(t('railsky.labels.supervisor'))
                                                     ->relationship('supervisor', 'employee_number')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
@@ -169,34 +169,34 @@ class EmployeeActionPlanResource extends Resource
                                                     ->nullable(),
 
                                                 Forms\Components\DatePicker::make('start_date')
-                                                    ->label(__('railsky.labels.start_date'))
+                                                    ->label(t('railsky.labels.start_date'))
                                                     ->nullable(),
 
                                                 Forms\Components\DatePicker::make('due_date')
-                                                    ->label(__('railsky.labels.due_date'))
+                                                    ->label(t('railsky.labels.due_date'))
                                                     ->nullable()
                                                     ->afterOrEqual('start_date'),
 
                                                 Forms\Components\DatePicker::make('completed_date')
-                                                    ->label(__('railsky.labels.completed_date'))
+                                                    ->label(t('railsky.labels.completed_date'))
                                                     ->nullable()
                                                     ->visible(fn ($get) => in_array($get('status'), [EmployeeActionPlanTask::STATUS_COMPLETED, EmployeeActionPlanTask::STATUS_CANCELLED])),
 
                                                 Forms\Components\TextInput::make('estimated_hours')
-                                                    ->label(__('railsky.labels.estimated_hours'))
+                                                    ->label(t('railsky.labels.estimated_hours'))
                                                     ->numeric()
                                                     ->nullable()
                                                     ->minValue(0),
 
                                                 Forms\Components\TextInput::make('actual_hours')
-                                                    ->label(__('railsky.labels.actual_hours'))
+                                                    ->label(t('railsky.labels.actual_hours'))
                                                     ->numeric()
                                                     ->nullable()
                                                     ->minValue(0)
                                                     ->visible(fn ($get) => in_array($get('status'), [EmployeeActionPlanTask::STATUS_COMPLETED, EmployeeActionPlanTask::STATUS_CANCELLED])),
 
                                                 Forms\Components\TextInput::make('progress_percentage')
-                                                    ->label(__('railsky.labels.progress_percentage'))
+                                                    ->label(t('railsky.labels.progress_percentage'))
                                                     ->numeric()
                                                     ->nullable()
                                                     ->minValue(0)
@@ -204,19 +204,19 @@ class EmployeeActionPlanResource extends Resource
                                                     ->suffix('%'),
 
                                                 Forms\Components\Toggle::make('requires_approval')
-                                                    ->label(__('railsky.labels.requires_approval'))
+                                                    ->label(t('railsky.labels.requires_approval'))
                                                     ->default(false)
                                                     ->reactive(),
 
                                                 Forms\Components\Select::make('approval_status')
-                                                    ->label(__('railsky.labels.approval_status'))
+                                                    ->label(t('railsky.labels.approval_status'))
                                                     ->options(EmployeeActionPlanTask::APPROVAL_STATUSES)
                                                     ->default(EmployeeActionPlanTask::APPROVAL_NOT_REQUIRED)
                                                     ->required()
                                                     ->visible(fn ($get) => $get('requires_approval')),
 
                                                 Forms\Components\Select::make('approved_by_employee_id')
-                                                    ->label(__('railsky.labels.approved_by'))
+                                                    ->label(t('railsky.labels.approved_by'))
                                                     ->relationship('approvedBy', 'employee_number')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
@@ -225,30 +225,30 @@ class EmployeeActionPlanResource extends Resource
                                                     ->visible(fn ($get) => $get('approval_status') === EmployeeActionPlanTask::APPROVAL_APPROVED),
 
                                                 Forms\Components\Textarea::make('approval_notes')
-                                                    ->label(__('railsky.labels.approval_notes'))
+                                                    ->label(t('railsky.labels.approval_notes'))
                                                     ->rows(2)
                                                     ->columnSpan(2)
                                                     ->visible(fn ($get) => $get('requires_approval')),
 
                                                 Forms\Components\Textarea::make('completion_notes')
-                                                    ->label(__('railsky.labels.completion_notes'))
+                                                    ->label(t('railsky.labels.completion_notes'))
                                                     ->rows(2)
                                                     ->columnSpan(2)
                                                     ->visible(fn ($get) => in_array($get('status'), [EmployeeActionPlanTask::STATUS_COMPLETED, EmployeeActionPlanTask::STATUS_CANCELLED])),
 
                                                 Forms\Components\Textarea::make('verification_criteria')
-                                                    ->label(__('railsky.labels.verification_criteria'))
+                                                    ->label(t('railsky.labels.verification_criteria'))
                                                     ->rows(2)
                                                     ->columnSpan(2)
                                                     ->helperText(t('railsky.help.verification_criteria')),
 
                                                 Forms\Components\Toggle::make('is_verified')
-                                                    ->label(__('railsky.labels.is_verified'))
+                                                    ->label(t('railsky.labels.is_verified'))
                                                     ->default(false)
                                                     ->reactive(),
 
                                                 Forms\Components\Select::make('verified_by_employee_id')
-                                                    ->label(__('railsky.labels.verified_by'))
+                                                    ->label(t('railsky.labels.verified_by'))
                                                     ->relationship('verifiedBy', 'employee_number')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                                     )
@@ -321,21 +321,21 @@ class EmployeeActionPlanResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.labels.employee_name'))
+                    ->label(t('railsky.labels.employee_name'))
                     ->searchable(['first_name', 'last_name']),
 
                 Tables\Columns\TextColumn::make('title')
-                    ->label(__('railsky.labels.title'))
+                    ->label(t('railsky.labels.title'))
                     ->searchable()
                     ->limit(50),
 
                 Tables\Columns\IconColumn::make('suspension')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->boolean()
                     ->getStateUsing(fn ($record) => ! is_null($record->employee_suspension_id))
                     ->trueIcon('heroicon-o-exclamation-triangle')
@@ -344,20 +344,20 @@ class EmployeeActionPlanResource extends Resource
                     ->falseColor('primary'),
 
                 Tables\Columns\TextColumn::make('deadline')
-                    ->label(__('railsky.labels.deadline'))
+                    ->label(t('railsky.labels.deadline'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->placeholder('-'),
 
                 Tables\Columns\TextColumn::make('progress')
-                    ->label(__('railsky.labels.progress'))
+                    ->label(t('railsky.labels.progress'))
                     ->formatStateUsing(fn ($record) => $record->total_tasks > 0
                             ? "{$record->completed_tasks}/{$record->total_tasks} (".$record->getProgressPercentage().'%)'
                             : '0/0'
                     ),
 
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->colors([
                         'secondary' => 'pending',
                         'warning' => 'in_progress',
@@ -368,14 +368,14 @@ class EmployeeActionPlanResource extends Resource
                     ->formatStateUsing(fn ($state) => __("railsky.status.$state")),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         'pending' => __('railsky.status.pending'),
                         'in_progress' => __('railsky.status.in_progress'),
@@ -385,11 +385,11 @@ class EmployeeActionPlanResource extends Resource
                     ]),
 
                 Tables\Filters\Filter::make('from_suspension')
-                    ->label(__('railsky.filters.from_suspension'))
+                    ->label(t('railsky.filters.from_suspension'))
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('employee_suspension_id')),
 
                 Tables\Filters\Filter::make('standalone')
-                    ->label(__('railsky.filters.standalone'))
+                    ->label(t('railsky.filters.standalone'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('employee_suspension_id')),
 
                 Tables\Filters\TrashedFilter::make(),

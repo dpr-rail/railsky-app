@@ -59,37 +59,37 @@ class MonitoringEventTypeResource extends Resource
                 Section::make(__('railsky.sections.event_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->alphaDash(),
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name_en'))
+                            ->label(t('railsky.labels.name_en'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
-                            ->label(__('railsky.labels.name_de'))
+                            ->label(t('railsky.labels.name_de'))
                             ->maxLength(255),
                         Forms\Components\Select::make('icon')
-                            ->label(__('railsky.labels.icon'))
+                            ->label(t('railsky.labels.icon'))
                             ->nullable()
                             ->searchable()
                             ->options(self::getHeroIcons())
                             ->helperText(t('railsky.help.select_icon_for_mobile_app'))
                             ->columnSpanFull(),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description_en'))
+                            ->label(t('railsky.labels.description_en'))
                             ->rows(3),
                         Forms\Components\Textarea::make('description_de')
-                            ->label(__('railsky.labels.description_de'))
+                            ->label(t('railsky.labels.description_de'))
                             ->rows(3),
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.visibility_rules'))
                     ->schema([
                         Forms\Components\Select::make('visible_to_roles')
-                            ->label(__('railsky.labels.visible_to_roles'))
+                            ->label(t('railsky.labels.visible_to_roles'))
                             ->multiple()
                             ->options(Role::pluck('name', 'id')->toArray())
                             ->helperText(t('railsky.help.visible_to_all_roles')),
@@ -98,13 +98,13 @@ class MonitoringEventTypeResource extends Resource
                 Section::make(__('railsky.sections.evaluation_criteria'))
                     ->schema([
                         Forms\Components\Repeater::make('default_evaluation_criteria')
-                            ->label(__('railsky.labels.default_evaluation_criteria'))
+                            ->label(t('railsky.labels.default_evaluation_criteria'))
                             ->schema([
                                 Forms\Components\TextInput::make('criterion')
-                                    ->label(__('railsky.labels.criterion_name'))
+                                    ->label(t('railsky.labels.criterion_name'))
                                     ->required(),
                                 Forms\Components\Select::make('rating_type')
-                                    ->label(__('railsky.labels.rating_type'))
+                                    ->label(t('railsky.labels.rating_type'))
                                     ->options([
                                         'numeric' => __('railsky.options.rating_type.numeric'),
                                         'likert_5' => __('railsky.options.rating_type.likert_5'),
@@ -115,7 +115,7 @@ class MonitoringEventTypeResource extends Resource
                                     ->default('numeric')
                                     ->reactive(),
                                 Forms\Components\KeyValue::make('custom_scale_options')
-                                    ->label(__('railsky.labels.custom_scale_options'))
+                                    ->label(t('railsky.labels.custom_scale_options'))
                                     ->keyLabel(__('railsky.labels.value'))
                                     ->valueLabel(__('railsky.labels.label'))
                                     ->visible(fn ($get) => $get('rating_type') === 'custom')
@@ -127,11 +127,11 @@ class MonitoringEventTypeResource extends Resource
                                         '1' => __('railsky.options.rating_scale.unacceptable'),
                                     ]),
                                 Forms\Components\TextInput::make('weight')
-                                    ->label(__('railsky.labels.weight_percent'))
+                                    ->label(t('railsky.labels.weight_percent'))
                                     ->numeric()
                                     ->default(100),
                                 Forms\Components\Textarea::make('description')
-                                    ->label(__('railsky.labels.description'))
+                                    ->label(t('railsky.labels.description'))
                                     ->rows(2),
                             ])
                             ->columns(2)
@@ -141,25 +141,25 @@ class MonitoringEventTypeResource extends Resource
                 Section::make(__('railsky.sections.configuration'))
                     ->schema([
                         Forms\Components\Toggle::make('requires_location')
-                            ->label(__('railsky.labels.location_required'))
+                            ->label(t('railsky.labels.location_required'))
                             ->default(false),
                         Forms\Components\Toggle::make('requires_documentation')
-                            ->label(__('railsky.labels.documentation_required'))
+                            ->label(t('railsky.labels.documentation_required'))
                             ->default(false),
                         Forms\Components\Toggle::make('allows_scoring')
-                            ->label(__('railsky.labels.allows_scoring'))
+                            ->label(t('railsky.labels.allows_scoring'))
                             ->default(true),
                         Forms\Components\TextInput::make('default_max_score')
-                            ->label(__('railsky.labels.default_max_score'))
+                            ->label(t('railsky.labels.default_max_score'))
                             ->numeric()
                             ->step(0.1)
                             ->default(100),
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.labels.is_active'))
+                            ->label(t('railsky.labels.is_active'))
                             ->default(true),
                     ])->columns(2),
             ]);
@@ -170,45 +170,45 @@ class MonitoringEventTypeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name_de')
-                    ->label(__('railsky.labels.name_de'))
+                    ->label(t('railsky.labels.name_de'))
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\IconColumn::make('icon')
-                    ->label(__('railsky.labels.icon'))
+                    ->label(t('railsky.labels.icon'))
                     ->icon(fn ($record) => $record->icon ?? 'heroicon-o-question-mark-circle')
                     ->color('primary')
                     ->toggleable(),
                 Tables\Columns\IconColumn::make('requires_location')
-                    ->label(__('railsky.labels.location_required'))
+                    ->label(t('railsky.labels.location_required'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('requires_documentation')
-                    ->label(__('railsky.labels.documentation_required'))
+                    ->label(t('railsky.labels.documentation_required'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('allows_scoring')
-                    ->label(__('railsky.labels.allows_scoring'))
+                    ->label(t('railsky.labels.allows_scoring'))
                     ->boolean(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(__('railsky.labels.is_active')),
+                    ->label(t('railsky.labels.is_active')),
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.labels.sort_order'))
+                    ->label(t('railsky.labels.sort_order'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),

@@ -193,7 +193,7 @@ class ListInfTrainPathOrders extends ListRecords
     {
         return [
             Actions\Action::make('pull_trassenflix')
-                ->label(__('railsky.infrastructure.train_path_order.actions.pull_trassenflix'))
+                ->label(t('railsky.infrastructure.train_path_order.actions.pull_trassenflix'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
@@ -295,7 +295,7 @@ class ListInfTrainPathOrders extends ListRecords
     private function buildDayExportAction(): Actions\Action
     {
         return Actions\Action::make('day_export')
-            ->label(__('railsky.infrastructure.train_path_order.actions.day_export'))
+            ->label(t('railsky.infrastructure.train_path_order.actions.day_export'))
             ->icon('heroicon-o-calendar-days')
             ->color('info')
             ->modalHeading(t('railsky.infrastructure.train_path_order.actions.day_export'))
@@ -305,18 +305,18 @@ class ListInfTrainPathOrders extends ListRecords
 
                 return [
                     Forms\Components\Select::make('operating_date')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.operating_date'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.operating_date'))
                         ->options($dateOptions)
                         ->required()
                         ->searchable()
                         ->helperText(empty($dateOptions) ? __('railsky.infrastructure.train_path_order.help.no_active_line_or_paths') : null),
 
                     Forms\Components\Toggle::make('include_overview')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.include_overview'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.include_overview'))
                         ->default(true),
 
                     Forms\Components\Radio::make('bildfahrplan_mode')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.bildfahrplan_mode'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.bildfahrplan_mode'))
                         ->options([
                             'none' => __('railsky.infrastructure.train_path_order.options.bildfahrplan_mode.none'),
                             'combined' => __('railsky.infrastructure.train_path_order.options.bildfahrplan_mode.combined'),
@@ -326,7 +326,7 @@ class ListInfTrainPathOrders extends ListRecords
                         ->live(),
 
                     Forms\Components\Radio::make('action_type')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.action_type'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.action_type'))
                         ->options([
                             'download' => __('railsky.infrastructure.train_path_order.options.action_type.download'),
                             'email' => __('railsky.infrastructure.train_path_order.options.action_type.email'),
@@ -336,7 +336,7 @@ class ListInfTrainPathOrders extends ListRecords
 
                     // ── E-Mail fields (visible only when action_type = email) ──
                     Forms\Components\CheckboxList::make('fixed_recipients')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.fixed_recipients'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.fixed_recipients'))
                         ->options(function () {
                             $tenant = current_tenant();
                             $recipients = $tenant?->timetable_recipients ?? [];
@@ -356,13 +356,13 @@ class ListInfTrainPathOrders extends ListRecords
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
 
                     Forms\Components\TextInput::make('extra_email')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.extra_email'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.extra_email'))
                         ->email()
                         ->placeholder(__('railsky.infrastructure.train_path_order.labels.extra_email_placeholder'))
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
 
                     Forms\Components\Textarea::make('message')
-                        ->label(__('railsky.infrastructure.train_path.labels.message_optional'))
+                        ->label(t('railsky.infrastructure.train_path.labels.message_optional'))
                         ->rows(3)
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
                 ];
@@ -422,7 +422,7 @@ class ListInfTrainPathOrders extends ListRecords
                             ->body(__('railsky.infrastructure.train_path_order.messages.bildfahrplan_ready_body'))
                             ->actions([
                                 Actions\Action::make('download_bf')
-                                    ->label(__('railsky.infrastructure.train_path_order.actions.download_bildfahrplan'))
+                                    ->label(t('railsky.infrastructure.train_path_order.actions.download_bildfahrplan'))
                                     ->url($bfUrl)
                                     ->openUrlInNewTab(),
                             ])
@@ -507,7 +507,7 @@ class ListInfTrainPathOrders extends ListRecords
     private function buildDayExportByOperatorAction(): Actions\Action
     {
         return Actions\Action::make('day_export_by_operator')
-            ->label(__('railsky.infrastructure.train_path_order.actions.day_export_by_operator'))
+            ->label(t('railsky.infrastructure.train_path_order.actions.day_export_by_operator'))
             ->icon('heroicon-o-building-office')
             ->color('warning')
             ->modalHeading(t('railsky.infrastructure.train_path_order.modal.day_export_by_operator'))
@@ -517,22 +517,22 @@ class ListInfTrainPathOrders extends ListRecords
 
                 return [
                     Forms\Components\Select::make('operating_date')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.operating_date'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.operating_date'))
                         ->options($dateOptions)
                         ->required()
                         ->searchable()
                         ->helperText(empty($dateOptions) ? __('railsky.infrastructure.train_path_order.help.no_active_line_or_paths') : null),
 
                     Forms\Components\Toggle::make('include_overview')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.include_overview'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.include_overview'))
                         ->default(true),
 
                     Forms\Components\Toggle::make('send_bildfahrplan')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.send_bildfahrplan_attachment'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.send_bildfahrplan_attachment'))
                         ->default(false),
 
                     Forms\Components\Textarea::make('message')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.message_all_customers'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.message_all_customers'))
                         ->rows(3),
                 ];
             })

@@ -60,20 +60,20 @@ class InfLineResource extends Resource
                 Section::make(__('railsky.infrastructure.sections.line_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->placeholder('6100'),
 
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name'))
+                            ->label(t('railsky.labels.name'))
                             ->required()
                             ->maxLength(255)
                             ->placeholder('Hamburg - Berlin'),
 
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(3)
                             ->columnSpanFull(),
                     ])->columns(2),
@@ -81,11 +81,11 @@ class InfLineResource extends Resource
                 Section::make(__('railsky.infrastructure.sections.technical_data'))
                     ->schema([
                         Forms\Components\TextInput::make('infrastructure_manager')
-                            ->label(__('railsky.infrastructure.labels.infrastructure_manager'))
+                            ->label(t('railsky.infrastructure.labels.infrastructure_manager'))
                             ->maxLength(255),
 
                         Forms\Components\Select::make('line_type')
-                            ->label(__('railsky.infrastructure.labels.line_type'))
+                            ->label(t('railsky.infrastructure.labels.line_type'))
                             ->options([
                                 'mainLine' => __('railsky.infrastructure.options.line_type.main_line'),
                                 'branchLine' => __('railsky.infrastructure.options.line_type.branch_line'),
@@ -94,7 +94,7 @@ class InfLineResource extends Resource
                             ]),
 
                         Forms\Components\TextInput::make('length_km')
-                            ->label(__('railsky.infrastructure.labels.length_km'))
+                            ->label(t('railsky.infrastructure.labels.length_km'))
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
@@ -104,14 +104,14 @@ class InfLineResource extends Resource
                 Section::make(__('railsky.infrastructure.sections.endpoints'))
                     ->schema([
                         Forms\Components\Select::make('begins_in_op_id')
-                            ->label(__('railsky.infrastructure.labels.begins_in'))
+                            ->label(t('railsky.infrastructure.labels.begins_in'))
                             ->relationship('beginsInOperationalPoint', 'name', fn ($query) => $query->whereNotNull('name'))
                             ->searchable()
                             ->preload()
                             ->helperText(t('railsky.infrastructure.help.select_operational_point')),
 
                         Forms\Components\Select::make('ends_in_op_id')
-                            ->label(__('railsky.infrastructure.labels.ends_in'))
+                            ->label(t('railsky.infrastructure.labels.ends_in'))
                             ->relationship('endsInOperationalPoint', 'name', fn ($query) => $query->whereNotNull('name'))
                             ->searchable()
                             ->preload()
@@ -121,7 +121,7 @@ class InfLineResource extends Resource
                 Section::make(__('railsky.sections.status_settings'))
                     ->schema([
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.labels.is_active'))
+                            ->label(t('railsky.labels.is_active'))
                             ->default(true),
                     ]),
             ]);
@@ -132,18 +132,18 @@ class InfLineResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable()
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('line_type')
-                    ->label(__('railsky.infrastructure.labels.line_type'))
+                    ->label(t('railsky.infrastructure.labels.line_type'))
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'mainLine' => __('railsky.infrastructure.options.line_type.main_line'),
                         'branchLine' => __('railsky.infrastructure.options.line_type.branch_line'),
@@ -154,19 +154,19 @@ class InfLineResource extends Resource
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('effective_length_km')
-                    ->label(__('railsky.infrastructure.labels.length_km'))
+                    ->label(t('railsky.infrastructure.labels.length_km'))
                     ->numeric(decimalPlaces: 3)
                     ->suffix(' km')
                     ->sortable()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('elements_count')
-                    ->label(__('railsky.infrastructure.labels.elements'))
+                    ->label(t('railsky.infrastructure.labels.elements'))
                     ->counts('elements')
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.labels.active'))
+                    ->label(t('railsky.labels.active'))
                     ->boolean(),
 
                 Tables\Columns\IconColumn::make('trassenflix_route_id')
@@ -181,14 +181,14 @@ class InfLineResource extends Resource
                         : 'Noch nicht nach TrassenFlix synchronisiert'),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('line_type')
-                    ->label(__('railsky.infrastructure.labels.line_type'))
+                    ->label(t('railsky.infrastructure.labels.line_type'))
                     ->options([
                         'mainLine' => __('railsky.infrastructure.options.line_type.main_line'),
                         'branchLine' => __('railsky.infrastructure.options.line_type.branch_line'),
@@ -197,7 +197,7 @@ class InfLineResource extends Resource
                     ]),
 
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ])
             ->recordActions([
                 Actions\Action::make('sync_to_trassenflix')

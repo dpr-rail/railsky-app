@@ -66,23 +66,23 @@ class ZlbConfigurationResource extends Resource
             Section::make(__('railsky.zlb.sections.configuration'))
                 ->schema([
                     Forms\Components\TextInput::make('name')
-                        ->label(__('railsky.labels.name'))
+                        ->label(t('railsky.labels.name'))
                         ->required()
                         ->maxLength(255),
 
                     Forms\Components\Select::make('inf_line_id')
-                        ->label(__('railsky.zlb.labels.line'))
+                        ->label(t('railsky.zlb.labels.line'))
                         ->options(InfLine::active()->pluck('name', 'id'))
                         ->searchable()
                         ->nullable(),
 
                     Forms\Components\TextInput::make('zugleiter_standort')
-                        ->label(__('railsky.zlb.labels.zugleiter_standort'))
+                        ->label(t('railsky.zlb.labels.zugleiter_standort'))
                         ->maxLength(255)
                         ->nullable(),
 
                     Forms\Components\Toggle::make('is_active')
-                        ->label(__('railsky.labels.active'))
+                        ->label(t('railsky.labels.active'))
                         ->default(true),
                 ])->columns(2),
         ]);
@@ -93,35 +93,35 @@ class ZlbConfigurationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('infLine.name')
-                    ->label(__('railsky.zlb.labels.line'))
+                    ->label(t('railsky.zlb.labels.line'))
                     ->placeholder('—'),
 
                 Tables\Columns\TextColumn::make('zugleiter_standort')
-                    ->label(__('railsky.zlb.labels.zugleiter_standort'))
+                    ->label(t('railsky.zlb.labels.zugleiter_standort'))
                     ->placeholder('—'),
 
-                Tables\Columns\TextColumn::make('stationConfigs_count')
-                    ->label(__('railsky.zlb.labels.stations_count'))
+                Tables\Columns\TextColumn::make('station_configs_count')
+                    ->label(t('railsky.zlb.labels.stations_count'))
                     ->counts('stationConfigs')
                     ->badge(),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.labels.active'))
+                    ->label(t('railsky.labels.active'))
                     ->boolean(),
 
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->label(__('railsky.labels.updated_at'))
+                    ->label(t('railsky.labels.updated_at'))
                     ->since()
                     ->sortable(),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

@@ -26,6 +26,8 @@ class TrainingLocationsTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\TrainingLocation::query())
+            ->modelLabel('Trainingsort')
+            ->pluralModelLabel('Trainingsorte')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

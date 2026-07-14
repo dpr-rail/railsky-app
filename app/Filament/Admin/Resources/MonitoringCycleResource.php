@@ -62,26 +62,26 @@ class MonitoringCycleResource extends Resource
                 Section::make(__('railsky.sections.monitoring_cycle_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.fields.name'))
+                            ->label(t('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
                             ->label('Name (Deutsch)')
                             ->maxLength(255),
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->alphaDash(),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3),
                         Forms\Components\Textarea::make('description_de')
                             ->label('Beschreibung (Deutsch)')
                             ->rows(3),
                         Forms\Components\TextInput::make('frequency_months')
-                            ->label(__('railsky.labels.frequency_months'))
+                            ->label(t('railsky.labels.frequency_months'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
@@ -92,26 +92,26 @@ class MonitoringCycleResource extends Resource
                 Section::make(__('railsky.sections.configuration'))
                     ->schema([
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.fields.active'))
+                            ->label(t('railsky.fields.active'))
                             ->default(true),
                         Forms\Components\Toggle::make('requires_external_assessor')
-                            ->label(__('railsky.labels.requires_external_assessor')),
+                            ->label(t('railsky.labels.requires_external_assessor')),
                         Forms\Components\TextInput::make('notification_days_before')
-                            ->label(__('railsky.labels.notification_days_before'))
+                            ->label(t('railsky.labels.notification_days_before'))
                             ->numeric()
                             ->default(30),
                         Forms\Components\TextInput::make('min_score_threshold')
-                            ->label(__('railsky.labels.min_score_threshold'))
+                            ->label(t('railsky.labels.min_score_threshold'))
                             ->numeric()
                             ->step(0.1)
                             ->default(0),
                         Forms\Components\TextInput::make('max_score_threshold')
-                            ->label(__('railsky.labels.max_score_threshold'))
+                            ->label(t('railsky.labels.max_score_threshold'))
                             ->numeric()
                             ->step(0.1)
                             ->default(100),
                         Forms\Components\FileUpload::make('template_file')
-                            ->label(__('railsky.labels.template_file'))
+                            ->label(t('railsky.labels.template_file'))
                             ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
                     ])->columns(2),
             ]);
@@ -122,35 +122,35 @@ class MonitoringCycleResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('frequency_months')
-                    ->label(__('railsky.labels.frequency'))
+                    ->label(t('railsky.labels.frequency'))
                     ->suffix(' '.__('railsky.labels.months'))
                     ->sortable(),
                 Tables\Columns\IconColumn::make('requires_external_assessor')
-                    ->label(__('railsky.labels.external_assessor'))
+                    ->label(t('railsky.labels.external_assessor'))
                     ->boolean(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(__('railsky.fields.active')),
-                Tables\Columns\TextColumn::make('employeeMonitorings_count')
-                    ->label(__('railsky.labels.monitorings'))
+                    ->label(t('railsky.fields.active')),
+                Tables\Columns\TextColumn::make('employee_monitorings_count')
+                    ->label(t('railsky.labels.monitorings'))
                     ->counts('employeeMonitorings'),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),

@@ -22,6 +22,8 @@ class LearningUnitTypesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\LearningUnitType::query())
+            ->modelLabel('Lerneinheitstyp')
+            ->pluralModelLabel('Lerneinheitstypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

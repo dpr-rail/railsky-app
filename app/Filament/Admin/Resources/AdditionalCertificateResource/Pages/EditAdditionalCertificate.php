@@ -24,14 +24,14 @@ class EditAdditionalCertificate extends EditRecord
         if ($this->record->status === 'in_progress' || ! $this->record->status) {
             // Preview and Issue actions for in_progress
             $actions[] = Actions\Action::make('generate_preview')
-                ->label(__('railsky.actions.preview'))
+                ->label(t('railsky.actions.preview'))
                 ->icon('heroicon-o-eye')
                 ->color('info')
                 ->url(fn () => route('additional-certificate.generate-preview', ['employee' => $this->record->employee_id]))
                 ->openUrlInNewTab();
 
             $actions[] = Actions\Action::make('generate_certificate')
-                ->label(__('railsky.actions.issue'))
+                ->label(t('railsky.actions.issue'))
                 ->icon('heroicon-o-document-check')
                 ->color('success')
                 ->url(fn () => route('additional-certificate.generate', ['employee' => $this->record->employee_id]))
@@ -42,19 +42,19 @@ class EditAdditionalCertificate extends EditRecord
         } elseif ($this->record->status === 'valid') {
             // Preview, Suspend, and Revoke actions for valid
             $actions[] = Actions\Action::make('generate_preview')
-                ->label(__('railsky.actions.preview'))
+                ->label(t('railsky.actions.preview'))
                 ->icon('heroicon-o-eye')
                 ->color('info')
                 ->url(fn () => route('additional-certificate.generate-preview', ['employee' => $this->record->employee_id]))
                 ->openUrlInNewTab();
 
             $actions[] = Actions\Action::make('suspend')
-                ->label(__('railsky.actions.suspend'))
+                ->label(t('railsky.actions.suspend'))
                 ->icon('heroicon-o-pause')
                 ->color('warning')
                 ->form([
                     Forms\Components\Textarea::make('suspension_reason')
-                        ->label(__('railsky.labels.suspension_justification'))
+                        ->label(t('railsky.labels.suspension_justification'))
                         ->required()
                         ->rows(4)
                         ->helperText(t('railsky.help.suspension_justification_detail')),
@@ -78,12 +78,12 @@ class EditAdditionalCertificate extends EditRecord
                 });
 
             $actions[] = Actions\Action::make('revoke')
-                ->label(__('railsky.actions.revoke_certificate'))
+                ->label(t('railsky.actions.revoke_certificate'))
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->form([
                     Forms\Components\Textarea::make('revocation_reason')
-                        ->label(__('railsky.labels.revocation_justification'))
+                        ->label(t('railsky.labels.revocation_justification'))
                         ->required()
                         ->rows(4)
                         ->helperText(t('railsky.help.revocation_justification_detail')),
@@ -109,7 +109,7 @@ class EditAdditionalCertificate extends EditRecord
         } else {
             // Only preview for suspended/revoked/expired
             $actions[] = Actions\Action::make('generate_preview')
-                ->label(__('railsky.actions.preview'))
+                ->label(t('railsky.actions.preview'))
                 ->icon('heroicon-o-eye')
                 ->color('info')
                 ->url(fn () => route('additional-certificate.generate-preview', ['employee' => $this->record->employee_id]))
@@ -128,7 +128,7 @@ class EditAdditionalCertificate extends EditRecord
                     ->description(t('railsky.help.additional_certificate_readonly'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                             )
@@ -136,32 +136,32 @@ class EditAdditionalCertificate extends EditRecord
                             ->dehydrated(false),
 
                         Forms\Components\DatePicker::make('issue_date')
-                            ->label(__('railsky.labels.issued_date'))
+                            ->label(t('railsky.labels.issued_date'))
                             ->disabled()
                             ->dehydrated(false),
 
                         Forms\Components\DatePicker::make('expiry_date')
-                            ->label(__('railsky.labels.expiry_date'))
+                            ->label(t('railsky.labels.expiry_date'))
                             ->disabled()
                             ->dehydrated(false),
 
                         Forms\Components\Placeholder::make('status_display')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->content(fn () => AdditionalCertificate::STATUSES[$this->record->status] ?? $this->record->status),
 
                         Forms\Components\Toggle::make('has_class_a')
-                            ->label(__('railsky.labels.class_a'))
+                            ->label(t('railsky.labels.class_a'))
                             ->disabled()
                             ->dehydrated(false),
 
                         Forms\Components\Select::make('class_b_type')
-                            ->label(__('railsky.labels.class_b_variant'))
+                            ->label(t('railsky.labels.class_b_variant'))
                             ->options(AdditionalCertificate::CLASS_B_TYPES)
                             ->disabled()
                             ->dehydrated(false),
 
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->disabled()
                             ->dehydrated(false)
                             ->rows(4)

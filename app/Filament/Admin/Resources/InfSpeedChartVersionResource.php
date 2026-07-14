@@ -90,7 +90,7 @@ class InfSpeedChartVersionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_chart.sections.version_details'))
                     ->schema([
                         Forms\Components\Select::make('direction')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                             ->options([
                                 InfSpeedChartVersion::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                                 InfSpeedChartVersion::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
@@ -98,14 +98,14 @@ class InfSpeedChartVersionResource extends Resource
                             ->required(),
 
                         Forms\Components\TextInput::make('version_code')
-                            ->label(__('railsky.infrastructure.speed_chart.labels.version_code'))
+                            ->label(t('railsky.infrastructure.speed_chart.labels.version_code'))
                             ->required()
                             ->maxLength(50)
                             ->placeholder('2025-01')
                             ->helperText(t('railsky.infrastructure.speed_chart.help.version_code')),
 
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->options([
                                 InfSpeedChartVersion::STATUS_DRAFT => __('railsky.infrastructure.speed_chart.status.draft'),
                                 InfSpeedChartVersion::STATUS_ACTIVE => __('railsky.infrastructure.speed_chart.status.active'),
@@ -119,19 +119,19 @@ class InfSpeedChartVersionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_chart.sections.validity'))
                     ->schema([
                         Forms\Components\DatePicker::make('valid_from')
-                            ->label(__('railsky.labels.valid_from'))
+                            ->label(t('railsky.labels.valid_from'))
                             ->required()
                             ->default(now()),
 
                         Forms\Components\DatePicker::make('valid_to')
-                            ->label(__('railsky.labels.valid_to'))
+                            ->label(t('railsky.labels.valid_to'))
                             ->helperText(t('railsky.infrastructure.speed_chart.help.valid_to')),
                     ])->columns(2),
 
                 Section::make(__('railsky.labels.notes'))
                     ->schema([
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->rows(3)
                             ->columnSpanFull(),
                     ])->collapsible(),
@@ -139,15 +139,15 @@ class InfSpeedChartVersionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_chart.sections.generation_info'))
                     ->schema([
                         Forms\Components\Placeholder::make('generated_at_display')
-                            ->label(__('railsky.infrastructure.speed_chart.labels.generated_at'))
+                            ->label(t('railsky.infrastructure.speed_chart.labels.generated_at'))
                             ->content(fn (?InfSpeedChartVersion $record): string => $record?->generated_at?->format('d.m.Y H:i:s') ?? '-'),
 
                         Forms\Components\Placeholder::make('generated_by_display')
-                            ->label(__('railsky.infrastructure.speed_chart.labels.generated_by'))
+                            ->label(t('railsky.infrastructure.speed_chart.labels.generated_by'))
                             ->content(fn (?InfSpeedChartVersion $record): string => $record?->generatedBy?->name ?? '-'),
 
                         Forms\Components\Placeholder::make('entries_count_display')
-                            ->label(__('railsky.infrastructure.speed_chart.labels.entries_count'))
+                            ->label(t('railsky.infrastructure.speed_chart.labels.entries_count'))
                             ->content(fn (?InfSpeedChartVersion $record): string => $record?->has_generated_data
                                 ? (string) count($record->generated_data['entries'] ?? [])
                                 : '-'),
@@ -162,7 +162,7 @@ class InfSpeedChartVersionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('direction')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         InfSpeedChartVersion::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                         InfSpeedChartVersion::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
@@ -176,12 +176,12 @@ class InfSpeedChartVersionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('version_code')
-                    ->label(__('railsky.infrastructure.speed_chart.labels.version_code'))
+                    ->label(t('railsky.infrastructure.speed_chart.labels.version_code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         InfSpeedChartVersion::STATUS_DRAFT => __('railsky.infrastructure.speed_chart.status.draft'),
                         InfSpeedChartVersion::STATUS_ACTIVE => __('railsky.infrastructure.speed_chart.status.active'),
@@ -197,18 +197,18 @@ class InfSpeedChartVersionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('valid_from')
-                    ->label(__('railsky.labels.valid_from'))
+                    ->label(t('railsky.labels.valid_from'))
                     ->date()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('valid_to')
-                    ->label(__('railsky.labels.valid_to'))
+                    ->label(t('railsky.labels.valid_to'))
                     ->date()
                     ->sortable()
                     ->placeholder('-'),
 
                 Tables\Columns\IconColumn::make('has_generated_data')
-                    ->label(__('railsky.infrastructure.speed_chart.labels.generated'))
+                    ->label(t('railsky.infrastructure.speed_chart.labels.generated'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -216,13 +216,13 @@ class InfSpeedChartVersionResource extends Resource
                     ->falseColor('danger'),
 
                 Tables\Columns\TextColumn::make('generated_at')
-                    ->label(__('railsky.infrastructure.speed_chart.labels.generated_at'))
+                    ->label(t('railsky.infrastructure.speed_chart.labels.generated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -230,7 +230,7 @@ class InfSpeedChartVersionResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         InfSpeedChartVersion::STATUS_DRAFT => __('railsky.infrastructure.speed_chart.status.draft'),
                         InfSpeedChartVersion::STATUS_ACTIVE => __('railsky.infrastructure.speed_chart.status.active'),
@@ -238,14 +238,14 @@ class InfSpeedChartVersionResource extends Resource
                     ]),
 
                 Tables\Filters\SelectFilter::make('direction')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                     ->options([
                         InfSpeedChartVersion::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                         InfSpeedChartVersion::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
                     ]),
 
                 Tables\Filters\TernaryFilter::make('has_generated_data')
-                    ->label(__('railsky.infrastructure.speed_chart.labels.generated'))
+                    ->label(t('railsky.infrastructure.speed_chart.labels.generated'))
                     ->queries(
                         true: fn (Builder $query) => $query->whereNotNull('generated_data'),
                         false: fn (Builder $query) => $query->whereNull('generated_data'),
@@ -257,7 +257,7 @@ class InfSpeedChartVersionResource extends Resource
 
                 // Generate action
                 Actions\Action::make('generate')
-                    ->label(__('railsky.infrastructure.speed_chart.actions.generate'))
+                    ->label(t('railsky.infrastructure.speed_chart.actions.generate'))
                     ->icon('heroicon-o-cog')
                     ->color('info')
                     ->requiresConfirmation()
@@ -273,7 +273,7 @@ class InfSpeedChartVersionResource extends Resource
 
                 // View VzG action
                 Actions\Action::make('viewChart')
-                    ->label(__('railsky.infrastructure.speed_chart.actions.view'))
+                    ->label(t('railsky.infrastructure.speed_chart.actions.view'))
                     ->icon('heroicon-o-eye')
                     ->color('gray')
                     ->visible(fn (InfSpeedChartVersion $record): bool => $record->has_generated_data)
@@ -281,7 +281,7 @@ class InfSpeedChartVersionResource extends Resource
 
                 // Activate action
                 Actions\Action::make('activate')
-                    ->label(__('railsky.infrastructure.speed_chart.actions.activate'))
+                    ->label(t('railsky.infrastructure.speed_chart.actions.activate'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (InfSpeedChartVersion $record): bool => $record->status !== InfSpeedChartVersion::STATUS_ACTIVE && $record->has_generated_data)
@@ -298,7 +298,7 @@ class InfSpeedChartVersionResource extends Resource
 
                 // Archive action
                 Actions\Action::make('archive')
-                    ->label(__('railsky.infrastructure.speed_chart.actions.archive'))
+                    ->label(t('railsky.infrastructure.speed_chart.actions.archive'))
                     ->icon('heroicon-o-archive-box')
                     ->color('warning')
                     ->visible(fn (InfSpeedChartVersion $record): bool => $record->status === InfSpeedChartVersion::STATUS_ACTIVE)

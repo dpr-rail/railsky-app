@@ -59,40 +59,40 @@ class InfRailwayOperatorResource extends Resource
             Section::make(__('railsky.infrastructure.railway_operator.sections.contact'))->schema([
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('name')
-                        ->label(__('railsky.labels.name'))
+                        ->label(t('railsky.labels.name'))
                         ->required()
                         ->maxLength(255),
                     Forms\Components\TextInput::make('short_code')
-                        ->label(__('railsky.infrastructure.railway_operator.fields.short_code'))
+                        ->label(t('railsky.infrastructure.railway_operator.fields.short_code'))
                         ->maxLength(20),
                 ]),
                 Grid::make(3)->schema([
                     Forms\Components\TextInput::make('contact_person')
-                        ->label(__('railsky.labels.contact_person'))
+                        ->label(t('railsky.labels.contact_person'))
                         ->maxLength(255),
                     Forms\Components\TextInput::make('email')
-                        ->label(__('railsky.labels.email'))
+                        ->label(t('railsky.labels.email'))
                         ->email()
                         ->maxLength(255),
                     Forms\Components\TextInput::make('phone')
-                        ->label(__('railsky.labels.phone'))
+                        ->label(t('railsky.labels.phone'))
                         ->tel()
                         ->maxLength(50),
                 ]),
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('license_number')
-                        ->label(__('railsky.infrastructure.railway_operator.fields.license_number'))
+                        ->label(t('railsky.infrastructure.railway_operator.fields.license_number'))
                         ->maxLength(100),
                     Forms\Components\Toggle::make('is_active')
-                        ->label(__('railsky.labels.active'))
+                        ->label(t('railsky.labels.active'))
                         ->default(true),
                 ]),
                 Forms\Components\Textarea::make('address')
-                    ->label(__('railsky.labels.address'))
+                    ->label(t('railsky.labels.address'))
                     ->rows(2)
                     ->columnSpanFull(),
                 Forms\Components\Textarea::make('notes')
-                    ->label(__('railsky.labels.notes'))
+                    ->label(t('railsky.labels.notes'))
                     ->rows(2)
                     ->columnSpanFull(),
             ]),
@@ -103,13 +103,13 @@ class InfRailwayOperatorResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('short_code')->label(__('railsky.infrastructure.railway_operator.labels.short_code_column'))->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('name')->label(__('railsky.labels.name'))->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('contact_person')->label(__('railsky.infrastructure.railway_operator.labels.contact_short'))->searchable(),
-                Tables\Columns\TextColumn::make('email')->label(__('railsky.labels.email'))->searchable(),
-                Tables\Columns\IconColumn::make('is_active')->label(__('railsky.labels.active'))->boolean(),
+                Tables\Columns\TextColumn::make('short_code')->label(t('railsky.infrastructure.railway_operator.labels.short_code_column'))->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('name')->label(t('railsky.labels.name'))->searchable()->sortable(),
+                Tables\Columns\TextColumn::make('contact_person')->label(t('railsky.infrastructure.railway_operator.labels.contact_short'))->searchable(),
+                Tables\Columns\TextColumn::make('email')->label(t('railsky.labels.email'))->searchable(),
+                Tables\Columns\IconColumn::make('is_active')->label(t('railsky.labels.active'))->boolean(),
                 Tables\Columns\IconColumn::make('trassenflix_company_id')
-                    ->label(__('railsky.infrastructure.railway_operator.labels.trassenflix_sync_short'))
+                    ->label(t('railsky.infrastructure.railway_operator.labels.trassenflix_sync_short'))
                     ->state(fn ($record) => (bool) $record->trassenflix_company_id)
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -122,7 +122,7 @@ class InfRailwayOperatorResource extends Resource
             ->defaultSort('name')
             ->recordActions([
                 Actions\Action::make('sync_to_trassenflix')
-                    ->label(__('railsky.infrastructure.railway_operator.actions.send_to_trassenflix'))
+                    ->label(t('railsky.infrastructure.railway_operator.actions.send_to_trassenflix'))
                     ->icon('heroicon-o-arrow-up-tray')
                     ->color('warning')
                     ->action(function (InfRailwayOperator $record) {

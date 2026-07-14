@@ -71,13 +71,13 @@ class EmployeeSuspensionResource extends Resource
                                 Section::make(__('railsky.sections.suspension_details'))
                                     ->schema([
                                         Forms\Components\Select::make('employee_id')
-                                            ->label(__('railsky.labels.employee'))
+                                            ->label(t('railsky.labels.employee'))
                                             ->relationship('employee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number'])
                                             ->required(),
                                         Forms\Components\Select::make('suspension_reason_id')
-                                            ->label(__('railsky.labels.suspension_reason'))
+                                            ->label(t('railsky.labels.suspension_reason'))
                                             ->relationship('suspensionReason', 'name')
                                             ->required()
                                             ->reactive()
@@ -101,50 +101,50 @@ class EmployeeSuspensionResource extends Resource
                                                 }
                                             }),
                                         Forms\Components\Select::make('suspended_by_employee_id')
-                                            ->label(__('railsky.labels.suspended_by'))
+                                            ->label(t('railsky.labels.suspended_by'))
                                             ->relationship('suspendedBy', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number'])
                                             ->required(),
                                         Forms\Components\Select::make('status')
-                                            ->label(__('railsky.fields.status'))
+                                            ->label(t('railsky.fields.status'))
                                             ->options(EmployeeSuspension::STATUSES)
                                             ->default('pending')
                                             ->required(),
                                         Forms\Components\Select::make('severity_level')
-                                            ->label(__('railsky.labels.severity_level'))
+                                            ->label(t('railsky.labels.severity_level'))
                                             ->options(EmployeeSuspension::SEVERITY_LEVELS)
                                             ->required(),
                                         Forms\Components\Toggle::make('is_active')
-                                            ->label(__('railsky.fields.active'))
+                                            ->label(t('railsky.fields.active'))
                                             ->default(true),
                                     ])->columns(2),
 
                                 Section::make(__('railsky.sections.time_period'))
                                     ->schema([
                                         Forms\Components\DatePicker::make('start_date')
-                                            ->label(__('railsky.labels.start_date'))
+                                            ->label(t('railsky.labels.start_date'))
                                             ->required()
                                             ->default(now()),
                                         Forms\Components\DatePicker::make('end_date')
-                                            ->label(__('railsky.labels.end_date'))
+                                            ->label(t('railsky.labels.end_date'))
                                             ->after('start_date'),
                                         Forms\Components\DatePicker::make('review_date')
-                                            ->label(__('railsky.labels.review_date')),
+                                            ->label(t('railsky.labels.review_date')),
                                         Forms\Components\DatePicker::make('appeal_period_end')
-                                            ->label(__('railsky.labels.appeal_period_end')),
+                                            ->label(t('railsky.labels.appeal_period_end')),
                                     ])->columns(2),
 
                                 Section::make(__('railsky.sections.formal_details'))
                                     ->schema([
                                         Forms\Components\TextInput::make('suspension_order_number')
-                                            ->label(__('railsky.labels.suspension_order_number'))
+                                            ->label(t('railsky.labels.suspension_order_number'))
                                             ->maxLength(255),
                                         Forms\Components\TextInput::make('decision_authority')
-                                            ->label(__('railsky.labels.decision_authority'))
+                                            ->label(t('railsky.labels.decision_authority'))
                                             ->maxLength(255),
                                         Forms\Components\Select::make('incident_type')
-                                            ->label(__('railsky.labels.incident_type'))
+                                            ->label(t('railsky.labels.incident_type'))
                                             ->options(EmployeeSuspension::getAvailableIncidentTypes())
                                             ->nullable()
                                             ->reactive()
@@ -153,7 +153,7 @@ class EmployeeSuspensionResource extends Resource
                                                 $set('underlying_incident', null);
                                             }),
                                         Forms\Components\Select::make('incident_id')
-                                            ->label(__('railsky.labels.specific_incident'))
+                                            ->label(t('railsky.labels.specific_incident'))
                                             ->options(function (callable $get) {
                                                 $incidentType = $get('incident_type');
                                                 $employeeId = $get('employee_id');
@@ -202,7 +202,7 @@ class EmployeeSuspensionResource extends Resource
                                             ->searchable()
                                             ->visible(fn (callable $get) => $get('incident_type') && $get('incident_type') !== 'manual'),
                                         Forms\Components\TextInput::make('underlying_incident')
-                                            ->label(__('railsky.labels.incident_description'))
+                                            ->label(t('railsky.labels.incident_description'))
                                             ->maxLength(255)
                                             ->visible(fn (callable $get) => ! $get('incident_type') || $get('incident_type') === 'manual')
                                             ->required(fn (callable $get) => ! $get('incident_type') || $get('incident_type') === 'manual'),
@@ -214,18 +214,18 @@ class EmployeeSuspensionResource extends Resource
                                 Section::make(__('railsky.sections.description'))
                                     ->schema([
                                         Forms\Components\Textarea::make('description')
-                                            ->label(__('railsky.fields.description'))
+                                            ->label(t('railsky.fields.description'))
                                             ->rows(4),
                                     ]),
 
                                 Section::make(__('railsky.sections.action_plan'))
                                     ->schema([
                                         Forms\Components\Textarea::make('action_plan')
-                                            ->label(__('railsky.labels.general_action_plan_description'))
+                                            ->label(t('railsky.labels.general_action_plan_description'))
                                             ->rows(3)
                                             ->helperText(t('railsky.help.action_plan_description')),
                                         Forms\Components\Textarea::make('conditions_for_reinstatement')
-                                            ->label(__('railsky.labels.conditions_for_reinstatement'))
+                                            ->label(t('railsky.labels.conditions_for_reinstatement'))
                                             ->rows(3),
                                     ])->columns(2),
 
@@ -233,11 +233,11 @@ class EmployeeSuspensionResource extends Resource
                                     ->description(t('railsky.help.action_plan_details'))
                                     ->schema([
                                         Forms\Components\Placeholder::make('action_plan_title')
-                                            ->label(__('railsky.labels.action_plan_title'))
+                                            ->label(t('railsky.labels.action_plan_title'))
                                             ->content(fn ($record) => $record->actionPlan?->title ?? __('railsky.labels.no_action_plan')),
 
                                         Forms\Components\Placeholder::make('action_plan_status')
-                                            ->label(__('railsky.labels.action_plan_status'))
+                                            ->label(t('railsky.labels.action_plan_status'))
                                             ->content(function ($record) {
                                                 if (! $record->actionPlan) {
                                                     return '-';
@@ -254,7 +254,7 @@ class EmployeeSuspensionResource extends Resource
                                             }),
 
                                         Forms\Components\Placeholder::make('action_plan_progress')
-                                            ->label(__('railsky.labels.progress'))
+                                            ->label(t('railsky.labels.progress'))
                                             ->content(function ($record) {
                                                 if (! $record->actionPlan) {
                                                     return '-';
@@ -267,15 +267,15 @@ class EmployeeSuspensionResource extends Resource
                                             }),
 
                                         Forms\Components\Placeholder::make('action_plan_deadline')
-                                            ->label(__('railsky.labels.deadline'))
+                                            ->label(t('railsky.labels.deadline'))
                                             ->content(fn ($record) => $record->actionPlan?->deadline?->format('d.m.Y') ?? '-'),
 
                                         Forms\Components\Placeholder::make('action_plan_created')
-                                            ->label(__('railsky.fields.created_at'))
+                                            ->label(t('railsky.fields.created_at'))
                                             ->content(fn ($record) => $record->actionPlan?->created_at?->format('d.m.Y H:i') ?? '-'),
 
                                         Forms\Components\Placeholder::make('action_plan_updated')
-                                            ->label(__('railsky.fields.updated_at'))
+                                            ->label(t('railsky.fields.updated_at'))
                                             ->content(fn ($record) => $record->actionPlan?->updated_at?->format('d.m.Y H:i') ?? '-'),
                                     ])
                                     ->columns(3)
@@ -288,11 +288,11 @@ class EmployeeSuspensionResource extends Resource
                                             ->label('')
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
-                                                    ->label(__('railsky.labels.task'))
+                                                    ->label(t('railsky.labels.task'))
                                                     ->required()
                                                     ->columnSpan(2),
                                                 Forms\Components\Select::make('action_plan_task_type_id')
-                                                    ->label(__('railsky.labels.type'))
+                                                    ->label(t('railsky.labels.type'))
                                                     ->options(function () {
                                                         return ActionPlanTaskType::active()
                                                             ->orderBy('sort_order')
@@ -313,25 +313,25 @@ class EmployeeSuspensionResource extends Resource
                                                         }
                                                     }),
                                                 Forms\Components\Textarea::make('description')
-                                                    ->label(__('railsky.fields.description'))
+                                                    ->label(t('railsky.fields.description'))
                                                     ->rows(2)
                                                     ->columnSpanFull(),
                                                 Forms\Components\Select::make('priority')
-                                                    ->label(__('railsky.labels.priority'))
+                                                    ->label(t('railsky.labels.priority'))
                                                     ->options(EmployeeActionPlanTask::PRIORITIES)
                                                     ->default('medium'),
                                                 Forms\Components\Select::make('status')
-                                                    ->label(__('railsky.fields.status'))
+                                                    ->label(t('railsky.fields.status'))
                                                     ->options(EmployeeActionPlanTask::STATUSES)
                                                     ->default('pending'),
                                                 Forms\Components\DatePicker::make('due_date')
-                                                    ->label(__('railsky.labels.due_date')),
+                                                    ->label(t('railsky.labels.due_date')),
                                                 Forms\Components\TextInput::make('estimated_hours')
-                                                    ->label(__('railsky.labels.estimated_hours'))
+                                                    ->label(t('railsky.labels.estimated_hours'))
                                                     ->numeric()
                                                     ->step(0.5),
                                                 Forms\Components\Select::make('assigned_to_employee_id')
-                                                    ->label(__('railsky.labels.assigned_to'))
+                                                    ->label(t('railsky.labels.assigned_to'))
                                                     ->options(function () {
                                                         return \App\Models\Employee::orderBy('employee_number')
                                                             ->get()
@@ -341,7 +341,7 @@ class EmployeeSuspensionResource extends Resource
                                                     })
                                                     ->searchable(),
                                                 Forms\Components\Select::make('supervisor_employee_id')
-                                                    ->label(__('railsky.labels.supervisor'))
+                                                    ->label(t('railsky.labels.supervisor'))
                                                     ->options(function () {
                                                         return \App\Models\Employee::orderBy('employee_number')
                                                             ->get()
@@ -351,22 +351,22 @@ class EmployeeSuspensionResource extends Resource
                                                     })
                                                     ->searchable(),
                                                 Forms\Components\Toggle::make('requires_approval')
-                                                    ->label(__('railsky.labels.requires_approval'))
+                                                    ->label(t('railsky.labels.requires_approval'))
                                                     ->reactive(),
                                                 Forms\Components\Select::make('approval_status')
-                                                    ->label(__('railsky.labels.approval_status'))
+                                                    ->label(t('railsky.labels.approval_status'))
                                                     ->options(EmployeeActionPlanTask::APPROVAL_STATUSES)
                                                     ->default('not_required')
                                                     ->visible(fn (callable $get) => $get('requires_approval')),
                                                 Forms\Components\TextInput::make('progress_percentage')
-                                                    ->label(__('railsky.labels.progress_percentage'))
+                                                    ->label(t('railsky.labels.progress_percentage'))
                                                     ->numeric()
                                                     ->minValue(0)
                                                     ->maxValue(100)
                                                     ->step(5)
                                                     ->default(0),
                                                 Forms\Components\Textarea::make('completion_notes')
-                                                    ->label(__('railsky.labels.completion_notes'))
+                                                    ->label(t('railsky.labels.completion_notes'))
                                                     ->rows(2)
                                                     ->visible(fn (callable $get) => in_array($get('status'), ['completed', 'in_progress']))
                                                     ->columnSpanFull(),
@@ -458,16 +458,16 @@ class EmployeeSuspensionResource extends Resource
                                 Section::make(__('railsky.sections.document_references'))
                                     ->schema([
                                         Forms\Components\Repeater::make('document_references')
-                                            ->label(__('railsky.labels.document_references'))
+                                            ->label(t('railsky.labels.document_references'))
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
-                                                    ->label(__('railsky.labels.title'))
+                                                    ->label(t('railsky.labels.title'))
                                                     ->required(),
                                                 Forms\Components\TextInput::make('reference')
-                                                    ->label(__('railsky.labels.reference'))
+                                                    ->label(t('railsky.labels.reference'))
                                                     ->required(),
                                                 Forms\Components\Textarea::make('description')
-                                                    ->label(__('railsky.fields.description'))
+                                                    ->label(t('railsky.fields.description'))
                                                     ->rows(2),
                                             ])
                                             ->columns(2)
@@ -480,17 +480,17 @@ class EmployeeSuspensionResource extends Resource
                                 Section::make(__('railsky.sections.lifting_details'))
                                     ->schema([
                                         Forms\Components\DateTimePicker::make('lifted_date')
-                                            ->label(__('railsky.labels.lifted_at')),
+                                            ->label(t('railsky.labels.lifted_at')),
                                         Forms\Components\Select::make('lifted_by_employee_id')
-                                            ->label(__('railsky.labels.lifted_by'))
+                                            ->label(t('railsky.labels.lifted_by'))
                                             ->relationship('liftedBy', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number']),
                                         Forms\Components\Textarea::make('lift_reason')
-                                            ->label(__('railsky.labels.lift_reason'))
+                                            ->label(t('railsky.labels.lift_reason'))
                                             ->rows(3),
                                         Forms\Components\Textarea::make('notes')
-                                            ->label(__('railsky.labels.notes'))
+                                            ->label(t('railsky.labels.notes'))
                                             ->rows(4),
                                     ])->columns(2),
                             ]),
@@ -504,22 +504,22 @@ class EmployeeSuspensionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('suspensionReason.name')
-                    ->label(__('railsky.labels.suspension_reason'))
+                    ->label(t('railsky.labels.suspension_reason'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('incident_display')
-                    ->label(__('railsky.labels.underlying_incident'))
+                    ->label(t('railsky.labels.underlying_incident'))
                     ->getStateUsing(fn ($record) => $record->getIncidentDisplayName())
                     ->wrap()
                     ->limit(50),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->colors([
                         'warning' => 'pending',
                         'danger' => 'active',
@@ -527,44 +527,44 @@ class EmployeeSuspensionResource extends Resource
                         'secondary' => ['expired', 'appealed'],
                     ]),
                 Tables\Columns\BadgeColumn::make('severity_level')
-                    ->label(__('railsky.labels.severity_level'))
+                    ->label(t('railsky.labels.severity_level'))
                     ->colors([
                         'success' => 'low',
                         'warning' => 'medium',
                         'danger' => ['high', 'critical'],
                     ]),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label(__('railsky.labels.from'))
+                    ->label(t('railsky.labels.from'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label(__('railsky.labels.to'))
+                    ->label(t('railsky.labels.to'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.fields.active'))
+                    ->label(t('railsky.fields.active'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options(EmployeeSuspension::STATUSES),
                 Tables\Filters\SelectFilter::make('severity_level')
-                    ->label(__('railsky.labels.severity_level'))
+                    ->label(t('railsky.labels.severity_level'))
                     ->options(EmployeeSuspension::SEVERITY_LEVELS),
                 Tables\Filters\Filter::make('active')
-                    ->label(__('railsky.labels.active_suspensions'))
+                    ->label(t('railsky.labels.active_suspensions'))
                     ->query(fn (Builder $query): Builder => $query->active()),
                 Tables\Filters\Filter::make('expired')
-                    ->label(__('railsky.labels.expired_suspensions'))
+                    ->label(t('railsky.labels.expired_suspensions'))
                     ->query(fn (Builder $query): Builder => $query->expired()),
                 Tables\Filters\Filter::make('requiring_review')
-                    ->label(__('railsky.labels.requiring_review'))
+                    ->label(t('railsky.labels.requiring_review'))
                     ->query(fn (Builder $query): Builder => $query->requiringReview()),
             ])
             ->recordActions([

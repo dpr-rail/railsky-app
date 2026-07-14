@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\InfSectionKeyResource;
 use App\Filament\Admin\Resources\ZlbConfigurationResource;
 use App\Models\InfLine;
 use App\Models\ZlbConfiguration;
+use App\Services\InfLineAccessService;
 use Filament\Actions;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -24,6 +26,8 @@ class ZlbConfigurationsTable extends BaseSettingsTable
     {
         return $table
             ->query(ZlbConfiguration::query()->with('infLine'))
+            ->modelLabel('Zugleitbetrieb-Konfiguration')
+            ->pluralModelLabel('Zugleitbetrieb-Konfigurationen')
             ->columns([
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('infLine.code')->label('Strecke')->sortable(),
@@ -33,7 +37,8 @@ class ZlbConfigurationsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(ZlbConfiguration::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->getFormSchema())
+                    ->visible(fn () => ZlbConfigurationResource\Pages\ListZlbConfigurations::lineWithoutConfigurationExists()),
             ])
             ->recordActions([
                 Actions\Action::make('stations')
@@ -41,6 +46,18 @@ class ZlbConfigurationsTable extends BaseSettingsTable
                     ->icon('heroicon-o-map-pin')
                     ->color('info')
                     ->url(fn (ZlbConfiguration $record) => ZlbConfigurationResource\Pages\EditZlbConfiguration::getUrl(['record' => $record])),
+                Actions\Action::make('section_keys')
+                    ->label('Streckenabschnittschlüssel')
+                    ->icon('heroicon-o-key')
+                    ->color('gray')
+                    ->disabled(fn (ZlbConfiguration $record) => blank($record->inf_line_id))
+                    ->action(function (ZlbConfiguration $record) {
+                        if ($record->infLine) {
+                            app(InfLineAccessService::class)->setActiveLine($record->infLine);
+                        }
+
+                        return redirect(InfSectionKeyResource::getUrl('index'));
+                    }),
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

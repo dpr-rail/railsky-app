@@ -22,15 +22,15 @@ class SecurityEventsRelationManager extends RelationManager
             ->recordTitleAttribute('eventType.name')
             ->columns([
                 Tables\Columns\TextColumn::make('eventType.name')
-                    ->label(__('railsky.labels.event_type')),
+                    ->label(t('railsky.labels.event_type')),
                 Tables\Columns\TextColumn::make('event_date')
-                    ->label(__('railsky.labels.event_date'))
+                    ->label(t('railsky.labels.event_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('description')
-                    ->label(__('railsky.labels.description'))
+                    ->label(t('railsky.labels.description'))
                     ->limit(50),
                 Tables\Columns\TextColumn::make('eventStatus.name')
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

@@ -63,7 +63,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\IconColumn::make('executed_at')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->icon(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'heroicon-o-check-circle' : 'heroicon-o-clock'
                     )
                     ->color(fn (EmployeeMonitoringEventExecution $record): string => $record->executed_at ? 'success' : 'gray'
@@ -73,34 +73,34 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->alignCenter()
                     ->width('50px'),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.last_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->sortable()
                     ->searchable()
                     ->limit(15),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.first_name')
-                    ->label(__('railsky.labels.first_name'))
+                    ->label(t('railsky.labels.first_name'))
                     ->sortable()
                     ->searchable()
                     ->limit(15),
                 Tables\Columns\TextColumn::make('employeeMonitoring.employee.deploymentLocation.name')
-                    ->label(__('railsky.labels.deployment_location_short'))
+                    ->label(t('railsky.labels.deployment_location_short'))
                     ->sortable()
                     ->searchable()
                     ->limit(15)
                     ->tooltip(fn ($record) => $record->employeeMonitoring->employee->deploymentLocation->name ?? ''),
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.event'))
+                    ->label(t('railsky.labels.event'))
                     ->sortable()
                     ->searchable()
                     ->limit(20)
                     ->wrap(),
                 Tables\Columns\TextColumn::make('window_start_date')
-                    ->label(__('railsky.labels.from_short'))
+                    ->label(t('railsky.labels.from_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('window_end_date')
-                    ->label(__('railsky.labels.until_short'))
+                    ->label(t('railsky.labels.until_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn (EmployeeMonitoringEventExecution $record): string => self::getWindowEndColor($record)
@@ -110,13 +110,13 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ])
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('executed_at')
-                    ->label(__('railsky.labels.executed_short'))
+                    ->label(t('railsky.labels.executed_short'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->placeholder('-')
                     ->width('85px'),
                 Tables\Columns\TextColumn::make('planned_date')
-                    ->label(__('railsky.labels.planned'))
+                    ->label(t('railsky.labels.planned'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->placeholder('-')
@@ -125,7 +125,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\DatePicker::make('planned_date')
-                                    ->label(__('railsky.fields.planned_date'))
+                                    ->label(t('railsky.fields.planned_date'))
                                     ->minDate(now()->toDateString())
                                     ->native(false)
                                     ->displayFormat('d.m.Y'),
@@ -142,7 +142,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     )
                     ->width('90px'),
                 Tables\Columns\TextColumn::make('executor.full_name')
-                    ->label(__('railsky.labels.assigned'))
+                    ->label(t('railsky.labels.assigned'))
                     ->sortable()
                     ->searchable(['first_name', 'last_name'])
                     ->placeholder('-')
@@ -151,7 +151,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
                             ->form([
                                 Forms\Components\Select::make('executor_employee_id')
-                                    ->label(__('railsky.fields.assigned_to'))
+                                    ->label(t('railsky.fields.assigned_to'))
                                     ->relationship('executor', 'first_name')
                                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->full_name)
                                     ->searchable(['first_name', 'last_name'])
@@ -172,12 +172,12 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->limit(15),
                 // Toggleable columns - hidden by default
                 Tables\Columns\TextColumn::make('employeeMonitoring.monitoringCycle.name')
-                    ->label(__('railsky.labels.cycle'))
+                    ->label(t('railsky.labels.cycle'))
                     ->sortable()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('employeeMonitoring.end_date')
-                    ->label(__('railsky.labels.cycle_end'))
+                    ->label(t('railsky.labels.cycle_end'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -186,7 +186,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             ->defaultSort('window_end_date', 'asc')
             ->filters([
                 Tables\Filters\TernaryFilter::make('executed')
-                    ->label(__('railsky.filters.execution_status'))
+                    ->label(t('railsky.filters.execution_status'))
                     ->placeholder(__('railsky.filters.all_events'))
                     ->trueLabel(__('railsky.filters.executed_events'))
                     ->falseLabel(__('railsky.filters.pending_events'))
@@ -198,11 +198,11 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->default(false),
 
                 Tables\Filters\Filter::make('unplanned')
-                    ->label(__('railsky.filters.unplanned_events'))
+                    ->label(t('railsky.filters.unplanned_events'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('planned_date')),
 
                 Tables\Filters\SelectFilter::make('deployment_location_id')
-                    ->label(__('railsky.filters.workplace'))
+                    ->label(t('railsky.filters.workplace'))
                     ->query(function ($query, $data) {
                         if ($data['value']) {
                             return $query->whereHas('employeeMonitoring.employee', function ($q) use ($data) {
@@ -216,7 +216,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->searchable(),
 
                 Tables\Filters\Filter::make('my_planned_events')
-                    ->label(__('railsky.filters.my_planned_events'))
+                    ->label(t('railsky.filters.my_planned_events'))
                     ->query(fn (Builder $query): Builder => $query
                         ->where('executor_employee_id', auth()->id())
                         ->whereNotNull('planned_date')
@@ -224,7 +224,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             ])
             ->recordActions([
                 Actions\Action::make('execute_event')
-                    ->label(__('railsky.actions.execute'))
+                    ->label(t('railsky.actions.execute'))
                     ->icon('heroicon-o-play')
                     ->color('success')
                     ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
@@ -234,7 +234,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     ->modalWidth('7xl')
                     ->modalSubmitActionLabel(__('railsky.actions.save')),
                 Actions\ViewAction::make()
-                    ->label(__('railsky.actions.view')),
+                    ->label(t('railsky.actions.view')),
             ])
             ->bulkActions([]);
     }
@@ -319,7 +319,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             Section::make(__('railsky.sections.execution_details'))
                 ->schema([
                     Forms\Components\Select::make('executor_employee_id')
-                        ->label(__('railsky.labels.executor'))
+                        ->label(t('railsky.labels.executor'))
                         ->options(\App\Models\Employee::where('status', 'active')->get()->pluck('full_name', 'id'))
                         ->searchable()
                         ->required()
@@ -334,13 +334,13 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             return null;
                         }),
                     Forms\Components\TextInput::make('location')
-                        ->label(__('railsky.labels.location')),
+                        ->label(t('railsky.labels.location')),
                     Forms\Components\DateTimePicker::make('executed_at')
-                        ->label(__('railsky.labels.executed_at'))
+                        ->label(t('railsky.labels.executed_at'))
                         ->default(now())
                         ->required(),
                     Forms\Components\Select::make('status')
-                        ->label(__('railsky.labels.status'))
+                        ->label(t('railsky.labels.status'))
                         ->options([
                             'in_progress' => __('railsky.status.in_progress'),
                             'completed' => __('railsky.status.completed'),
@@ -350,7 +350,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         ->required()
                         ->reactive(),
                     Forms\Components\Textarea::make('cancellation_reason')
-                        ->label(__('railsky.labels.cancellation_reason'))
+                        ->label(t('railsky.labels.cancellation_reason'))
                         ->required()
                         ->rows(3)
                         ->visible(fn ($get) => $get('status') === 'cancelled'),
@@ -366,7 +366,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                 // Criterion name/label
                 $fieldSchema[] = Forms\Components\Placeholder::make("criterion_{$index}_name")
-                    ->label(__('railsky.labels.criterion'))
+                    ->label(t('railsky.labels.criterion'))
                     ->content($criterion['name'] ?? '');
 
                 // Build field based on type
@@ -375,7 +375,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                 switch ($type) {
                     case 'score':
                         $fieldSchema[] = Forms\Components\TextInput::make("criteria.{$index}.score")
-                            ->label(__('railsky.labels.score'))
+                            ->label(t('railsky.labels.score'))
                             ->numeric()
                             ->minValue(0)
                             ->maxValue($criterion['max_score'] ?? 10)
@@ -388,7 +388,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         $likertScale = $criterion['likert_scale'] ?? '5';
                         $likertOptions = self::getLikertOptions($likertScale);
                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
-                            ->label(__('railsky.labels.rating'))
+                            ->label(t('railsky.labels.rating'))
                             ->options($likertOptions)
                             ->required($isRequired)
                             ->inline(count($likertOptions) <= 5);
@@ -396,21 +396,21 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                     case 'timestamp':
                         $fieldSchema[] = Forms\Components\DateTimePicker::make("criteria.{$index}.timestamp_value")
-                            ->label(__('railsky.labels.timestamp'))
+                            ->label(t('railsky.labels.timestamp'))
                             ->default(now())
                             ->required($isRequired);
                         break;
 
                     case 'checkbox':
                         $fieldSchema[] = Forms\Components\Checkbox::make("criteria.{$index}.boolean_value")
-                            ->label(__('railsky.labels.value'))
+                            ->label(t('railsky.labels.value'))
                             ->required($isRequired);
                         break;
 
                     case 'checkbox_group':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
-                            ->label(__('railsky.labels.options'))
+                            ->label(t('railsky.labels.options'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
@@ -418,7 +418,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'select':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\Select::make("criteria.{$index}.text_value")
-                            ->label(__('railsky.labels.selection'))
+                            ->label(t('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
@@ -426,14 +426,14 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'radio_group':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\Radio::make("criteria.{$index}.text_value")
-                            ->label(__('railsky.labels.selection'))
+                            ->label(t('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         break;
 
                     case 'text':
                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.text_value")
-                            ->label(__('railsky.labels.text'))
+                            ->label(t('railsky.labels.text'))
                             ->rows(2)
                             ->required($isRequired);
                         break;
@@ -441,17 +441,17 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'select_with_note':
                         $options = $criterion['options'] ?? [];
                         $fieldSchema[] = Forms\Components\CheckboxList::make("criteria.{$index}.checkbox_group_value")
-                            ->label(__('railsky.labels.selection'))
+                            ->label(t('railsky.labels.selection'))
                             ->options(array_combine($options, $options))
                             ->required($isRequired);
                         $fieldSchema[] = Forms\Components\Textarea::make("criteria.{$index}.note_value")
-                            ->label(__('railsky.labels.note'))
+                            ->label(t('railsky.labels.note'))
                             ->rows(1);
                         break;
 
                     case 'signature':
                         $fieldSchema[] = SignaturePad::make("criteria.{$index}.signature_data")
-                            ->label(__('railsky.labels.signature'))
+                            ->label(t('railsky.labels.signature'))
                             ->helperText(t('railsky.help.signature_pad'))
                             ->required($isRequired)
                             ->canvasHeight(200)
@@ -490,7 +490,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             }
 
             $observationSchema[] = Forms\Components\Select::make('observation_template_select')
-                ->label(__('railsky.labels.insert_template'))
+                ->label(t('railsky.labels.insert_template'))
                 ->options($templateOptions)
                 ->placeholder(__('railsky.placeholders.select_template'))
                 ->reactive()
@@ -511,7 +511,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         }
 
         $observationSchema[] = Forms\Components\Textarea::make('observations')
-            ->label(__('railsky.labels.observations'))
+            ->label(t('railsky.labels.observations'))
             ->rows(4);
 
         // Recommendation templates
@@ -523,7 +523,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
             }
 
             $recommendationSchema[] = Forms\Components\Select::make('recommendation_template_select')
-                ->label(__('railsky.labels.insert_template'))
+                ->label(t('railsky.labels.insert_template'))
                 ->options($templateOptions)
                 ->placeholder(__('railsky.placeholders.select_template'))
                 ->reactive()
@@ -544,7 +544,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         }
 
         $recommendationSchema[] = Forms\Components\Textarea::make('recommendations')
-            ->label(__('railsky.labels.recommendations'))
+            ->label(t('railsky.labels.recommendations'))
             ->rows(3);
 
         $formFields[] = Section::make(__('railsky.sections.observations_recommendations'))
@@ -553,7 +553,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                 $recommendationSchema,
                 [
                     Forms\Components\Textarea::make('notes')
-                        ->label(__('railsky.labels.notes'))
+                        ->label(t('railsky.labels.notes'))
                         ->rows(3)
                         ->columnSpanFull(),
                 ]

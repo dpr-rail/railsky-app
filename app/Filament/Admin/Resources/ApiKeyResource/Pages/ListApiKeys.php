@@ -14,7 +14,7 @@ class ListApiKeys extends ListRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label(__('railsky.admin.api_key.actions.create'))
+                ->label(t('railsky.admin.api_key.actions.create'))
                 ->icon('heroicon-o-plus')
                 ->modalHeading(t('railsky.admin.api_key.modals.create_heading'))
                 ->modalDescription(t('railsky.admin.api_key.modals.create_description')),

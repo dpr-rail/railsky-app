@@ -14,7 +14,7 @@ class EditInfInspectionChecklist extends EditRecord
     {
         return [
             Actions\Action::make('manage_items')
-                ->label(__('railsky.inspection.resources.checklist_item.plural_label'))
+                ->label(t('railsky.inspection.resources.checklist_item.plural_label'))
                 ->icon('heroicon-o-list-bullet')
                 ->url(fn () => InfInspectionChecklistResource::getUrl('manage-items', ['record' => $this->record])),
             Actions\DeleteAction::make(),

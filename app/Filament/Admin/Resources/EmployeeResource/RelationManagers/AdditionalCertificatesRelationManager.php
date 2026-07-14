@@ -22,15 +22,15 @@ class AdditionalCertificatesRelationManager extends RelationManager
             ->recordTitleAttribute('certificate_name')
             ->columns([
                 Tables\Columns\TextColumn::make('certificate_name')
-                    ->label(__('railsky.labels.certificate_name')),
+                    ->label(t('railsky.labels.certificate_name')),
                 Tables\Columns\TextColumn::make('issued_date')
-                    ->label(__('railsky.labels.issued_date'))
+                    ->label(t('railsky.labels.issued_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.labels.expiry_date'))
+                    ->label(t('railsky.labels.expiry_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('issuing_organization')
-                    ->label(__('railsky.labels.issuing_organization')),
+                    ->label(t('railsky.labels.issuing_organization')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

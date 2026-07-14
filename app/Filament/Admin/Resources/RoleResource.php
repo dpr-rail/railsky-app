@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\RoleResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\InstalledModule;
 use BackedEnum;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions;
@@ -17,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -87,7 +89,7 @@ class RoleResource extends Resource
                     Grid::make(2)
                         ->schema([
                             TextInput::make('name')
-                                ->label(__('railsky.labels.name'))
+                                ->label(t('railsky.labels.name'))
                                 ->required()
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
@@ -119,20 +121,32 @@ class RoleResource extends Resource
         $groups = [];
         $accounted = [];
 
-        $add = function (?string $groupKey, string $permissionLabel, string $permissionName) use (&$groups, &$accounted) {
+        $groupLabel = function (?string $groupKey): string {
+            if (! $groupKey) {
+                return __('railsky.navigation.groups.administration');
+            }
+
+            return InstalledModule::where('code', $groupKey)->value('name') ?? Str::headline($groupKey);
+        };
+
+        $actionLabel = fn (string $action): string => $action === 'update'
+            ? __('railsky.common.edit')
+            : __("railsky.common.{$action}");
+
+        $add = function (?string $groupKey, string $permissionLabel, string $permissionName) use (&$groups, &$accounted, $groupLabel) {
             $key = $groupKey ?? 'administration';
-            $groups[$key]['label'] ??= $groupKey ? Str::headline($groupKey) : __('railsky.navigation.groups.administration');
+            $groups[$key]['label'] ??= $groupLabel($groupKey);
             $groups[$key]['permissions'][$permissionName] = $permissionLabel;
             $accounted[$permissionName] = true;
         };
 
         foreach ($panel->getResources() as $resourceClass) {
             $code = $resourceClass::getPermissionCode();
-            $resourceLabel = Str::headline($code);
+            $resourceLabel = $resourceClass::getLabel() ?: Str::headline($code);
             foreach (RolesAndPermissionsSeeder::CRUD_ACTIONS as $action) {
                 $add(
                     $resourceClass::getModuleGroupKey(),
-                    Str::headline($action).' '.$resourceLabel,
+                    $actionLabel($action).' '.$resourceLabel,
                     "{$action}_{$code}"
                 );
             }
@@ -145,7 +159,7 @@ class RoleResource extends Resource
             $code = $pageClass::getPermissionCode();
             $add(
                 $pageClass::getModuleGroupKey(),
-                Str::headline($code),
+                $pageClass::getNavigationLabel() ?: Str::headline($code),
                 "view_{$code}"
             );
         }
@@ -155,7 +169,8 @@ class RoleResource extends Resource
         foreach (Permission::pluck('name') as $name) {
             if (! isset($accounted[$name])) {
                 $groups['other']['label'] ??= __('railsky.labels.other_permissions_group');
-                $groups['other']['permissions'][$name] = Str::headline($name);
+                $translationKey = "railsky.permission_names.{$name}";
+                $groups['other']['permissions'][$name] = Lang::has($translationKey) ? __($translationKey) : Str::headline($name);
             }
         }
 
@@ -178,22 +193,22 @@ class RoleResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('permissions_count')
-                    ->label(__('railsky.labels.permissions_count'))
+                    ->label(t('railsky.labels.permissions_count'))
                     ->counts('permissions')
                     ->sortable(),
 
                 TextColumn::make('users_count')
-                    ->label(__('railsky.labels.users_count'))
+                    ->label(t('railsky.labels.users_count'))
                     ->counts('users')
                     ->sortable(),
 
                 TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

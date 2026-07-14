@@ -62,6 +62,11 @@ class BulkPermissionManagement extends Page implements HasForms
         return __('railsky.pages.bulk_permission_management.title');
     }
 
+    public function getTitle(): string
+    {
+        return __('railsky.pages.bulk_permission_management.title');
+    }
+
     public function form(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
         return $schema
@@ -75,7 +80,7 @@ class BulkPermissionManagement extends Page implements HasForms
                 ->description(t('railsky.help.select_employee_function'))
                 ->schema([
                     Select::make('employee_function_id')
-                        ->label(__('railsky.labels.employee_function'))
+                        ->label(t('railsky.labels.employee_function'))
                         ->options(EmployeeFunction::all()->pluck('name', 'id'))
                         ->searchable()
                         ->required()
@@ -86,7 +91,7 @@ class BulkPermissionManagement extends Page implements HasForms
                 ->description(t('railsky.help.select_event_types'))
                 ->schema([
                     CheckboxList::make('event_type_ids')
-                        ->label(__('railsky.labels.monitoring_event_types'))
+                        ->label(t('railsky.labels.monitoring_event_types'))
                         ->options(MonitoringEventType::all()->pluck('name', 'id'))
                         ->columns(2)
                         ->searchable()
@@ -97,19 +102,19 @@ class BulkPermissionManagement extends Page implements HasForms
                 ->description(t('railsky.help.configure_permissions'))
                 ->schema([
                     Toggle::make('can_view')
-                        ->label(__('railsky.labels.can_view_events'))
+                        ->label(t('railsky.labels.can_view_events'))
                         ->default(true)
                         ->inline(false),
                     Toggle::make('can_execute')
-                        ->label(__('railsky.labels.can_execute_events'))
+                        ->label(t('railsky.labels.can_execute_events'))
                         ->default(true)
                         ->inline(false),
                     Toggle::make('can_plan')
-                        ->label(__('railsky.labels.can_plan_events'))
+                        ->label(t('railsky.labels.can_plan_events'))
                         ->default(false)
                         ->inline(false),
                     Toggle::make('can_plan_for_others')
-                        ->label(__('railsky.labels.can_plan_for_others'))
+                        ->label(t('railsky.labels.can_plan_for_others'))
                         ->default(false)
                         ->inline(false),
                 ])
@@ -131,7 +136,7 @@ class BulkPermissionManagement extends Page implements HasForms
     {
         return [
             Action::make('apply')
-                ->label(__('railsky.actions.apply_permissions'))
+                ->label(t('railsky.actions.apply_permissions'))
                 ->action('applyPermissions')
                 ->requiresConfirmation()
                 ->modalHeading(t('railsky.modals.apply_bulk_permissions'))
@@ -139,7 +144,7 @@ class BulkPermissionManagement extends Page implements HasForms
                 ->modalSubmitActionLabel(__('railsky.actions.apply')),
 
             Action::make('preview')
-                ->label(__('railsky.actions.preview_changes'))
+                ->label(t('railsky.actions.preview_changes'))
                 ->action('previewChanges')
                 ->color('gray'),
         ];

@@ -91,7 +91,7 @@ class InfSpeedRestrictionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_restrictions.sections.location'))
                     ->schema([
                         Forms\Components\Select::make('direction')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                             ->options([
                                 InfSpeedRestriction::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                                 InfSpeedRestriction::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
@@ -131,7 +131,7 @@ class InfSpeedRestrictionResource extends Resource
                                 : __('railsky.infrastructure.speed_restrictions.help.linked_element')),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->maxLength(50)
                             ->placeholder('La 1/2025'),
                     ])->columns(2),
@@ -139,14 +139,14 @@ class InfSpeedRestrictionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_restrictions.sections.km_range'))
                     ->schema([
                         Forms\Components\TextInput::make('km_from')
-                            ->label(__('railsky.infrastructure.labels.km_from'))
+                            ->label(t('railsky.infrastructure.labels.km_from'))
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
                             ->required(fn (Get $get) => $get('direction') !== InfSpeedRestriction::DIRECTION_OPERATIONAL_POINT),
 
                         Forms\Components\TextInput::make('km_to')
-                            ->label(__('railsky.infrastructure.labels.km_to'))
+                            ->label(t('railsky.infrastructure.labels.km_to'))
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
@@ -158,7 +158,7 @@ class InfSpeedRestrictionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_restrictions.sections.restriction_details'))
                     ->schema([
                         Forms\Components\Select::make('restriction_type')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
                             ->options([
                                 InfSpeedRestriction::TYPE_SPEED => __('railsky.infrastructure.speed_restrictions.type.speed'),
                                 InfSpeedRestriction::TYPE_INFORMATION => __('railsky.infrastructure.speed_restrictions.type.information'),
@@ -169,7 +169,7 @@ class InfSpeedRestrictionResource extends Resource
                             ->live(),
 
                         Forms\Components\TextInput::make('speed_kmh')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.speed_kmh'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.speed_kmh'))
                             ->numeric()
                             ->minValue(0)
                             ->maxValue(300)
@@ -178,13 +178,13 @@ class InfSpeedRestrictionResource extends Resource
                             ->required(fn (Get $get) => $get('restriction_type') === InfSpeedRestriction::TYPE_SPEED),
 
                         Forms\Components\Toggle::make('is_signaled')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.is_signaled'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.is_signaled'))
                             ->helperText(t('railsky.infrastructure.speed_restrictions.help.is_signaled'))
                             ->default(true)
                             ->visible(fn (Get $get) => $get('restriction_type') === InfSpeedRestriction::TYPE_SPEED),
 
                         Forms\Components\Select::make('icon_code')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.icon'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.icon'))
                             ->options(fn () => InfRestrictionIcon::orderBy('sort_order')
                                 ->get()
                                 ->mapWithKeys(fn ($icon) => [$icon->code => $icon->name])
@@ -193,12 +193,12 @@ class InfSpeedRestrictionResource extends Resource
                             ->preload(),
 
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(2)
                             ->columnSpanFull(),
 
                         Forms\Components\Textarea::make('reason')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.reason'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.reason'))
                             ->rows(2)
                             ->columnSpanFull()
                             ->helperText(t('railsky.infrastructure.speed_restrictions.help.reason')),
@@ -207,18 +207,18 @@ class InfSpeedRestrictionResource extends Resource
                 Section::make(__('railsky.infrastructure.speed_restrictions.sections.validity'))
                     ->schema([
                         Forms\Components\DateTimePicker::make('valid_from')
-                            ->label(__('railsky.labels.valid_from'))
+                            ->label(t('railsky.labels.valid_from'))
                             ->seconds(false)
                             ->default(now()->startOfDay())
                             ->helperText(t('railsky.infrastructure.speed_restrictions.help.valid_from_time')),
 
                         Forms\Components\DateTimePicker::make('valid_to')
-                            ->label(__('railsky.labels.valid_to'))
+                            ->label(t('railsky.labels.valid_to'))
                             ->seconds(false)
                             ->helperText(t('railsky.infrastructure.speed_restrictions.help.valid_to_time')),
 
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->options([
                                 InfSpeedRestriction::STATUS_DRAFT => __('railsky.infrastructure.speed_restrictions.status.draft'),
                                 InfSpeedRestriction::STATUS_PENDING => __('railsky.infrastructure.speed_restrictions.status.pending_approval'),
@@ -238,16 +238,16 @@ class InfSpeedRestrictionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('km_range')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.km_range'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.km_range'))
                     ->sortable(['km_from']),
 
                 Tables\Columns\TextColumn::make('direction')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                     ->formatStateUsing(fn (string $state, $record): string => match ($state) {
                         InfSpeedRestriction::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                         InfSpeedRestriction::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
@@ -265,11 +265,11 @@ class InfSpeedRestrictionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('speed_display')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.speed_kmh'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.speed_kmh'))
                     ->sortable(['speed_kmh']),
 
                 Tables\Columns\TextColumn::make('restriction_type')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         InfSpeedRestriction::TYPE_SPEED => __('railsky.infrastructure.speed_restrictions.type.speed'),
                         InfSpeedRestriction::TYPE_INFORMATION => __('railsky.infrastructure.speed_restrictions.type.information'),
@@ -285,7 +285,7 @@ class InfSpeedRestrictionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         InfSpeedRestriction::STATUS_DRAFT => __('railsky.infrastructure.speed_restrictions.status.draft'),
                         InfSpeedRestriction::STATUS_PENDING => __('railsky.infrastructure.speed_restrictions.status.pending_approval'),
@@ -305,18 +305,18 @@ class InfSpeedRestrictionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('valid_from')
-                    ->label(__('railsky.labels.valid_from'))
+                    ->label(t('railsky.labels.valid_from'))
                     ->date()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('valid_to')
-                    ->label(__('railsky.labels.valid_to'))
+                    ->label(t('railsky.labels.valid_to'))
                     ->date()
                     ->sortable()
                     ->placeholder('-'),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -324,7 +324,7 @@ class InfSpeedRestrictionResource extends Resource
             ->defaultSort('km_from')
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         InfSpeedRestriction::STATUS_DRAFT => __('railsky.infrastructure.speed_restrictions.status.draft'),
                         InfSpeedRestriction::STATUS_PENDING => __('railsky.infrastructure.speed_restrictions.status.pending_approval'),
@@ -335,7 +335,7 @@ class InfSpeedRestrictionResource extends Resource
                     ->multiple(),
 
                 Tables\Filters\SelectFilter::make('direction')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.direction'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.direction'))
                     ->options([
                         InfSpeedRestriction::DIRECTION_ASCENDING => __('railsky.infrastructure.speed_restrictions.direction.ascending'),
                         InfSpeedRestriction::DIRECTION_DESCENDING => __('railsky.infrastructure.speed_restrictions.direction.descending'),
@@ -344,7 +344,7 @@ class InfSpeedRestrictionResource extends Resource
                     ]),
 
                 Tables\Filters\SelectFilter::make('restriction_type')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.restriction_type'))
                     ->options([
                         InfSpeedRestriction::TYPE_SPEED => __('railsky.infrastructure.speed_restrictions.type.speed'),
                         InfSpeedRestriction::TYPE_INFORMATION => __('railsky.infrastructure.speed_restrictions.type.information'),
@@ -352,7 +352,7 @@ class InfSpeedRestrictionResource extends Resource
                     ]),
 
                 Tables\Filters\TernaryFilter::make('currently_valid')
-                    ->label(__('railsky.infrastructure.speed_restrictions.filters.currently_valid'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.filters.currently_valid'))
                     ->queries(
                         true: fn (Builder $query) => $query->currentlyValid(),
                         false: fn (Builder $query) => $query->where(function ($q) {
@@ -368,7 +368,7 @@ class InfSpeedRestrictionResource extends Resource
 
                 // Submit for approval action
                 Actions\Action::make('submitForApproval')
-                    ->label(__('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('info')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_DRAFT)
@@ -385,7 +385,7 @@ class InfSpeedRestrictionResource extends Resource
 
                 // Approve action
                 Actions\Action::make('approve')
-                    ->label(__('railsky.infrastructure.speed_restrictions.actions.approve'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.actions.approve'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_PENDING)
@@ -402,7 +402,7 @@ class InfSpeedRestrictionResource extends Resource
 
                 // Activate action
                 Actions\Action::make('activate')
-                    ->label(__('railsky.infrastructure.speed_restrictions.actions.activate'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.actions.activate'))
                     ->icon('heroicon-o-play')
                     ->color('success')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_APPROVED)
@@ -419,13 +419,13 @@ class InfSpeedRestrictionResource extends Resource
 
                 // Lift action
                 Actions\Action::make('lift')
-                    ->label(__('railsky.infrastructure.speed_restrictions.actions.lift'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.actions.lift'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_ACTIVE)
                     ->form([
                         Forms\Components\Textarea::make('lift_reason')
-                            ->label(__('railsky.infrastructure.speed_restrictions.labels.lift_reason'))
+                            ->label(t('railsky.infrastructure.speed_restrictions.labels.lift_reason'))
                             ->required()
                             ->rows(3),
                     ])

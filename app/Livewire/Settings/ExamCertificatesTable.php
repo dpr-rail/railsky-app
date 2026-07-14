@@ -21,6 +21,8 @@ class ExamCertificatesTable extends BaseSettingsTable
     {
         return $table
             ->query(ExamCertificateLayout::query())
+            ->modelLabel('Bescheinigungslayout')
+            ->pluralModelLabel('Bescheinigungslayouts')
             ->columns([
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('examType.name')->label('Prüfungstyp')->sortable(),

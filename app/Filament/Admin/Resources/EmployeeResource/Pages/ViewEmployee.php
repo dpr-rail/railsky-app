@@ -14,7 +14,7 @@ class ViewEmployee extends ViewRecord
     {
         return [
             Actions\Action::make('overview')
-                ->label(__('railsky.actions.overview'))
+                ->label(t('railsky.actions.overview'))
                 ->icon('heroicon-o-eye')
                 ->url(fn () => static::getResource()::getUrl('overview', ['record' => $this->record]))
                 ->color('info'),

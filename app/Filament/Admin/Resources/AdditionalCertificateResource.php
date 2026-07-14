@@ -63,26 +63,26 @@ class AdditionalCertificateResource extends Resource
                                 Section::make(__('railsky.sections.employee_and_certificate'))
                                     ->schema([
                                         Forms\Components\Select::make('employee_id')
-                                            ->label(__('railsky.labels.employee'))
+                                            ->label(t('railsky.labels.employee'))
                                             ->relationship('employee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                             )
                                             ->searchable(['employee_number', 'first_name', 'last_name'])
                                             ->required(),
                                         Forms\Components\TextInput::make('certificate_number')
-                                            ->label(__('railsky.labels.certificate_number'))
+                                            ->label(t('railsky.labels.certificate_number'))
                                             ->maxLength(255),
                                         Forms\Components\DatePicker::make('issue_date')
-                                            ->label(__('railsky.labels.issue_date'))
+                                            ->label(t('railsky.labels.issue_date'))
                                             ->required()
                                             ->default(now()),
                                         Forms\Components\DatePicker::make('expiry_date')
-                                            ->label(__('railsky.labels.expiry_date')),
+                                            ->label(t('railsky.labels.expiry_date')),
                                         Forms\Components\TextInput::make('issuing_authority')
-                                            ->label(__('railsky.labels.issuing_authority'))
+                                            ->label(t('railsky.labels.issuing_authority'))
                                             ->maxLength(255),
                                         Forms\Components\Placeholder::make('status_display')
-                                            ->label(__('railsky.fields.status'))
+                                            ->label(t('railsky.fields.status'))
                                             ->content(fn ($record) => $record ? AdditionalCertificate::STATUSES[$record->status] ?? $record->status : __('railsky.options.status.in_progress'))
                                             ->helperText(t('railsky.help.status_change_via_actions')),
                                     ])->columns(2),
@@ -93,10 +93,10 @@ class AdditionalCertificateResource extends Resource
                                 Section::make(__('railsky.sections.vehicle_classes'))
                                     ->schema([
                                         Forms\Components\Toggle::make('has_class_a')
-                                            ->label(__('railsky.labels.class_a'))
+                                            ->label(t('railsky.labels.class_a'))
                                             ->default(false),
                                         Forms\Components\Select::make('class_b_type')
-                                            ->label(__('railsky.labels.class_b_variant'))
+                                            ->label(t('railsky.labels.class_b_variant'))
                                             ->options(AdditionalCertificate::CLASS_B_TYPES)
                                             ->nullable()
                                             ->helperText(t('railsky.help.b_class_selection')),
@@ -108,7 +108,7 @@ class AdditionalCertificateResource extends Resource
                                 Section::make(__('railsky.sections.languages'))
                                     ->schema([
                                         Forms\Components\CheckboxList::make('languageSkills')
-                                            ->label(__('railsky.labels.language_skills'))
+                                            ->label(t('railsky.labels.language_skills'))
                                             ->relationship('languageSkills', 'language')
                                             ->searchable()
                                             ->bulkToggleable()
@@ -123,15 +123,15 @@ class AdditionalCertificateResource extends Resource
                                 Section::make(__('railsky.sections.further_information'))
                                     ->schema([
                                         Forms\Components\Textarea::make('additional_information')
-                                            ->label(__('railsky.labels.additional_information'))
+                                            ->label(t('railsky.labels.additional_information'))
                                             ->rows(4)
                                             ->maxLength(65535),
                                         Forms\Components\Textarea::make('restrictions')
-                                            ->label(__('railsky.labels.restrictions'))
+                                            ->label(t('railsky.labels.restrictions'))
                                             ->rows(4)
                                             ->maxLength(65535),
                                         Forms\Components\Textarea::make('notes')
-                                            ->label(__('railsky.labels.internal_notes'))
+                                            ->label(t('railsky.labels.internal_notes'))
                                             ->rows(3)
                                             ->maxLength(65535),
                                     ]),
@@ -146,31 +146,31 @@ class AdditionalCertificateResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.labels.employee'))
+                    ->label(t('railsky.labels.employee'))
                     ->getStateUsing(fn ($record) => "{$record->employee->first_name} {$record->employee->last_name}"
                     )
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('certificate_number')
-                    ->label(__('railsky.labels.certificate_number'))
+                    ->label(t('railsky.labels.certificate_number'))
                     ->searchable()
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('classes_display')
-                    ->label(__('railsky.labels.classes'))
+                    ->label(t('railsky.labels.classes'))
                     ->getStateUsing(fn ($record) => $record->classes_display)
                     ->placeholder('-'),
                 Tables\Columns\TextColumn::make('languageSkills')
-                    ->label(__('railsky.labels.languages'))
+                    ->label(t('railsky.labels.languages'))
                     ->getStateUsing(fn ($record) => $record->languageSkills->map(fn ($skill) => "{$skill->language}: {$skill->level}"
                     )->join(', ')
                     )
                     ->limit(50)
                     ->placeholder('-'),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->colors([
                         'gray' => 'in_progress',
                         'success' => 'valid',
@@ -181,37 +181,37 @@ class AdditionalCertificateResource extends Resource
                     ])
                     ->formatStateUsing(fn ($state) => AdditionalCertificate::STATUSES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.labels.valid_until'))
+                    ->label(t('railsky.labels.valid_until'))
                     ->date()
                     ->sortable()
                     ->placeholder('-'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options(AdditionalCertificate::STATUSES),
                 Tables\Filters\Filter::make('has_class_a')
-                    ->label(__('railsky.labels.has_class_a'))
+                    ->label(t('railsky.labels.has_class_a'))
                     ->query(fn (Builder $query): Builder => $query->where('has_class_a', true)
                     ),
                 Tables\Filters\SelectFilter::make('class_b_type')
-                    ->label(__('railsky.labels.class_b_type'))
+                    ->label(t('railsky.labels.class_b_type'))
                     ->options(AdditionalCertificate::CLASS_B_TYPES),
                 Tables\Filters\Filter::make('expiring_soon')
-                    ->label(__('railsky.labels.expiring_soon'))
+                    ->label(t('railsky.labels.expiring_soon'))
                     ->query(fn (Builder $query): Builder => $query->expiring()
                     ),
             ])
             ->recordActions([
                 Actions\Action::make('generate_preview')
-                    ->label(__('railsky.actions.preview'))
+                    ->label(t('railsky.actions.preview'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->url(fn ($record) => route('additional-certificate.generate-preview', ['employee' => $record->employee_id]))
                     ->openUrlInNewTab(),
 
                 Actions\Action::make('generate_certificate')
-                    ->label(__('railsky.actions.issue'))
+                    ->label(t('railsky.actions.issue'))
                     ->icon('heroicon-o-document-check')
                     ->color('success')
                     ->url(fn ($record) => route('additional-certificate.generate', ['employee' => $record->employee_id]))
@@ -219,12 +219,12 @@ class AdditionalCertificateResource extends Resource
                     ->visible(fn ($record) => in_array($record->status, ['in_progress', null])),
 
                 Actions\Action::make('suspend')
-                    ->label(__('railsky.actions.suspend'))
+                    ->label(t('railsky.actions.suspend'))
                     ->icon('heroicon-o-pause')
                     ->color('warning')
                     ->form([
                         Forms\Components\Textarea::make('suspension_reason')
-                            ->label(__('railsky.labels.suspension_reason'))
+                            ->label(t('railsky.labels.suspension_reason'))
                             ->required()
                             ->rows(4)
                             ->helperText(t('railsky.help.suspension_reason')),
@@ -244,12 +244,12 @@ class AdditionalCertificateResource extends Resource
                     ->visible(fn ($record) => $record->status === 'valid'),
 
                 Actions\Action::make('revoke')
-                    ->label(__('railsky.actions.revoke_certificate'))
+                    ->label(t('railsky.actions.revoke_certificate'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->form([
                         Forms\Components\Textarea::make('revocation_reason')
-                            ->label(__('railsky.labels.revocation_reason'))
+                            ->label(t('railsky.labels.revocation_reason'))
                             ->required()
                             ->rows(4)
                             ->helperText(t('railsky.help.revocation_reason')),

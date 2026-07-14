@@ -27,7 +27,7 @@ class InfVehicleTypeResource extends Resource
 
     protected static ?string $model = InfVehicleType::class;
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
+    protected static string|BackedEnum|null $navigationIcon = 'railsky-locomotive';
 
     protected static ?int $navigationSort = 45;
 
@@ -62,7 +62,7 @@ class InfVehicleTypeResource extends Resource
                         ->maxLength(50)
                         ->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('name')
-                        ->label(__('railsky.vehicle_types.fields.name'))
+                        ->label(t('railsky.vehicle_types.fields.name'))
                         ->required()
                         ->maxLength(255)
                         ->columnSpan(2),
@@ -73,10 +73,10 @@ class InfVehicleTypeResource extends Resource
                 ]),
                 Grid::make(3)->schema([
                     Forms\Components\TextInput::make('manufacturer')
-                        ->label(__('railsky.vehicle_types.fields.manufacturer'))
+                        ->label(t('railsky.vehicle_types.fields.manufacturer'))
                         ->maxLength(100),
                     Forms\Components\Select::make('vehicle_category')
-                        ->label(__('railsky.vehicle_types.fields.vehicle_category'))
+                        ->label(t('railsky.vehicle_types.fields.vehicle_category'))
                         ->options([
                             'dmu' => __('railsky.vehicle_types.categories.dmu'),
                             'emu' => __('railsky.vehicle_types.categories.emu'),
@@ -86,15 +86,15 @@ class InfVehicleTypeResource extends Resource
                             'freight' => __('railsky.vehicle_types.categories.freight'),
                         ]),
                     Forms\Components\Toggle::make('is_active')
-                        ->label(__('railsky.vehicle_types.fields.is_active'))
+                        ->label(t('railsky.vehicle_types.fields.is_active'))
                         ->default(true),
                 ]),
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('source')
-                        ->label(__('railsky.vehicle_types.fields.source'))
+                        ->label(t('railsky.vehicle_types.fields.source'))
                         ->maxLength(100),
                     Forms\Components\Textarea::make('notes')
-                        ->label(__('railsky.vehicle_types.fields.notes'))
+                        ->label(t('railsky.vehicle_types.fields.notes'))
                         ->rows(2),
                 ]),
             ]),
@@ -102,26 +102,26 @@ class InfVehicleTypeResource extends Resource
             Section::make(__('railsky.vehicle_types.sections.mass'))->schema([
                 Grid::make(4)->schema([
                     Forms\Components\TextInput::make('mass_t')
-                        ->label(__('railsky.vehicle_types.fields.mass_t'))
+                        ->label(t('railsky.vehicle_types.fields.mass_t'))
                         ->required()
                         ->numeric()
                         ->minValue(0.1)
                         ->suffix('t'),
                     Forms\Components\TextInput::make('rotating_mass_factor_percent')
-                        ->label(__('railsky.vehicle_types.fields.rotating_mass_factor_percent'))
+                        ->label(t('railsky.vehicle_types.fields.rotating_mass_factor_percent'))
                         ->numeric()
                         ->default(8.0)
                         ->minValue(0)
                         ->maxValue(30)
                         ->suffix('%'),
                     Forms\Components\TextInput::make('max_speed_kmh')
-                        ->label(__('railsky.vehicle_types.fields.max_speed_kmh'))
+                        ->label(t('railsky.vehicle_types.fields.max_speed_kmh'))
                         ->required()
                         ->integer()
                         ->minValue(1)
                         ->suffix('km/h'),
                     Forms\Components\TextInput::make('power_kw')
-                        ->label(__('railsky.vehicle_types.fields.power_kw'))
+                        ->label(t('railsky.vehicle_types.fields.power_kw'))
                         ->integer()
                         ->minValue(0)
                         ->suffix('kW'),
@@ -156,7 +156,7 @@ class InfVehicleTypeResource extends Resource
             Section::make(__('railsky.vehicle_types.sections.braking'))->schema([
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('service_brake_deceleration_mss')
-                        ->label(__('railsky.vehicle_types.fields.service_brake_deceleration_mss'))
+                        ->label(t('railsky.vehicle_types.fields.service_brake_deceleration_mss'))
                         ->required()
                         ->numeric()
                         ->default(0.6)
@@ -164,7 +164,7 @@ class InfVehicleTypeResource extends Resource
                         ->maxValue(5.0)
                         ->suffix('m/s²'),
                     Forms\Components\TextInput::make('emergency_brake_deceleration_mss')
-                        ->label(__('railsky.vehicle_types.fields.emergency_brake_deceleration_mss'))
+                        ->label(t('railsky.vehicle_types.fields.emergency_brake_deceleration_mss'))
                         ->numeric()
                         ->minValue(0.1)
                         ->maxValue(5.0)
@@ -210,20 +210,20 @@ class InfVehicleTypeResource extends Resource
                     ->sortable()
                     ->copyable(),
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.vehicle_types.fields.name'))
+                    ->label(t('railsky.vehicle_types.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('vehicle_category')
-                    ->label(__('railsky.vehicle_types.fields.vehicle_category'))
+                    ->label(t('railsky.vehicle_types.fields.vehicle_category'))
                     ->formatStateUsing(fn ($state) => __("railsky.vehicle_types.categories.{$state}", [], 'de') ?: $state)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('mass_t')
-                    ->label(__('railsky.vehicle_types.fields.mass_t'))
+                    ->label(t('railsky.vehicle_types.fields.mass_t'))
                     ->suffix(' t')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('max_speed_kmh')
-                    ->label(__('railsky.vehicle_types.fields.max_speed_kmh'))
+                    ->label(t('railsky.vehicle_types.fields.max_speed_kmh'))
                     ->suffix(' km/h')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('power_kw')
@@ -231,16 +231,16 @@ class InfVehicleTypeResource extends Resource
                     ->suffix(' kW')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('source')
-                    ->label(__('railsky.vehicle_types.fields.source'))
+                    ->label(t('railsky.vehicle_types.fields.source'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.vehicle_types.fields.is_active'))
+                    ->label(t('railsky.vehicle_types.fields.is_active'))
                     ->boolean(),
             ])
             ->defaultSort('code')
             ->filters([
                 Tables\Filters\SelectFilter::make('vehicle_category')
-                    ->label(__('railsky.vehicle_types.fields.vehicle_category'))
+                    ->label(t('railsky.vehicle_types.fields.vehicle_category'))
                     ->options([
                         'dmu' => __('railsky.vehicle_types.categories.dmu'),
                         'emu' => __('railsky.vehicle_types.categories.emu'),
@@ -250,7 +250,7 @@ class InfVehicleTypeResource extends Resource
                         'freight' => __('railsky.vehicle_types.categories.freight'),
                     ]),
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.vehicle_types.fields.is_active')),
+                    ->label(t('railsky.vehicle_types.fields.is_active')),
             ])
             ->recordActions([
                 Actions\EditAction::make(),

@@ -57,6 +57,11 @@ class TimetablePlannerPage extends Page
         return __('railsky.timetable.navigation.planner');
     }
 
+    public function getTitle(): string
+    {
+        return __('railsky.timetable.navigation.planner');
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('railsky.timetable.navigation.group');

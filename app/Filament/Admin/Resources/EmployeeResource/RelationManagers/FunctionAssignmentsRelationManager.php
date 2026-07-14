@@ -22,12 +22,12 @@ class FunctionAssignmentsRelationManager extends RelationManager
             ->recordTitleAttribute('employeeFunction.name')
             ->columns([
                 Tables\Columns\TextColumn::make('employeeFunction.name')
-                    ->label(__('railsky.labels.function')),
+                    ->label(t('railsky.labels.function')),
                 Tables\Columns\TextColumn::make('assigned_at')
-                    ->label(__('railsky.labels.assigned_date'))
+                    ->label(t('railsky.labels.assigned_date'))
                     ->date(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ])
             ->filters([
                 //

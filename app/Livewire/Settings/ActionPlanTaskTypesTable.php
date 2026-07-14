@@ -19,6 +19,8 @@ class ActionPlanTaskTypesTable extends BaseSettingsTable
     {
         return $table
             ->query(ActionPlanTaskType::query())
+            ->modelLabel('Aktionsplan-Aufgabentyp')
+            ->pluralModelLabel('Aktionsplan-Aufgabentypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

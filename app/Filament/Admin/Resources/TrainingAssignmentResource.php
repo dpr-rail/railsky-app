@@ -39,6 +39,21 @@ class TrainingAssignmentResource extends Resource
         return __('railsky.navigation.groups.training');
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.training_assignment.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.training_assignment.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.training_assignment.plural_label');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -51,7 +66,7 @@ class TrainingAssignmentResource extends Resource
                             ->required()
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->preload()
-                            ->label(__('railsky.training.labels.trainee_employee'))
+                            ->label(t('railsky.training.labels.trainee_employee'))
                             ->helperText(t('railsky.training.help.select_trainee')),
 
                         Forms\Components\Select::make('target_function_id')
@@ -59,7 +74,7 @@ class TrainingAssignmentResource extends Resource
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->label(__('railsky.training.labels.target_function'))
+                            ->label(t('railsky.training.labels.target_function'))
                             ->helperText(t('railsky.training.help.target_function')),
 
                         Forms\Components\Select::make('professional_experience_type_id')
@@ -67,7 +82,7 @@ class TrainingAssignmentResource extends Resource
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->label(__('railsky.training.labels.professional_experience_type'))
+                            ->label(t('railsky.training.labels.professional_experience_type'))
                             ->helperText(t('railsky.training.help.professional_experience_type')),
                     ])->columns(3),
 
@@ -79,20 +94,20 @@ class TrainingAssignmentResource extends Resource
                             ->required()
                             ->searchable(['first_name', 'last_name'])
                             ->preload()
-                            ->label(__('railsky.training.labels.training_manager'))
+                            ->label(t('railsky.training.labels.training_manager'))
                             ->helperText(t('railsky.training.help.training_manager')),
 
                         Forms\Components\DatePicker::make('start_date')
                             ->required()
-                            ->label(__('railsky.labels.start_date'))
+                            ->label(t('railsky.labels.start_date'))
                             ->default(now()),
 
                         Forms\Components\DatePicker::make('expected_completion_date')
-                            ->label(__('railsky.training.labels.expected_completion_date'))
+                            ->label(t('railsky.training.labels.expected_completion_date'))
                             ->afterOrEqual('start_date'),
 
                         Forms\Components\DatePicker::make('actual_completion_date')
-                            ->label(__('railsky.training.labels.actual_completion_date'))
+                            ->label(t('railsky.training.labels.actual_completion_date'))
                             ->disabled()
                             ->dehydrated(false)
                             ->helperText(t('railsky.training.help.auto_completion_date')),
@@ -106,7 +121,7 @@ class TrainingAssignmentResource extends Resource
                             ->multiple()
                             ->searchable()
                             ->preload()
-                            ->label(__('railsky.training.labels.deployment_locations'))
+                            ->label(t('railsky.training.labels.deployment_locations'))
                             ->helperText(t('railsky.training.help.deployment_locations_autofill'))
                             ->afterStateHydrated(function (Forms\Components\Select $component, ?TrainingAssignment $record) {
                                 if (! $record) {
@@ -134,17 +149,17 @@ class TrainingAssignmentResource extends Resource
                             ])
                             ->default('draft')
                             ->required()
-                            ->label(__('railsky.labels.status')),
+                            ->label(t('railsky.labels.status')),
 
                         Forms\Components\Textarea::make('notes')
                             ->rows(3)
                             ->columnSpanFull()
-                            ->label(__('railsky.labels.notes')),
+                            ->label(t('railsky.labels.notes')),
 
                         Forms\Components\Textarea::make('justification_for_reduction')
                             ->rows(3)
                             ->columnSpanFull()
-                            ->label(__('railsky.training.labels.justification_for_reduction'))
+                            ->label(t('railsky.training.labels.justification_for_reduction'))
                             ->helperText(t('railsky.training.help.justification_for_reduction')),
                     ])->columns(1),
             ]);
@@ -157,12 +172,12 @@ class TrainingAssignmentResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.training.labels.trainee'))
+                    ->label(t('railsky.training.labels.trainee'))
                     ->searchable(['employee.first_name', 'employee.last_name', 'employee.employee_number'])
                     ->sortable(['employee.last_name']),
 
                 Tables\Columns\TextColumn::make('targetFunction.name')
-                    ->label(__('railsky.training.labels.target_function'))
+                    ->label(t('railsky.training.labels.target_function'))
                     ->badge()
                     ->color('info')
                     ->searchable()
@@ -177,10 +192,10 @@ class TrainingAssignmentResource extends Resource
                         'cancelled' => 'danger',
                         default => 'gray',
                     })
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
 
                 Tables\Columns\TextColumn::make('progress')
-                    ->label(__('railsky.labels.progress'))
+                    ->label(t('railsky.labels.progress'))
                     ->getStateUsing(function ($record) use ($progressService) {
                         $progress = $progressService->calculateAssignmentProgress($record);
 
@@ -190,7 +205,7 @@ class TrainingAssignmentResource extends Resource
                     ->color(fn ($state): string => (int) str_replace('%', '', $state) === 100 ? 'success' : 'warning'),
 
                 Tables\Columns\TextColumn::make('trainingManager.full_name')
-                    ->label(__('railsky.training.labels.training_manager'))
+                    ->label(t('railsky.training.labels.training_manager'))
                     ->searchable(['trainingManager.first_name', 'trainingManager.last_name'])
                     ->sortable(['trainingManager.last_name'])
                     ->toggleable(),
@@ -198,25 +213,25 @@ class TrainingAssignmentResource extends Resource
                 Tables\Columns\TextColumn::make('start_date')
                     ->date()
                     ->sortable()
-                    ->label(__('railsky.labels.start_date')),
+                    ->label(t('railsky.labels.start_date')),
 
                 Tables\Columns\TextColumn::make('expected_completion_date')
                     ->date()
                     ->sortable()
-                    ->label(__('railsky.training.labels.expected_completion'))
+                    ->label(t('railsky.training.labels.expected_completion'))
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('actual_completion_date')
                     ->date()
                     ->sortable()
-                    ->label(__('railsky.status.completed'))
+                    ->label(t('railsky.status.completed'))
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label(__('railsky.labels.created_at')),
+                    ->label(t('railsky.labels.created_at')),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
@@ -226,30 +241,30 @@ class TrainingAssignmentResource extends Resource
                         'completed' => __('railsky.status.completed'),
                         'cancelled' => __('railsky.status.cancelled'),
                     ])
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
 
                 Tables\Filters\SelectFilter::make('target_function_id')
                     ->relationship('targetFunction', 'name')
                     ->searchable()
                     ->preload()
-                    ->label(__('railsky.training.labels.target_function')),
+                    ->label(t('railsky.training.labels.target_function')),
 
                 Tables\Filters\SelectFilter::make('training_manager_id')
                     ->relationship('trainingManager', 'last_name')
                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->last_name}, {$record->first_name}")
                     ->searchable()
                     ->preload()
-                    ->label(__('railsky.training.labels.training_manager')),
+                    ->label(t('railsky.training.labels.training_manager')),
 
                 Tables\Filters\Filter::make('active_assignments')
-                    ->label(__('railsky.training.filters.active_assignments'))
+                    ->label(t('railsky.training.filters.active_assignments'))
                     ->query(fn ($query) => $query->where('status', 'active')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('provision_user')
-                    ->label(__('railsky.training.actions.provision_user_account'))
+                    ->label(t('railsky.training.actions.provision_user_account'))
                     ->icon('heroicon-o-user-plus')
                     ->color('success')
                     ->visible(fn ($record) => ! $record->employee->user_id)
@@ -277,18 +292,18 @@ class TrainingAssignmentResource extends Resource
                 Section::make(__('railsky.training.sections.assignment_details'))
                     ->schema([
                         TextEntry::make('employee.full_name')
-                            ->label(__('railsky.training.labels.trainee')),
+                            ->label(t('railsky.training.labels.trainee')),
 
                         TextEntry::make('targetFunction.name')
-                            ->label(__('railsky.training.labels.target_function'))
+                            ->label(t('railsky.training.labels.target_function'))
                             ->badge()
                             ->color('info'),
 
                         TextEntry::make('professionalExperienceType.name')
-                            ->label(__('railsky.training.labels.experience_type')),
+                            ->label(t('railsky.training.labels.experience_type')),
 
                         TextEntry::make('trainingManager.full_name')
-                            ->label(__('railsky.training.labels.training_manager')),
+                            ->label(t('railsky.training.labels.training_manager')),
 
                         TextEntry::make('status')
                             ->badge()
@@ -313,7 +328,7 @@ class TrainingAssignmentResource extends Resource
                 Section::make(__('railsky.training.sections.progress_overview'))
                     ->schema([
                         TextEntry::make('progress')
-                            ->label(__('railsky.training.labels.overall_progress'))
+                            ->label(t('railsky.training.labels.overall_progress'))
                             ->getStateUsing(function ($record) use ($progressService) {
                                 $progress = $progressService->calculateAssignmentProgress($record);
 
@@ -328,12 +343,12 @@ class TrainingAssignmentResource extends Resource
                 Section::make(__('railsky.training.sections.notes'))
                     ->schema([
                         TextEntry::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->markdown()
                             ->hidden(fn ($record) => ! $record->notes),
 
                         TextEntry::make('justification_for_reduction')
-                            ->label(__('railsky.training.labels.justification_for_reduction'))
+                            ->label(t('railsky.training.labels.justification_for_reduction'))
                             ->markdown()
                             ->hidden(fn ($record) => ! $record->justification_for_reduction),
                     ]),

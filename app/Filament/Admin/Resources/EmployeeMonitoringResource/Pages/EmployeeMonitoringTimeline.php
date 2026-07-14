@@ -39,11 +39,11 @@ class EmployeeMonitoringTimeline extends Page
     {
         return [
             Actions\Action::make('back_to_events')
-                ->label(__('railsky.actions.back_to_events'))
+                ->label(t('railsky.actions.back_to_events'))
                 ->icon('heroicon-o-calendar-days')
                 ->url(fn (): string => static::getResource()::getUrl('events', ['record' => $this->record->id])),
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back_to_overview'))
+                ->label(t('railsky.actions.back_to_overview'))
                 ->url(fn (): string => static::getResource()::getUrl('view', ['record' => $this->record->id])),
         ];
     }

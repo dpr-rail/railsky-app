@@ -55,7 +55,7 @@ class InfDefectSeverityTypeResource extends Resource
         return $schema->schema([
             Section::make()->schema([
                 Forms\Components\TextInput::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true)
@@ -64,12 +64,12 @@ class InfDefectSeverityTypeResource extends Resource
                     ->disabledOn('edit'),
 
                 Forms\Components\TextInput::make('label')
-                    ->label(__('railsky.fields.label'))
+                    ->label(t('railsky.fields.label'))
                     ->required()
                     ->maxLength(100),
 
                 Forms\Components\Select::make('color')
-                    ->label(__('railsky.fields.color'))
+                    ->label(t('railsky.fields.color'))
                     ->options([
                         'danger' => 'Rot (kritisch)',
                         'warning' => 'Orange (Warnung)',
@@ -81,14 +81,14 @@ class InfDefectSeverityTypeResource extends Resource
                     ->default('gray'),
 
                 Forms\Components\TextInput::make('sort_order')
-                    ->label(__('railsky.fields.sort_order'))
+                    ->label(t('railsky.fields.sort_order'))
                     ->numeric()
                     ->integer()
                     ->default(50)
                     ->helperText('Kleinere Zahl = weiter oben in Auswahllisten.'),
 
                 Forms\Components\Toggle::make('is_active')
-                    ->label(__('railsky.fields.is_active'))
+                    ->label(t('railsky.fields.is_active'))
                     ->default(true)
                     ->helperText('Inaktive Stufen werden in neuen Formularen nicht angeboten.'),
             ])->columns(2),
@@ -105,12 +105,12 @@ class InfDefectSeverityTypeResource extends Resource
                     ->width(50),
 
                 Tables\Columns\TextColumn::make('label')
-                    ->label(__('railsky.fields.label'))
+                    ->label(t('railsky.fields.label'))
                     ->sortable()
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->badge()
                     ->color(fn ($record) => $record->color),
 
@@ -120,7 +120,7 @@ class InfDefectSeverityTypeResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.fields.is_active'))
+                    ->label(t('railsky.fields.is_active'))
                     ->boolean(),
             ])
             ->defaultSort('sort_order')

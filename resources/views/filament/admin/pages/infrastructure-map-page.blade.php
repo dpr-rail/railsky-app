@@ -1,16 +1,4 @@
 <x-filament-panels::page>
-    {{-- Tailwind Play CDN for utility classes --}}
-    @push('scripts')
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-    <script>
-        tailwind.config = {
-            important: false,
-            darkMode: 'class',
-            corePlugins: { preflight: false }
-        }
-    </script>
-    @endpush
-
     {{-- Leaflet CSS & JS --}}
     @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -1591,7 +1579,6 @@
                     // Row-occupancy collision avoidance for side-mounted elements.
                     // Each side tracks which x-intervals are occupied per row.
                     // A new element is placed in the lowest row where its x-interval is free.
-                    const SYMBOL_H = 32;
                     const ELEM_HALF_W = SYMBOL_H / 2 + 6; // half-width incl. label margin
                     const rowOccupancy = { above: {}, below: {} };
 

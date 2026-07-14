@@ -19,6 +19,8 @@ class InfStopTypesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfStopType::query())
+            ->modelLabel('Haltestellentyp')
+            ->pluralModelLabel('Haltestellentypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('label_de')->label('Bezeichnung (DE)')->searchable()->sortable(),

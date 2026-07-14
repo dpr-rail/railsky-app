@@ -65,11 +65,11 @@ class PendingApprovalsWidget extends BaseWidget
             )
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
-                    ->label(__('railsky.admin.pending_approvals.fields.employee_number')),
+                    ->label(t('railsky.admin.pending_approvals.fields.employee_number')),
                 Tables\Columns\TextColumn::make('employee_name')
-                    ->label(__('railsky.admin.pending_approvals.fields.employee_name')),
+                    ->label(t('railsky.admin.pending_approvals.fields.employee_name')),
                 Tables\Columns\BadgeColumn::make('type')
-                    ->label(__('railsky.admin.pending_approvals.fields.type'))
+                    ->label(t('railsky.admin.pending_approvals.fields.type'))
                     ->colors([
                         'warning' => 'absence',
                         'info' => 'time_tracking',
@@ -80,19 +80,19 @@ class PendingApprovalsWidget extends BaseWidget
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('description')
-                    ->label(__('railsky.admin.pending_approvals.fields.description'))
+                    ->label(t('railsky.admin.pending_approvals.fields.description'))
                     ->wrap(),
                 Tables\Columns\TextColumn::make('days')
-                    ->label(__('railsky.admin.pending_approvals.fields.days'))
+                    ->label(t('railsky.admin.pending_approvals.fields.days'))
                     ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) : '-'),
                 Tables\Columns\TextColumn::make('submitted_at')
-                    ->label(__('railsky.admin.pending_approvals.fields.submitted_at'))
+                    ->label(t('railsky.admin.pending_approvals.fields.submitted_at'))
                     ->dateTime()
                     ->sortable(),
             ])
             ->recordActions([
                 Action::make('approve')
-                    ->label(__('railsky.admin.pending_approvals.actions.approve'))
+                    ->label(t('railsky.admin.pending_approvals.actions.approve'))
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->action(function ($record) {
@@ -114,12 +114,12 @@ class PendingApprovalsWidget extends BaseWidget
                             ->send();
                     }),
                 Action::make('reject')
-                    ->label(__('railsky.admin.pending_approvals.actions.reject'))
+                    ->label(t('railsky.admin.pending_approvals.actions.reject'))
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->form([
                         \Filament\Forms\Components\Textarea::make('rejection_reason')
-                            ->label(__('railsky.admin.pending_approvals.actions.rejection_reason'))
+                            ->label(t('railsky.admin.pending_approvals.actions.rejection_reason'))
                             ->required()
                             ->rows(3),
                     ])

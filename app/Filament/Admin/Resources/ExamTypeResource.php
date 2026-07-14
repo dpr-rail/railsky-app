@@ -14,7 +14,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ExamTypeResource extends Resource
 {
@@ -28,11 +27,29 @@ class ExamTypeResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Exam Organization';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.exam_organization');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.exam_type.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.exam_type.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.exam_type.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -43,11 +60,11 @@ class ExamTypeResource extends Resource
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->label(__('railsky.training.labels.exam_type_name')),
+                            ->label(t('railsky.training.labels.exam_type_name')),
 
                         Forms\Components\TextInput::make('name_de')
                             ->maxLength(255)
-                            ->label(__('railsky.training.labels.name_german')),
+                            ->label(t('railsky.training.labels.name_german')),
 
                         Forms\Components\TextInput::make('code')
                             ->required()
@@ -55,19 +72,19 @@ class ExamTypeResource extends Resource
                             ->unique(ignoreRecord: true)
                             ->regex('/^[A-Z0-9_]+$/')
                             ->helperText(t('railsky.training.help.uppercase_code_hint'))
-                            ->label(__('railsky.training.labels.exam_type_code')),
+                            ->label(t('railsky.training.labels.exam_type_code')),
 
                         Forms\Components\Textarea::make('description')
                             ->rows(3)
-                            ->label(__('railsky.labels.description')),
+                            ->label(t('railsky.labels.description')),
 
                         Forms\Components\Textarea::make('description_de')
                             ->rows(3)
-                            ->label(__('railsky.training.labels.description_german')),
+                            ->label(t('railsky.training.labels.description_german')),
 
                         Forms\Components\Toggle::make('is_active')
                             ->default(true)
-                            ->label(__('railsky.labels.active')),
+                            ->label(t('railsky.labels.active')),
                     ])
                     ->columns(2),
             ]);
@@ -81,27 +98,27 @@ class ExamTypeResource extends Resource
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction))
-                    ->label(__('railsky.training.labels.exam_type')),
+                    ->label(t('railsky.training.labels.exam_type')),
 
                 Tables\Columns\TextColumn::make('code')
                     ->searchable()
                     ->sortable()
                     ->badge()
-                    ->label(__('railsky.labels.code')),
+                    ->label(t('railsky.labels.code')),
 
                 Tables\Columns\TextColumn::make('sequences_count')
                     ->counts('sequences')
-                    ->label(__('railsky.training.labels.sequences_count'))
+                    ->label(t('railsky.training.labels.sequences_count'))
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('registrations_count')
                     ->counts('registrations')
-                    ->label(__('railsky.training.labels.registrations_count'))
+                    ->label(t('railsky.training.labels.registrations_count'))
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
@@ -110,7 +127,7 @@ class ExamTypeResource extends Resource
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.active'))
+                    ->label(t('railsky.labels.active'))
                     ->boolean()
                     ->trueLabel(__('railsky.training.filters.active_only'))
                     ->falseLabel(__('railsky.training.filters.inactive_only'))

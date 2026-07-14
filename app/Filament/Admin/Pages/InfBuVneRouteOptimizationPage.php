@@ -48,6 +48,11 @@ class InfBuVneRouteOptimizationPage extends Page
         return __('railsky.infrastructure.level_crossing.route_optimization.navigation_label');
     }
 
+    public function getTitle(): string
+    {
+        return __('railsky.infrastructure.level_crossing.route_optimization.navigation_label');
+    }
+
     public static function getNavigationIcon(): string|BackedEnum|null
     {
         return 'heroicon-o-adjustments-horizontal';
@@ -76,13 +81,13 @@ class InfBuVneRouteOptimizationPage extends Page
     {
         return [
             Action::make('analyze')
-                ->label(__('railsky.infrastructure.level_crossing.route_optimization.run_analysis'))
+                ->label(t('railsky.infrastructure.level_crossing.route_optimization.run_analysis'))
                 ->icon('heroicon-o-magnifying-glass')
                 ->color('primary')
                 ->action('runAnalysis'),
 
             Action::make('export_pdf')
-                ->label(__('railsky.infrastructure.level_crossing.route_optimization.export_pdf'))
+                ->label(t('railsky.infrastructure.level_crossing.route_optimization.export_pdf'))
                 ->icon('heroicon-o-document-text')
                 ->color('success')
                 ->url(fn () => $this->analysisRun

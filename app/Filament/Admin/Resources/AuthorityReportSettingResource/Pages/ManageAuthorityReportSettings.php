@@ -14,7 +14,7 @@ class ManageAuthorityReportSettings extends ManageRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label(__('railsky.admin.authority_report_settings.actions.create_settings'))
+                ->label(t('railsky.admin.authority_report_settings.actions.create_settings'))
                 ->mutateFormDataUsing(function (array $data): array {
 
                     return $data;
@@ -47,7 +47,7 @@ class ManageAuthorityReportSettings extends ManageRecords
             Actions\EditAction::make(),
 
             Actions\Action::make('configure_employment_mapping')
-                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
+                ->label(t('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->employment_declaration_template))
@@ -59,7 +59,7 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ])),
 
             Actions\Action::make('configure_competence_mapping')
-                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
+                ->label(t('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->competence_check_template))
@@ -71,7 +71,7 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ])),
 
             Actions\Action::make('configure_certificate_mapping')
-                ->label(__('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
+                ->label(t('railsky.admin.authority_report_settings.actions.field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->certificate_proof_template))

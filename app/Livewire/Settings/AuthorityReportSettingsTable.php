@@ -19,6 +19,8 @@ class AuthorityReportSettingsTable extends BaseSettingsTable
     {
         return $table
             ->query(AuthorityReportSetting::query())
+            ->modelLabel('Behördenmeldungseinstellung')
+            ->pluralModelLabel('Behördenmeldungseinstellungen')
             ->columns([
                 TextColumn::make('authority_email')->label('Behörden-E-Mail')->searchable()->sortable(),
                 TextColumn::make('contact_person_last_name')->label('Ansprechpartner')->sortable()

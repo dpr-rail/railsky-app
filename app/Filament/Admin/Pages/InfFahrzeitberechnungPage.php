@@ -78,6 +78,11 @@ class InfFahrzeitberechnungPage extends Page
         return __('railsky.vehicle_types.fahrzeit.navigation_label');
     }
 
+    public function getTitle(): string
+    {
+        return __('railsky.vehicle_types.fahrzeit.navigation_label');
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('railsky.timetable.navigation.group');

@@ -94,17 +94,17 @@ class InfInspectionExecutionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('element.display_name')
-                    ->label(__('railsky.infrastructure.labels.element'))
+                    ->label(t('railsky.infrastructure.labels.element'))
                     ->searchable(['inf_elements.code', 'inf_elements.name'])
                     ->sortable(),
                 Tables\Columns\TextColumn::make('element.elementType.name')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('inspectionEvent.name')
-                    ->label(__('railsky.inspection.resources.event.label'))
+                    ->label(t('railsky.inspection.resources.event.label'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('window_start_date')
-                    ->label(__('railsky.inspection.labels.window_start_date'))
+                    ->label(t('railsky.inspection.labels.window_start_date'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn ($record) => match (true) {
@@ -115,13 +115,13 @@ class InfInspectionExecutionResource extends Resource
                     })
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('window_end_date')
-                    ->label(__('railsky.inspection.labels.window_end_date'))
+                    ->label(t('railsky.inspection.labels.window_end_date'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn ($record) => static::getWindowEndColor($record))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         InfInspectionExecution::STATUS_SCHEDULED => 'gray',
@@ -132,7 +132,7 @@ class InfInspectionExecutionResource extends Resource
                     })
                     ->formatStateUsing(fn ($state) => __("railsky.inspection.options.status.{$state}")),
                 Tables\Columns\TextColumn::make('result')
-                    ->label(__('railsky.inspection.labels.result'))
+                    ->label(t('railsky.inspection.labels.result'))
                     ->badge()
                     ->color(fn (?string $state): string => match ($state) {
                         InfInspectionExecution::RESULT_PASSED => 'success',
@@ -142,26 +142,26 @@ class InfInspectionExecutionResource extends Resource
                     })
                     ->formatStateUsing(fn ($state) => $state ? __("railsky.inspection.options.result.{$state}") : '—'),
                 Tables\Columns\TextColumn::make('executor.name')
-                    ->label(__('railsky.inspection.labels.executor'))
+                    ->label(t('railsky.inspection.labels.executor'))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('executed_at')
-                    ->label(__('railsky.inspection.labels.executed_at'))
+                    ->label(t('railsky.inspection.labels.executed_at'))
                     ->dateTime('d.m.Y')
                     ->sortable()
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('overall_score')
-                    ->label(__('railsky.inspection.labels.overall_score'))
+                    ->label(t('railsky.inspection.labels.overall_score'))
                     ->suffix('%')
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('defects_count')
-                    ->label(__('railsky.inspection.labels.defects_count'))
+                    ->label(t('railsky.inspection.labels.defects_count'))
                     ->badge()
                     ->color(fn ($state) => $state > 0 ? 'danger' : 'success')
                     ->default(0),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         InfInspectionExecution::STATUS_SCHEDULED => __('railsky.inspection.options.status.scheduled'),
                         InfInspectionExecution::STATUS_IN_PROGRESS => __('railsky.inspection.options.status.in_progress'),
@@ -169,7 +169,7 @@ class InfInspectionExecutionResource extends Resource
                         InfInspectionExecution::STATUS_CANCELLED => __('railsky.inspection.options.status.cancelled'),
                     ]),
                 Tables\Filters\Filter::make('overdue')
-                    ->label(__('railsky.inspection.labels.overdue'))
+                    ->label(t('railsky.inspection.labels.overdue'))
                     ->query(fn (Builder $query) => $query->overdue())
                     ->toggle(),
             ])
@@ -187,19 +187,19 @@ class InfInspectionExecutionResource extends Resource
                     ->action(fn (array $data, $record) => static::saveExecution($data, $record, true))
                     ->extraModalFooterActions([
                         Actions\Action::make('save_draft')
-                            ->label(__('railsky.actions.save_draft'))
+                            ->label(t('railsky.actions.save_draft'))
                             ->color('gray')
                             ->action(fn (array $data, $record) => static::saveExecution($data, $record, false)),
                     ]),
 
                 Actions\Action::make('schedule')
-                    ->label(__('railsky.actions.schedule'))
+                    ->label(t('railsky.actions.schedule'))
                     ->icon('heroicon-o-calendar')
                     ->color('gray')
                     ->visible(fn ($record) => $record->isScheduled())
                     ->form([
                         Forms\Components\DatePicker::make('planned_date')
-                            ->label(__('railsky.inspection.labels.planned_date'))
+                            ->label(t('railsky.inspection.labels.planned_date'))
                             ->required()
                             ->default(fn ($record) => $record->planned_date),
                     ])
@@ -209,13 +209,13 @@ class InfInspectionExecutionResource extends Resource
                     }),
 
                 Actions\Action::make('assign_executor')
-                    ->label(__('railsky.inspection.labels.executor'))
+                    ->label(t('railsky.inspection.labels.executor'))
                     ->icon('heroicon-o-user')
                     ->color('gray')
                     ->visible(fn ($record) => ! $record->isCompleted())
                     ->form([
                         Forms\Components\Select::make('executor_id')
-                            ->label(__('railsky.inspection.labels.executor'))
+                            ->label(t('railsky.inspection.labels.executor'))
                             ->options(User::orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->default(fn ($record) => $record->executor_id),
@@ -226,14 +226,14 @@ class InfInspectionExecutionResource extends Resource
                     }),
 
                 Actions\Action::make('cancel')
-                    ->label(__('railsky.actions.cancel'))
+                    ->label(t('railsky.actions.cancel'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->requiresConfirmation()
                     ->visible(fn ($record) => ! $record->isCompleted() && ! $record->isCancelled())
                     ->form([
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.cancellation_reason'))
+                            ->label(t('railsky.labels.cancellation_reason'))
                             ->rows(2),
                     ])
                     ->action(function (array $data, $record) {
@@ -245,29 +245,29 @@ class InfInspectionExecutionResource extends Resource
                     }),
 
                 Actions\Action::make('record_defect')
-                    ->label(__('railsky.inspection.labels.record_defect'))
+                    ->label(t('railsky.inspection.labels.record_defect'))
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('warning')
                     ->modalWidth('2xl')
                     ->modalHeading(t('railsky.inspection.labels.record_defect'))
                     ->form(fn ($record) => [
                         Forms\Components\TextInput::make('title')
-                            ->label(__('railsky.inspection.labels.defect_title'))
+                            ->label(t('railsky.inspection.labels.defect_title'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\Select::make('severity')
-                            ->label(__('railsky.inspection.labels.severity'))
+                            ->label(t('railsky.inspection.labels.severity'))
                             ->options(fn () => InfDefectSeverityType::toSelectOptions())
                             ->required()
                             ->default(fn () => InfDefectSeverityType::active()->first()?->code),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(3),
                         Forms\Components\DatePicker::make('due_date')
-                            ->label(__('railsky.inspection.labels.due_date'))
+                            ->label(t('railsky.inspection.labels.due_date'))
                             ->minDate(now()),
                         Forms\Components\Select::make('assigned_to_id')
-                            ->label(__('railsky.inspection.labels.assigned_to'))
+                            ->label(t('railsky.inspection.labels.assigned_to'))
                             ->options(User::orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->placeholder('—'),
@@ -299,7 +299,7 @@ class InfInspectionExecutionResource extends Resource
                     }),
 
                 Actions\Action::make('view_defects')
-                    ->label(__('railsky.inspection.labels.view_defects'))
+                    ->label(t('railsky.inspection.labels.view_defects'))
                     ->icon('heroicon-o-list-bullet')
                     ->color('gray')
                     ->visible(fn ($record) => ($record->defects_count ?? 0) > 0)
@@ -334,12 +334,12 @@ class InfInspectionExecutionResource extends Resource
             Section::make(__('railsky.inspection.sections.execution_details'))
                 ->schema([
                     Forms\Components\Select::make('executor_id')
-                        ->label(__('railsky.inspection.labels.executor'))
+                        ->label(t('railsky.inspection.labels.executor'))
                         ->options(User::orderBy('name')->pluck('name', 'id'))
                         ->searchable()
                         ->default($record->executor_id ?? $currentUser->id),
                     Forms\Components\DateTimePicker::make('executed_at')
-                        ->label(__('railsky.inspection.labels.executed_at'))
+                        ->label(t('railsky.inspection.labels.executed_at'))
                         ->default($record->executed_at ?? now()),
                 ])->columns(2),
         ];
@@ -589,7 +589,7 @@ class InfInspectionExecutionResource extends Resource
         $formFields[] = Section::make(__('railsky.inspection.sections.result'))
             ->schema([
                 Forms\Components\Select::make('result')
-                    ->label(__('railsky.inspection.labels.result'))
+                    ->label(t('railsky.inspection.labels.result'))
                     ->options([
                         InfInspectionExecution::RESULT_PASSED => __('railsky.inspection.options.result.passed'),
                         InfInspectionExecution::RESULT_FAILED => __('railsky.inspection.options.result.failed'),
@@ -597,11 +597,11 @@ class InfInspectionExecutionResource extends Resource
                     ])
                     ->default($record->result),
                 Forms\Components\Textarea::make('observations')
-                    ->label(__('railsky.inspection.labels.observations'))
+                    ->label(t('railsky.inspection.labels.observations'))
                     ->default($record->observations)
                     ->rows(4),
                 Forms\Components\Textarea::make('notes')
-                    ->label(__('railsky.labels.notes'))
+                    ->label(t('railsky.labels.notes'))
                     ->default($record->notes)
                     ->rows(3),
             ])
@@ -850,7 +850,7 @@ class InfInspectionExecutionResource extends Resource
             $thresholdHtml = static::buildThresholdTable($item);
             if ($thresholdHtml) {
                 $fields[] = Forms\Components\Placeholder::make("{$key}.__thresholds")
-                    ->label(__('railsky.inspection.labels.threshold_table'))
+                    ->label(t('railsky.inspection.labels.threshold_table'))
                     ->content(new HtmlString($thresholdHtml));
             }
 
@@ -858,7 +858,7 @@ class InfInspectionExecutionResource extends Resource
             $historyHtml = static::buildHistoryTable($item, $elementId, $executionId);
             if ($historyHtml) {
                 $fields[] = Forms\Components\Placeholder::make("{$key}.__history")
-                    ->label(__('railsky.inspection.labels.history'))
+                    ->label(t('railsky.inspection.labels.history'))
                     ->content(new HtmlString($historyHtml));
             }
 
@@ -875,7 +875,7 @@ class InfInspectionExecutionResource extends Resource
                 ->required($item->is_required);
 
             $fields[] = Forms\Components\Placeholder::make("{$key}.__status")
-                ->label(__('railsky.fields.status'))
+                ->label(t('railsky.fields.status'))
                 ->content(function (Get $get) use ($item, $key): HtmlString {
                     $val = $get("{$key}.measurement_value");
                     if ($val === null || $val === '') {
@@ -896,14 +896,14 @@ class InfInspectionExecutionResource extends Resource
 
         if ($item->allows_comment) {
             $fields[] = Forms\Components\Textarea::make("{$key}.comment")
-                ->label(__('railsky.labels.notes'))
+                ->label(t('railsky.labels.notes'))
                 ->default($existing?->comment)
                 ->rows(2);
         }
 
         if ($item->allows_photo) {
             $fields[] = Forms\Components\FileUpload::make("{$key}.photos")
-                ->label(__('railsky.inspection.labels.photos'))
+                ->label(t('railsky.inspection.labels.photos'))
                 ->multiple()
                 ->image()
                 ->directory('inspection-checklist-photos')

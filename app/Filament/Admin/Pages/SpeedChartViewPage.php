@@ -75,14 +75,14 @@ class SpeedChartViewPage extends Page
     {
         return [
             Actions\Action::make('exportPdf')
-                ->label(__('railsky.infrastructure.speed_chart.actions.export_pdf'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.export_pdf'))
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
                 ->visible(fn () => $this->line !== null)
                 ->action(fn () => $this->exportPdf()),
 
             Actions\Action::make('print')
-                ->label(__('railsky.infrastructure.speed_chart.actions.print'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.print'))
                 ->icon('heroicon-o-printer')
                 ->color('gray')
                 ->visible(fn () => $this->line !== null)

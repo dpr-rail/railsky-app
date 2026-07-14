@@ -58,31 +58,31 @@ class EmployeeFunctionResource extends Resource
                 Section::make(__('railsky.sections.function_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(10),
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.fields.name'))
+                            ->label(t('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3),
                         Forms\Components\Toggle::make('is_driver_function')
-                            ->label(__('railsky.labels.driver_function'))
+                            ->label(t('railsky.labels.driver_function'))
                             ->helperText(t('railsky.help.requires_driver_qualification')),
                         Forms\Components\Toggle::make('requires_medical_exam')
-                            ->label(__('railsky.labels.requires_medical_exam'))
+                            ->label(t('railsky.labels.requires_medical_exam'))
                             ->default(true),
                         Forms\Components\Toggle::make('is_safety_critical')
-                            ->label(__('railsky.labels.safety_critical'))
+                            ->label(t('railsky.labels.safety_critical'))
                             ->default(false),
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.fields.active'))
+                            ->label(t('railsky.fields.active'))
                             ->default(true),
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -94,43 +94,43 @@ class EmployeeFunctionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_driver_function')
-                    ->label(__('railsky.labels.driver_function_short'))
+                    ->label(t('railsky.labels.driver_function_short'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('requires_medical_exam')
-                    ->label(__('railsky.labels.medical_exam_short'))
+                    ->label(t('railsky.labels.medical_exam_short'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('is_safety_critical')
-                    ->label(__('railsky.labels.safety_critical'))
+                    ->label(t('railsky.labels.safety_critical'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.fields.active'))
+                    ->label(t('railsky.fields.active'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.labels.order'))
+                    ->label(t('railsky.labels.order'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_driver_function')
-                    ->label(__('railsky.labels.driver_function')),
+                    ->label(t('railsky.labels.driver_function')),
                 Tables\Filters\TernaryFilter::make('requires_medical_exam')
-                    ->label(__('railsky.labels.requires_medical_exam')),
+                    ->label(t('railsky.labels.requires_medical_exam')),
                 Tables\Filters\TernaryFilter::make('is_safety_critical')
-                    ->label(__('railsky.labels.safety_critical')),
+                    ->label(t('railsky.labels.safety_critical')),
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.fields.active')),
+                    ->label(t('railsky.fields.active')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

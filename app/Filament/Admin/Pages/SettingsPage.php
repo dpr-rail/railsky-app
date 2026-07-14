@@ -76,4 +76,9 @@ class SettingsPage extends Page
     {
         return __('railsky.settings.title');
     }
+
+    public function getTitle(): string
+    {
+        return __('railsky.settings.title');
+    }
 }

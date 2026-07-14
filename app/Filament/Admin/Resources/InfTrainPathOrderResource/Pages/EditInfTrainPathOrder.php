@@ -32,7 +32,7 @@ class EditInfTrainPathOrder extends EditRecord
                 ->modalHeading(t('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.comment_for_customer'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.comment_for_customer'))
                         ->rows(3)
                         ->maxLength(500),
                 ])
@@ -69,7 +69,7 @@ class EditInfTrainPathOrder extends EditRecord
                 }),
 
             Actions\Action::make('confirm')
-                ->label(__('railsky.infrastructure.train_path.labels.confirm'))
+                ->label(t('railsky.infrastructure.train_path.labels.confirm'))
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->requiresConfirmation()
@@ -84,12 +84,12 @@ class EditInfTrainPathOrder extends EditRecord
                 }),
 
             Actions\Action::make('reject_order')
-                ->label(__('railsky.infrastructure.train_path.labels.reject'))
+                ->label(t('railsky.infrastructure.train_path.labels.reject'))
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label(__('railsky.infrastructure.train_path.labels.rejection_reason'))
+                        ->label(t('railsky.infrastructure.train_path.labels.rejection_reason'))
                         ->required()
                         ->rows(3)
                         ->maxLength(500),
@@ -105,13 +105,13 @@ class EditInfTrainPathOrder extends EditRecord
                 }),
 
             Actions\Action::make('cancel_order')
-                ->label(__('railsky.infrastructure.train_path_order.labels.cancel'))
+                ->label(t('railsky.infrastructure.train_path_order.labels.cancel'))
                 ->icon('heroicon-o-no-symbol')
                 ->color('danger')
                 ->modalHeading(t('railsky.infrastructure.train_path_order.modal.cancel_order'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.cancellation_reason_optional'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.cancellation_reason_optional'))
                         ->rows(3)
                         ->maxLength(500),
                 ])
@@ -131,7 +131,7 @@ class EditInfTrainPathOrder extends EditRecord
                 }),
 
             Actions\Action::make('reopen')
-                ->label(__('railsky.infrastructure.train_path_order.labels.reopen'))
+                ->label(t('railsky.infrastructure.train_path_order.labels.reopen'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('warning')
                 ->requiresConfirmation()
@@ -139,7 +139,7 @@ class EditInfTrainPathOrder extends EditRecord
                 ->modalDescription(t('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
-                        ->label(__('railsky.infrastructure.train_path_order.labels.comment_optional'))
+                        ->label(t('railsky.infrastructure.train_path_order.labels.comment_optional'))
                         ->rows(2)
                         ->maxLength(500),
                 ])

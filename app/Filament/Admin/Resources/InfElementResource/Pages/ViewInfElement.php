@@ -14,7 +14,7 @@ class ViewInfElement extends ViewRecord
     {
         return [
             Actions\Action::make('inspection_timeline')
-                ->label(__('railsky.inspection.timeline.heading'))
+                ->label(t('railsky.inspection.timeline.heading'))
                 ->icon('heroicon-o-chart-bar')
                 ->url(fn (): string => static::getResource()::getUrl('inspection-timeline', ['record' => $this->record->id])),
             Actions\EditAction::make(),

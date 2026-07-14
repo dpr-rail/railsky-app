@@ -22,6 +22,8 @@ class InfTimetablePricesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfTimetablePrice::query()->with('line'))
+            ->modelLabel('Fahrplan-Trassenpreis')
+            ->pluralModelLabel('Fahrplan-Trassenpreise')
             ->columns([
                 TextColumn::make('line.code')->label('Strecke')->searchable()->sortable(),
                 TextColumn::make('train_type')->label('Zugtyp')->badge(),

@@ -22,6 +22,8 @@ class MonitoringCyclesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\MonitoringCycle::query())
+            ->modelLabel('Überwachungszyklus')
+            ->pluralModelLabel('Überwachungszyklen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

@@ -118,32 +118,32 @@ class TrainerDashboard extends Page implements HasTable
             )
             ->columns([
                 Tables\Columns\TextColumn::make('assignmentContentItem.trainingAssignment.employee.full_name')
-                    ->label(__('railsky.labels.trainee'))
+                    ->label(t('railsky.labels.trainee'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('assignmentContentItem.trainingContentType.name')
-                    ->label(__('railsky.labels.content_type'))
+                    ->label(t('railsky.labels.content_type'))
                     ->searchable()
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('learning_date')
-                    ->label(__('railsky.labels.learning_date'))
+                    ->label(t('railsky.labels.learning_date'))
                     ->date()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('duration')
-                    ->label(__('railsky.labels.duration'))
+                    ->label(t('railsky.labels.duration'))
                     ->formatStateUsing(fn ($state, $record) => $state ? $state.' '.($record->assignmentContentItem?->trainingContentType?->measurement_unit ?? '') : 'N/A'),
 
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color('warning'),
             ])
             ->recordActions([
                 Actions\Action::make('confirm')
-                    ->label(__('railsky.pages.trainer_dashboard.confirm'))
+                    ->label(t('railsky.pages.trainer_dashboard.confirm'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
@@ -158,13 +158,13 @@ class TrainerDashboard extends Page implements HasTable
                     }),
 
                 Actions\Action::make('reject')
-                    ->label(__('railsky.pages.trainer_dashboard.reject'))
+                    ->label(t('railsky.pages.trainer_dashboard.reject'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->form([
                         \Filament\Forms\Components\Textarea::make('reason')
                             ->required()
-                            ->label(__('railsky.pages.trainer_dashboard.rejection_reason'))
+                            ->label(t('railsky.pages.trainer_dashboard.rejection_reason'))
                             ->rows(3),
                     ])
                     ->action(function (array $data, TrainingContentLearningRecord $record) {
@@ -179,7 +179,7 @@ class TrainerDashboard extends Page implements HasTable
             ])
             ->bulkActions([
                 Actions\BulkAction::make('confirm_all')
-                    ->label(__('railsky.pages.trainer_dashboard.confirm_selected'))
+                    ->label(t('railsky.pages.trainer_dashboard.confirm_selected'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()

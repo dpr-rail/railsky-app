@@ -67,7 +67,7 @@ class MedicalExaminationResource extends Resource
                 Section::make(__('railsky.sections.examination_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
@@ -93,7 +93,7 @@ class MedicalExaminationResource extends Resource
                                 }
                             }),
                         Forms\Components\Select::make('medical_examination_type_id')
-                            ->label(__('railsky.labels.examination_type'))
+                            ->label(t('railsky.labels.examination_type'))
                             ->relationship('medicalExaminationType', 'name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->code} - {$record->name}")
                             ->searchable(['name', 'code'])
@@ -114,7 +114,7 @@ class MedicalExaminationResource extends Resource
                                 }
                             }),
                         Forms\Components\DatePicker::make('examination_date')
-                            ->label(__('railsky.labels.examination_date'))
+                            ->label(t('railsky.labels.examination_date'))
                             ->required()
                             ->maxDate(today())
                             ->reactive()
@@ -188,7 +188,7 @@ class MedicalExaminationResource extends Resource
                                 }
                             }),
                         Forms\Components\DatePicker::make('next_examination_date')
-                            ->label(__('railsky.labels.next_examination_until'))
+                            ->label(t('railsky.labels.next_examination_until'))
                             ->required()
                             ->maxDate(function (callable $get) {
                                 if (! $get('medical_examination_type_id') || ! $get('employee_id') || ! $get('examination_date')) {
@@ -269,7 +269,7 @@ class MedicalExaminationResource extends Resource
                             ])
                             ->reactive(),
                         Forms\Components\Select::make('result')
-                            ->label(__('railsky.labels.result'))
+                            ->label(t('railsky.labels.result'))
                             ->options([
                                 'fit' => __('railsky.options.examination_result.fit'),
                                 'fit_with_restrictions' => __('railsky.options.examination_result.fit_with_restrictions'),
@@ -279,20 +279,20 @@ class MedicalExaminationResource extends Resource
                             ->required()
                             ->reactive(),
                         Forms\Components\Textarea::make('restrictions')
-                            ->label(__('railsky.labels.restrictions'))
+                            ->label(t('railsky.labels.restrictions'))
                             ->visible(fn ($get) => in_array($get('result'), ['fit_with_restrictions', 'temporarily_unfit']))
                             ->rows(3),
                         Forms\Components\TextInput::make('examining_doctor')
-                            ->label(__('railsky.labels.examining_doctor'))
+                            ->label(t('railsky.labels.examining_doctor'))
                             ->required(),
                         Forms\Components\TextInput::make('certificate_number')
-                            ->label(__('railsky.labels.certificate_number')),
+                            ->label(t('railsky.labels.certificate_number')),
                         Forms\Components\FileUpload::make('document_path')
-                            ->label(__('railsky.labels.examination_report'))
+                            ->label(t('railsky.labels.examination_report'))
                             ->directory('medical-examinations')
                             ->acceptedFileTypes(['application/pdf']),
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->rows(3),
                     ])->columns(2),
             ]);
@@ -303,26 +303,26 @@ class MedicalExaminationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('employee.first_name')
-                    ->label(__('railsky.labels.first_name'))
+                    ->label(t('railsky.labels.first_name'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.last_name')
-                    ->label(__('railsky.labels.last_name'))
+                    ->label(t('railsky.labels.last_name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('examination_type_name')
-                    ->label(__('railsky.labels.examination_type'))
+                    ->label(t('railsky.labels.examination_type'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('examination_date')
-                    ->label(__('railsky.labels.examination'))
+                    ->label(t('railsky.labels.examination'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('next_examination_date')
-                    ->label(__('railsky.labels.next_examination'))
+                    ->label(t('railsky.labels.next_examination'))
                     ->date()
                     ->sortable()
                     ->color(fn ($record) => match (true) {
@@ -331,7 +331,7 @@ class MedicalExaminationResource extends Resource
                         default => 'success'
                     }),
                 Tables\Columns\BadgeColumn::make('result')
-                    ->label(__('railsky.labels.result'))
+                    ->label(t('railsky.labels.result'))
                     ->colors([
                         'success' => 'fit',
                         'warning' => 'fit_with_restrictions',
@@ -345,16 +345,16 @@ class MedicalExaminationResource extends Resource
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('examining_doctor')
-                    ->label(__('railsky.labels.doctor'))
+                    ->label(t('railsky.labels.doctor'))
                     ->searchable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('medical_examination_type_id')
-                    ->label(__('railsky.labels.examination_type'))
+                    ->label(t('railsky.labels.examination_type'))
                     ->relationship('medicalExaminationType', 'name')
                     ->searchable(),
                 Tables\Filters\SelectFilter::make('result')
-                    ->label(__('railsky.labels.result'))
+                    ->label(t('railsky.labels.result'))
                     ->options([
                         'fit' => __('railsky.options.examination_result.fit'),
                         'fit_with_restrictions' => __('railsky.options.examination_result.fit_with_restrictions'),
@@ -362,23 +362,23 @@ class MedicalExaminationResource extends Resource
                         'unfit' => __('railsky.options.examination_result.unfit'),
                     ]),
                 Tables\Filters\Filter::make('due_soon')
-                    ->label(__('railsky.labels.due_in_60_days'))
+                    ->label(t('railsky.labels.due_in_60_days'))
                     ->query(fn (Builder $query): Builder => $query->whereBetween('next_examination_date', [now(), now()->addDays(60)])),
                 Tables\Filters\Filter::make('overdue')
-                    ->label(__('railsky.labels.overdue'))
+                    ->label(t('railsky.labels.overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('next_examination_date', '<', now())),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('schedule_next')
-                    ->label(__('railsky.actions.schedule_next'))
+                    ->label(t('railsky.actions.schedule_next'))
                     ->icon('heroicon-o-calendar-days')
                     ->color('success')
                     ->visible(fn ($record) => $record->next_examination_date->isPast())
                     ->form([
                         Forms\Components\DatePicker::make('new_examination_date')
-                            ->label(__('railsky.labels.new_examination_date'))
+                            ->label(t('railsky.labels.new_examination_date'))
                             ->required(),
                     ])
                     ->action(function ($record, array $data) {

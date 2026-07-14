@@ -19,6 +19,8 @@ class InfRailwayOperatorsTable extends BaseSettingsTable
     {
         return $table
             ->query(InfRailwayOperator::query())
+            ->modelLabel('Eisenbahnbetreiber')
+            ->pluralModelLabel('Eisenbahnbetreiber')
             ->columns([
                 TextColumn::make('short_code')->label('Kürzel')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

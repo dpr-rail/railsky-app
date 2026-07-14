@@ -71,13 +71,13 @@ class EmployeeMonitoringResource extends Resource
                     ->description(t('railsky.help.cycle_assignment_description'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
                         Forms\Components\Select::make('monitoring_cycle_id')
-                            ->label(__('railsky.labels.monitoring_cycle'))
+                            ->label(t('railsky.labels.monitoring_cycle'))
                             ->relationship('monitoringCycle', 'name')
                             ->required()
                             ->reactive()
@@ -100,7 +100,7 @@ class EmployeeMonitoringResource extends Resource
                         Forms\Components\Hidden::make('monitoring_type')
                             ->default('cycle_based'),
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.fields.status'))
+                            ->label(t('railsky.fields.status'))
                             ->options([
                                 'pending' => __('railsky.options.monitoring_status.pending'),
                                 'active' => __('railsky.options.monitoring_status.active'),
@@ -110,7 +110,7 @@ class EmployeeMonitoringResource extends Resource
                             ->default('pending')
                             ->required(),
                         Forms\Components\DatePicker::make('start_date')
-                            ->label(__('railsky.labels.start_date'))
+                            ->label(t('railsky.labels.start_date'))
                             ->default(now())
                             ->required()
                             ->reactive()
@@ -125,7 +125,7 @@ class EmployeeMonitoringResource extends Resource
                                 }
                             }),
                         Forms\Components\DatePicker::make('end_date')
-                            ->label(__('railsky.labels.end_date_auto_calculated'))
+                            ->label(t('railsky.labels.end_date_auto_calculated'))
                             ->disabled()
                             ->dehydrated()
                             ->helperText(t('railsky.help.auto_calculated_end_date')),
@@ -256,20 +256,20 @@ class EmployeeMonitoringResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\TextColumn::make('monitoringCycle.name')
-                    ->label(__('railsky.labels.cycle'))
+                    ->label(t('railsky.labels.cycle'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('monitoringCycle.frequency_months')
-                    ->label(__('railsky.labels.cycle_duration'))
+                    ->label(t('railsky.labels.cycle_duration'))
                     ->formatStateUsing(fn ($state) => $state ? "{$state} ".__('railsky.labels.months') : '-'),
                 Tables\Columns\SelectColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         'pending' => __('railsky.options.monitoring_status.pending'),
                         'active' => __('railsky.options.monitoring_status.active'),
@@ -277,29 +277,29 @@ class EmployeeMonitoringResource extends Resource
                         'cancelled' => __('railsky.options.monitoring_status.cancelled'),
                     ]),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label(__('railsky.labels.from'))
+                    ->label(t('railsky.labels.from'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label(__('railsky.labels.to'))
+                    ->label(t('railsky.labels.to'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('performance_score')
-                    ->label(__('railsky.labels.score'))
+                    ->label(t('railsky.labels.score'))
                     ->numeric(decimalPlaces: 1)
                     ->suffix(' / 100'),
                 Tables\Columns\IconColumn::make('follow_up_required')
-                    ->label(__('railsky.labels.follow_up'))
+                    ->label(t('railsky.labels.follow_up'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('employee_id')
-                    ->label(__('railsky.labels.employee'))
+                    ->label(t('railsky.labels.employee'))
                     ->relationship('employee', 'last_name')
                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                     ->searchable(['first_name', 'last_name', 'employee_number'])
@@ -313,7 +313,7 @@ class EmployeeMonitoringResource extends Resource
                         return $employee ? __('railsky.labels.employee').": {$employee->full_name}" : null;
                     }),
                 Tables\Filters\SelectFilter::make('monitoring_type')
-                    ->label(__('railsky.labels.monitoring_type'))
+                    ->label(t('railsky.labels.monitoring_type'))
                     ->options([
                         'performance' => __('railsky.options.monitoring_type.performance'),
                         'safety' => __('railsky.options.monitoring_type.safety'),
@@ -323,7 +323,7 @@ class EmployeeMonitoringResource extends Resource
                         'medical' => __('railsky.options.monitoring_type.medical'),
                     ]),
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         'scheduled' => __('railsky.options.event_status.scheduled'),
                         'in_progress' => __('railsky.options.action_plan_status.in_progress'),
@@ -332,11 +332,11 @@ class EmployeeMonitoringResource extends Resource
                         'cancelled' => __('railsky.options.monitoring_status.cancelled'),
                     ]),
                 Tables\Filters\Filter::make('overdue')
-                    ->label(__('railsky.labels.overdue'))
+                    ->label(t('railsky.labels.overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('end_date', '<', now())
                         ->whereNotIn('status', ['completed', 'cancelled'])),
                 Tables\Filters\Filter::make('follow_up_overdue')
-                    ->label(__('railsky.labels.follow_up_overdue'))
+                    ->label(t('railsky.labels.follow_up_overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('follow_up_required', true)
                         ->where('follow_up_date', '<', now())
                         ->where('status', '!=', 'completed')),
@@ -345,7 +345,7 @@ class EmployeeMonitoringResource extends Resource
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('manage_events')
-                    ->label(__('railsky.actions.manage_events'))
+                    ->label(t('railsky.actions.manage_events'))
                     ->icon('heroicon-o-calendar-days')
                     ->color('info')
                     ->url(fn (EmployeeMonitoring $record): string => static::getUrl('events', ['record' => $record->id])

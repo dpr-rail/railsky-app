@@ -23,6 +23,8 @@ class InfTravelTimesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfTravelTime::query()->with(['line', 'fromElement']))
+            ->modelLabel('Fahrzeit')
+            ->pluralModelLabel('Fahrzeiten')
             ->columns([
                 TextColumn::make('line.code')->label('Strecke')->searchable()->sortable(),
                 TextColumn::make('fromElement.name')->label('Von')->searchable(),

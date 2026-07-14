@@ -20,6 +20,8 @@ class InfLinesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfLine::query())
+            ->modelLabel('Strecke')
+            ->pluralModelLabel('Strecken')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

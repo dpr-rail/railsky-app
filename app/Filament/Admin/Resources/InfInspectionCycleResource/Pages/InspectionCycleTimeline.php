@@ -37,11 +37,11 @@ class InspectionCycleTimeline extends Page
     {
         return [
             Actions\Action::make('back_to_events')
-                ->label(__('railsky.inspection.resources.event.plural_label'))
+                ->label(t('railsky.inspection.resources.event.plural_label'))
                 ->icon('heroicon-o-clipboard-document-list')
                 ->url(fn (): string => static::getResource()::getUrl('events', ['record' => $this->record->id])),
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn (): string => static::getResource()::getUrl('edit', ['record' => $this->record->id])),
         ];

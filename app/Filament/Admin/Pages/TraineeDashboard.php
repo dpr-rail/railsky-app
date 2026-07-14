@@ -100,12 +100,12 @@ class TraineeDashboard extends Page implements HasTable
             ->query(TrainingAssignment::query()->where('employee_id', $employeeId))
             ->columns([
                 Tables\Columns\TextColumn::make('targetFunction.name')
-                    ->label(__('railsky.pages.training_manager_dashboard.filter_function'))
+                    ->label(t('railsky.pages.training_manager_dashboard.filter_function'))
                     ->badge()
                     ->color('info'),
 
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'draft' => 'gray',
@@ -116,7 +116,7 @@ class TraineeDashboard extends Page implements HasTable
                     }),
 
                 Tables\Columns\TextColumn::make('progress')
-                    ->label(__('railsky.pages.trainee_dashboard.overall_progress'))
+                    ->label(t('railsky.pages.trainee_dashboard.overall_progress'))
                     ->getStateUsing(function ($record) use ($progressService) {
                         $progress = $progressService->calculateAssignmentProgress($record);
 
@@ -126,7 +126,7 @@ class TraineeDashboard extends Page implements HasTable
                     ->color(fn ($state): string => (int) str_replace('%', '', $state) === 100 ? 'success' : 'warning'),
 
                 Tables\Columns\TextColumn::make('content_progress')
-                    ->label(__('railsky.labels.content_progress'))
+                    ->label(t('railsky.labels.content_progress'))
                     ->getStateUsing(function ($record) use ($progressService) {
                         $progress = $progressService->calculateContentProgress($record);
 
@@ -136,7 +136,7 @@ class TraineeDashboard extends Page implements HasTable
                     ->color('info'),
 
                 Tables\Columns\TextColumn::make('route_progress')
-                    ->label(__('railsky.labels.route_location_progress'))
+                    ->label(t('railsky.labels.route_location_progress'))
                     ->getStateUsing(function ($record) use ($progressService) {
                         $progress = $progressService->calculateRouteLocationProgress($record);
 
@@ -146,24 +146,24 @@ class TraineeDashboard extends Page implements HasTable
                     ->color('info'),
 
                 Tables\Columns\TextColumn::make('trainingManager.full_name')
-                    ->label(__('railsky.labels.training_manager')),
+                    ->label(t('railsky.labels.training_manager')),
 
                 Tables\Columns\TextColumn::make('start_date')
                     ->date()
-                    ->label(__('railsky.fields.start_date')),
+                    ->label(t('railsky.fields.start_date')),
 
                 Tables\Columns\TextColumn::make('expected_completion_date')
                     ->date()
-                    ->label(__('railsky.labels.expected_completion')),
+                    ->label(t('railsky.labels.expected_completion')),
             ])
             ->recordActions([
                 Actions\Action::make('view_details')
-                    ->label(__('railsky.pages.training_manager_dashboard.view_details'))
+                    ->label(t('railsky.pages.training_manager_dashboard.view_details'))
                     ->icon('heroicon-o-eye')
                     ->url(fn ($record) => route('filament.admin.resources.training-assignments.view', $record)),
 
                 Actions\Action::make('record_learning')
-                    ->label(__('railsky.labels.record_learning'))
+                    ->label(t('railsky.labels.record_learning'))
                     ->icon('heroicon-o-plus-circle')
                     ->color('success')
                     ->url(fn ($record) => route('filament.admin.resources.training-assignments.view', $record))

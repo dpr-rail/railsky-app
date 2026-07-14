@@ -377,7 +377,6 @@
                         <div class="space-y-6">
                             @livewire('settings.zlb-configurations-table')
                             @livewire('settings.inf-zuglaufmeldung-types-table')
-                            @livewire('settings.inf-section-keys-table')
                             @livewire('settings.zlb-command-reasons-table')
                             @if(current_tenant()->hasFeature('inf_train_control'))
                                 @livewire('settings.zlb-sms-settings-form')

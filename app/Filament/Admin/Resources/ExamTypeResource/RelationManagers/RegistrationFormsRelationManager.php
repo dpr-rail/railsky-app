@@ -21,17 +21,17 @@ class RegistrationFormsRelationManager extends RelationManager
                 Forms\Components\TextInput::make('name')
                     ->required()
                     ->maxLength(255)
-                    ->label(__('railsky.training.labels.form_name')),
+                    ->label(t('railsky.training.labels.form_name')),
 
                 Forms\Components\Textarea::make('description')
                     ->rows(2)
-                    ->label(__('railsky.labels.description')),
+                    ->label(t('railsky.labels.description')),
 
                 Forms\Components\Repeater::make('schema')
                     ->schema([
                         Forms\Components\TextInput::make('field_name')
                             ->required()
-                            ->label(__('railsky.training.labels.field_name')),
+                            ->label(t('railsky.training.labels.field_name')),
 
                         Forms\Components\Select::make('field_type')
                             ->required()
@@ -45,42 +45,42 @@ class RegistrationFormsRelationManager extends RelationManager
                                 'checkbox' => __('railsky.training.options.registration_field_type.checkbox'),
                                 'file' => __('railsky.training.options.registration_field_type.file'),
                             ])
-                            ->label(__('railsky.training.labels.field_type'))
+                            ->label(t('railsky.training.labels.field_type'))
                             ->reactive(),
 
                         Forms\Components\TextInput::make('label')
                             ->required()
-                            ->label(__('railsky.training.labels.field_label')),
+                            ->label(t('railsky.training.labels.field_label')),
 
                         Forms\Components\Toggle::make('required')
                             ->default(false)
-                            ->label(__('railsky.training.labels.required')),
+                            ->label(t('railsky.training.labels.required')),
 
                         Forms\Components\Textarea::make('options')
                             ->rows(2)
-                            ->label(__('railsky.training.labels.options_one_per_line'))
+                            ->label(t('railsky.training.labels.options_one_per_line'))
                             ->visible(fn (Get $get) => $get('field_type') === 'select')
                             ->helperText(t('railsky.training.help.options_one_per_line_simple_help')),
 
                         Forms\Components\TextInput::make('accept')
-                            ->label(__('railsky.training.labels.accepted_file_types'))
+                            ->label(t('railsky.training.labels.accepted_file_types'))
                             ->helperText(t('railsky.training.help.accepted_file_types_help'))
                             ->visible(fn (Get $get) => $get('field_type') === 'file'),
 
                         Forms\Components\TextInput::make('max_size')
                             ->numeric()
                             ->suffix('MB')
-                            ->label(__('railsky.training.labels.max_file_size'))
+                            ->label(t('railsky.training.labels.max_file_size'))
                             ->visible(fn (Get $get) => $get('field_type') === 'file'),
                     ])
                     ->columns(2)
-                    ->label(__('railsky.training.labels.form_fields'))
+                    ->label(t('railsky.training.labels.form_fields'))
                     ->collapsible()
                     ->itemLabel(fn (array $state): ?string => $state['label'] ?? null),
 
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ]);
     }
 
@@ -98,12 +98,12 @@ class RegistrationFormsRelationManager extends RelationManager
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('schema')
-                    ->label(__('railsky.training.labels.fields'))
+                    ->label(t('railsky.training.labels.fields'))
                     ->formatStateUsing(fn ($state) => count($state ?? []).' field(s)'),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()

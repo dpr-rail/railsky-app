@@ -103,7 +103,7 @@ class UserResource extends Resource
                                 ->default('user'),
 
                             Select::make('employee_id')
-                                ->label(__('railsky.labels.linked_employee'))
+                                ->label(t('railsky.labels.linked_employee'))
                                 ->relationship('employee', 'first_name')
                                 ->getOptionLabelFromRecordUsing(fn ($record) => $record?->full_name)
                                 ->searchable(['first_name', 'last_name'])
@@ -122,7 +122,7 @@ class UserResource extends Resource
                                 }),
 
                             Select::make('operational_divisions')
-                                ->label(__('railsky.labels.operational_divisions'))
+                                ->label(t('railsky.labels.operational_divisions'))
                                 ->relationship(
                                     name: 'operationalDivisions',
                                     titleAttribute: 'name',
@@ -159,7 +159,7 @@ class UserResource extends Resource
                     ->sortable(),
 
                 TextColumn::make('employee.full_name')
-                    ->label(__('railsky.labels.linked_employee'))
+                    ->label(t('railsky.labels.linked_employee'))
                     ->searchable(['first_name', 'last_name'])
                     ->sortable()
                     ->placeholder('—'),
@@ -180,7 +180,7 @@ class UserResource extends Resource
                     ->separator(','),
 
                 TextColumn::make('operationalDivisions.name')
-                    ->label(__('railsky.labels.operational_divisions'))
+                    ->label(t('railsky.labels.operational_divisions'))
                     ->badge()
                     ->separator(','),
 
@@ -198,7 +198,7 @@ class UserResource extends Resource
             ])
             ->recordActions([
                 Actions\Action::make('impersonate')
-                    ->label(__('railsky.actions.impersonate'))
+                    ->label(t('railsky.actions.impersonate'))
                     ->icon('heroicon-o-user-circle')
                     ->color('warning')
                     ->requiresConfirmation()

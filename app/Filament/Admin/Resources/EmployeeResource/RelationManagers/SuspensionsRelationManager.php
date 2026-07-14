@@ -22,15 +22,15 @@ class SuspensionsRelationManager extends RelationManager
             ->recordTitleAttribute('suspensionReason.name')
             ->columns([
                 Tables\Columns\TextColumn::make('suspensionReason.name')
-                    ->label(__('railsky.labels.suspension_reason')),
+                    ->label(t('railsky.labels.suspension_reason')),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label(__('railsky.labels.start_date'))
+                    ->label(t('railsky.labels.start_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label(__('railsky.labels.end_date'))
+                    ->label(t('railsky.labels.end_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

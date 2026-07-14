@@ -94,7 +94,7 @@ class SymbolEditor extends Page
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back_to_list'))
+                ->label(t('railsky.actions.back_to_list'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn () => route('filament.admin.pages.infrastructure-dashboard'))
                 ->color('gray'),

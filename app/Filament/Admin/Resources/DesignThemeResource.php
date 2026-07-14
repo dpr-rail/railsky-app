@@ -72,22 +72,22 @@ class DesignThemeResource extends Resource
                                 Section::make(__('railsky.sections.theme_details'))
                                     ->schema([
                                         Forms\Components\TextInput::make('name')
-                                            ->label(__('railsky.labels.name'))
+                                            ->label(t('railsky.labels.name'))
                                             ->required()
                                             ->maxLength(255),
                                         Forms\Components\Textarea::make('description')
-                                            ->label(__('railsky.labels.description'))
+                                            ->label(t('railsky.labels.description'))
                                             ->rows(3),
                                         Forms\Components\Select::make('theme_type')
-                                            ->label(__('railsky.labels.theme_type'))
+                                            ->label(t('railsky.labels.theme_type'))
                                             ->options(DesignTheme::THEME_TYPES)
                                             ->required()
                                             ->default('light'),
                                         Forms\Components\Toggle::make('is_active')
-                                            ->label(__('railsky.labels.is_active'))
+                                            ->label(t('railsky.labels.is_active'))
                                             ->default(true),
                                         Forms\Components\Toggle::make('is_default')
-                                            ->label(__('railsky.labels.default_theme')),
+                                            ->label(t('railsky.labels.default_theme')),
                                     ])->columns(2),
                             ]),
 
@@ -96,29 +96,29 @@ class DesignThemeResource extends Resource
                                 Section::make(__('railsky.sections.main_colors'))
                                     ->schema([
                                         Forms\Components\ColorPicker::make('primary_color')
-                                            ->label(__('railsky.labels.primary_color'))
+                                            ->label(t('railsky.labels.primary_color'))
                                             ->hex(),
                                         Forms\Components\ColorPicker::make('secondary_color')
-                                            ->label(__('railsky.labels.secondary_color'))
+                                            ->label(t('railsky.labels.secondary_color'))
                                             ->hex(),
                                         Forms\Components\ColorPicker::make('accent_color')
-                                            ->label(__('railsky.labels.accent_color'))
+                                            ->label(t('railsky.labels.accent_color'))
                                             ->hex(),
                                     ])->columns(3),
 
                                 Section::make(__('railsky.sections.background_colors'))
                                     ->schema([
                                         Forms\Components\ColorPicker::make('background_color')
-                                            ->label(__('railsky.labels.background_color'))
+                                            ->label(t('railsky.labels.background_color'))
                                             ->hex(),
                                         Forms\Components\ColorPicker::make('text_color')
-                                            ->label(__('railsky.labels.text_color'))
+                                            ->label(t('railsky.labels.text_color'))
                                             ->hex(),
                                         Forms\Components\ColorPicker::make('sidebar_color')
-                                            ->label(__('railsky.labels.sidebar_color'))
+                                            ->label(t('railsky.labels.sidebar_color'))
                                             ->hex(),
                                         Forms\Components\ColorPicker::make('header_color')
-                                            ->label(__('railsky.labels.header_color'))
+                                            ->label(t('railsky.labels.header_color'))
                                             ->hex(),
                                     ])->columns(2),
                             ]),
@@ -128,12 +128,12 @@ class DesignThemeResource extends Resource
                                 Section::make(__('railsky.sections.logos'))
                                     ->schema([
                                         Forms\Components\FileUpload::make('logo_path')
-                                            ->label(__('railsky.labels.logo'))
+                                            ->label(t('railsky.labels.logo'))
                                             ->image()
                                             ->directory('logos')
                                             ->acceptedFileTypes(['image/png', 'image/jpg', 'image/jpeg', 'image/svg+xml']),
                                         Forms\Components\FileUpload::make('favicon_path')
-                                            ->label(__('railsky.labels.favicon'))
+                                            ->label(t('railsky.labels.favicon'))
                                             ->image()
                                             ->directory('favicons')
                                             ->acceptedFileTypes(['image/png', 'image/ico', 'image/svg+xml']),
@@ -145,7 +145,7 @@ class DesignThemeResource extends Resource
                                 Section::make(__('railsky.sections.advanced_customization'))
                                     ->schema([
                                         Forms\Components\Textarea::make('custom_css')
-                                            ->label(__('railsky.labels.custom_css'))
+                                            ->label(t('railsky.labels.custom_css'))
                                             ->rows(10)
                                             ->helperText(t('railsky.help.additional_css_rules')),
                                     ]),
@@ -160,36 +160,36 @@ class DesignThemeResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\SelectColumn::make('theme_type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->options(DesignTheme::THEME_TYPES),
                 Tables\Columns\ColorColumn::make('primary_color')
-                    ->label(__('railsky.labels.primary_color')),
+                    ->label(t('railsky.labels.primary_color')),
                 Tables\Columns\ColorColumn::make('secondary_color')
-                    ->label(__('railsky.labels.secondary_color')),
+                    ->label(t('railsky.labels.secondary_color')),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.labels.is_active'))
+                    ->label(t('railsky.labels.is_active'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('is_default')
-                    ->label(__('railsky.labels.default'))
+                    ->label(t('railsky.labels.default'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('theme_type')
-                    ->label(__('railsky.labels.theme_type'))
+                    ->label(t('railsky.labels.theme_type'))
                     ->options(DesignTheme::THEME_TYPES),
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.is_active')),
+                    ->label(t('railsky.labels.is_active')),
                 Tables\Filters\TernaryFilter::make('is_default')
-                    ->label(__('railsky.labels.default')),
+                    ->label(t('railsky.labels.default')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

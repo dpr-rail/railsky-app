@@ -59,19 +59,19 @@ class InfInspectionCycleResource extends Resource
                 Section::make(__('railsky.inspection.sections.cycle_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->maxLength(100)
                             ->alphaDash(),
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.fields.name'))
+                            ->label(t('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
                             ->label('Name (Deutsch)')
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3)
                             ->columnSpanFull(),
                         Forms\Components\Textarea::make('description_de')
@@ -79,7 +79,7 @@ class InfInspectionCycleResource extends Resource
                             ->rows(3)
                             ->columnSpanFull(),
                         Forms\Components\Select::make('element_type_id')
-                            ->label(__('railsky.infrastructure.labels.element_type'))
+                            ->label(t('railsky.infrastructure.labels.element_type'))
                             ->options(
                                 InfElementType::active()
                                     ->orderBy('name_de')
@@ -89,7 +89,7 @@ class InfInspectionCycleResource extends Resource
                             ->required()
                             ->searchable(),
                         Forms\Components\Select::make('line_id')
-                            ->label(__('railsky.infrastructure.labels.line'))
+                            ->label(t('railsky.infrastructure.labels.line'))
                             ->options(
                                 InfLine::active()
                                     ->orderBy('code')
@@ -100,20 +100,20 @@ class InfInspectionCycleResource extends Resource
                             ->searchable()
                             ->helperText(t('railsky.infrastructure.help.cycle_line_optional')),
                         Forms\Components\TextInput::make('cycle_duration_months')
-                            ->label(__('railsky.inspection.labels.cycle_duration_months'))
+                            ->label(t('railsky.inspection.labels.cycle_duration_months'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
                             ->default(12)
                             ->helperText(t('railsky.inspection.help.cycle_duration_months')),
                         Forms\Components\TextInput::make('warning_days_before')
-                            ->label(__('railsky.inspection.labels.warning_days_before'))
+                            ->label(t('railsky.inspection.labels.warning_days_before'))
                             ->numeric()
                             ->required()
                             ->minValue(0)
                             ->default(30),
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.inspection.labels.is_active'))
+                            ->label(t('railsky.inspection.labels.is_active'))
                             ->default(true),
                     ])->columns(2),
             ]);
@@ -124,48 +124,48 @@ class InfInspectionCycleResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('elementType.name')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('line.display_name')
-                    ->label(__('railsky.infrastructure.labels.line'))
+                    ->label(t('railsky.infrastructure.labels.line'))
                     ->placeholder('—')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('cycle_duration_months')
-                    ->label(__('railsky.inspection.labels.cycle_duration_months'))
+                    ->label(t('railsky.inspection.labels.cycle_duration_months'))
                     ->suffix(' Mon.')
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.inspection.labels.is_active'))
+                    ->label(t('railsky.inspection.labels.is_active'))
                     ->boolean(),
                 Tables\Columns\TextColumn::make('events_count')
-                    ->label(__('railsky.inspection.resources.event.plural_label'))
+                    ->label(t('railsky.inspection.resources.event.plural_label'))
                     ->counts('events'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),
                     ]),
                 Tables\Filters\SelectFilter::make('element_type_id')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->options(
                         InfElementType::active()->orderBy('name_de')->pluck('name_de', 'id')
                     ),
             ])
             ->recordActions([
                 Actions\Action::make('manage_events')
-                    ->label(__('railsky.inspection.resources.event.plural_label'))
+                    ->label(t('railsky.inspection.resources.event.plural_label'))
                     ->icon('heroicon-o-clipboard-document-list')
                     ->url(fn ($record) => static::getUrl('events', ['record' => $record->id])),
                 Actions\EditAction::make(),

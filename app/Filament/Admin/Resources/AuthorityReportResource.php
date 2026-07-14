@@ -63,7 +63,7 @@ class AuthorityReportResource extends Resource
                 Section::make(__('railsky.sections.report_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'first_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->full_name)
                             ->searchable(['first_name', 'last_name'])
@@ -71,7 +71,7 @@ class AuthorityReportResource extends Resource
                             ->disabled(fn (?AuthorityReport $record) => $record !== null),
 
                         Forms\Components\Select::make('report_type')
-                            ->label(__('railsky.labels.report_type'))
+                            ->label(t('railsky.labels.report_type'))
                             ->options([
                                 AuthorityReport::TYPE_EMPLOYMENT_START => __('railsky.options.report_type.employment_start'),
                                 AuthorityReport::TYPE_EMPLOYMENT_END => __('railsky.options.report_type.employment_end'),
@@ -82,19 +82,19 @@ class AuthorityReportResource extends Resource
                             ->disabled(fn (?AuthorityReport $record) => $record !== null),
 
                         Forms\Components\TextInput::make('subject')
-                            ->label(__('railsky.labels.subject'))
+                            ->label(t('railsky.labels.subject'))
                             ->required()
                             ->maxLength(255)
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Textarea::make('body')
-                            ->label(__('railsky.labels.message'))
+                            ->label(t('railsky.labels.message'))
                             ->rows(5)
                             ->visible(fn ($get) => $get('report_type') === AuthorityReport::TYPE_INFORMAL)
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->rows(3)
                             ->helperText(t('railsky.help.notes_appear_on_pdf'))
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
@@ -104,21 +104,21 @@ class AuthorityReportResource extends Resource
                 Section::make(__('railsky.fields.status'))
                     ->schema([
                         Forms\Components\Placeholder::make('status_name')
-                            ->label(__('railsky.fields.status'))
+                            ->label(t('railsky.fields.status'))
                             ->content(fn (?AuthorityReport $record) => $record?->status_name ?? __('railsky.options.status.draft')),
 
                         Forms\Components\Placeholder::make('sent_at')
-                            ->label(__('railsky.labels.sent_at'))
+                            ->label(t('railsky.labels.sent_at'))
                             ->content(fn (?AuthorityReport $record) => $record?->sent_at?->format('d.m.Y H:i') ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->is_sent),
 
                         Forms\Components\Placeholder::make('thread_id')
-                            ->label(__('railsky.labels.reference_id'))
+                            ->label(t('railsky.labels.reference_id'))
                             ->content(fn (?AuthorityReport $record) => $record?->thread_id ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->thread_id),
 
                         Forms\Components\Placeholder::make('error_message')
-                            ->label(__('railsky.labels.error_message'))
+                            ->label(t('railsky.labels.error_message'))
                             ->content(fn (?AuthorityReport $record) => $record?->error_message ?? '-')
                             ->visible(fn (?AuthorityReport $record) => $record?->status === AuthorityReport::STATUS_FAILED),
                     ])
@@ -132,12 +132,12 @@ class AuthorityReportResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.labels.employee'))
+                    ->label(t('railsky.labels.employee'))
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('report_type_name')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->badge()
                     ->color(fn (string $state, AuthorityReport $record) => match ($record->report_type) {
                         AuthorityReport::TYPE_EMPLOYMENT_START => 'success',
@@ -148,7 +148,7 @@ class AuthorityReportResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('status_name')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state, AuthorityReport $record) => match ($record->status) {
                         AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW => 'gray',
@@ -159,18 +159,18 @@ class AuthorityReportResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('sent_at')
-                    ->label(__('railsky.labels.sent'))
+                    ->label(t('railsky.labels.sent'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('retry_count')
-                    ->label(__('railsky.labels.attempts'))
+                    ->label(t('railsky.labels.attempts'))
                     ->badge()
                     ->color('warning')
                     ->visible(fn (?AuthorityReport $record) => $record && $record->retry_count > 0)
@@ -178,7 +178,7 @@ class AuthorityReportResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('report_type')
-                    ->label(__('railsky.labels.report_type'))
+                    ->label(t('railsky.labels.report_type'))
                     ->options([
                         AuthorityReport::TYPE_EMPLOYMENT_START => __('railsky.options.report_type.start_short'),
                         AuthorityReport::TYPE_EMPLOYMENT_END => __('railsky.options.report_type.end_short'),
@@ -187,7 +187,7 @@ class AuthorityReportResource extends Resource
                     ]),
 
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         AuthorityReport::STATUS_DRAFT => __('railsky.options.status.draft'),
                         AuthorityReport::STATUS_PENDING_REVIEW => __('railsky.options.status.pending_review'),
@@ -198,8 +198,8 @@ class AuthorityReportResource extends Resource
 
                 Tables\Filters\Filter::make('created_at')
                     ->form([
-                        Forms\Components\DatePicker::make('created_from')->label(__('railsky.labels.created_from')),
-                        Forms\Components\DatePicker::make('created_until')->label(__('railsky.labels.created_until')),
+                        Forms\Components\DatePicker::make('created_from')->label(t('railsky.labels.created_from')),
+                        Forms\Components\DatePicker::make('created_until')->label(t('railsky.labels.created_until')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
@@ -217,7 +217,7 @@ class AuthorityReportResource extends Resource
                 Actions\ViewAction::make(),
 
                 Actions\Action::make('send')
-                    ->label(__('railsky.actions.send'))
+                    ->label(t('railsky.actions.send'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
                     ->requiresConfirmation()
@@ -246,7 +246,7 @@ class AuthorityReportResource extends Resource
                     ->visible(fn (AuthorityReport $record) => $record->canSend()),
 
                 Actions\Action::make('preview_pdf')
-                    ->label(__('railsky.actions.pdf_preview'))
+                    ->label(t('railsky.actions.pdf_preview'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->action(function (AuthorityReport $record) {
@@ -262,7 +262,7 @@ class AuthorityReportResource extends Resource
                     ->visible(fn (AuthorityReport $record) => ! $record->is_sent && $record->is_formal),
 
                 Actions\Action::make('download_pdf')
-                    ->label(__('railsky.actions.download_pdf'))
+                    ->label(t('railsky.actions.download_pdf'))
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('info')
                     ->url(fn (AuthorityReport $record) => route('authority-report.download-pdf', $record))

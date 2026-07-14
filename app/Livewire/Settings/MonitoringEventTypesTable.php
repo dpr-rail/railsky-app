@@ -19,6 +19,8 @@ class MonitoringEventTypesTable extends BaseSettingsTable
     {
         return $table
             ->query(MonitoringEventType::query())
+            ->modelLabel('Überwachungsereignistyp')
+            ->pluralModelLabel('Überwachungsereignistypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

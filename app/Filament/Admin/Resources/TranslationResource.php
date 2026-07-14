@@ -59,7 +59,7 @@ class TranslationResource extends Resource
                     Grid::make(2)
                         ->schema([
                             TextInput::make('key')
-                                ->label(__('railsky.columns.key'))
+                                ->label(t('railsky.columns.key'))
                                 ->required()
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
@@ -72,7 +72,7 @@ class TranslationResource extends Resource
                                 }),
 
                             Select::make('locale')
-                                ->label(__('railsky.columns.locale'))
+                                ->label(t('railsky.columns.locale'))
                                 ->required()
                                 ->options([
                                     'en' => 'English (Default)',
@@ -82,14 +82,14 @@ class TranslationResource extends Resource
                                 ->live(),
 
                             Textarea::make('value')
-                                ->label(__('railsky.columns.value'))
+                                ->label(t('railsky.columns.value'))
                                 ->required()
                                 ->rows(4)
                                 ->helperText(t('railsky.help.translated_text_placeholders'))
                                 ->columnSpanFull(),
 
                             Select::make('group')
-                                ->label(__('railsky.columns.group'))
+                                ->label(t('railsky.columns.group'))
                                 ->required()
                                 ->options([
                                     'general' => 'General System',
@@ -110,11 +110,11 @@ class TranslationResource extends Resource
                                 ->helperText(t('railsky.help.categorize_translations')),
 
                             Toggle::make('is_html')
-                                ->label(__('railsky.labels.contains_html'))
+                                ->label(t('railsky.labels.contains_html'))
                                 ->helperText(t('railsky.help.contains_html_markup')),
 
                             Toggle::make('is_system')
-                                ->label(__('railsky.labels.system_translation'))
+                                ->label(t('railsky.labels.system_translation'))
                                 ->helperText(t('railsky.help.system_translations_protected')),
                         ]),
                 ]),
@@ -122,7 +122,7 @@ class TranslationResource extends Resource
             Section::make(__('railsky.sections.placeholders_variables'))
                 ->schema([
                     KeyValue::make('placeholders')
-                        ->label(__('railsky.labels.available_placeholders'))
+                        ->label(t('railsky.labels.available_placeholders'))
                         ->keyLabel('Placeholder')
                         ->valueLabel('Description')
                         ->helperText(t('railsky.help.define_placeholders'))
@@ -133,13 +133,13 @@ class TranslationResource extends Resource
             Section::make(__('railsky.sections.context_notes'))
                 ->schema([
                     Textarea::make('context')
-                        ->label(__('railsky.labels.translation_context'))
+                        ->label(t('railsky.labels.translation_context'))
                         ->rows(2)
                         ->helperText(t('railsky.help.translation_context_usage'))
                         ->columnSpanFull(),
 
                     Textarea::make('notes')
-                        ->label(__('railsky.labels.translator_notes'))
+                        ->label(t('railsky.labels.translator_notes'))
                         ->rows(2)
                         ->helperText(t('railsky.help.translator_instructions'))
                         ->columnSpanFull(),
@@ -153,7 +153,7 @@ class TranslationResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('key')
-                    ->label(__('railsky.columns.key'))
+                    ->label(t('railsky.columns.key'))
                     ->searchable()
                     ->sortable()
                     ->weight('medium')
@@ -161,7 +161,7 @@ class TranslationResource extends Resource
                     ->copyMessage(__('railsky.messages.translation_key_copied')),
 
                 BadgeColumn::make('locale')
-                    ->label(__('railsky.columns.locale'))
+                    ->label(t('railsky.columns.locale'))
                     ->colors([
                         'primary' => 'en',
                         'success' => 'de',
@@ -173,7 +173,7 @@ class TranslationResource extends Resource
                     }),
 
                 TextColumn::make('value')
-                    ->label(__('railsky.columns.value'))
+                    ->label(t('railsky.columns.value'))
                     ->searchable()
                     ->limit(60)
                     ->tooltip(function (TextColumn $column): ?string {
@@ -184,7 +184,7 @@ class TranslationResource extends Resource
                     ->wrap(),
 
                 TextColumn::make('group')
-                    ->label(__('railsky.columns.group'))
+                    ->label(t('railsky.columns.group'))
                     ->badge()
                     ->colors([
                         'primary' => 'general',
@@ -198,15 +198,15 @@ class TranslationResource extends Resource
                     ->searchable(),
 
                 BooleanColumn::make('is_html')
-                    ->label(__('railsky.labels.html'))
+                    ->label(t('railsky.labels.html'))
                     ->toggleable(),
 
                 BooleanColumn::make('is_system')
-                    ->label(__('railsky.labels.system'))
+                    ->label(t('railsky.labels.system'))
                     ->toggleable(),
 
                 TextColumn::make('completion_percentage')
-                    ->label(__('railsky.labels.completion'))
+                    ->label(t('railsky.labels.completion'))
                     ->getStateUsing(function (Translation $record): string {
                         $total = Translation::where('key', $record->key)->count();
                         $locales = ['en', 'de'];
@@ -226,7 +226,7 @@ class TranslationResource extends Resource
                     ->sortable(),
 
                 TextColumn::make('updated_at')
-                    ->label(__('railsky.labels.last_modified'))
+                    ->label(t('railsky.labels.last_modified'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(),
@@ -262,7 +262,7 @@ class TranslationResource extends Resource
                     ->label('System Translation'),
 
                 Tables\Filters\Filter::make('missing_translations')
-                    ->label(__('railsky.filters.missing_translations'))
+                    ->label(t('railsky.filters.missing_translations'))
                     ->query(fn (Builder $query): Builder => $query->whereNotExists(function ($query) {
                         $query->select(\DB::raw(1))
                             ->from('translations as t2')
@@ -275,7 +275,7 @@ class TranslationResource extends Resource
                 Actions\EditAction::make(),
 
                 Actions\Action::make('create_missing_locales')
-                    ->label(__('railsky.actions.create_missing'))
+                    ->label(t('railsky.actions.create_missing'))
                     ->icon('heroicon-o-language')
                     ->color('warning')
                     ->visible(fn (Translation $record) => Translation::where('key', $record->key)->count() < 2)
@@ -305,7 +305,7 @@ class TranslationResource extends Resource
                     }),
 
                 Actions\Action::make('export_key')
-                    ->label(__('railsky.actions.export_key'))
+                    ->label(t('railsky.actions.export_key'))
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('info')
                     ->action(function (Translation $record) {
@@ -344,12 +344,12 @@ class TranslationResource extends Resource
             ])
             ->headerActions([
                 Actions\Action::make('import_translations')
-                    ->label(__('railsky.actions.import_translations'))
+                    ->label(t('railsky.actions.import_translations'))
                     ->icon('heroicon-o-arrow-up-tray')
                     ->color('success')
                     ->schema([
                         Select::make('format')
-                            ->label(__('railsky.filters.import_format'))
+                            ->label(t('railsky.filters.import_format'))
                             ->required()
                             ->options([
                                 'json' => 'JSON File',
@@ -366,12 +366,12 @@ class TranslationResource extends Resource
                     }),
 
                 Actions\Action::make('export_all')
-                    ->label(__('railsky.actions.export_all'))
+                    ->label(t('railsky.actions.export_all'))
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('primary')
                     ->schema([
                         Select::make('format')
-                            ->label(__('railsky.filters.export_format'))
+                            ->label(t('railsky.filters.export_format'))
                             ->required()
                             ->options([
                                 'json' => 'JSON Files (by locale)',
@@ -381,7 +381,7 @@ class TranslationResource extends Resource
                             ->default('json'),
 
                         Select::make('locale')
-                            ->label(__('railsky.filters.locale_optional'))
+                            ->label(t('railsky.filters.locale_optional'))
                             ->options([
                                 'all' => 'All Locales',
                                 'en' => 'English only',
@@ -399,12 +399,12 @@ class TranslationResource extends Resource
             ->bulkActions([
                 Actions\BulkActionGroup::make([
                     Actions\BulkAction::make('change_group')
-                        ->label(__('railsky.actions.change_group'))
+                        ->label(t('railsky.actions.change_group'))
                         ->icon('heroicon-o-tag')
                         ->color('warning')
                         ->schema([
                             Select::make('group')
-                                ->label(__('railsky.filters.new_group'))
+                                ->label(t('railsky.filters.new_group'))
                                 ->required()
                                 ->options([
                                     'general' => 'General System',
@@ -433,7 +433,7 @@ class TranslationResource extends Resource
                         ->deselectRecordsAfterCompletion(),
 
                     Actions\BulkAction::make('mark_system')
-                        ->label(__('railsky.actions.mark_as_system'))
+                        ->label(t('railsky.actions.mark_as_system'))
                         ->icon('heroicon-o-shield-check')
                         ->color('danger')
                         ->requiresConfirmation()

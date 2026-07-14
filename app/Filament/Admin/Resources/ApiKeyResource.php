@@ -65,7 +65,7 @@ class ApiKeyResource extends Resource
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->label(__('railsky.labels.api_key_name'))
+                            ->label(t('railsky.labels.api_key_name'))
                             ->helperText(t('railsky.help.api_key_name')),
 
                         Forms\Components\Select::make('allowed_modules')
@@ -84,7 +84,7 @@ class ApiKeyResource extends Resource
                                 return array_merge(['*' => __('railsky.options.all_active_modules')], $activeModules);
                             })
                             ->required()
-                            ->label(__('railsky.labels.allowed_modules'))
+                            ->label(t('railsky.labels.allowed_modules'))
                             ->helperText(t('railsky.help.allowed_modules'))
                             ->reactive()
                             ->afterStateUpdated(function ($state, Set $set) {
@@ -102,7 +102,7 @@ class ApiKeyResource extends Resource
                             ])
                             ->default(['read', 'write'])
                             ->required()
-                            ->label(__('railsky.labels.api_permissions'))
+                            ->label(t('railsky.labels.api_permissions'))
                             ->helperText(t('railsky.help.api_permissions'))
                             ->columns(3),
                     ]),
@@ -110,7 +110,7 @@ class ApiKeyResource extends Resource
                 Section::make(__('railsky.sections.security_restrictions'))
                     ->schema([
                         Forms\Components\TagsInput::make('ip_whitelist')
-                            ->label(__('railsky.labels.ip_whitelist'))
+                            ->label(t('railsky.labels.ip_whitelist'))
                             ->helperText(t('railsky.help.ip_whitelist'))
                             ->placeholder('192.168.1.100, 10.0.0.0/8')
                             ->splitKeys(['Enter', ',', ' ']),
@@ -119,13 +119,13 @@ class ApiKeyResource extends Resource
                             ->numeric()
                             ->default(1000)
                             ->required()
-                            ->label(__('railsky.labels.rate_limit'))
+                            ->label(t('railsky.labels.rate_limit'))
                             ->helperText(t('railsky.help.rate_limit'))
                             ->minValue(1)
                             ->maxValue(10000),
 
                         Forms\Components\DateTimePicker::make('expires_at')
-                            ->label(__('railsky.labels.expiration_date'))
+                            ->label(t('railsky.labels.expiration_date'))
                             ->helperText(t('railsky.help.expiration_date'))
                             ->nullable()
                             ->minDate(now()->addDay())
@@ -135,7 +135,7 @@ class ApiKeyResource extends Resource
                 Section::make(__('railsky.sections.notes'))
                     ->schema([
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.internal_notes'))
+                            ->label(t('railsky.labels.internal_notes'))
                             ->helperText(t('railsky.help.internal_notes'))
                             ->rows(3)
                             ->maxLength(1000),
@@ -148,7 +148,7 @@ class ApiKeyResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('key_prefix')
-                    ->label(__('railsky.labels.api_key'))
+                    ->label(t('railsky.labels.api_key'))
                     ->formatStateUsing(fn (string $state): string => $state.str_repeat('*', 36))
                     ->copyable()
                     ->copyMessage(__('railsky.messages.key_prefix_copied'))
@@ -157,14 +157,14 @@ class ApiKeyResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->searchable()
                     ->sortable()
                     ->description(fn (ApiKey $record): string => count($record->allowed_modules ?? []).' '.__('railsky.labels.modules')
                     ),
 
                 Tables\Columns\BadgeColumn::make('allowed_modules')
-                    ->label(__('railsky.labels.modules'))
+                    ->label(t('railsky.labels.modules'))
                     ->formatStateUsing(function ($state) {
                         $modules = is_array($state) ? $state : [];
                         if (in_array('*', $modules)) {
@@ -179,7 +179,7 @@ class ApiKeyResource extends Resource
                     ]),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
@@ -188,7 +188,7 @@ class ApiKeyResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('last_used_at')
-                    ->label(__('railsky.labels.last_used'))
+                    ->label(t('railsky.labels.last_used'))
                     ->dateTime()
                     ->since()
                     ->sortable()
@@ -196,7 +196,7 @@ class ApiKeyResource extends Resource
                     ->placeholder(__('railsky.labels.never_used')),
 
                 Tables\Columns\TextColumn::make('expires_at')
-                    ->label(__('railsky.labels.expires'))
+                    ->label(t('railsky.labels.expires'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable()
@@ -207,20 +207,20 @@ class ApiKeyResource extends Resource
                     ),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.active_status'))
+                    ->label(t('railsky.labels.active_status'))
                     ->placeholder(__('railsky.labels.all_keys'))
                     ->trueLabel(__('railsky.labels.active_only'))
                     ->falseLabel(__('railsky.labels.inactive_only')),
 
                 Tables\Filters\Filter::make('expiring_soon')
-                    ->label(__('railsky.labels.expiring_soon_30_days'))
+                    ->label(t('railsky.labels.expiring_soon_30_days'))
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('expires_at')
                         ->where('expires_at', '>', now())
                         ->where('expires_at', '<=', now()->addDays(30))
@@ -232,7 +232,7 @@ class ApiKeyResource extends Resource
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
-                    ->label(__('railsky.actions.revoke'))
+                    ->label(t('railsky.actions.revoke'))
                     ->modalHeading(t('railsky.modals.revoke_api_key'))
                     ->modalDescription(t('railsky.modals.revoke_api_key_description'))
                     ->successNotificationTitle(__('railsky.messages.api_key_revoked')),
@@ -240,7 +240,7 @@ class ApiKeyResource extends Resource
             ->bulkActions([
                 Actions\BulkActionGroup::make([
                     Actions\DeleteBulkAction::make()
-                        ->label(__('railsky.actions.revoke_selected'))
+                        ->label(t('railsky.actions.revoke_selected'))
                         ->modalHeading(t('railsky.modals.revoke_api_keys'))
                         ->modalDescription(t('railsky.modals.revoke_api_keys_description')),
                     Actions\ForceDeleteBulkAction::make(),
