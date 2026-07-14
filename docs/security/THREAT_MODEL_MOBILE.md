@@ -1,8 +1,8 @@
 # Threat Model - Mobile Application (Android)
 ## Railsky Flutter Mobile App - Security Analysis
 
-**Datum:** 2025-10-24
-**Version:** 1.0
+**Datum:** 2026-07-14
+**Version:** 1.1
 **Framework:** OWASP MASVS v2.0 + STRIDE
 **Plattform:** Android (native Flutter App)
 
@@ -57,7 +57,7 @@ Dieses Dokument analysiert die Sicherheitsarchitektur der Railsky Flutter Mobile
                                             HTTPS │ (TLS 1.3)
                                                   │
 ┌─────────────────────────────────────────────────▼───────────┐
-│               Laravel Backend (Multi-Tenant)                 │
+│          Laravel Backend (Self-Hosted, Single-Tenant)         │
 │  ┌─────────────┬──────────────┬───────────────────────────┐ │
 │  │ API Gateway │ Auth Service │ Sync Service              │ │
 │  │ (Sanctum)   │ (Device-     │ (Conflict Resolution)     │ │
@@ -65,7 +65,7 @@ Dieses Dokument analysiert die Sicherheitsarchitektur der Railsky Flutter Mobile
 │  └─────────────┴──────────────┴───────────────────────────┘ │
 │                                                              │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │ PostgreSQL (Tenant-specific Database)                │   │
+│  │ PostgreSQL (eine Datenbank je Installation)            │   │
 │  └──────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -140,7 +140,7 @@ Download delta changes → Resolve conflicts → Update Isar DB
 - Device-ID header validation
 - Conflict resolution (server wins)
 - Audit logging of all syncs
-- Rate limiting (1000 req/hour/tenant)
+- Rate limiting (1000 req/hour)
 
 ### 2.3 Trust Boundaries
 
@@ -165,21 +165,21 @@ Download delta changes → Resolve conflicts → Update Isar DB
 │  TB-3: API Gateway (Partially Trusted)                       │
 │  - Validates authentication & authorization                  │
 │  - Rate limiting & input validation                          │
-│  - Multi-tenant isolation enforced                           │
+│  - Module/feature access control enforced                    │
 └──────────────────────────────────────────────────────────────┘
-                          │ (Laravel Middleware + Policies)
+                          │ (Laravel Middleware)
                           ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  TB-4: Backend Services (Trusted)                            │
 │  - Business logic & data processing                          │
-│  - Access to tenant-specific databases                       │
+│  - Access to the installation's single database               │
 └──────────────────────────────────────────────────────────────┘
-                          │ (PostgreSQL RLS + Encryption)
+                          │ (Encryption)
                           ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  TB-5: Database (Highly Trusted)                             │
 │  - Encrypted at rest (LUKS/dm-crypt)                         │
-│  - Separate DB per tenant                                    │
+│  - One database per installation (self-hosted)                │
 │  - Audit logging enabled                                     │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -190,7 +190,7 @@ Download delta changes → Resolve conflicts → Update Isar DB
 |----------|----------|
 | **TB-1 → TB-2** | TLS 1.3, Certificate Pinning, Device-ID header, Root detection |
 | **TB-2 → TB-3** | API Authentication (Sanctum), Rate Limiting, Input Validation |
-| **TB-3 → TB-4** | Laravel Policies, Multi-Tenant Isolation (Global Scopes) |
+| **TB-3 → TB-4** | `HasModuleAccess`/`ApiModuleAccessMiddleware`, `EnsureMobileAppEnabled` kill switch |
 | **TB-4 → TB-5** | Prepared Statements (SQL Injection Prevention), Audit Logging |
 
 ---
@@ -262,7 +262,7 @@ final digest = hmac.convert(signatureBytes);
 **Details:**
 - **Device Binding:** Token includes device ID, validated by backend on every request
 - **QR-Code Onboarding:** One-Time-Token with 5-min TTL, AES-256 encrypted
-- **Manual Login Fallback:** Email + Password + Tenant Subdomain
+- **Manual Login Fallback:** Email + Password (server URL configured once in app settings)
 - **Token Storage:** Secure storage (Android KeyStore)
 - **Logout:** Clears all auth data + Isar database
 
@@ -589,7 +589,7 @@ CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L
 
 | Mitigation | Status | Implementation |
 |------------|--------|----------------|
-| **Rate Limiting** | ✅ Implemented | 1000 req/hour/tenant (Laravel Throttle Middleware) |
+| **Rate Limiting** | ✅ Implemented | 1000 req/hour (Laravel Throttle Middleware) |
 | **Device-ID Validation** | ✅ Implemented | Backend rejects requests without valid Device-ID |
 | **Token Revocation** | ✅ Implemented | Admin can revoke device tokens in web app |
 | **Sync Throttling (Client)** | ✅ Implemented | Max 1 sync/minute, exponential backoff on errors |
@@ -607,11 +607,11 @@ CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L
 **Scenario:**
 1. User has rooted device with Xposed Framework installed
 2. Attacker hooks into app's runtime (Frida, Xposed)
-3. Bypasses authentication checks, accesses other tenants' data
+3. Bypasses authentication checks or module/feature access control
 4. Exports all employee data from memory
 
 **Impact:**
-- Confidentiality: Multi-tenant isolation bypassed
+- Confidentiality: Access control bypassed, sensitive employee data exposed
 - Integrity: Unauthorized data access
 
 **CVSS v3.1 Score:** 7.1 (High)
@@ -625,8 +625,8 @@ CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:L/A:N
 |------------|--------|----------------|
 | **Root Detection** | ✅ Implemented | Warning displayed, app continues (acceptable) |
 | **Runtime Integrity Checks** | ❌ Not implemented | Detect Frida/Xposed (MASVS-R requirement) |
-| **Backend Tenant Validation** | ✅ Implemented | Every API request validates token tenant matches X-Tenant header |
-| **Tenant Switch = Logout** | ✅ Implemented | Changing tenant clears all local data + token |
+| **Device-Bound Token Validation** | ✅ Implemented | Every API request validates the Sanctum token's device ID |
+| **Module/Feature Access Control** | ✅ Implemented | `mobile_app_access` master switch + per-module checks server-side |
 | **Code Obfuscation** | ✅ Implemented | ProGuard/R8 makes reverse-engineering harder |
 
 **Residual Risk:** 🟡 Medium (Acceptable for MASVS-L2, not critical use case)
@@ -642,7 +642,7 @@ CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:L/A:N
 | **M03** | Repudiation | 🟡 Medium (5.3) | 🟡 Medium | Biometric Auth (Phase 4) |
 | **M04** | Info Disclosure | 🟡 Medium (6.5) | 🟡 Medium | Device Lock Enforcement |
 | **M05** | Denial of Service | 🟡 Medium (5.3) | 🟢 Low | Rate Limiting |
-| **M06** | Elevation of Privilege | 🔴 High (7.1) | 🟡 Medium | Backend Tenant Validation |
+| **M06** | Elevation of Privilege | 🔴 High (7.1) | 🟡 Medium | Device-Bound Token Validation |
 
 **Overall Risk Level:** 🟡 **Medium** (Acceptable for standard enterprise mobile app)
 
@@ -768,7 +768,7 @@ trivy sbom sbom-flutter.json
 **Scenario 3: Rooted Device Exploit**
 1. User reports: "Data changed without my knowledge"
 2. Check audit logs: Suspicious sync activity from rooted device
-3. Force logout all sessions for tenant
+3. Force logout all sessions for the affected user
 4. Require password reset
 5. Block rooted devices (optional policy change)
 
@@ -779,7 +779,7 @@ trivy sbom sbom-flutter.json
 - CTO approval required for public disclosure
 
 **External (if DSGVO breach):**
-- Tenant Admin notified within 24h (email)
+- Admin notified within 24h (email)
 - Affected users notified within 72h (DSGVO Art. 33)
 - Data Protection Authority notified if >1000 users affected
 
@@ -865,6 +865,6 @@ trivy sbom sbom-flutter.json
 - **Trivy SBOM Scanner:** https://trivy.dev/
 
 **Internal Documents:**
-- `/THREAT_MODEL.md` - Backend Threat Model
-- `/FLUTTER_APP_IMPLEMENTATION_PLAN.md` - Implementation Details
-- `/BSI_TR_03185_COMPLIANCE_STATUS.md` - Overall Compliance
+- `THREAT_MODEL.md` - Backend Threat Model
+- `../archive/FLUTTER_APP_IMPLEMENTATION_PLAN.md` - Historical implementation plan (archived)
+- `BSI_TR_03185_COMPLIANCE_STATUS.md` - Overall Compliance

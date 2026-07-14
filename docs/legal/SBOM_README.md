@@ -2,8 +2,10 @@
 ## BSI-TR-03185 & BSI-TR-03183 Compliance
 
 **Produkt:** Railsky - Railway Infrastructure & Personnel Management System
-**Version:** 1.0
+**Version:** 1.1
 **Erstellt:** 2025-10-24
+**Zuletzt überarbeitet:** 2026-07-14 (Open-Source-Pivot: Stripe-Payment-Dependency entfernt,
+Lieferant/Lizenz-Angaben an self-hosted AGPL-3.0-Modell angepasst)
 **Format:** CycloneDX JSON / Composer JSON
 
 ---
@@ -55,7 +57,8 @@ composer make-sbom --output-format=JSON --spec-version=1.4 --output-file=sbom-cy
 ## 3. SBOM-Inhalte (Minimum Elements nach NTIA)
 
 ### 3.1 Supplier Name (Lieferant)
-**Railsky GmbH** (Hauptprodukt)
+**Railsky-Projekt** (Open Source, self-hosted — jeder Betreiber installiert seine eigene
+Instanz aus dem GitHub-Repository, es gibt keinen zentralen Hosting-Anbieter)
 Für Dependencies: Siehe jeweilige Pakete in SBOM
 
 ### 3.2 Component Name (Komponenten-Name)
@@ -106,19 +109,21 @@ Siehe `generated` Feld in CycloneDX SBOM
 ### 4.3 Database & Storage
 | Package | Version | License | Purpose | Security-Relevant |
 |---------|---------|---------|---------|-------------------|
-| doctrine/dbal | ^4.0 | MIT | Database Abstraction | ⚠️ Mittel |
-| predis/predis | ^2.0 | MIT | Redis Client | ⚠️ Mittel |
+| doctrine/dbal | ^4.3 | MIT | Database Schema Abstraction (Migrationen) | ⚠️ Mittel |
 
-### 4.4 Payment Integration
+### 4.4 2FA & QR-Code
 | Package | Version | License | Purpose | Security-Relevant |
 |---------|---------|---------|---------|-------------------|
-| stripe/stripe-php | ^13.0 | MIT | Payment Processing | ✅ Ja |
+| pragmarx/google2fa-laravel | ^2.3 | MIT | TOTP-basierte Zwei-Faktor-Authentifizierung | ✅ Ja |
+| simplesoftwareio/simple-qrcode | ^4.2 | MIT | QR-Code-Generierung (Mobile-App-Onboarding) | ✅ Ja |
 
-### 4.5 Utilities
+### 4.5 PDF & Dokumente
 | Package | Version | License | Purpose | Security-Relevant |
 |---------|---------|---------|---------|-------------------|
-| spatie/laravel-activitylog | ^4.0 | MIT | Audit Logging | ✅ Ja |
-| barryvdh/laravel-dompdf | ^3.0 | MIT | PDF Generation | ⚠️ Mittel |
+| barryvdh/laravel-dompdf | ^3.1 | MIT | PDF-Generierung | ⚠️ Mittel |
+| tecnickcom/tcpdf | ^6.10 | LGPL-3.0 | PDF-Generierung (AcroForms) | ⚠️ Mittel |
+| setasign/fpdi | ^2.6 | MIT | PDF-Import/-Manipulation | ⚠️ Mittel |
+| phpoffice/phpspreadsheet | ^5.5 | MIT | Excel-Import/-Export | ⚠️ Mittel |
 
 *(Vollständige Liste siehe sbom-composer.json)*
 
@@ -254,7 +259,7 @@ sbom-railsky-v1.0.0-composer.json
 SBOMs werden bereitgestellt:
 - ✅ Im GitHub Repository (öffentlich)
 - ✅ Bei Releases (Download-Link)
-- ✅ Auf Anfrage an Kunden (security@railsky.app)
+- ✅ Auf Anfrage (security@railsky.app)
 
 ---
 
@@ -284,7 +289,7 @@ SBOMs werden bereitgestellt:
       "licenses": [
         {
           "license": {
-            "id": "Proprietary"
+            "id": "AGPL-3.0-or-later"
           }
         }
       ]

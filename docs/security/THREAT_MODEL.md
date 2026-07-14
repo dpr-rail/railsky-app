@@ -2,9 +2,9 @@
 ## BSI-TR-03185 Compliance Dokument
 
 **Produkt:** Railsky - Railway Infrastructure & Personnel Management System
-**Version:** 1.0
-**Datum:** 2025-10-24
-**Status:** Initial Release
+**Version:** 1.1
+**Datum:** 2026-07-14
+**Status:** Aktuell
 **Verantwortlich:** Security Team
 
 ---
@@ -12,20 +12,21 @@
 ## 1. Systemübersicht
 
 ### 1.1 Beschreibung
-Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrastruktur und Personal. Die Anwendung basiert auf Laravel 12 mit Filament 4 Admin-Panel.
+Railsky ist eine selbst gehostete, single-tenant Open-Source-Anwendung zur Verwaltung von
+Eisenbahninfrastruktur und Personal — eine Installation entspricht genau einer Organisation.
+Die Anwendung basiert auf Laravel 12 mit Filament 4 Admin-Panel.
 
 ### 1.2 Architektur-Komponenten
 - **Frontend:** Filament 4 (Livewire, Alpine.js)
 - **Backend:** Laravel 12 (PHP 8.3)
 - **Datenbank:** PostgreSQL 16
 - **Cache/Sessions:** Redis
-- **Payment:** Stripe Integration
 - **File Storage:** Local/Cloud (konfigurierbar)
 
 ### 1.3 Deployment-Umgebung
-- **SaaS:** Multi-Tenant Cloud-Deployment
-- **On-Premise:** Kunde-spezifisches Deployment möglich
-- **Zugriff:** HTTPS (Subdomains oder Custom Domains)
+- **Self-Hosted:** Jeder Betreiber installiert und aktualisiert seine eigene Instanz aus dem
+  Git-Repository — es gibt keine zentral von Railsky betriebene Cloud-Instanz
+- **Zugriff:** HTTPS (vom Admin konfigurierte Domain, `APP_URL`)
 
 ---
 
@@ -34,7 +35,7 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 ### 2.1 Externe Schnittstellen (Trust Boundaries)
 
 #### TB-01: Benutzer-Login
-**Beschreibung:** Authentifizierung von Tenant-Admins und Usern
+**Beschreibung:** Authentifizierung von Admins und Usern der Installation
 **Datenfluss:** Browser → HTTPS → Laravel Auth → Database
 **Vertrauensgrenze:** Internet → Application
 **Schutzmaßnahmen:**
@@ -45,26 +46,16 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 - Rate Limiting (Laravel Throttle)
 
 #### TB-02: API-Zugriff
-**Beschreibung:** REST API für Drittsysteme
+**Beschreibung:** REST API für Drittsysteme (u.a. die Flutter Mobile App)
 **Datenfluss:** External System → HTTPS → API Middleware → Controllers → Database
 **Vertrauensgrenze:** Internet → API
 **Schutzmaßnahmen:**
 - API Key Authentication (ApiKeyAuthMiddleware)
-- Rate Limiting: 1000 req/hour per tenant (ApiRateLimitMiddleware)
+- Rate Limiting: 1000 req/hour (ApiRateLimitMiddleware)
 - Request Logging (ApiRequestLoggerMiddleware)
 - Input Validation (Laravel FormRequests)
 
-#### TB-03: Stripe Payment
-**Beschreibung:** Zahlungsabwicklung via Stripe
-**Datenfluss:** Stripe → Webhook → Laravel → Database
-**Vertrauensgrenze:** External Payment Provider → Application
-**Schutzmaßnahmen:**
-- Webhook Signature Verification
-- HTTPS only
-- Keine Kreditkartendaten in eigener DB
-- Stripe PCI-DSS Compliance
-
-#### TB-04: E-Mail Versand
+#### TB-03: E-Mail Versand
 **Beschreibung:** Transaktionale E-Mails (Notifications, Invoices)
 **Datenfluss:** Application → Mail Server → Recipients
 **Vertrauensgrenze:** Application → External SMTP
@@ -73,7 +64,7 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 - Queue-basierter Versand
 - No sensitive data in email body (nur Links)
 
-#### TB-05: File Upload
+#### TB-04: File Upload
 **Beschreibung:** Dokumente, Zertifikate, Unterschriften
 **Datenfluss:** Browser → HTTPS → Laravel Storage → Filesystem/Cloud
 **Vertrauensgrenze:** User Input → Storage
@@ -81,26 +72,30 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 - File type validation
 - File size limits
 - Virus scanning (geplant)
-- Tenant-isolierte Storage-Pfade
 - Private storage (nicht direkt zugänglich)
 
 ### 2.2 Interne Komponenten
 
-#### IC-01: Multi-Tenancy Isolation
-**Beschreibung:** Strikte Trennung von Tenant-Daten
+#### IC-01: Modul-/Feature-Zugriffskontrolle
+**Beschreibung:** Der Admin schaltet Personal- und Infrastrukturmodul sowie deren
+Zusatzfeatures einzeln frei; deaktivierte Module/Features dürfen weder über die Navigation
+noch über Direktzugriff auf die Route erreichbar sein.
 **Implementierung:**
-- Tenant-ID in allen relevanten Tabellen
-- Global Scopes für automatisches Filtering
-- Separate Datenbanken pro Tenant (geplant)
-- Filament Tenant-Aware Resources
+- `installed_modules`-Registry-Tabelle mit `is_enabled`-Flag je Modul/Feature
+- `ModuleAccessService` (gecachte Prüfung) + `HasModuleAccess`-Trait auf allen gegateten
+  Filament Resources/Pages
+- Serverseitige Durchsetzung sowohl für Navigation als auch für Direktzugriff, nicht nur
+  UI-Ausblendung
 
 #### IC-02: Role-Based Access Control (RBAC)
-**Beschreibung:** Granulare Berechtigungskontrolle
+**Beschreibung:** Rollenbasierte CRUD-Berechtigungen, grobkörnig je Modul/Feature (nicht je
+einzelner Tabelle)
 **Implementierung:**
-- Spatie Laravel-Permission Package
-- Filament Policies
+- Spatie Laravel-Permission Package (Rollen, Berechtigungen)
+- `view_/create_/update_/delete_{modul_oder_feature_code}`-Berechtigungen, durchgesetzt über
+  `canViewAny()/canCreate()/canEdit()/canDelete()`-Overrides im `HasModuleAccess`-Trait
+- Admin kann Rollen mit beliebiger Kombination dieser Berechtigungen anlegen
 - Funktionstrennung (4-Augen-Prinzip wo erforderlich)
-- Resource-level Permissions via Config
 
 #### IC-03: Audit Logging
 **Beschreibung:** Unveränderliche Protokollierung aller CRUD-Operationen
@@ -183,14 +178,16 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 
 ### 3.4 Information Disclosure (Informationslecks)
 
-#### THREAT-I01: Tenant Data Leakage
-**Schweregrad:** KRITISCH (CVSS: 9.5)
-**Beschreibung:** Zugriff auf Daten anderer Tenants
-**Betroffene Assets:** Alle Tenant-Daten
+#### THREAT-I01: Unauthorized Access to Personnel/Employee Data
+**Schweregrad:** KRITISCH (CVSS: 9.0)
+**Beschreibung:** Zugriff auf personenbezogene Mitarbeiterdaten (DSGVO-relevant) ohne
+passende Rolle/Berechtigung oder trotz deaktiviertem Personal-Modul
+**Betroffene Assets:** Mitarbeiterdaten, medizinische/psychologische Untersuchungen
 **Mitigations:**
-- [x] Global Scopes für Tenant-Filtering
-- [x] Filament Tenant-Aware Resources
-- [x] Tests für Multi-Tenancy Isolation
+- [x] Modul-/Feature-Zugriffskontrolle (siehe IC-01)
+- [x] RBAC-Berechtigungen je Modul/Feature (siehe IC-02)
+- [x] `HasEmployeeAccessControl`-Trait für hierarchiebasierten Zugriff auf einzelne
+  Mitarbeiter-Datensätze (z.B. nur eigene direkte/indirekte Unterstellte)
 - [x] Code Reviews
 - [ ] Penetrationstests - geplant
 
@@ -243,20 +240,21 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 **Beschreibung:** User weist sich selbst Admin-Rechte zu
 **Betroffene Assets:** Authorization System
 **Mitigations:**
-- [x] Funktionstrennung (nur Super-Admin kann Permissions ändern)
-- [x] Filament Policies
+- [x] Nur User mit `tenant_admin`-Rolle können auf das Rollen-/Rechte-Resource zugreifen
+  (`canAccessPanel()`/`user_type`-Check)
 - [x] Authorization Checks in Controllers
 - [x] Audit Logging für Permission-Änderungen
 
-#### THREAT-E02: Subscription Bypass
+#### THREAT-E02: Module/Feature Access Bypass
 **Schweregrad:** HOCH (CVSS: 7.5)
-**Beschreibung:** Zugriff auf Features ohne Subscription
+**Beschreibung:** Zugriff auf deaktivierte Module/Features (z.B. direkter Aufruf der Route,
+obwohl der Admin das Modul auf der Modul-Einstellungsseite abgeschaltet hat)
 **Betroffene Assets:** Feature Access Control
 **Mitigations:**
-- [x] HasSubscriptionAccess Trait
-- [x] Middleware: subscription.access
-- [x] Cache-basierte Zugriffsprüfung (5 Min TTL)
-- [x] Automatic Subscription Status Processing (Daily)
+- [x] `HasModuleAccess` Trait (ersetzt das frühere `HasSubscriptionAccess`)
+- [x] Prüfung sowohl bei Navigation als auch bei Direktzugriff (`canAccess()`)
+- [x] Cache-basierte Zugriffsprüfung (`ModuleAccessService`, 5 Min TTL), Cache-Invalidierung
+  beim Speichern der Modul-Einstellungsseite
 
 ---
 
@@ -270,7 +268,6 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 | Filament | 4.x | Admin-Panel | Medium | Regelmäßige Updates |
 | PostgreSQL | 16.x | Datenbank | High | Security Patches, Principle of Least Privilege |
 | Redis | 7.x | Cache/Sessions | Medium | AUTH Password, Bind to localhost |
-| Stripe PHP SDK | Latest | Payments | High | Webhook Verification, Official SDK only |
 | Livewire | 3.x | Frontend-Framework | Medium | XSS Protection via Laravel |
 | Spatie Laravel-Permission | Latest | RBAC | High | Regelmäßige Updates |
 
@@ -296,13 +293,14 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 
 ### 6.1 Kritische Risiken (CVSS ≥ 9.0)
 1. **THREAT-T01: SQL Injection** - Mitigiert durch ORM
-2. **THREAT-I01: Tenant Data Leakage** - Mitigiert durch Global Scopes
+2. **THREAT-I01: Unauthorized Access to Personnel/Employee Data** - Mitigiert durch Modul-/
+   RBAC-Zugriffskontrolle
 
 ### 6.2 Hohe Risiken (CVSS 7.0-8.9)
 1. **THREAT-S01: Session Hijacking** - Zusätzliche Mitigation geplant
 2. **THREAT-S02: API Key Leakage** - Secret Scanning geplant
 3. **THREAT-E01: Privilege Escalation** - Mitigiert
-4. **THREAT-E02: Subscription Bypass** - Mitigiert
+4. **THREAT-E02: Module/Feature Access Bypass** - Mitigiert
 
 ### 6.3 Mittlere Risiken (CVSS 5.0-6.9)
 - Alle anderen identifizierten Bedrohungen mit Mitigations
@@ -311,26 +309,25 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 
 ## 7. Abschwächungsmaßnahmen-Plan
 
-### 7.1 Implementiert (Stand: 2025-10-24)
-- ✅ Multi-Tenancy mit Global Scopes
-- ✅ RBAC mit Spatie Permission
+### 7.1 Implementiert (Stand: 2026-07-14)
+- ✅ Modul-/Feature-Zugriffskontrolle (`HasModuleAccess`, `ModuleAccessService`)
+- ✅ RBAC mit Spatie Permission (grobkörnig je Modul/Feature)
 - ✅ API Key Authentication
 - ✅ Rate Limiting
 - ✅ Audit Logging
 - ✅ CSRF Protection
 - ✅ Input Validation
-- ✅ Subscription Access Control
 
-### 7.2 Geplant (Q1 2026)
+### 7.2 Geplant
 - 🔄 Penetrationstests
 - 🔄 Automatisches Secret Scanning
 - 🔄 Virus Scanning für Uploads
 - 🔄 IP-basierte Session-Validierung
 - 🔄 Query Performance Monitoring
+- 🔄 Feingranulare Per-Resource-RBAC (aktuell nur je Modul/Feature, nicht je einzelner Tabelle)
 
 ### 7.3 In Überprüfung
-- ⏳ Separate Datenbanken pro Tenant (Architektur-Entscheidung)
-- ⏳ DDoS Protection (abhängig von Hosting)
+- ⏳ DDoS Protection (abhängig vom Hosting des jeweiligen Betreibers)
 
 ---
 
@@ -343,7 +340,6 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 
 ### 8.2 Externe Protokolle
 - **API Clients → App:** HTTPS, TLS 1.2+
-- **App → Stripe:** HTTPS, Stripe SDK
 - **App → SMTP:** STARTTLS
 
 ---
@@ -366,6 +362,7 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 | Datum | Version | Änderung | Autor |
 |-------|---------|----------|-------|
 | 2025-10-24 | 1.0 | Initiale Erstellung | Security Team |
+| 2026-07-14 | 1.1 | Überarbeitung für Open-Source-Pivot: Multi-Tenant-SaaS-Referenzen, Stripe-Payment-Trust-Boundary und Subscription-Bypass-Threat entfernt/ersetzt (Railsky ist jetzt self-hosted, single-tenant, ohne Zahlungsabwicklung) | Security Team |
 
 ---
 
@@ -379,4 +376,4 @@ Railsky ist eine Multi-Tenant SaaS-Anwendung zur Verwaltung von Eisenbahninfrast
 
 ---
 
-**Dokument-Klassifizierung:** VERTRAULICH - NUR FÜR INTERNE VERWENDUNG
+**Dokument-Klassifizierung:** Öffentlich (Teil der Open-Source-Dokumentation unter `docs/`)
