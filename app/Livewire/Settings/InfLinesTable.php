@@ -31,7 +31,7 @@ class InfLinesTable extends BaseSettingsTable
                     ->model(InfLine::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\DesignThemeResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\DesignTheme;
 use BackedEnum;
 use Filament\Actions;
@@ -21,6 +22,12 @@ use Filament\Tables\Table;
 
 class DesignThemeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = DesignTheme::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -140,7 +147,7 @@ class DesignThemeResource extends Resource
                                         Forms\Components\Textarea::make('custom_css')
                                             ->label(__('railsky.labels.custom_css'))
                                             ->rows(10)
-                                            ->helperText(__('railsky.help.additional_css_rules')),
+                                            ->helperText(t('railsky.help.additional_css_rules')),
                                     ]),
                             ]),
                     ])
@@ -184,7 +191,7 @@ class DesignThemeResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_default')
                     ->label(__('railsky.labels.default')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

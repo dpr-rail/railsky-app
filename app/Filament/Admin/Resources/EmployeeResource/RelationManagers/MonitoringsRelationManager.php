@@ -62,7 +62,7 @@ class MonitoringsRelationManager extends RelationManager
                         ";
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\Action::make('gantt_chart')
                     ->label(__('railsky.actions.gantt_chart'))

@@ -12,7 +12,10 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class PendingApprovalsWidget extends BaseWidget
 {
-    protected static ?string $heading = 'Pending Time Approvals';
+    protected function getTableHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return __('railsky.admin.pending_approvals.heading');
+    }
 
     protected int|string|array $columnSpan = 'full';
 
@@ -47,7 +50,7 @@ class PendingApprovalsWidget extends BaseWidget
                     'type' => 'time_tracking',
                     'employee_number' => $timeTracking->employee->employee_number,
                     'employee_name' => $timeTracking->employee->first_name.' '.$timeTracking->employee->last_name,
-                    'description' => 'Arbeitszeit: '.$timeTracking->work_date->format('d.m.Y').' ('.$timeTracking->worked_hours.' h)',
+                    'description' => __('railsky.admin.pending_approvals.description_time_tracking', ['date' => $timeTracking->work_date->format('d.m.Y'), 'hours' => $timeTracking->worked_hours]),
                     'days' => null,
                     'submitted_at' => $timeTracking->created_at,
                     'model' => $timeTracking,
@@ -62,34 +65,34 @@ class PendingApprovalsWidget extends BaseWidget
             )
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
-                    ->label('Personalnummer'),
+                    ->label(__('railsky.admin.pending_approvals.fields.employee_number')),
                 Tables\Columns\TextColumn::make('employee_name')
-                    ->label('Mitarbeiter'),
+                    ->label(__('railsky.admin.pending_approvals.fields.employee_name')),
                 Tables\Columns\BadgeColumn::make('type')
-                    ->label('Typ')
+                    ->label(__('railsky.admin.pending_approvals.fields.type'))
                     ->colors([
                         'warning' => 'absence',
                         'info' => 'time_tracking',
                     ])
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'absence' => 'Abwesenheit',
-                        'time_tracking' => 'Arbeitszeit',
+                        'absence' => __('railsky.admin.pending_approvals.types.absence'),
+                        'time_tracking' => __('railsky.admin.pending_approvals.types.time_tracking'),
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('description')
-                    ->label('Beschreibung')
+                    ->label(__('railsky.admin.pending_approvals.fields.description'))
                     ->wrap(),
                 Tables\Columns\TextColumn::make('days')
-                    ->label('Tage')
+                    ->label(__('railsky.admin.pending_approvals.fields.days'))
                     ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) : '-'),
                 Tables\Columns\TextColumn::make('submitted_at')
-                    ->label('Eingereicht')
+                    ->label(__('railsky.admin.pending_approvals.fields.submitted_at'))
                     ->dateTime()
                     ->sortable(),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('approve')
-                    ->label('Genehmigen')
+                    ->label(__('railsky.admin.pending_approvals.actions.approve'))
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->action(function ($record) {
@@ -111,12 +114,12 @@ class PendingApprovalsWidget extends BaseWidget
                             ->send();
                     }),
                 Action::make('reject')
-                    ->label('Ablehnen')
+                    ->label(__('railsky.admin.pending_approvals.actions.reject'))
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->form([
                         \Filament\Forms\Components\Textarea::make('rejection_reason')
-                            ->label('Ablehnungsgrund')
+                            ->label(__('railsky.admin.pending_approvals.actions.rejection_reason'))
                             ->required()
                             ->rows(3),
                     ])
@@ -140,8 +143,8 @@ class PendingApprovalsWidget extends BaseWidget
                             ->send();
                     }),
             ])
-            ->emptyStateHeading('Keine wartenden Genehmigungen')
-            ->emptyStateDescription('Alle Anträge sind bearbeitet.')
+            ->emptyStateHeading(t('railsky.admin.pending_approvals.empty_state.heading'))
+            ->emptyStateDescription(t('railsky.admin.pending_approvals.empty_state.description'))
             ->emptyStateIcon('heroicon-o-check-circle')
             ->paginated(false);
     }
@@ -175,7 +178,7 @@ class PendingApprovalsWidget extends BaseWidget
                     'type' => 'time_tracking',
                     'employee_number' => $timeTracking->employee->employee_number,
                     'employee_name' => $timeTracking->employee->first_name.' '.$timeTracking->employee->last_name,
-                    'description' => 'Arbeitszeit: '.$timeTracking->work_date->format('d.m.Y').' ('.$timeTracking->worked_hours.' h)',
+                    'description' => __('railsky.admin.pending_approvals.description_time_tracking', ['date' => $timeTracking->work_date->format('d.m.Y'), 'hours' => $timeTracking->worked_hours]),
                     'days' => null,
                     'submitted_at' => $timeTracking->created_at,
                     'model' => $timeTracking,

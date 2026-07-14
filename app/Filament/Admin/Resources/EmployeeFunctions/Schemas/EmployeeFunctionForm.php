@@ -39,7 +39,7 @@ class EmployeeFunctionForm
 
                 Toggle::make('is_driver_function')
                     ->label(__('railsky.labels.is_driver_function'))
-                    ->helperText(__('railsky.help.single_train_driver_function'))
+                    ->helperText(t('railsky.help.single_train_driver_function'))
                     ->default(false),
 
                 Toggle::make('is_active')

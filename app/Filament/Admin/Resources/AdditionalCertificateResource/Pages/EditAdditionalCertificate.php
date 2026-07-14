@@ -57,7 +57,7 @@ class EditAdditionalCertificate extends EditRecord
                         ->label(__('railsky.labels.suspension_justification'))
                         ->required()
                         ->rows(4)
-                        ->helperText(__('railsky.help.suspension_justification_detail')),
+                        ->helperText(t('railsky.help.suspension_justification_detail')),
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
@@ -86,7 +86,7 @@ class EditAdditionalCertificate extends EditRecord
                         ->label(__('railsky.labels.revocation_justification'))
                         ->required()
                         ->rows(4)
-                        ->helperText(__('railsky.help.revocation_justification_detail')),
+                        ->helperText(t('railsky.help.revocation_justification_detail')),
                 ])
                 ->action(function (array $data) {
                     $timestamp = now()->format('Y-m-d H:i:s');
@@ -125,7 +125,7 @@ class EditAdditionalCertificate extends EditRecord
         if ($this->record && in_array($this->record->status, ['valid', 'suspended', 'revoked'])) {
             return $schema->components([
                 Section::make(__('railsky.sections.additional_certificate_readonly'))
-                    ->description(__('railsky.help.additional_certificate_readonly'))
+                    ->description(t('railsky.help.additional_certificate_readonly'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
                             ->label(__('railsky.labels.employee'))

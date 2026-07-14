@@ -11,7 +11,7 @@
         @if($pendingApprovals->isNotEmpty())
             <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
                 <h2 class="text-xl font-semibold mb-4 text-yellow-800 dark:text-yellow-200">
-                    Pending Approvals ({{ $pendingApprovals->count() }})
+                    {{ __('railsky.pages.examiner_dashboard.pending_approvals', ['count' => $pendingApprovals->count()]) }}
                 </h2>
 
                 <div class="space-y-3">
@@ -33,7 +33,7 @@
                                         - {{ $session->scheduled_date->format('d.m.Y') }}
                                     </p>
                                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                                        Result: <span class="font-medium
+                                        {{ __('railsky.pages.examiner_dashboard.result_label') }} <span class="font-medium
                                             @if($assessment->result === 'passed') text-green-600
                                             @elseif($assessment->result === 'failed') text-red-600
                                             @else text-gray-600
@@ -42,14 +42,14 @@
                                         </span>
                                     </p>
                                     <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                                        Approval Order: {{ $approval->approval_order }}
+                                        {{ __('railsky.pages.examiner_dashboard.approval_order_label') }} {{ $approval->approval_order }}
                                         ({{ ucfirst($approval->approver_type) }})
                                     </p>
                                 </div>
                                 <div class="flex flex-col gap-2">
                                     <a href="{{ route('filament.admin.resources.exam-assessments.view', $assessment) }}"
                                        class="inline-flex items-center px-3 py-2 text-xs font-medium rounded-md bg-primary-600 text-white hover:bg-primary-700">
-                                        Review & Approve
+                                        {{ __('railsky.pages.examiner_dashboard.review_and_approve') }}
                                     </a>
                                 </div>
                             </div>
@@ -61,10 +61,10 @@
 
         {{-- Upcoming Exam Sessions --}}
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-            <h2 class="text-xl font-semibold mb-4">Upcoming Exam Sessions</h2>
+            <h2 class="text-xl font-semibold mb-4">{{ __('railsky.pages.examiner_dashboard.upcoming_exam_sessions') }}</h2>
 
             @if($upcomingSessions->isEmpty())
-                <p class="text-gray-500">No upcoming exam sessions assigned to you.</p>
+                <p class="text-gray-500">{{ __('railsky.pages.examiner_dashboard.no_upcoming_sessions') }}</p>
             @else
                 <div class="space-y-4">
                     @foreach($upcomingSessions as $session)
@@ -84,7 +84,7 @@
                                             @if($myRole === 'lead') bg-purple-100 text-purple-800
                                             @else bg-blue-100 text-blue-800
                                             @endif">
-                                            {{ ucfirst($myRole ?? 'Examiner') }}
+                                            {{ $myRole ? ucfirst($myRole) : __('railsky.pages.examiner_dashboard.examiner_role_default') }}
                                         </span>
                                     </div>
 
@@ -114,13 +114,13 @@
 
                                     @if($session->hasConflicts())
                                         <div class="mt-2 px-2 py-1 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-800 dark:text-red-200">
-                                            ⚠️ Conflict of interest detected in this session
+                                            {{ __('railsky.pages.examiner_dashboard.conflict_of_interest') }}
                                         </div>
                                     @endif
 
                                     @if($session->examiners->count() > 1)
                                         <div class="mt-3">
-                                            <p class="text-xs font-medium mb-1">Other Examiners:</p>
+                                            <p class="text-xs font-medium mb-1">{{ __('railsky.pages.examiner_dashboard.other_examiners_label') }}</p>
                                             <div class="flex flex-wrap gap-2">
                                                 @foreach($session->examiners->where('examiner_employee_id', '!=', auth()->user()->employee->id) as $examiner)
                                                     <span class="inline-flex items-center px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded">
@@ -145,13 +145,13 @@
                                     @if($myRole === 'lead' && $session->status === 'in_progress' && !$session->assessment)
                                         <a href="{{ route('filament.admin.resources.exam-assessments.create', ['session_id' => $session->id]) }}"
                                            class="inline-flex items-center px-3 py-2 text-xs font-medium rounded-md bg-primary-600 text-white hover:bg-primary-700">
-                                            Create Assessment
+                                            {{ __('railsky.pages.examiner_dashboard.create_assessment') }}
                                         </a>
                                     @endif
 
                                     <a href="{{ route('filament.admin.resources.exam-sessions.view', $session) }}"
                                        class="inline-flex items-center px-3 py-2 text-xs font-medium rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700">
-                                        View Details
+                                        {{ __('railsky.pages.examiner_dashboard.view_details') }}
                                     </a>
                                 </div>
                             </div>
@@ -164,18 +164,18 @@
         {{-- Completed Sessions --}}
         @if($completedSessions->isNotEmpty())
             <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-                <h2 class="text-xl font-semibold mb-4">Recently Completed Sessions</h2>
+                <h2 class="text-xl font-semibold mb-4">{{ __('railsky.pages.examiner_dashboard.recently_completed_sessions') }}</h2>
 
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead>
                             <tr>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Candidate</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Exam Type</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Result</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.date_column') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.result_column') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.status_column') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('railsky.pages.examiner_dashboard.actions_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -216,14 +216,14 @@
                                                 {{ ucfirst($assessment->status) }}
                                             </span>
                                         @else
-                                            <span class="text-gray-400">No Assessment</span>
+                                            <span class="text-gray-400">{{ __('railsky.pages.examiner_dashboard.no_assessment') }}</span>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-sm">
                                         @if($assessment)
                                             <a href="{{ route('filament.admin.resources.exam-assessments.view', $assessment) }}"
                                                class="text-primary-600 hover:underline">
-                                                View Assessment
+                                                {{ __('railsky.pages.examiner_dashboard.view_assessment') }}
                                             </a>
                                         @else
                                             <span class="text-gray-400">-</span>

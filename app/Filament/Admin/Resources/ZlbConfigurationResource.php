@@ -123,7 +123,7 @@ class ZlbConfigurationResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.labels.active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
             ])

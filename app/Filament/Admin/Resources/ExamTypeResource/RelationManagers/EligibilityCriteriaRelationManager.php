@@ -24,7 +24,7 @@ class EligibilityCriteriaRelationManager extends RelationManager
                 Forms\Components\Select::make('exam_type_sequence_id')
                     ->relationship('examTypeSequence', 'name')
                     ->label(__('railsky.training.labels.specific_sequence'))
-                    ->helperText(__('railsky.training.help.specific_sequence_help')),
+                    ->helperText(t('railsky.training.help.specific_sequence_help')),
 
                 Forms\Components\Select::make('criterion_type')
                     ->required()
@@ -129,7 +129,7 @@ class EligibilityCriteriaRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

@@ -80,7 +80,7 @@ class MonitoringEventResource extends Resource
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.timing_configuration'))
-                    ->description(__('railsky.help.timing_configuration_description'))
+                    ->description(t('railsky.help.timing_configuration_description'))
                     ->schema([
                         Forms\Components\Select::make('scheduling_type')
                             ->label(__('railsky.labels.scheduling_type'))
@@ -95,20 +95,20 @@ class MonitoringEventResource extends Resource
                         // Relative scheduling fields
                         Forms\Components\TextInput::make('due_after_days')
                             ->label(__('railsky.labels.due_date_earliest'))
-                            ->helperText(__('railsky.help.event_due_earliest'))
+                            ->helperText(t('railsky.help.event_due_earliest'))
                             ->numeric()
                             ->minValue(0)
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid'])),
                         Forms\Components\TextInput::make('due_before_days')
                             ->label(__('railsky.labels.due_date_latest'))
-                            ->helperText(__('railsky.help.event_completion_deadline'))
+                            ->helperText(t('railsky.help.event_completion_deadline'))
                             ->numeric()
                             ->minValue(0)
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid'])),
 
                         // Relative window start configuration
                         Section::make(__('railsky.sections.window_start_configuration'))
-                            ->description(__('railsky.help.window_start_configuration'))
+                            ->description(t('railsky.help.window_start_configuration'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['relative', 'hybrid']))
                             ->schema([
                                 Forms\Components\Select::make('window_start_type')
@@ -121,7 +121,7 @@ class MonitoringEventResource extends Resource
 
                                 Forms\Components\TextInput::make('window_start_days')
                                     ->label(__('railsky.labels.window_start_days'))
-                                    ->helperText(__('railsky.help.days_after_cycle_start'))
+                                    ->helperText(t('railsky.help.days_after_cycle_start'))
                                     ->numeric()
                                     ->minValue(0)
                                     ->visible(fn ($get) => $get('window_start_type') === 'relative_days'),
@@ -147,7 +147,7 @@ class MonitoringEventResource extends Resource
 
                                 Forms\Components\TextInput::make('window_start_absolute_day')
                                     ->label(__('railsky.labels.window_start_day'))
-                                    ->helperText(__('railsky.help.day_of_month'))
+                                    ->helperText(t('railsky.help.day_of_month'))
                                     ->numeric()
                                     ->minValue(1)
                                     ->maxValue(31)
@@ -194,7 +194,7 @@ class MonitoringEventResource extends Resource
 
                         Forms\Components\TextInput::make('absolute_day')
                             ->label(__('railsky.labels.day_of_month'))
-                            ->helperText(__('railsky.help.day_of_month'))
+                            ->helperText(t('railsky.help.day_of_month'))
                             ->numeric()
                             ->minValue(1)
                             ->maxValue(31)
@@ -221,7 +221,7 @@ class MonitoringEventResource extends Resource
 
                         // Absolute window start fields
                         Section::make(__('railsky.sections.time_window_start_optional'))
-                            ->description(__('railsky.help.time_window_start_description'))
+                            ->description(t('railsky.help.time_window_start_description'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->schema([
                                 Forms\Components\Select::make('absolute_window_start_month')
@@ -244,7 +244,7 @@ class MonitoringEventResource extends Resource
 
                                 Forms\Components\TextInput::make('absolute_window_start_day')
                                     ->label(__('railsky.labels.window_start_day'))
-                                    ->helperText(__('railsky.help.day_of_month'))
+                                    ->helperText(t('railsky.help.day_of_month'))
                                     ->numeric()
                                     ->minValue(1)
                                     ->maxValue(31)
@@ -273,7 +273,7 @@ class MonitoringEventResource extends Resource
                         // Recurrence settings
                         Forms\Components\Toggle::make('is_recurring')
                             ->label(__('railsky.labels.recurring_event'))
-                            ->helperText(__('railsky.help.create_multiple_occurrences'))
+                            ->helperText(t('railsky.help.create_multiple_occurrences'))
                             ->visible(fn ($get) => in_array($get('scheduling_type'), ['absolute', 'hybrid']))
                             ->reactive(),
 
@@ -289,7 +289,7 @@ class MonitoringEventResource extends Resource
 
                         Forms\Components\TextInput::make('max_occurrences')
                             ->label(__('railsky.labels.max_occurrences'))
-                            ->helperText(__('railsky.help.limit_occurrences'))
+                            ->helperText(t('railsky.help.limit_occurrences'))
                             ->numeric()
                             ->minValue(1)
                             ->visible(fn ($get) => $get('is_recurring')),
@@ -297,16 +297,16 @@ class MonitoringEventResource extends Resource
                         // Common fields
                         Forms\Components\TextInput::make('duration_minutes')
                             ->label(__('railsky.labels.expected_duration_minutes'))
-                            ->helperText(__('railsky.help.expected_duration'))
+                            ->helperText(t('railsky.help.expected_duration'))
                             ->numeric()
                             ->minValue(1),
                         Forms\Components\Toggle::make('allows_early_completion')
                             ->label(__('railsky.labels.allow_early_completion'))
-                            ->helperText(__('railsky.help.early_completion_allowed'))
+                            ->helperText(t('railsky.help.early_completion_allowed'))
                             ->default(true),
                         Forms\Components\TextInput::make('reminder_days_before')
                             ->label(__('railsky.labels.reminder_days_before'))
-                            ->helperText(__('railsky.help.reminder_days_before'))
+                            ->helperText(t('railsky.help.reminder_days_before'))
                             ->numeric()
                             ->minValue(1),
                     ])->columns(2),
@@ -387,7 +387,7 @@ class MonitoringEventResource extends Resource
                         Forms\Components\Textarea::make('instructions')
                             ->label(Translation::getTranslation('railsky.labels.instructions', 'Anweisungen'))
                             ->rows(4)
-                            ->helperText(__('railsky.help.event_instructions')),
+                            ->helperText(t('railsky.help.event_instructions')),
 
                         Forms\Components\Repeater::make('observation_templates')
                             ->label(Translation::getTranslation('railsky.labels.observation_templates', 'Textbausteine für Beobachtungen'))
@@ -481,7 +481,7 @@ class MonitoringEventResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_mandatory')
                     ->label(__('railsky.labels.mandatory')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

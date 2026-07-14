@@ -188,7 +188,7 @@ class TrainingManagerDashboard extends Page implements HasTable
                         });
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('view_details')
                     ->label('View Details')
                     ->icon('heroicon-o-eye')

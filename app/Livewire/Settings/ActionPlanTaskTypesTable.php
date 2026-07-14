@@ -29,7 +29,7 @@ class ActionPlanTaskTypesTable extends BaseSettingsTable
                     ->model(ActionPlanTaskType::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

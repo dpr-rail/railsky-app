@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -13,7 +14,11 @@ use Filament\Schemas\Schema;
 
 class TenantSettings extends Page implements HasForms
 {
-    use InteractsWithForms;
+    use HasModuleAccess, InteractsWithForms;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected string $view = 'filament.pages.tenant-settings';
 
@@ -59,6 +64,7 @@ class TenantSettings extends Page implements HasForms
             'country' => $tenant->country,
             'default_nationality_code' => $tenant->default_nationality_code,
             'design_theme_id' => $tenant->design_theme_id,
+            'imprint_text' => $tenant->imprint_text,
             // Don't fill logo field to avoid loading issues
         ]);
     }
@@ -100,7 +106,7 @@ class TenantSettings extends Page implements HasForms
                             ->imagePreviewHeight('100')
                             ->maxSize(2048)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/jpg', 'image/svg+xml'])
-                            ->helperText(__('railsky.help.logo_upload')),
+                            ->helperText(t('railsky.help.logo_upload')),
                     ])->columns(2),
 
                 Section::make(__('railsky.pages.tenant_settings.contact_information'))
@@ -147,7 +153,7 @@ class TenantSettings extends Page implements HasForms
                             ->options(\App\Models\Nationality::getForSelect())
                             ->searchable()
                             ->default('DE')
-                            ->helperText(__('railsky.pages.tenant_settings.default_nationality_help')),
+                            ->helperText(t('railsky.pages.tenant_settings.default_nationality_help')),
                     ])->columns(1),
 
                 Section::make(__('railsky.pages.tenant_settings.design_settings'))
@@ -161,7 +167,7 @@ class TenantSettings extends Page implements HasForms
                             })
                             ->searchable()
                             ->nullable()
-                            ->helperText(__('railsky.pages.tenant_settings.design_theme_help'))
+                            ->helperText(t('railsky.pages.tenant_settings.design_theme_help'))
                             ->reactive()
                             ->afterStateUpdated(function ($state) {
                                 if ($state) {
@@ -175,6 +181,15 @@ class TenantSettings extends Page implements HasForms
                                     }
                                 }
                             }),
+                    ])->columns(1),
+
+                Section::make(__('railsky.pages.tenant_settings.imprint_section'))
+                    ->schema([
+                        Forms\Components\Textarea::make('imprint_text')
+                            ->label(__('railsky.pages.tenant_settings.imprint_text'))
+                            ->helperText(t('railsky.pages.tenant_settings.imprint_text_help'))
+                            ->rows(6)
+                            ->columnSpanFull(),
                     ])->columns(1),
             ])
             ->statePath('data');

@@ -3,8 +3,11 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\RoleResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use BackedEnum;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -14,10 +17,18 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RoleResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = Role::class;
 
     // System resource - always accessible
@@ -55,6 +66,21 @@ class RoleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        $permissionSections = [];
+
+        foreach (static::getPermissionGroups() as $groupKey => $group) {
+            $permissionSections[] = Section::make($group['label'])
+                ->collapsible()
+                ->schema([
+                    CheckboxList::make(static::permissionFieldName($groupKey))
+                        ->hiddenLabel()
+                        ->options($group['permissions'])
+                        ->columns(2)
+                        ->searchable()
+                        ->bulkToggleable(),
+                ]);
+        }
+
         return $schema->components([
             Section::make(__('railsky.sections.role_information'))
                 ->schema([
@@ -66,19 +92,85 @@ class RoleResource extends Resource
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
                                 ->columnSpan(2)
-                                ->helperText(__('railsky.help.role_name_hint')),
-
-                            CheckboxList::make('permissions')
-                                ->label(__('railsky.labels.permissions'))
-                                ->relationship('permissions', 'name')
-                                ->columns(2)
-                                ->columnSpan(2)
-                                ->searchable()
-                                ->bulkToggleable()
-                                ->helperText(__('railsky.help.select_permissions')),
+                                ->helperText(t('railsky.help.role_name_hint')),
                         ]),
                 ]),
+
+            Section::make(__('railsky.labels.permissions'))
+                ->description(t('railsky.help.select_permissions'))
+                ->schema($permissionSections),
         ]);
+    }
+
+    /**
+     * All Spatie permissions, grouped by the module/feature their owning
+     * Resource/Page is gated by (see HasModuleAccess::getModuleGroupKey()),
+     * with a fallback group for permissions that don't come from a
+     * Resource/Page at all (e.g. impersonate_users, the free-form training
+     * capability permissions from TrainingManagementRolesAndPermissionsSeeder).
+     * Derived live from the panel registry — never drifts from
+     * config/resource_modules.php, which stays purely documentary.
+     *
+     * @return array<string, array{label: string, permissions: array<string, string>}>
+     */
+    public static function getPermissionGroups(): array
+    {
+        $panel = Filament::getPanel('admin');
+        $groups = [];
+        $accounted = [];
+
+        $add = function (?string $groupKey, string $permissionLabel, string $permissionName) use (&$groups, &$accounted) {
+            $key = $groupKey ?? 'administration';
+            $groups[$key]['label'] ??= $groupKey ? Str::headline($groupKey) : __('railsky.navigation.groups.administration');
+            $groups[$key]['permissions'][$permissionName] = $permissionLabel;
+            $accounted[$permissionName] = true;
+        };
+
+        foreach ($panel->getResources() as $resourceClass) {
+            $code = $resourceClass::getPermissionCode();
+            $resourceLabel = Str::headline($code);
+            foreach (RolesAndPermissionsSeeder::CRUD_ACTIONS as $action) {
+                $add(
+                    $resourceClass::getModuleGroupKey(),
+                    Str::headline($action).' '.$resourceLabel,
+                    "{$action}_{$code}"
+                );
+            }
+        }
+
+        foreach ($panel->getPages() as $pageClass) {
+            if (in_array($pageClass, RolesAndPermissionsSeeder::EXEMPT_PAGE_CLASSES, true)) {
+                continue;
+            }
+            $code = $pageClass::getPermissionCode();
+            $add(
+                $pageClass::getModuleGroupKey(),
+                Str::headline($code),
+                "view_{$code}"
+            );
+        }
+
+        // Fallback group for permissions not tied to any registered Resource/Page
+        // (impersonate_users, training-domain capability permissions, etc.)
+        foreach (Permission::pluck('name') as $name) {
+            if (! isset($accounted[$name])) {
+                $groups['other']['label'] ??= __('railsky.labels.other_permissions_group');
+                $groups['other']['permissions'][$name] = Str::headline($name);
+            }
+        }
+
+        ksort($groups);
+
+        foreach ($groups as &$group) {
+            asort($group['permissions']);
+        }
+
+        return $groups;
+    }
+
+    public static function permissionFieldName(string $groupKey): string
+    {
+        return "permission_group_{$groupKey}";
     }
 
     public static function table(Table $table): Table
@@ -109,7 +201,7 @@ class RoleResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
                     ->before(function (Role $record) {

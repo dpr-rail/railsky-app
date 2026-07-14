@@ -98,14 +98,14 @@ class InfInspectionCycleResource extends Resource
                             )
                             ->nullable()
                             ->searchable()
-                            ->helperText(__('railsky.infrastructure.help.cycle_line_optional')),
+                            ->helperText(t('railsky.infrastructure.help.cycle_line_optional')),
                         Forms\Components\TextInput::make('cycle_duration_months')
                             ->label(__('railsky.inspection.labels.cycle_duration_months'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
                             ->default(12)
-                            ->helperText(__('railsky.inspection.help.cycle_duration_months')),
+                            ->helperText(t('railsky.inspection.help.cycle_duration_months')),
                         Forms\Components\TextInput::make('warning_days_before')
                             ->label(__('railsky.inspection.labels.warning_days_before'))
                             ->numeric()
@@ -163,7 +163,7 @@ class InfInspectionCycleResource extends Resource
                         InfElementType::active()->orderBy('name_de')->pluck('name_de', 'id')
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('manage_events')
                     ->label(__('railsky.inspection.resources.event.plural_label'))
                     ->icon('heroicon-o-clipboard-document-list')

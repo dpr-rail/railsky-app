@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeFunction;
 use App\Models\FunctionMonitoringEventTypePermission;
 use App\Models\MonitoringEventType;
@@ -20,7 +21,11 @@ use Illuminate\Support\Facades\DB;
 
 class BulkPermissionManagement extends Page implements HasForms
 {
-    use InteractsWithForms;
+    use HasModuleAccess, InteractsWithForms;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected string $view = 'filament.admin.pages.bulk-permission-management';
 
@@ -67,7 +72,7 @@ class BulkPermissionManagement extends Page implements HasForms
     {
         return [
             Section::make(__('railsky.sections.function_selection'))
-                ->description(__('railsky.help.select_employee_function'))
+                ->description(t('railsky.help.select_employee_function'))
                 ->schema([
                     Select::make('employee_function_id')
                         ->label(__('railsky.labels.employee_function'))
@@ -78,7 +83,7 @@ class BulkPermissionManagement extends Page implements HasForms
                 ]),
 
             Section::make(__('railsky.sections.event_types'))
-                ->description(__('railsky.help.select_event_types'))
+                ->description(t('railsky.help.select_event_types'))
                 ->schema([
                     CheckboxList::make('event_type_ids')
                         ->label(__('railsky.labels.monitoring_event_types'))
@@ -89,7 +94,7 @@ class BulkPermissionManagement extends Page implements HasForms
                 ]),
 
             Section::make(__('railsky.sections.permissions'))
-                ->description(__('railsky.help.configure_permissions'))
+                ->description(t('railsky.help.configure_permissions'))
                 ->schema([
                     Toggle::make('can_view')
                         ->label(__('railsky.labels.can_view_events'))
@@ -129,8 +134,8 @@ class BulkPermissionManagement extends Page implements HasForms
                 ->label(__('railsky.actions.apply_permissions'))
                 ->action('applyPermissions')
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.modals.apply_bulk_permissions'))
-                ->modalDescription(__('railsky.modals.apply_bulk_permissions_description'))
+                ->modalHeading(t('railsky.modals.apply_bulk_permissions'))
+                ->modalDescription(t('railsky.modals.apply_bulk_permissions_description'))
                 ->modalSubmitActionLabel(__('railsky.actions.apply')),
 
             Action::make('preview')

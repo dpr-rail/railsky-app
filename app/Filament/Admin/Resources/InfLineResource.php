@@ -98,7 +98,7 @@ class InfLineResource extends Resource
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
-                            ->helperText(__('railsky.infrastructure.help.length_auto_calculated')),
+                            ->helperText(t('railsky.infrastructure.help.length_auto_calculated')),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.endpoints'))
@@ -108,14 +108,14 @@ class InfLineResource extends Resource
                             ->relationship('beginsInOperationalPoint', 'name', fn ($query) => $query->whereNotNull('name'))
                             ->searchable()
                             ->preload()
-                            ->helperText(__('railsky.infrastructure.help.select_operational_point')),
+                            ->helperText(t('railsky.infrastructure.help.select_operational_point')),
 
                         Forms\Components\Select::make('ends_in_op_id')
                             ->label(__('railsky.infrastructure.labels.ends_in'))
                             ->relationship('endsInOperationalPoint', 'name', fn ($query) => $query->whereNotNull('name'))
                             ->searchable()
                             ->preload()
-                            ->helperText(__('railsky.infrastructure.help.select_operational_point')),
+                            ->helperText(t('railsky.infrastructure.help.select_operational_point')),
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.status_settings'))
@@ -199,7 +199,7 @@ class InfLineResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.labels.active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('sync_to_trassenflix')
                     ->label('An TrassenFlix senden')
                     ->icon('heroicon-o-arrow-up-tray')

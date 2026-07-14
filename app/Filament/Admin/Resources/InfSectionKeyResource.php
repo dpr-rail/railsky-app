@@ -127,7 +127,7 @@ class InfSectionKeyResource extends Resource
                 Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
             ])
             ->defaultSort('code')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

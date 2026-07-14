@@ -105,7 +105,7 @@ class InfGlmMeasurementResource extends Resource
                     Forms\Components\Hidden::make('line_id'),
                     Forms\Components\Select::make('import_model_id')
                         ->label(__('railsky.track_geometry.import_model.label'))
-                        ->helperText(__('railsky.track_geometry.help.import_model_for_campaign'))
+                        ->helperText(t('railsky.track_geometry.help.import_model_for_campaign'))
                         ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                         ->required()
                         ->searchable(),
@@ -178,7 +178,7 @@ class InfGlmMeasurementResource extends Resource
                         'error' => __('railsky.track_geometry.measurement.status.error'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('visualization')
                     ->label(__('railsky.track_geometry.actions.visualization'))
                     ->icon('heroicon-o-presentation-chart-line')
@@ -192,8 +192,8 @@ class InfGlmMeasurementResource extends Resource
                     ->color('danger')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurement::STATUS_COMPLETED)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.track_geometry.actions.generate_defects'))
-                    ->modalDescription(__('railsky.track_geometry.messages.generate_defects_confirm'))
+                    ->modalHeading(t('railsky.track_geometry.actions.generate_defects'))
+                    ->modalDescription(t('railsky.track_geometry.messages.generate_defects_confirm'))
                     ->action(function (InfGlmMeasurement $record) {
                         GenerateGlmDefectsJob::dispatch($record);
 

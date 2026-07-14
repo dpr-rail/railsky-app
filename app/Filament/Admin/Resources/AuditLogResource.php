@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions;
@@ -12,6 +13,12 @@ use Filament\Tables\Table;
 
 class AuditLogResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = AuditLog::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
@@ -128,7 +135,7 @@ class AuditLogResource extends Resource
                             ->when($data['created_until'], fn ($q) => $q->whereDate('created_at', '<=', $data['created_until']));
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make()
                     ->iconButton(),
             ])

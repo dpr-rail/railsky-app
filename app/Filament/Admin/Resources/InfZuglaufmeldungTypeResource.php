@@ -66,7 +66,7 @@ class InfZuglaufmeldungTypeResource extends Resource
                         ->maxLength(10)
                         ->nullable()
                         ->placeholder('z.B. Fe, Ak, Ve')
-                        ->helperText(__('railsky.infrastructure.zuglaufmeldung_type.help.zmb_code')),
+                        ->helperText(t('railsky.infrastructure.zuglaufmeldung_type.help.zmb_code')),
                     Forms\Components\TextInput::make('sort_order')
                         ->label(__('railsky.labels.sort_order'))
                         ->numeric()
@@ -92,7 +92,7 @@ class InfZuglaufmeldungTypeResource extends Resource
             Section::make(__('railsky.infrastructure.zuglaufmeldung_type.sections.zlb_behavior'))->schema([
                 Forms\Components\Toggle::make('is_station_release')
                     ->label(__('railsky.infrastructure.zuglaufmeldung_type.labels.release_section'))
-                    ->helperText(__('railsky.infrastructure.zuglaufmeldung_type.help.release_section'))
+                    ->helperText(t('railsky.infrastructure.zuglaufmeldung_type.help.release_section'))
                     ->default(false),
             ]),
         ]);
@@ -114,7 +114,7 @@ class InfZuglaufmeldungTypeResource extends Resource
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

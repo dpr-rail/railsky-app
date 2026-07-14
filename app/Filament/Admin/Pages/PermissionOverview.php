@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeFunction;
 use App\Models\FunctionMonitoringEventTypePermission;
 use App\Models\MonitoringEventType;
@@ -20,7 +21,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class PermissionOverview extends Page implements HasTable
 {
-    use InteractsWithTable;
+    use HasModuleAccess, InteractsWithTable;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected string $view = 'filament.admin.pages.permission-overview';
 
@@ -141,7 +146,7 @@ class PermissionOverview extends Page implements HasTable
                         }
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()
                     ->form([
                         Select::make('employee_function_id')

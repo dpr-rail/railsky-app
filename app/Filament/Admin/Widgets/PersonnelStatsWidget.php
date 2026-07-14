@@ -32,22 +32,22 @@ class PersonnelStatsWidget extends BaseWidget
 
         return [
             Stat::make(__('railsky.widgets.stats.total_employees'), $totalEmployees)
-                ->description(__('railsky.widgets.stats.total_employees_desc'))
+                ->description(t('railsky.widgets.stats.total_employees_desc'))
                 ->descriptionIcon('heroicon-m-users')
                 ->color('primary'),
 
             Stat::make(__('railsky.widgets.stats.active_employees'), $activeEmployees)
-                ->description(__('railsky.widgets.stats.active_employees_desc'))
+                ->description(t('railsky.widgets.stats.active_employees_desc'))
                 ->descriptionIcon('heroicon-o-user')
                 ->color('success'),
 
             Stat::make(__('railsky.widgets.stats.expiring_qualifications'), $expiringQualifications)
-                ->description(__('railsky.widgets.stats.expiring_qualifications_desc'))
+                ->description(t('railsky.widgets.stats.expiring_qualifications_desc'))
                 ->descriptionIcon('heroicon-m-exclamation-triangle')
                 ->color($expiringQualifications > 0 ? 'warning' : 'success'),
 
             Stat::make(__('railsky.widgets.stats.overdue_medicals'), $overdueMedicals)
-                ->description(__('railsky.widgets.stats.overdue_medicals_desc'))
+                ->description(t('railsky.widgets.stats.overdue_medicals_desc'))
                 ->descriptionIcon('heroicon-m-heart')
                 ->color($overdueMedicals > 0 ? 'danger' : 'success'),
         ];

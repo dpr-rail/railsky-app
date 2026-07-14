@@ -62,7 +62,7 @@ class InfElementTypeResource extends Resource
                             ->relationship('parent', 'name_de')
                             ->searchable()
                             ->preload()
-                            ->helperText(__('railsky.infrastructure.help.parent_type_hierarchy')),
+                            ->helperText(t('railsky.infrastructure.help.parent_type_hierarchy')),
 
                         Forms\Components\TextInput::make('code')
                             ->label(__('railsky.labels.code'))
@@ -88,11 +88,11 @@ class InfElementTypeResource extends Resource
                             ->label(__('railsky.labels.icon'))
                             ->placeholder('heroicon-o-signal')
                             ->maxLength(100)
-                            ->helperText(__('railsky.infrastructure.help.heroicon_name')),
+                            ->helperText(t('railsky.infrastructure.help.heroicon_name')),
 
                         Forms\Components\ColorPicker::make('color')
                             ->label(__('railsky.labels.color'))
-                            ->helperText(__('railsky.infrastructure.help.map_marker_color')),
+                            ->helperText(t('railsky.infrastructure.help.map_marker_color')),
 
                         Forms\Components\TextInput::make('sort_order')
                             ->label(__('railsky.labels.sort_order'))
@@ -105,12 +105,12 @@ class InfElementTypeResource extends Resource
                         Forms\Components\TextInput::make('railml_type')
                             ->label(__('railsky.infrastructure.labels.railml_type'))
                             ->maxLength(100)
-                            ->helperText(__('railsky.infrastructure.help.railml_mapping')),
+                            ->helperText(t('railsky.infrastructure.help.railml_mapping')),
 
                         Forms\Components\Toggle::make('is_point_element')
                             ->label(__('railsky.infrastructure.labels.is_point_element'))
                             ->default(true)
-                            ->helperText(__('railsky.infrastructure.help.point_vs_linear')),
+                            ->helperText(t('railsky.infrastructure.help.point_vs_linear')),
 
                         Forms\Components\Toggle::make('is_active')
                             ->label(__('railsky.labels.is_active'))
@@ -121,29 +121,29 @@ class InfElementTypeResource extends Resource
                     ->schema([
                         Forms\Components\Toggle::make('show_in_vzg')
                             ->label(__('railsky.infrastructure.labels.show_in_vzg'))
-                            ->helperText(__('railsky.infrastructure.help.show_in_vzg')),
+                            ->helperText(t('railsky.infrastructure.help.show_in_vzg')),
 
                         Forms\Components\Toggle::make('show_in_timetable')
                             ->label(__('railsky.infrastructure.labels.show_in_timetable'))
-                            ->helperText(__('railsky.infrastructure.help.show_in_timetable')),
+                            ->helperText(t('railsky.infrastructure.help.show_in_timetable')),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.map_visibility'))
-                    ->description(__('railsky.infrastructure.help.map_visibility_description'))
+                    ->description(t('railsky.infrastructure.help.map_visibility_description'))
                     ->schema([
                         Forms\Components\Toggle::make('show_on_geographic')
                             ->label(__('railsky.infrastructure.labels.show_on_geographic'))
-                            ->helperText(__('railsky.infrastructure.help.show_on_geographic'))
+                            ->helperText(t('railsky.infrastructure.help.show_on_geographic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_schematic')
                             ->label(__('railsky.infrastructure.labels.show_on_schematic'))
-                            ->helperText(__('railsky.infrastructure.help.show_on_schematic'))
+                            ->helperText(t('railsky.infrastructure.help.show_on_schematic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_geometric')
                             ->label(__('railsky.infrastructure.labels.show_on_geometric'))
-                            ->helperText(__('railsky.infrastructure.help.show_on_geometric'))
+                            ->helperText(t('railsky.infrastructure.help.show_on_geometric'))
                             ->default(false)
                             ->live(),
 
@@ -154,7 +154,7 @@ class InfElementTypeResource extends Resource
                                 'curvature' => __('railsky.infrastructure.options.geometric_layer.curvature'),
                                 'cant' => __('railsky.infrastructure.options.geometric_layer.cant'),
                             ])
-                            ->helperText(__('railsky.infrastructure.help.geometric_layer'))
+                            ->helperText(t('railsky.infrastructure.help.geometric_layer'))
                             ->visible(fn ($get): bool => $get('show_on_geometric')),
                     ])->columns(4),
 
@@ -169,7 +169,7 @@ class InfElementTypeResource extends Resource
                             ])
                             ->default('point')
                             ->live()
-                            ->helperText(__('railsky.infrastructure.help.schematic_type')),
+                            ->helperText(t('railsky.infrastructure.help.schematic_type')),
 
                         Forms\Components\Select::make('schematic_default_side')
                             ->label(__('railsky.infrastructure.labels.schematic_default_side'))
@@ -206,7 +206,7 @@ class InfElementTypeResource extends Resource
                                 : []
                             )
                             ->searchable()
-                            ->helperText(__('railsky.infrastructure.help.schematic_value_attribute')),
+                            ->helperText(t('railsky.infrastructure.help.schematic_value_attribute')),
 
                         Forms\Components\Select::make('schematic_value_position')
                             ->label(__('railsky.infrastructure.labels.schematic_value_position'))
@@ -224,7 +224,7 @@ class InfElementTypeResource extends Resource
                     ->schema([
                         SvgEditor::make('symbol_map_svg')
                             ->label(__('railsky.infrastructure.labels.symbol_map_svg'))
-                            ->helperText(__('railsky.infrastructure.help.svg_code_or_upload'))
+                            ->helperText(t('railsky.infrastructure.help.svg_code_or_upload'))
                             ->availableAttributes(fn (?InfElementType $record): array => $record
                                 ? $record->getAllAttributes()->pluck('label', 'code')->toArray()
                                 : []
@@ -389,7 +389,7 @@ class InfElementTypeResource extends Resource
                         'cant' => __('railsky.infrastructure.options.geometric_layer.cant'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()

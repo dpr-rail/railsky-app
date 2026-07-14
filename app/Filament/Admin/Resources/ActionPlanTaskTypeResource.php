@@ -67,7 +67,7 @@ class ActionPlanTaskTypeResource extends Resource
                                             ->required()
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255)
-                                            ->helperText(__('railsky.help.unique_identifier_example')),
+                                            ->helperText(t('railsky.help.unique_identifier_example')),
                                         Forms\Components\TextInput::make('name')
                                             ->label(__('railsky.labels.name_english'))
                                             ->required()
@@ -198,7 +198,7 @@ class ActionPlanTaskTypeResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.fields.active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

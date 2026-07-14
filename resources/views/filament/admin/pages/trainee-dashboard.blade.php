@@ -14,7 +14,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Assignments</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainee_dashboard.total_assignments') }}</p>
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $data['totalAssignments'] }}</p>
                 </div>
             </div>
@@ -30,7 +30,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Active</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainee_dashboard.active') }}</p>
                     <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ $data['activeAssignments'] }}</p>
                 </div>
             </div>
@@ -45,7 +45,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainee_dashboard.completed') }}</p>
                     <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ $data['completedAssignments'] }}</p>
                 </div>
             </div>
@@ -60,7 +60,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Overall Progress</p>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.trainee_dashboard.overall_progress') }}</p>
                     <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ $data['overallProgress'] }}%</p>
                 </div>
             </div>
@@ -71,7 +71,7 @@
     @if($data['examEligibility']->isNotEmpty())
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1rem; margin-bottom: 1.5rem;">
             <div class="mb-3">
-                <h2 class="text-base font-semibold text-gray-900 dark:text-white">Prüfungszulassung</h2>
+                <h2 class="text-base font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.trainee_dashboard.exam_eligibility') }}</h2>
             </div>
 
             <div class="space-y-3">
@@ -88,23 +88,23 @@
                             <div class="flex items-center gap-2">
                                 @if($examData['hasPendingRegistration'])
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                                        Anmeldung läuft
+                                        {{ __('railsky.pages.trainee_dashboard.registration_pending') }}
                                     </span>
                                 @elseif($examData['eligibility'] && $examData['eligibility']['eligible'])
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                                        Zugelassen
+                                        {{ __('railsky.pages.trainee_dashboard.eligible') }}
                                     </span>
                                     <a href="{{ route('filament.admin.resources.exam-registrations.create', ['exam_type_id' => $examData['examType']->id]) }}"
                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-600 text-white hover:bg-primary-700">
-                                        Anmelden
+                                        {{ __('railsky.pages.trainee_dashboard.register') }}
                                     </a>
                                 @elseif($examData['nextSequence'])
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
-                                        Nicht zugelassen
+                                        {{ __('railsky.pages.trainee_dashboard.not_eligible') }}
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
-                                        Keine Prüfung
+                                        {{ __('railsky.pages.trainee_dashboard.no_exam') }}
                                     </span>
                                 @endif
                             </div>
@@ -127,17 +127,17 @@
                                             $isMet = $criterionWrapper['met'];
 
                                             if (isset($criterionData['type']) && $criterionData['type'] === 'prerequisite_sequence') {
-                                                $criterionName = $criterionData['sequence']->name ?? 'Vorprüfung';
+                                                $criterionName = $criterionData['sequence']->name ?? __('railsky.labels.prerequisite_exam');
                                                 $actual = 0;
                                                 $required = 1;
                                             } else {
                                                 $criterion = $criterionData['criterion'];
                                                 $criterionName = match($criterion->criterion_type) {
-                                                    'training_content' => $criterion->trainingContentType?->name ?? 'Inhalt',
-                                                    'training_route' => $criterion->trainingRoute?->name ?? 'Strecke',
-                                                    'training_location' => $criterion->trainingLocation?->name ?? 'Ort',
-                                                    'previous_exam' => $criterion->prerequisiteExamType?->name ?? 'Prüfung',
-                                                    default => 'Kriterium'
+                                                    'training_content' => $criterion->trainingContentType?->name ?? __('railsky.labels.content'),
+                                                    'training_route' => $criterion->trainingRoute?->name ?? __('railsky.labels.route'),
+                                                    'training_location' => $criterion->trainingLocation?->name ?? __('railsky.labels.location'),
+                                                    'previous_exam' => $criterion->prerequisiteExamType?->name ?? __('railsky.labels.exam'),
+                                                    default => __('railsky.labels.criterion'),
                                                 };
                                                 $actual = $isMet ? $criterionData['actual_completions'] : $criterionData['actual'];
                                                 $required = $isMet ? $criterion->minimum_completions : $criterionData['required'];
@@ -165,8 +165,8 @@
     {{-- Training Assignments Table --}}
     <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
         <div class="mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">My Training Assignments</h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">View your training assignments and track your progress.</p>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.trainee_dashboard.my_assignments') }}</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{{ __('railsky.pages.trainee_dashboard.assignments_description') }}</p>
         </div>
         {{ $this->table }}
     </div>

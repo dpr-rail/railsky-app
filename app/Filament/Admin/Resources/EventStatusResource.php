@@ -140,7 +140,7 @@ class EventStatusResource extends Resource
                 Tables\Filters\TernaryFilter::make('requires_action')
                     ->label(__('railsky.labels.action_required')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

@@ -32,7 +32,7 @@ class MedicalExaminationsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('result')
                     ->label(__('railsky.labels.result')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ])
             ->modifyQueryUsing(fn ($query) => $query->with('medicalExaminationType'));

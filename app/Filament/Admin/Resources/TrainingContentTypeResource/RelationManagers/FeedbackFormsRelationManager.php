@@ -158,7 +158,7 @@ class FeedbackFormsRelationManager extends RelationManager
                             ])->columns(2),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()
                     ->form(fn (Actions\EditAction $action): array => [
                         Section::make('Completion Requirements')

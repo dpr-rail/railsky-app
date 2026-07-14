@@ -217,7 +217,7 @@ class DefectsRelationManager extends RelationManager
                         return $data;
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('resolve')
                     ->label(__('railsky.inspection.options.defect_status.resolved'))

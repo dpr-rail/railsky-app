@@ -117,7 +117,7 @@ class TrainingManagerFunctionAssignmentResource extends Resource
                     ->searchable()
                     ->label('Function'),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

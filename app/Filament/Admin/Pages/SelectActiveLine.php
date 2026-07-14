@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLine;
 use App\Services\InfLineAccessService;
 use Filament\Notifications\Notification;
@@ -10,6 +11,12 @@ use Illuminate\Http\Request;
 
 class SelectActiveLine extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $slug = 'select-active-line/{lineId?}';
 
     protected static bool $shouldRegisterNavigation = false;

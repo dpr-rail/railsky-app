@@ -35,7 +35,7 @@ class TrainingLocationsTable extends BaseSettingsTable
                     ->model($modelClass)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('manage_defaults')
                     ->label('Standard-Lerneinheiten')
                     ->icon('heroicon-o-adjustments-horizontal')

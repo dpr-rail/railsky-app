@@ -25,7 +25,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Registrations</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.pending_registrations') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $pendingRegistrations }}</p>
                     </div>
                 </div>
@@ -40,7 +40,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Upcoming Exams</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.upcoming_exams') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $scheduledExams }}</p>
                     </div>
                 </div>
@@ -55,7 +55,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed Exams</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.completed_exams') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $completedExams }}</p>
                     </div>
                 </div>
@@ -70,7 +70,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Valid Certificates</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.valid_certificates') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $validCertificates }}</p>
                     </div>
                 </div>
@@ -79,10 +79,10 @@
 
         {{-- Available Exams --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Available Exam Types</h2>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ __('railsky.pages.candidate_dashboard.available_exam_types') }}</h2>
 
             @if($availableExams->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No exam types available at this time.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.no_exam_types_available') }}</p>
             @else
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     @foreach($availableExams as $exam)
@@ -104,17 +104,17 @@
                             @if($nextSequence)
                                 <div class="border-t border-gray-200 dark:border-gray-700 pt-3 mt-3">
                                     <div class="flex items-center justify-between mb-2">
-                                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Next Available:</span>
+                                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('railsky.pages.candidate_dashboard.next_available') }}</span>
                                         <span class="text-sm font-semibold text-primary-600">{{ $nextSequence->name }}</span>
                                     </div>
 
                                     {{-- Eligibility Criteria --}}
                                     @if($eligibility)
                                         <div class="space-y-2 mb-3">
-                                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Eligibility Criteria:</p>
+                                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{{ __('railsky.pages.candidate_dashboard.eligibility_criteria') }}</p>
 
                                             @if(empty($eligibility['met_criteria']) && empty($eligibility['missing_criteria']))
-                                                <p class="text-sm text-green-600 dark:text-green-400">✓ No specific criteria required</p>
+                                                <p class="text-sm text-green-600 dark:text-green-400">{{ __('railsky.pages.candidate_dashboard.no_criteria_required') }}</p>
                                             @else
                                                 {{-- Met Criteria --}}
                                                 @foreach($eligibility['met_criteria'] as $met)
@@ -130,7 +130,7 @@
                                                             @elseif($met['criterion']->trainingLocation)
                                                                 {{ $met['criterion']->trainingLocation->name }}
                                                             @else
-                                                                Criterion
+                                                                {{ __('railsky.labels.criterion') }}
                                                             @endif
                                                         </span>
                                                         <span class="text-green-600 dark:text-green-400 font-medium">
@@ -161,7 +161,7 @@
                                                                 @elseif($missing['criterion']->trainingLocation)
                                                                     {{ $missing['criterion']->trainingLocation->name }}
                                                                 @else
-                                                                    Criterion
+                                                                    {{ __('railsky.labels.criterion') }}
                                                                 @endif
                                                             </span>
                                                             <span class="text-red-600 dark:text-red-400 font-medium">
@@ -177,11 +177,11 @@
                                         @if($eligibility['eligible'])
                                             <a href="{{ route('filament.admin.resources.exam-registrations.create', ['exam_type_id' => $examType->id, 'sequence_id' => $nextSequence->id]) }}"
                                                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
-                                                Register for {{ $nextSequence->name }}
+                                                {{ __('railsky.pages.candidate_dashboard.register_for', ['sequence' => $nextSequence->name]) }}
                                             </a>
                                         @else
                                             <div class="text-sm text-orange-600 dark:text-orange-400 font-medium">
-                                                ⚠️ Complete the requirements above to register
+                                                {{ __('railsky.pages.candidate_dashboard.complete_requirements_to_register') }}
                                             </div>
                                         @endif
                                     @endif
@@ -190,11 +190,11 @@
                                 <div class="border-t border-gray-200 dark:border-gray-700 pt-3 mt-3">
                                     <p class="text-sm text-gray-500 dark:text-gray-400">
                                         @if($myRegistrations->where('exam_type_id', $examType->id)->whereIn('status', ['draft', 'submitted', 'approved', 'scheduled'])->count() > 0)
-                                            <span class="text-blue-600 dark:text-blue-400">📋 You have a pending registration for this exam type.</span>
+                                            <span class="text-blue-600 dark:text-blue-400">{{ __('railsky.pages.candidate_dashboard.pending_registration_for_exam') }}</span>
                                         @elseif($myRegistrations->where('exam_type_id', $examType->id)->where('status', 'completed')->count() > 0 && $certificates->where('exam_type_id', $examType->id)->count() > 0)
-                                            <span class="text-green-600 dark:text-green-400">✓ Exam completed. Certificate available.</span>
+                                            <span class="text-green-600 dark:text-green-400">{{ __('railsky.pages.candidate_dashboard.exam_completed_certificate_available') }}</span>
                                         @else
-                                            No sequences available for registration at this time.
+                                            {{ __('railsky.pages.candidate_dashboard.no_sequences_available') }}
                                         @endif
                                     </p>
                                 </div>
@@ -207,20 +207,20 @@
 
         {{-- My Registrations --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">My Exam Registrations</h2>
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ __('railsky.pages.candidate_dashboard.my_registrations') }}</h2>
 
             @if($myRegistrations->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">You have no exam registrations yet.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.candidate_dashboard.no_registrations_yet') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sequence</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Scheduled Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.candidate_dashboard.exam_type') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.candidate_dashboard.sequence') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.candidate_dashboard.status') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.candidate_dashboard.scheduled_date') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.candidate_dashboard.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -246,7 +246,7 @@
                                     <td class="px-4 py-3 text-sm">
                                         <a href="{{ route('filament.admin.resources.exam-registrations.view', $registration) }}"
                                            class="text-primary-600 hover:underline">
-                                            View
+                                            {{ __('railsky.actions.view') }}
                                         </a>
                                     </td>
                                 </tr>
@@ -260,7 +260,7 @@
         {{-- Upcoming Exam Sessions --}}
         @if($upcomingSessions->isNotEmpty())
             <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Upcoming Exam Sessions</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ __('railsky.pages.candidate_dashboard.upcoming_exam_sessions') }}</h2>
 
                 <div class="space-y-4">
                     @foreach($upcomingSessions as $session)
@@ -284,7 +284,7 @@
 
                             @if($session->examiners->isNotEmpty())
                                 <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Examiners:</p>
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ __('railsky.pages.candidate_dashboard.examiners_label') }}</p>
                                     <div class="flex flex-wrap gap-2">
                                         @foreach($session->examiners as $examiner)
                                             <span class="inline-flex items-center px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded">
@@ -304,7 +304,7 @@
         {{-- My Certificates --}}
         @if($certificates->isNotEmpty())
             <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">My Certificates</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ __('railsky.pages.candidate_dashboard.my_certificates') }}</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($certificates as $certificate)
@@ -313,14 +313,14 @@
                                 <div class="flex-1">
                                     <h3 class="font-semibold text-gray-900 dark:text-white">{{ $certificate->examType->name }}</h3>
                                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                        Certificate No.: <span class="font-mono">{{ $certificate->certificate_number }}</span>
+                                        {{ __('railsky.pages.candidate_dashboard.certificate_number_label') }} <span class="font-mono">{{ $certificate->certificate_number }}</span>
                                     </p>
                                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                                        Issued: {{ $certificate->issue_date->format('d.m.Y') }}
+                                        {{ __('railsky.pages.candidate_dashboard.issued_label') }} {{ $certificate->issue_date->format('d.m.Y') }}
                                     </p>
                                     @if($certificate->valid_until)
                                         <p class="text-sm text-gray-600 dark:text-gray-400">
-                                            Valid Until: {{ $certificate->valid_until->format('d.m.Y') }}
+                                            {{ __('railsky.pages.candidate_dashboard.valid_until_label') }} {{ $certificate->valid_until->format('d.m.Y') }}
                                         </p>
                                     @endif
                                 </div>
@@ -331,9 +331,9 @@
                                         @else bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400
                                         @endif">
                                         @if($certificate->status === 'issued' && $certificate->isValid())
-                                            ✓ Valid
+                                            {{ __('railsky.pages.candidate_dashboard.valid_status') }}
                                         @elseif($certificate->status === 'issued' && !$certificate->isValid())
-                                            Expired
+                                            {{ __('railsky.labels.expired') }}
                                         @else
                                             {{ ucfirst($certificate->status) }}
                                         @endif
@@ -342,7 +342,7 @@
                                         <a href="{{ route('filament.admin.resources.exam-certificates.download', $certificate) }}"
                                            target="_blank"
                                            class="text-xs text-primary-600 hover:underline">
-                                            Download PDF
+                                            {{ __('railsky.actions.download_pdf') }}
                                         </a>
                                     @endif
                                 </div>

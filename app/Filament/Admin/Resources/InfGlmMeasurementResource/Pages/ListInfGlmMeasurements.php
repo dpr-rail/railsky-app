@@ -32,7 +32,7 @@ class ListInfGlmMeasurements extends ListRecords
                 ->form([
                     Forms\Components\TextInput::make('campaign_name')
                         ->label(__('railsky.track_geometry.labels.campaign_name'))
-                        ->helperText(__('railsky.track_geometry.help.campaign_name'))
+                        ->helperText(t('railsky.track_geometry.help.campaign_name'))
                         ->nullable()
                         ->maxLength(255),
 

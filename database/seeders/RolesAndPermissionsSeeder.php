@@ -2,52 +2,61 @@
 
 namespace Database\Seeders;
 
+use Filament\Facades\Filament;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
-    /**
-     * Module/feature codes that gate at least one Filament Resource via
-     * $requiredModule/$requiredFeature (see App\Filament\Concerns\HasModuleAccess).
-     * Must stay in sync with database/seeders/InstalledModuleSeeder.php —
-     * `mobile_app_access` is intentionally excluded, it gates the Flutter API
-     * kill-switch, not any admin-panel Resource.
-     */
-    public const MODULE_CODES = [
-        'personal_management',
-        'training_management',
-        'exam_organization',
-        'personal_drivermanagement',
-        'infrastructure_module',
-        'inf_inspection_management',
-        'inf_track_geometry',
-        'inf_level_crossing',
-        'inf_timetable_management',
-        'inf_train_control',
-        'api_access',
-    ];
-
     public const CRUD_ACTIONS = ['view', 'create', 'update', 'delete'];
 
-    public function run()
+    /**
+     * Pages that must remain accessible to any active panel user regardless
+     * of permissions (see App\Filament\Concerns\HasModuleAccess and
+     * App\Http\Middleware\EnsureSetupCompleted) — excluded from permission
+     * generation entirely.
+     */
+    public const EXEMPT_PAGE_CLASSES = [
+        \App\Filament\Admin\Pages\Dashboard::class,
+        \App\Filament\Admin\Pages\UserProfile::class,
+        \App\Filament\Admin\Pages\ModuleSettings::class,
+        \App\Filament\Admin\Pages\AboutSystem::class,
+    ];
+
+    public function run(): void
     {
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
+        $panel = Filament::getPanel('admin');
         $allPermissions = [];
-        foreach (self::MODULE_CODES as $code) {
+
+        foreach ($panel->getResources() as $resourceClass) {
+            $code = $resourceClass::getPermissionCode();
             foreach (self::CRUD_ACTIONS as $action) {
                 $allPermissions[] = "{$action}_{$code}";
             }
         }
 
+        foreach ($panel->getPages() as $pageClass) {
+            if (in_array($pageClass, self::EXEMPT_PAGE_CLASSES, true)) {
+                continue;
+            }
+            $allPermissions[] = 'view_'.$pageClass::getPermissionCode();
+        }
+
+        $allPermissions = array_unique($allPermissions);
+
         foreach ($allPermissions as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
 
-        // Tenant Admin - has all module/feature CRUD permissions
+        // Standalone permission, not tied to any Resource/Page CRUD set.
+        // Intentionally not assigned to any role here — the admin grants it explicitly.
+        Permission::firstOrCreate(['name' => 'impersonate_users', 'guard_name' => 'web']);
+
+        // Tenant Admin - has every generated Resource/Page permission
         $tenantAdmin = Role::firstOrCreate(['name' => 'tenant_admin', 'guard_name' => 'web']);
         $tenantAdmin->givePermissionTo($allPermissions);
 

@@ -23,8 +23,8 @@ class ViewInfSpeedChartVersion extends ViewRecord
                 ->icon('heroicon-o-cog')
                 ->color('info')
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_chart.actions.generate'))
-                ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.generate'))
+                ->modalHeading(t('railsky.infrastructure.speed_chart.actions.generate'))
+                ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.generate'))
                 ->action(function (): void {
                     $this->record->generate(auth()->user());
                     Notification::make()
@@ -48,8 +48,8 @@ class ViewInfSpeedChartVersion extends ViewRecord
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status !== InfSpeedChartVersion::STATUS_ACTIVE && $this->record->has_generated_data)
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_chart.actions.activate'))
-                ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.activate'))
+                ->modalHeading(t('railsky.infrastructure.speed_chart.actions.activate'))
+                ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.activate'))
                 ->action(function (): void {
                     $this->record->activate();
                     Notification::make()
@@ -65,8 +65,8 @@ class ViewInfSpeedChartVersion extends ViewRecord
                 ->color('warning')
                 ->visible(fn (): bool => $this->record->status === InfSpeedChartVersion::STATUS_ACTIVE)
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_chart.actions.archive'))
-                ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.archive'))
+                ->modalHeading(t('railsky.infrastructure.speed_chart.actions.archive'))
+                ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.archive'))
                 ->action(function (): void {
                     $this->record->archive();
                     Notification::make()

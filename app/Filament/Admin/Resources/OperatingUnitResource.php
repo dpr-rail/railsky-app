@@ -76,7 +76,7 @@ class OperatingUnitResource extends Resource
                             ->rows(3),
                         Forms\Components\Toggle::make('is_primary')
                             ->label(__('railsky.labels.primary_operating_unit'))
-                            ->helperText(__('railsky.help.first_operating_unit_per_module'))
+                            ->helperText(t('railsky.help.first_operating_unit_per_module'))
                             ->default(false)
                             ->disabled(), // Cannot be manually set
                         Forms\Components\Select::make('status')
@@ -158,7 +158,7 @@ class OperatingUnitResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

@@ -61,7 +61,7 @@ class ExamCertificateResource extends Resource
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
                             ->label(__('railsky.training.labels.certificate_number'))
-                            ->helperText(__('railsky.training.help.certificate_number_format_help')),
+                            ->helperText(t('railsky.training.help.certificate_number_format_help')),
 
                         Forms\Components\DatePicker::make('issue_date')
                             ->required()
@@ -70,7 +70,7 @@ class ExamCertificateResource extends Resource
 
                         Forms\Components\DatePicker::make('valid_until')
                             ->label(__('railsky.training.labels.valid_until'))
-                            ->helperText(__('railsky.training.help.valid_until_help')),
+                            ->helperText(t('railsky.training.help.valid_until_help')),
 
                         Forms\Components\Select::make('status')
                             ->options([
@@ -92,7 +92,7 @@ class ExamCertificateResource extends Resource
                                     ->numeric()
                                     ->required()
                             )
-                            ->helperText(__('railsky.training.help.assessment_ids_help')),
+                            ->helperText(t('railsky.training.help.assessment_ids_help')),
                     ])
                     ->collapsed(),
 
@@ -101,7 +101,7 @@ class ExamCertificateResource extends Resource
                         Forms\Components\KeyValue::make('certificate_data')
                             ->label(__('railsky.training.labels.compiled_certificate_data'))
                             ->disabled()
-                            ->helperText(__('railsky.training.help.compiled_data_help')),
+                            ->helperText(t('railsky.training.help.compiled_data_help')),
                     ])
                     ->collapsed(),
 
@@ -181,7 +181,7 @@ class ExamCertificateResource extends Resource
                     ->query(fn ($query) => $query->valid())
                     ->label(__('railsky.training.filters.valid_certificates_only')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make()
                     ->visible(fn (ExamCertificate $record) => $record->status === 'draft'),

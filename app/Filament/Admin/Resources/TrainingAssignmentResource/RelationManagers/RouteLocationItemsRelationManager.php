@@ -93,7 +93,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->preload()
                     ->live()
                     ->label(__('railsky.training.labels.route'))
-                    ->helperText(__('railsky.training.help.route_optional_if_location'))
+                    ->helperText(t('railsky.training.help.route_optional_if_location'))
                     ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\Select::make('training_route_section_id')
@@ -102,14 +102,14 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->preload()
                     ->visible(fn (Get $get) => $get('requirement_key') === 'custom' && filled($get('training_route_id')))
                     ->label(__('railsky.training.labels.route_section'))
-                    ->helperText(__('railsky.training.help.optional')),
+                    ->helperText(t('railsky.training.help.optional')),
 
                 Forms\Components\Select::make('training_location_id')
                     ->relationship('trainingLocation', 'name')
                     ->searchable()
                     ->preload()
                     ->label(__('railsky.labels.location'))
-                    ->helperText(__('railsky.training.help.route_optional_if_location'))
+                    ->helperText(t('railsky.training.help.route_optional_if_location'))
                     ->visible(fn (Get $get) => $get('requirement_key') === 'custom'),
 
                 Forms\Components\Select::make('learning_unit_type_id')
@@ -135,7 +135,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->label(__('railsky.training.labels.completed_outbound'))
                     ->disabled()
                     ->dehydrated(false)
-                    ->helperText(__('railsky.training.help.completed_repetitions_auto')),
+                    ->helperText(t('railsky.training.help.completed_repetitions_auto')),
 
                 Forms\Components\TextInput::make('completed_repetitions_return')
                     ->numeric()
@@ -145,14 +145,14 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->disabled()
                     ->dehydrated(false)
                     ->visible(fn (Get $get) => (bool) $get('applies_to_return_trip'))
-                    ->helperText(__('railsky.training.help.completed_repetitions_auto')),
+                    ->helperText(t('railsky.training.help.completed_repetitions_auto')),
 
                 Forms\Components\Toggle::make('applies_to_return_trip')
                     ->label(__('railsky.training.labels.track_outbound_return_separately'))
                     ->default(false)
                     ->live()
                     ->visible(fn (Get $get) => filled($get('training_route_id')))
-                    ->helperText(__('railsky.training.help.return_trip_toggle_long')),
+                    ->helperText(t('railsky.training.help.return_trip_toggle_long')),
 
                 Forms\Components\Hidden::make('__baseline_repetitions'),
                 Forms\Components\Hidden::make('__baseline_return_trip'),
@@ -162,7 +162,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->rows(2)
                     ->columnSpanFull()
                     ->required(fn (Get $get) => $this->deviatesFromBaseline($get))
-                    ->helperText(__('railsky.training.help.modification_reason_deviation')),
+                    ->helperText(t('railsky.training.help.modification_reason_deviation')),
             ]);
     }
 
@@ -393,7 +393,7 @@ class RouteLocationItemsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make()
                     ->label(__('railsky.training.actions.add_route_location_item'))
-                    ->modalHeading(__('railsky.training.labels.add_route_location_item_heading'))
+                    ->modalHeading(t('railsky.training.labels.add_route_location_item_heading'))
                     ->using(function (array $data) {
                         app(TrainingAssignmentService::class)->modifyAssignmentItems(
                             $this->getOwnerRecord(),
@@ -404,7 +404,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                         return $this->getOwnerRecord()->routeLocationItems()->latest('id')->first();
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 // Recording learning sessions now happens via the assignment-wide
                 // TrainingAssignmentRouteLocationMatrix (tree + slot matrix on the View page),
                 // which supersedes this row-scoped action: it lets you select slots across
@@ -414,7 +414,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->label(__('railsky.training.actions.view_records'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
-                    ->modalHeading(__('railsky.training.labels.learning_records_heading'))
+                    ->modalHeading(t('railsky.training.labels.learning_records_heading'))
                     ->modalContent(fn (TrainingAssignmentRouteLocationItem $record) => view('filament.admin.components.route-location-learning-records-list', [
                         'records' => $record->learningRecords()->with(['trainer', 'trainee', 'trainingRouteSection'])->latest('completed_date')->get(),
                     ]))
@@ -454,7 +454,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                         Forms\Components\Toggle::make('applies_to_return_trip')
                             ->label(__('railsky.training.labels.track_outbound_return_separately'))
                             ->live()
-                            ->helperText(__('railsky.training.help.return_trip_toggle_short'))
+                            ->helperText(t('railsky.training.help.return_trip_toggle_short'))
                             ->visible(fn (TrainingAssignmentRouteLocationItem $record) => filled($record->training_route_id)),
 
                         Forms\Components\Hidden::make('__baseline_repetitions'),
@@ -465,7 +465,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                             ->rows(2)
                             ->columnSpanFull()
                             ->required(fn (Get $get) => $this->deviatesFromBaseline($get))
-                            ->helperText(__('railsky.training.help.modification_reason_deviation_short')),
+                            ->helperText(t('railsky.training.help.modification_reason_deviation_short')),
                     ]))
                     ->using(function (TrainingAssignmentRouteLocationItem $record, array $data) {
                         app(TrainingAssignmentService::class)->modifyAssignmentItems(
@@ -486,8 +486,8 @@ class RouteLocationItemsRelationManager extends RelationManager
                     ->icon('heroicon-o-trash')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.training.labels.remove_entry_heading'))
-                    ->modalDescription(__('railsky.training.help.remove_entry_description'))
+                    ->modalHeading(t('railsky.training.labels.remove_entry_heading'))
+                    ->modalDescription(t('railsky.training.help.remove_entry_description'))
                     ->schema([
                         Forms\Components\Textarea::make('reason')
                             ->label(__('railsky.training.labels.modification_reason'))
@@ -509,7 +509,7 @@ class RouteLocationItemsRelationManager extends RelationManager
                         ->icon('heroicon-o-trash')
                         ->color('danger')
                         ->requiresConfirmation()
-                        ->modalDescription(__('railsky.training.help.remove_entries_description'))
+                        ->modalDescription(t('railsky.training.help.remove_entries_description'))
                         ->schema([
                             Forms\Components\Textarea::make('reason')
                                 ->label(__('railsky.training.labels.modification_reason'))

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\UserResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions;
@@ -26,6 +27,12 @@ use Spatie\Permission\Models\Role;
 
 class UserResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = User::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -102,7 +109,7 @@ class UserResource extends Resource
                                 ->searchable(['first_name', 'last_name'])
                                 ->preload()
                                 ->nullable()
-                                ->helperText(__('railsky.help.link_user_to_employee')),
+                                ->helperText(t('railsky.help.link_user_to_employee')),
 
                             Select::make('roles')
                                 ->relationship('roles', 'name')
@@ -133,7 +140,7 @@ class UserResource extends Resource
                                 ->multiple()
                                 ->searchable()
                                 ->preload()
-                                ->helperText(__('railsky.help.select_operational_divisions')),
+                                ->helperText(t('railsky.help.select_operational_divisions')),
                         ]),
                 ]),
         ]);
@@ -189,7 +196,17 @@ class UserResource extends Resource
                         'user' => __('railsky.options.user_type.user'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
+                Actions\Action::make('impersonate')
+                    ->label(__('railsky.actions.impersonate'))
+                    ->icon('heroicon-o-user-circle')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn (User $record) => auth()->user()->can('impersonate_users')
+                        && $record->id !== auth()->id()
+                        && $record->canBeImpersonated()
+                    )
+                    ->url(fn (User $record) => route('impersonate', $record->id)),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
                     ->before(function (User $record) {

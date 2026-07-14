@@ -91,13 +91,13 @@ class TrafficCountsRelationManager extends RelationManager
                         ->label(__('railsky.infrastructure.level_crossing.fields.pcu_sum'))
                         ->numeric()
                         ->readOnly()
-                        ->helperText(__('railsky.infrastructure.level_crossing.help.pcu_formula')),
+                        ->helperText(t('railsky.infrastructure.level_crossing.help.pcu_formula')),
 
                     TextInput::make('k_daily')
                         ->label(__('railsky.infrastructure.level_crossing.fields.k_daily'))
                         ->numeric()
                         ->readOnly()
-                        ->helperText(__('railsky.infrastructure.level_crossing.help.k_daily_formula')),
+                        ->helperText(t('railsky.infrastructure.level_crossing.help.k_daily_formula')),
                 ]),
 
             Textarea::make('notes')
@@ -152,7 +152,7 @@ class TrafficCountsRelationManager extends RelationManager
                     ->toggleable(),
             ])
             ->defaultSort('count_day')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

@@ -179,7 +179,7 @@ class InfSpeedRestrictionResource extends Resource
 
                         Forms\Components\Toggle::make('is_signaled')
                             ->label(__('railsky.infrastructure.speed_restrictions.labels.is_signaled'))
-                            ->helperText(__('railsky.infrastructure.speed_restrictions.help.is_signaled'))
+                            ->helperText(t('railsky.infrastructure.speed_restrictions.help.is_signaled'))
                             ->default(true)
                             ->visible(fn (Get $get) => $get('restriction_type') === InfSpeedRestriction::TYPE_SPEED),
 
@@ -201,7 +201,7 @@ class InfSpeedRestrictionResource extends Resource
                             ->label(__('railsky.infrastructure.speed_restrictions.labels.reason'))
                             ->rows(2)
                             ->columnSpanFull()
-                            ->helperText(__('railsky.infrastructure.speed_restrictions.help.reason')),
+                            ->helperText(t('railsky.infrastructure.speed_restrictions.help.reason')),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.speed_restrictions.sections.validity'))
@@ -210,12 +210,12 @@ class InfSpeedRestrictionResource extends Resource
                             ->label(__('railsky.labels.valid_from'))
                             ->seconds(false)
                             ->default(now()->startOfDay())
-                            ->helperText(__('railsky.infrastructure.speed_restrictions.help.valid_from_time')),
+                            ->helperText(t('railsky.infrastructure.speed_restrictions.help.valid_from_time')),
 
                         Forms\Components\DateTimePicker::make('valid_to')
                             ->label(__('railsky.labels.valid_to'))
                             ->seconds(false)
-                            ->helperText(__('railsky.infrastructure.speed_restrictions.help.valid_to_time')),
+                            ->helperText(t('railsky.infrastructure.speed_restrictions.help.valid_to_time')),
 
                         Forms\Components\Select::make('status')
                             ->label(__('railsky.labels.status'))
@@ -362,7 +362,7 @@ class InfSpeedRestrictionResource extends Resource
                         }),
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
 
@@ -373,8 +373,8 @@ class InfSpeedRestrictionResource extends Resource
                     ->color('info')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_DRAFT)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
-                    ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.submit_for_approval'))
+                    ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
+                    ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.submit_for_approval'))
                     ->action(function (InfSpeedRestriction $record): void {
                         $record->submitForApproval();
                         Notification::make()
@@ -390,8 +390,8 @@ class InfSpeedRestrictionResource extends Resource
                     ->color('success')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_PENDING)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.approve'))
-                    ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.approve'))
+                    ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.approve'))
+                    ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.approve'))
                     ->action(function (InfSpeedRestriction $record): void {
                         $record->approve(auth()->user());
                         Notification::make()
@@ -407,8 +407,8 @@ class InfSpeedRestrictionResource extends Resource
                     ->color('success')
                     ->visible(fn (InfSpeedRestriction $record): bool => $record->status === InfSpeedRestriction::STATUS_APPROVED)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.activate'))
-                    ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.activate'))
+                    ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.activate'))
+                    ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.activate'))
                     ->action(function (InfSpeedRestriction $record): void {
                         $record->activate();
                         Notification::make()
@@ -429,7 +429,7 @@ class InfSpeedRestrictionResource extends Resource
                             ->required()
                             ->rows(3),
                     ])
-                    ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.lift'))
+                    ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.lift'))
                     ->action(function (InfSpeedRestriction $record, array $data): void {
                         $record->lift(auth()->user(), $data['lift_reason']);
                         Notification::make()

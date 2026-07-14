@@ -245,6 +245,7 @@ return [
         'class_b_single_choice' => 'Nur eine B-Variante auswählbar',
         'additional_info' => 'Zusätzliche Informationen zur Zusatzbescheinigung',
         'restrictions' => 'Einschränkungen der Zusatzbescheinigung',
+        'valid_until_after_issued' => 'Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen',
     ],
 
     'placeholders' => [

@@ -81,4 +81,38 @@ class ModuleAccessService
         Cache::forget('installed_modules_enabled_codes');
         Cache::forget('installed_features_enabled_codes');
     }
+
+    /**
+     * Whether the current user can actually view at least one Resource/Page
+     * gated by $requiredModule (e.g. 'personal_management') — unlike
+     * isModuleEnabled(), this is user-permission-aware, not just the
+     * tenant-wide module toggle. Used to decide whether the topbar's
+     * personnel/infrastructure switcher has anything to switch to for this
+     * specific user (e.g. an impersonated account with no permissions in
+     * one of the two module families shouldn't see that switcher option).
+     * Deliberately calls Resource/Page canViewAny() (module toggle +
+     * permission, no navigation-context filtering) rather than
+     * shouldRegisterNavigation(), since the latter would report false for
+     * the module family the user isn't currently viewing.
+     */
+    public function userCanAccessResourceGroup(string $requiredModule): bool
+    {
+        $panel = \Filament\Facades\Filament::getPanel('admin');
+
+        foreach ([...$panel->getResources(), ...$panel->getPages()] as $class) {
+            if (! method_exists($class, 'getRequiredModule') || ! method_exists($class, 'canViewAny')) {
+                continue;
+            }
+
+            if ($class::getRequiredModule() !== $requiredModule) {
+                continue;
+            }
+
+            if ($class::canViewAny()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

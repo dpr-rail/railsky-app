@@ -18,11 +18,18 @@ use App\Observers\InfLevelCrossingObserver;
 use App\Observers\InfLineObserver;
 use App\Observers\InfTrainPathOrderObserver;
 use App\Observers\TranslationObserver;
+use App\Services\AuditLogService;
 use App\Services\InfLineAccessService;
 use App\Translation\DatabaseTranslationLoader;
+use Filament\Actions\Action;
+use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Translation\Translator;
+use Lab404\Impersonate\Events\LeaveImpersonation;
+use Lab404\Impersonate\Events\TakeImpersonation;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -84,8 +91,21 @@ class AppServiceProvider extends ServiceProvider
         Translation::observe(TranslationObserver::class);
         InfTrainPathOrder::observe(InfTrainPathOrderObserver::class);
 
+        // Audit-log impersonation start/end
+        Event::listen(TakeImpersonation::class, fn ($e) => app(AuditLogService::class)
+            ->logImpersonation('impersonation.start', $e->impersonator, $e->impersonated));
+        Event::listen(LeaveImpersonation::class, fn ($e) => app(AuditLogService::class)
+            ->logImpersonation('impersonation.end', $e->impersonator, $e->impersonated));
+
         // Override translator to use database-first loader
         $this->overrideTranslator();
+
+        // Default: row actions as icon-only buttons before the data columns, on every table
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
+                ->modifyUngroupedRecordActionsUsing(fn (Action $action) => $action->iconButton());
+        });
     }
 
     /**

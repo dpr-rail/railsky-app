@@ -108,7 +108,7 @@ class InfGlmImportModelResource extends Resource
                 ->schema([
                     Forms\Components\TextInput::make('distance_column_index')
                         ->label(__('railsky.track_geometry.labels.distance_column_index'))
-                        ->helperText(__('railsky.track_geometry.help.column_index'))
+                        ->helperText(t('railsky.track_geometry.help.column_index'))
                         ->integer()
                         ->nullable()
                         ->minValue(0),
@@ -132,7 +132,7 @@ class InfGlmImportModelResource extends Resource
                         ->minValue(0),
                     Forms\Components\TextInput::make('gps_combined_column_index')
                         ->label(__('railsky.track_geometry.labels.gps_combined_column_index'))
-                        ->helperText(__('railsky.track_geometry.help.gps_combined_column_index'))
+                        ->helperText(t('railsky.track_geometry.help.gps_combined_column_index'))
                         ->integer()
                         ->nullable()
                         ->minValue(0),
@@ -151,19 +151,19 @@ class InfGlmImportModelResource extends Resource
                 ->schema([
                     Forms\Components\TextInput::make('ereignis_column_index')
                         ->label(__('railsky.track_geometry.labels.ereignis_column_index'))
-                        ->helperText(__('railsky.track_geometry.help.column_index'))
+                        ->helperText(t('railsky.track_geometry.help.column_index'))
                         ->integer()
                         ->nullable()
                         ->minValue(0),
                     Forms\Components\TextInput::make('kommentar_column_index')
                         ->label(__('railsky.track_geometry.labels.kommentar_column_index'))
-                        ->helperText(__('railsky.track_geometry.help.column_index'))
+                        ->helperText(t('railsky.track_geometry.help.column_index'))
                         ->integer()
                         ->nullable()
                         ->minValue(0),
                     Forms\Components\TextInput::make('status_column_index')
                         ->label(__('railsky.track_geometry.labels.status_column_index'))
-                        ->helperText(__('railsky.track_geometry.help.status_column_index'))
+                        ->helperText(t('railsky.track_geometry.help.status_column_index'))
                         ->integer()
                         ->nullable()
                         ->minValue(0),
@@ -197,7 +197,7 @@ class InfGlmImportModelResource extends Resource
                                         ->maxLength(30),
                                     Forms\Components\TextInput::make('column_index')
                                         ->label(__('railsky.track_geometry.labels.column_index'))
-                                        ->helperText(__('railsky.track_geometry.help.column_index'))
+                                        ->helperText(t('railsky.track_geometry.help.column_index'))
                                         ->integer()
                                         ->required()
                                         ->minValue(0),
@@ -207,12 +207,12 @@ class InfGlmImportModelResource extends Resource
                                         ->default(0),
                                     Forms\Components\TextInput::make('chart_group')
                                         ->label(__('railsky.track_geometry.sensor.labels.chart_group'))
-                                        ->helperText(__('railsky.track_geometry.sensor.help.chart_group'))
+                                        ->helperText(t('railsky.track_geometry.sensor.help.chart_group'))
                                         ->nullable()
                                         ->maxLength(50),
                                     Forms\Components\TextInput::make('scale_divisor')
                                         ->label(__('railsky.track_geometry.sensor.labels.scale_divisor'))
-                                        ->helperText(__('railsky.track_geometry.sensor.help.scale_divisor'))
+                                        ->helperText(t('railsky.track_geometry.sensor.help.scale_divisor'))
                                         ->numeric()
                                         ->required()
                                         ->default(1.0)
@@ -225,16 +225,16 @@ class InfGlmImportModelResource extends Resource
                                         ->default(true),
                                     Forms\Components\Toggle::make('include_in_defect_analysis')
                                         ->label(__('railsky.track_geometry.sensor.labels.include_in_defect_analysis'))
-                                        ->helperText(__('railsky.track_geometry.sensor.help.include_in_defect_analysis'))
+                                        ->helperText(t('railsky.track_geometry.sensor.help.include_in_defect_analysis'))
                                         ->default(true),
                                     Forms\Components\TextInput::make('display_min')
                                         ->label(__('railsky.track_geometry.sensor.labels.display_min'))
-                                        ->helperText(__('railsky.track_geometry.sensor.help.display_min'))
+                                        ->helperText(t('railsky.track_geometry.sensor.help.display_min'))
                                         ->numeric()
                                         ->nullable(),
                                     Forms\Components\TextInput::make('display_max')
                                         ->label(__('railsky.track_geometry.sensor.labels.display_max'))
-                                        ->helperText(__('railsky.track_geometry.sensor.help.display_max'))
+                                        ->helperText(t('railsky.track_geometry.sensor.help.display_max'))
                                         ->numeric()
                                         ->nullable(),
 
@@ -314,7 +314,7 @@ class InfGlmImportModelResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.fields.is_active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

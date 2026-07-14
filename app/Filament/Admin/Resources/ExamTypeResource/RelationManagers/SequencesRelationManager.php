@@ -22,7 +22,7 @@ class SequencesRelationManager extends RelationManager
                     ->required()
                     ->maxLength(255)
                     ->label(__('railsky.training.labels.sequence_name'))
-                    ->helperText(__('railsky.training.help.sequence_name_examples')),
+                    ->helperText(t('railsky.training.help.sequence_name_examples')),
 
                 Forms\Components\TextInput::make('name_de')
                     ->maxLength(255)
@@ -33,7 +33,7 @@ class SequencesRelationManager extends RelationManager
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->regex('/^[A-Z0-9_]+$/')
-                    ->helperText(__('railsky.training.help.uppercase_code_hint'))
+                    ->helperText(t('railsky.training.help.uppercase_code_hint'))
                     ->label(__('railsky.training.labels.sequence_code')),
 
                 Forms\Components\TextInput::make('sequence_order')
@@ -46,7 +46,7 @@ class SequencesRelationManager extends RelationManager
                 Forms\Components\Select::make('prerequisite_sequence_id')
                     ->relationship('prerequisiteSequence', 'name')
                     ->label(__('railsky.training.labels.prerequisite_sequence'))
-                    ->helperText(__('railsky.training.help.prerequisite_sequence_help')),
+                    ->helperText(t('railsky.training.help.prerequisite_sequence_help')),
 
                 Forms\Components\Select::make('prerequisite_result')
                     ->options([
@@ -102,7 +102,7 @@ class SequencesRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

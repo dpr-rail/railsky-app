@@ -150,7 +150,7 @@ class LogEntriesRelationManager extends RelationManager
                     ->label(__('railsky.labels.type'))
                     ->options(InfLevelCrossingLogEntry::typeOptions()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

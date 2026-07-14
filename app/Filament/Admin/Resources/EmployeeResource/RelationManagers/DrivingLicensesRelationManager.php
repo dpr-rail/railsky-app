@@ -32,7 +32,7 @@ class DrivingLicensesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('issuing_authority')
                     ->label(__('railsky.labels.issuing_authority')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ]);
     }

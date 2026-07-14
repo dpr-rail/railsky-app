@@ -298,7 +298,7 @@ class ListInfTrainPathOrders extends ListRecords
             ->label(__('railsky.infrastructure.train_path_order.actions.day_export'))
             ->icon('heroicon-o-calendar-days')
             ->color('info')
-            ->modalHeading(__('railsky.infrastructure.train_path_order.actions.day_export'))
+            ->modalHeading(t('railsky.infrastructure.train_path_order.actions.day_export'))
             ->modalSubmitActionLabel(__('railsky.infrastructure.train_path_order.actions.export_send'))
             ->form(function () {
                 $dateOptions = $this->getDateOptions();
@@ -510,7 +510,7 @@ class ListInfTrainPathOrders extends ListRecords
             ->label(__('railsky.infrastructure.train_path_order.actions.day_export_by_operator'))
             ->icon('heroicon-o-building-office')
             ->color('warning')
-            ->modalHeading(__('railsky.infrastructure.train_path_order.modal.day_export_by_operator'))
+            ->modalHeading(t('railsky.infrastructure.train_path_order.modal.day_export_by_operator'))
             ->modalSubmitActionLabel(__('railsky.infrastructure.train_path_order.actions.send_emails'))
             ->form(function () {
                 $dateOptions = $this->getDateOptions();

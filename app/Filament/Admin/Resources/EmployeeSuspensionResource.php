@@ -223,14 +223,14 @@ class EmployeeSuspensionResource extends Resource
                                         Forms\Components\Textarea::make('action_plan')
                                             ->label(__('railsky.labels.general_action_plan_description'))
                                             ->rows(3)
-                                            ->helperText(__('railsky.help.action_plan_description')),
+                                            ->helperText(t('railsky.help.action_plan_description')),
                                         Forms\Components\Textarea::make('conditions_for_reinstatement')
                                             ->label(__('railsky.labels.conditions_for_reinstatement'))
                                             ->rows(3),
                                     ])->columns(2),
 
                                 Section::make(__('railsky.sections.action_plan_details'))
-                                    ->description(__('railsky.help.action_plan_details'))
+                                    ->description(t('railsky.help.action_plan_details'))
                                     ->schema([
                                         Forms\Components\Placeholder::make('action_plan_title')
                                             ->label(__('railsky.labels.action_plan_title'))
@@ -282,7 +282,7 @@ class EmployeeSuspensionResource extends Resource
                                     ->visible(fn ($record) => $record && $record->actionPlan),
 
                                 Section::make(__('railsky.sections.action_plan_tasks'))
-                                    ->description(__('railsky.help.action_plan_tasks'))
+                                    ->description(t('railsky.help.action_plan_tasks'))
                                     ->schema([
                                         Forms\Components\Repeater::make('actionPlanTasks')
                                             ->label('')
@@ -567,7 +567,7 @@ class EmployeeSuspensionResource extends Resource
                     ->label(__('railsky.labels.requiring_review'))
                     ->query(fn (Builder $query): Builder => $query->requiringReview()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

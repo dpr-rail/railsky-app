@@ -13,6 +13,29 @@
 
     <div class="space-y-6">
 
+        {{-- No active line selected — this page always follows the global line
+             switcher and never offers its own independent picker. --}}
+        @if(!$this->activeLine)
+        <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+            <div class="text-center py-12">
+                <x-heroicon-o-map class="mx-auto h-12 w-12 text-gray-400" />
+                <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+                    {{ __('railsky.vehicle_types.fahrzeit.no_line_selected') }}
+                </h3>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('railsky.vehicle_types.fahrzeit.select_line_first') }}
+                </p>
+                <div class="mt-6">
+                    <a href="{{ url('/admin/select-active-line') }}"
+                       class="inline-flex items-center rounded-md bg-primary-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-500">
+                        <x-heroicon-s-map class="mr-1.5 h-5 w-5" />
+                        {{ __('railsky.infrastructure.labels.select_line') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        @else
+
         {{-- ═══════════════════════════════════════════════════════════
              INPUT PANEL
         ════════════════════════════════════════════════════════════ --}}
@@ -23,19 +46,8 @@
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 
-                {{-- Line select --}}
-                <div>
-                    <label class="fi-fo-field-wrp-label block text-sm font-medium leading-6 text-gray-950 dark:text-white mb-1">
-                        {{ __('railsky.vehicle_types.fahrzeit.line') }}
-                    </label>
-                    <select wire:model.live="lineId"
-                            class="fi-select-input block w-full rounded-lg border-gray-300 py-1.5 text-gray-950 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-white sm:text-sm sm:leading-6">
-                        <option value="">– {{ __('railsky.vehicle_types.fahrzeit.select_line') }} –</option>
-                        @foreach($this->linesForSelect as $id => $label)
-                            <option value="{{ $id }}" @selected($this->lineId == $id)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                {{-- No line field here — the active line is already shown globally in the
+                     topbar/user-menu switcher, this page just uses it silently. --}}
 
                 {{-- Direction --}}
                 <div>
@@ -369,6 +381,8 @@
                 </table>
             </div>
         </div>
+        @endif
+
         @endif
 
         @endif

@@ -54,7 +54,7 @@ class ExamTypeResource extends Resource
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
                             ->regex('/^[A-Z0-9_]+$/')
-                            ->helperText(__('railsky.training.help.uppercase_code_hint'))
+                            ->helperText(t('railsky.training.help.uppercase_code_hint'))
                             ->label(__('railsky.training.labels.exam_type_code')),
 
                         Forms\Components\Textarea::make('description')
@@ -116,7 +116,7 @@ class ExamTypeResource extends Resource
                     ->falseLabel(__('railsky.training.filters.inactive_only'))
                     ->native(false),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

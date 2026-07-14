@@ -66,7 +66,7 @@ class SightMeasurementsRelationManager extends RelationManager
                         ->numeric()
                         ->step(0.1)
                         ->suffix('m')
-                        ->helperText(__('railsky.infrastructure.level_crossing.help.sa_soll')),
+                        ->helperText(t('railsky.infrastructure.level_crossing.help.sa_soll')),
 
                     TextInput::make('sa_ist_current_m')
                         ->label(__('railsky.infrastructure.level_crossing.fields.sa_ist_current_m'))
@@ -174,7 +174,7 @@ class SightMeasurementsRelationManager extends RelationManager
                     ->toggleable(),
             ])
             ->defaultSort('quadrant')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

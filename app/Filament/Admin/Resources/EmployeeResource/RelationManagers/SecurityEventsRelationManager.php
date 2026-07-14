@@ -32,7 +32,7 @@ class SecurityEventsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('eventStatus.name')
                     ->label(__('railsky.labels.status')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ])
             ->modifyQueryUsing(fn ($query) => $query->with(['eventType', 'eventStatus']));

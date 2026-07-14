@@ -32,6 +32,7 @@ class Settings extends Model
         'zlb_sms_settings',
         'trassenflix_settings',
         'setup_completed',
+        'imprint_text',
     ];
 
     protected $casts = [

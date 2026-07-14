@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\BelongsToInfrastructureModule;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
 use App\Models\InfElement;
@@ -15,7 +16,13 @@ use Illuminate\Support\Collection;
 
 class InfrastructureMapPage extends Page
 {
-    use BelongsToInfrastructureModule;
+    use BelongsToInfrastructureModule, HasModuleAccess {
+        BelongsToInfrastructureModule::shouldRegisterNavigation insteadof HasModuleAccess;
+    }
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected static ?int $navigationSort = 10;
 

@@ -32,7 +32,7 @@ class AdditionalCertificatesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('issuing_organization')
                     ->label(__('railsky.labels.issuing_organization')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ]);
     }

@@ -19,3 +19,6 @@ Schedule::command('trassenflix:pull-orders')->everyFiveMinutes();
 Schedule::command('inspections:generate')->daily();
 Schedule::command('inspections:notify-upcoming --days=7')->weeklyOn(1, '08:00');
 Schedule::command('inspections:notify-upcoming --days=1')->dailyAt('08:00');
+
+// Check GitHub Releases for a newer Railsky version
+Schedule::command('railsky:check-updates')->daily();

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Helpers\QrEncryption;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,12 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class MobileAppSetup extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected string $view = 'filament.admin.pages.mobile-app-setup';
 
     protected static ?int $navigationSort = 100;

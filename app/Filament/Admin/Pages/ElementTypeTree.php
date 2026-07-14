@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElementType;
 use Filament\Actions\Action;
 use Filament\Forms;
@@ -14,7 +15,11 @@ use Filament\Schemas\Components\Utilities\Get;
 
 class ElementTypeTree extends Page implements HasForms
 {
-    use InteractsWithForms;
+    use HasModuleAccess, InteractsWithForms;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected string $view = 'filament.admin.pages.element-type-tree';
 

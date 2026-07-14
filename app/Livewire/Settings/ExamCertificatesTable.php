@@ -32,7 +32,7 @@ class ExamCertificatesTable extends BaseSettingsTable
                     ->model(ExamCertificateLayout::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

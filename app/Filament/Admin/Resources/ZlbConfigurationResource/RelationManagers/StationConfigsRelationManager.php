@@ -52,7 +52,7 @@ class StationConfigsRelationManager extends RelationManager
 
                     Forms\Components\Toggle::make('is_staffed')
                         ->label(__('railsky.zlb.labels.is_staffed'))
-                        ->helperText(__('railsky.zlb.hints.is_staffed'))
+                        ->helperText(t('railsky.zlb.hints.is_staffed'))
                         ->default(true),
 
                     Forms\Components\Select::make('section_operation_mode_to_next')
@@ -66,7 +66,7 @@ class StationConfigsRelationManager extends RelationManager
 
                     Forms\Components\Toggle::make('has_ril408_interface')
                         ->label(__('railsky.zlb.labels.has_ril408_interface'))
-                        ->helperText(__('railsky.zlb.hints.has_ril408_interface')),
+                        ->helperText(t('railsky.zlb.hints.has_ril408_interface')),
 
                     Forms\Components\Toggle::make('is_start_station')
                         ->label(__('railsky.zlb.labels.is_start_station')),
@@ -119,7 +119,7 @@ class StationConfigsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

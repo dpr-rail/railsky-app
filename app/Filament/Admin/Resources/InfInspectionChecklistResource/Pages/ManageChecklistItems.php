@@ -142,7 +142,7 @@ class ManageChecklistItems extends ManageRelatedRecords
 
             Section::make('SR100 – '.__('railsky.inspection.labels.sr100_hint'))
                 ->visible(fn (Get $get) => $get('item_type') === 'measurement')
-                ->description(__('railsky.inspection.help.sr100'))
+                ->description(t('railsky.inspection.help.sr100'))
                 ->schema([
                     Forms\Components\TextInput::make('sr100_lower')
                         ->label(__('railsky.inspection.labels.sr100_lower'))
@@ -160,7 +160,7 @@ class ManageChecklistItems extends ManageRelatedRecords
 
             Section::make('SRLIM – '.__('railsky.inspection.labels.srlim_hint'))
                 ->visible(fn (Get $get) => $get('item_type') === 'measurement')
-                ->description(__('railsky.inspection.help.srlim'))
+                ->description(t('railsky.inspection.help.srlim'))
                 ->schema([
                     Forms\Components\TextInput::make('srlim_lower')
                         ->label(__('railsky.inspection.labels.srlim_lower'))
@@ -186,7 +186,7 @@ class ManageChecklistItems extends ManageRelatedRecords
                             InfInspectionEvent::whereHas('inspectionCycle', fn ($q) => $q->where('element_type_id', $checklist->element_type_id)
                             )->pluck('name', 'id')
                         )
-                        ->helperText(__('railsky.inspection.help.applicable_events'))
+                        ->helperText(t('railsky.inspection.help.applicable_events'))
                         ->columnSpanFull(),
                 ]),
         ]);
@@ -237,7 +237,7 @@ class ManageChecklistItems extends ManageRelatedRecords
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

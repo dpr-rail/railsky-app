@@ -175,6 +175,14 @@
                     </div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">QR-Code zum Einrichten der Flutter-App für Ihr eigenes Benutzerkonto generieren.</p>
                 </div>
+
+                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-medium text-gray-900 dark:text-white">{{ __('railsky.pages.about_system.title') }}</h3>
+                        <a href="{{ route('filament.admin.pages.about') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">Öffnen</a>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Version, Lizenz, Drittkomponenten, Impressum und Update-Status.</p>
+                </div>
             </div>
         @endif
 

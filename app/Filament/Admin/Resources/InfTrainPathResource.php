@@ -537,7 +537,7 @@ class InfTrainPathResource extends Resource
                         })
                         ->searchable()
                         ->placeholder(__('railsky.infrastructure.train_path.labels.select_train_path_placeholder'))
-                        ->helperText(__('railsky.infrastructure.train_path.help.link_train_path_hint'))
+                        ->helperText(t('railsky.infrastructure.train_path.help.link_train_path_hint'))
                         ->dehydrated(false),
                 ])
                 ->hiddenOn('create'),
@@ -653,7 +653,7 @@ class InfTrainPathResource extends Resource
                 Tables\Filters\SelectFilter::make('train_type')
                     ->options(InfTrainPath::getTrainTypeOptions()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('request')
                     ->label(__('railsky.infrastructure.train_path.labels.request'))
                     ->icon('heroicon-o-paper-airplane')

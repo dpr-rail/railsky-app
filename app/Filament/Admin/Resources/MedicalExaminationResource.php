@@ -368,7 +368,7 @@ class MedicalExaminationResource extends Resource
                     ->label(__('railsky.labels.overdue'))
                     ->query(fn (Builder $query): Builder => $query->where('next_examination_date', '<', now())),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('schedule_next')

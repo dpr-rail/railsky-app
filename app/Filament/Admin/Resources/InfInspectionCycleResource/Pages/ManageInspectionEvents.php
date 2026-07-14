@@ -80,14 +80,14 @@ class ManageInspectionEvents extends ManageRelatedRecords
                             ->minValue(0),
                         Forms\Components\TextInput::make('window_start_month')
                             ->label(__('railsky.inspection.labels.window_start_month'))
-                            ->helperText(__('railsky.inspection.help.window_start_month'))
+                            ->helperText(t('railsky.inspection.help.window_start_month'))
                             ->numeric()
                             ->required()
                             ->minValue(0)
                             ->default(0),
                         Forms\Components\TextInput::make('window_end_month')
                             ->label(__('railsky.inspection.labels.window_end_month'))
-                            ->helperText(__('railsky.inspection.help.window_end_month'))
+                            ->helperText(t('railsky.inspection.help.window_end_month'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
@@ -213,7 +213,7 @@ class ManageInspectionEvents extends ManageRelatedRecords
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

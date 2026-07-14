@@ -182,7 +182,7 @@ class LanguageSkillResource extends Resource
                         'native' => __('railsky.options.language_level.native'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

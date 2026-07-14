@@ -50,14 +50,14 @@ class MedicalExaminationTypeForm
                                 'combined' => __('railsky.options.examination_type.combined'),
                             ])
                             ->required()
-                            ->helperText(__('railsky.help.examination_base_type')),
+                            ->helperText(t('railsky.help.examination_base_type')),
 
                         TextInput::make('validity_months')
                             ->label(__('railsky.labels.validity_duration_months'))
                             ->numeric()
                             ->required()
                             ->default(36)
-                            ->helperText(__('railsky.help.default_validity_duration')),
+                            ->helperText(t('railsky.help.default_validity_duration')),
 
                         TextInput::make('renewal_reminder_days')
                             ->label(__('railsky.labels.renewal_reminder_days'))
@@ -79,7 +79,7 @@ class MedicalExaminationTypeForm
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.function_assignment'))
-                    ->description(__('railsky.help.functions_requiring_examination'))
+                    ->description(t('railsky.help.functions_requiring_examination'))
                     ->schema([
                         Select::make('required_for_functions')
                             ->label(__('railsky.labels.required_for_functions'))
@@ -87,11 +87,11 @@ class MedicalExaminationTypeForm
                             ->options(EmployeeFunction::pluck('name', 'id'))
                             ->searchable()
                             ->required()
-                            ->helperText(__('railsky.help.select_required_functions')),
+                            ->helperText(t('railsky.help.select_required_functions')),
                     ]),
 
                 Section::make(__('railsky.sections.age_dependent_requirements'))
-                    ->description(__('railsky.help.age_dependent_requirements'))
+                    ->description(t('railsky.help.age_dependent_requirements'))
                     ->schema([
                         Repeater::make('age_requirements')
                             ->label(__('railsky.labels.age_dependent_intervals'))
@@ -115,11 +115,11 @@ class MedicalExaminationTypeForm
                                     ->numeric()
                                     ->required()
                                     ->minValue(1)
-                                    ->helperText(__('railsky.help.interval_examples')),
+                                    ->helperText(t('railsky.help.interval_examples')),
                             ])
                             ->columns(3)
                             ->defaultItems(0)
-                            ->helperText(__('railsky.help.age_interval_standard'))
+                            ->helperText(t('railsky.help.age_interval_standard'))
                             ->collapsible(),
                     ]),
 

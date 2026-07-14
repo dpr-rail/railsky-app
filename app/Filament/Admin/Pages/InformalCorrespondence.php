@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
 use Filament\Forms\Components\Select;
@@ -18,7 +19,11 @@ use Illuminate\Support\Facades\Auth;
 
 class InformalCorrespondence extends Page implements HasForms
 {
-    use InteractsWithForms;
+    use HasModuleAccess, InteractsWithForms;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
 
     protected string $view = 'filament.admin.pages.informal-correspondence';
 
@@ -98,7 +103,7 @@ class InformalCorrespondence extends Page implements HasForms
                                         $report->id => "[{$report->thread_id}] {$report->subject} ({$report->created_at->format('d.m.Y')})",
                                     ]);
                             })
-                            ->helperText(__('railsky.help.leave_empty_for_new_conversation')),
+                            ->helperText(t('railsky.help.leave_empty_for_new_conversation')),
 
                         TextInput::make('subject')
                             ->label(__('railsky.labels.subject'))
@@ -113,7 +118,7 @@ class InformalCorrespondence extends Page implements HasForms
                         Textarea::make('notes')
                             ->label(__('railsky.labels.internal_notes'))
                             ->rows(3)
-                            ->helperText(__('railsky.help.internal_notes_not_in_email')),
+                            ->helperText(t('railsky.help.internal_notes_not_in_email')),
                     ])
                     ->columns(1),
             ])

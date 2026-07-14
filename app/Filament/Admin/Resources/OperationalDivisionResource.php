@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\OperationalDivisionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\OperationalDivision;
 use BackedEnum;
 use Filament\Actions;
@@ -15,6 +16,12 @@ use Filament\Tables\Table;
 
 class OperationalDivisionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = OperationalDivision::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -120,7 +127,7 @@ class OperationalDivisionResource extends Resource
                     ->schema([
                         Forms\Components\Toggle::make('is_primary')
                             ->label(__('railsky.labels.is_primary'))
-                            ->helperText(__('railsky.help.primary_division_only')),
+                            ->helperText(t('railsky.help.primary_division_only')),
 
                         Forms\Components\Select::make('status')
                             ->label(__('railsky.labels.status'))
@@ -134,11 +141,11 @@ class OperationalDivisionResource extends Resource
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.settings'))
-                    ->description(__('railsky.sections.additional_configurations'))
+                    ->description(t('railsky.sections.additional_configurations'))
                     ->schema([
                         Forms\Components\KeyValue::make('settings')
                             ->label(__('railsky.labels.settings'))
-                            ->helperText(__('railsky.help.key_value_settings')),
+                            ->helperText(t('railsky.help.key_value_settings')),
                     ])
                     ->collapsible()
                     ->collapsed(),
@@ -227,7 +234,7 @@ class OperationalDivisionResource extends Resource
                         '0' => __('railsky.options.boolean.no'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

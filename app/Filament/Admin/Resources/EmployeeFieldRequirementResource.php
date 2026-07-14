@@ -90,7 +90,7 @@ class EmployeeFieldRequirementResource extends Resource
         return $schema
             ->schema([
                 Section::make(__('railsky.sections.scope'))
-                    ->description(__('railsky.help.field_requirement_scope'))
+                    ->description(t('railsky.help.field_requirement_scope'))
                     ->schema([
                         Forms\Components\Select::make('employee_function_id')
                             ->label(__('railsky.labels.function'))
@@ -102,7 +102,7 @@ class EmployeeFieldRequirementResource extends Resource
                                 // Reset field_name when function changes
                                 $set('field_name', null);
                             })
-                            ->helperText(__('railsky.help.leave_blank_for_tenant_wide')),
+                            ->helperText(t('railsky.help.leave_blank_for_tenant_wide')),
                     ])
                     ->columns(1),
 
@@ -187,24 +187,24 @@ class EmployeeFieldRequirementResource extends Resource
                             ->label(__('railsky.labels.display_order'))
                             ->numeric()
                             ->default(0)
-                            ->helperText(__('railsky.help.smaller_numbers_shown_first')),
+                            ->helperText(t('railsky.help.smaller_numbers_shown_first')),
 
                         Forms\Components\Textarea::make('description')
                             ->label(__('railsky.fields.description'))
                             ->rows(2)
                             ->columnSpanFull()
-                            ->helperText(__('railsky.help.optional_explanation_for_user')),
+                            ->helperText(t('railsky.help.optional_explanation_for_user')),
                     ])
                     ->columns(2),
 
                 Section::make(__('railsky.sections.advanced_validation'))
-                    ->description(__('railsky.help.additional_validation_rules_json'))
+                    ->description(t('railsky.help.additional_validation_rules_json'))
                     ->schema([
                         Forms\Components\KeyValue::make('validation_rules')
                             ->label(__('railsky.labels.validation_rules'))
                             ->keyLabel(__('railsky.labels.rule'))
                             ->valueLabel(__('railsky.labels.value'))
-                            ->helperText(__('railsky.help.validation_rules_example')),
+                            ->helperText(t('railsky.help.validation_rules_example')),
                     ])
                     ->collapsed()
                     ->columns(1),
@@ -279,7 +279,7 @@ class EmployeeFieldRequirementResource extends Resource
                         EmployeeFieldRequirement::LEVEL_REQUIRED => __('railsky.options.requirement_level.required_short'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

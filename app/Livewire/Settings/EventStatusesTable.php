@@ -30,7 +30,7 @@ class EventStatusesTable extends BaseSettingsTable
                     ->model(EventStatus::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

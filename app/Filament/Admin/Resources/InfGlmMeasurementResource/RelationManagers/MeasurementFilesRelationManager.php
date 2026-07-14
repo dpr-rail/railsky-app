@@ -42,7 +42,7 @@ class MeasurementFilesRelationManager extends RelationManager
                 ->nullable(),
             Forms\Components\Select::make('import_model_id')
                 ->label(__('railsky.track_geometry.labels.import_model_override'))
-                ->helperText(__('railsky.track_geometry.help.import_model_override'))
+                ->helperText(t('railsky.track_geometry.help.import_model_override'))
                 ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                 ->nullable()
                 ->searchable(),
@@ -112,7 +112,7 @@ class MeasurementFilesRelationManager extends RelationManager
                             ->maxSize(50 * 1024),
                         Forms\Components\Select::make('import_model_id')
                             ->label(__('railsky.track_geometry.labels.import_model_override'))
-                            ->helperText(__('railsky.track_geometry.help.import_model_override'))
+                            ->helperText(t('railsky.track_geometry.help.import_model_override'))
                             ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                             ->nullable()
                             ->searchable(),
@@ -164,7 +164,7 @@ class MeasurementFilesRelationManager extends RelationManager
                         }
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('correct_stationierung')
                     ->label(__('railsky.track_geometry.actions.correct_stationierung'))
                     ->icon('heroicon-o-wrench')
@@ -229,8 +229,8 @@ class MeasurementFilesRelationManager extends RelationManager
                     ->color('danger')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurementFile::STATUS_COMPLETED)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.track_geometry.actions.generate_defects'))
-                    ->modalDescription(__('railsky.track_geometry.messages.generate_defects_confirm'))
+                    ->modalHeading(t('railsky.track_geometry.actions.generate_defects'))
+                    ->modalDescription(t('railsky.track_geometry.messages.generate_defects_confirm'))
                     ->action(function (InfGlmMeasurementFile $record): void {
                         GenerateGlmDefectsJob::dispatch($record->measurement);
 

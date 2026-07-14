@@ -71,7 +71,7 @@ class EmployeeFunctionResource extends Resource
                             ->rows(3),
                         Forms\Components\Toggle::make('is_driver_function')
                             ->label(__('railsky.labels.driver_function'))
-                            ->helperText(__('railsky.help.requires_driver_qualification')),
+                            ->helperText(t('railsky.help.requires_driver_qualification')),
                         Forms\Components\Toggle::make('requires_medical_exam')
                             ->label(__('railsky.labels.requires_medical_exam'))
                             ->default(true),
@@ -132,7 +132,7 @@ class EmployeeFunctionResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.fields.active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

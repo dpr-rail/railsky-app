@@ -8,12 +8,13 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Lab404\Impersonate\Models\Impersonate;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser
 {
-    use Auditable, HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use Auditable, HasApiTokens, HasFactory, HasRoles, Impersonate, Notifiable;
 
     protected $fillable = [
         'tenant_id',
@@ -93,6 +94,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->user_type === 'tenant_admin';
     }
 
+    public function canImpersonate(): bool
+    {
+        return $this->can('impersonate_users');
+    }
+
+    public function canBeImpersonated(): bool
+    {
+        return $this->user_type !== 'tenant_admin';
+    }
+
     public function canAccessFilament(): bool
     {
         return $this->is_active && $this->isTenantAdmin();
@@ -100,9 +111,9 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        // In multi-database tenancy, users are already in tenant DB
-        // No need to check tenant relationship
-        return $this->isTenantAdmin() && $this->is_active;
+        // Any active user may log into the panel; per-Resource/Page permission
+        // gating (HasModuleAccess) controls what they can actually see/do there.
+        return $this->is_active;
     }
 
     public function getFilamentName(): string

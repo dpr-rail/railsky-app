@@ -77,7 +77,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
             ->success()
             ->title(__('railsky.notifications.driver_function_assigned'))
             ->body(__('railsky.messages.create_employment_start_report_prompt', ['employee' => $employee->full_name]))
-            ->actions([
+            ->recordActions([
                 NotificationAction::make('create_report')
                     ->label(__('railsky.actions.create_report'))
                     ->url(AuthorityReportResource::getUrl('create', [

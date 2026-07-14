@@ -29,7 +29,7 @@ class EditInfTrainPathOrder extends EditRecord
                     : __('railsky.infrastructure.train_path_order.messages.action_label_offer'))
                 ->icon('heroicon-o-paper-airplane')
                 ->color('info')
-                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
+                ->modalHeading(t('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
                         ->label(__('railsky.infrastructure.train_path_order.labels.comment_for_customer'))
@@ -108,7 +108,7 @@ class EditInfTrainPathOrder extends EditRecord
                 ->label(__('railsky.infrastructure.train_path_order.labels.cancel'))
                 ->icon('heroicon-o-no-symbol')
                 ->color('danger')
-                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.cancel_order'))
+                ->modalHeading(t('railsky.infrastructure.train_path_order.modal.cancel_order'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
                         ->label(__('railsky.infrastructure.train_path_order.labels.cancellation_reason_optional'))
@@ -135,8 +135,8 @@ class EditInfTrainPathOrder extends EditRecord
                 ->icon('heroicon-o-arrow-path')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.train_path_order.modal.reopen_order'))
-                ->modalDescription(__('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
+                ->modalHeading(t('railsky.infrastructure.train_path_order.modal.reopen_order'))
+                ->modalDescription(t('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
                 ->form([
                     Forms\Components\Textarea::make('comment')
                         ->label(__('railsky.infrastructure.train_path_order.labels.comment_optional'))

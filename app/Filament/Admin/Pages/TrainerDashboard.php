@@ -141,7 +141,7 @@ class TrainerDashboard extends Page implements HasTable
                     ->badge()
                     ->color('warning'),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('confirm')
                     ->label(__('railsky.pages.trainer_dashboard.confirm'))
                     ->icon('heroicon-o-check-circle')
@@ -197,8 +197,8 @@ class TrainerDashboard extends Page implements HasTable
                     }),
             ])
             ->defaultSort('learning_date', 'desc')
-            ->emptyStateHeading(__('railsky.pages.trainer_dashboard.no_pending_records'))
-            ->emptyStateDescription(__('railsky.pages.trainer_dashboard.no_pending_description'));
+            ->emptyStateHeading(t('railsky.pages.trainer_dashboard.no_pending_records'))
+            ->emptyStateDescription(t('railsky.pages.trainer_dashboard.no_pending_description'));
     }
 
     public function getViewData(): array

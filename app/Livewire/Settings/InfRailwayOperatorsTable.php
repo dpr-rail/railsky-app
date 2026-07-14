@@ -30,7 +30,7 @@ class InfRailwayOperatorsTable extends BaseSettingsTable
                     ->model(InfRailwayOperator::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

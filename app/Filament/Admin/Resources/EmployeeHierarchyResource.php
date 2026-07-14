@@ -139,7 +139,7 @@ class EmployeeHierarchyResource extends Resource
                     ->label(__('railsky.labels.no_supervisor'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('supervisor_id')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
             ])

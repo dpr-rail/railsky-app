@@ -96,7 +96,7 @@ class AuthorityReportResource extends Resource
                         Forms\Components\Textarea::make('notes')
                             ->label(__('railsky.labels.notes'))
                             ->rows(3)
-                            ->helperText(__('railsky.help.notes_appear_on_pdf'))
+                            ->helperText(t('railsky.help.notes_appear_on_pdf'))
                             ->disabled(fn (?AuthorityReport $record) => $record?->is_sent),
                     ])
                     ->columns(1),
@@ -213,7 +213,7 @@ class AuthorityReportResource extends Resource
                             );
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
 
                 Actions\Action::make('send')
@@ -221,7 +221,7 @@ class AuthorityReportResource extends Resource
                     ->icon('heroicon-o-paper-airplane')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.modals.send_report'))
+                    ->modalHeading(t('railsky.modals.send_report'))
                     ->modalDescription(fn (AuthorityReport $record) => __('railsky.modals.send_report_description', [
                         'employee' => $record->employee->full_name,
                         'email' => $record->email_to,
