@@ -15,7 +15,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class TrainingContentTypeResource extends Resource
 {
@@ -29,11 +28,29 @@ class TrainingContentTypeResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.training');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.training_content_type.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.training_content_type.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.training_content_type.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {

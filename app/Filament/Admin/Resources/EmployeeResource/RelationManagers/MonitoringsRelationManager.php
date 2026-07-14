@@ -22,17 +22,17 @@ class MonitoringsRelationManager extends RelationManager
             ->recordTitleAttribute('monitoringCycle.name')
             ->columns([
                 Tables\Columns\TextColumn::make('monitoringCycle.name')
-                    ->label(__('railsky.labels.monitoring_cycle')),
+                    ->label(t('railsky.labels.monitoring_cycle')),
                 Tables\Columns\TextColumn::make('start_date')
-                    ->label(__('railsky.labels.start_date'))
+                    ->label(t('railsky.labels.start_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('end_date')
-                    ->label(__('railsky.labels.end_date'))
+                    ->label(t('railsky.labels.end_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
                 Tables\Columns\TextColumn::make('events_summary')
-                    ->label(__('railsky.labels.events_summary'))
+                    ->label(t('railsky.labels.events_summary'))
                     ->html()
                     ->state(function ($record) {
                         $executions = $record->eventExecutions()->get();
@@ -65,7 +65,7 @@ class MonitoringsRelationManager extends RelationManager
             ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\Action::make('gantt_chart')
-                    ->label(__('railsky.actions.gantt_chart'))
+                    ->label(t('railsky.actions.gantt_chart'))
                     ->icon('heroicon-o-chart-bar')
                     ->modalHeading(fn ($record) => __('railsky.pages.gantt_chart.modal_heading', ['name' => $record->monitoringCycle?->name]))
                     ->modalContent(function ($record) {

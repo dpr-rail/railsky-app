@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class TrainingLocationResource extends Resource
 {
@@ -27,11 +26,29 @@ class TrainingLocationResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-map-pin';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 5;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.training');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.training_location.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.training_location.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.training_location.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {

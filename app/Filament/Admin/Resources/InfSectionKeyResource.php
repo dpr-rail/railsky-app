@@ -116,14 +116,17 @@ class InfSectionKeyResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->where(
                 'line_id', app(InfLineAccessService::class)->getActiveLine()?->id
-            ))
+            )->with(['lineSections.fromElement', 'lineSections.toElement']))
             ->columns([
                 Tables\Columns\TextColumn::make('code')->label('Schlüssel')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('name')->label('Name')->searchable(),
                 Tables\Columns\TextColumn::make('homeStation.name')->label('Grundstellung'),
-                Tables\Columns\TextColumn::make('lineSections_count')
+                Tables\Columns\TextColumn::make('line_sections_count')
                     ->label('Abschnitte')
-                    ->counts('lineSections'),
+                    ->counts('lineSections')
+                    ->description(fn (InfSectionKey $record) => $record->lineSections
+                        ->map(fn ($s) => ($s->fromElement?->name ?? '?').' → '.($s->toElement?->name ?? '?'))
+                        ->join(', ')),
                 Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
             ])
             ->defaultSort('code')

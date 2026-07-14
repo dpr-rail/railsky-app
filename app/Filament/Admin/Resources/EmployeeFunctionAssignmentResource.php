@@ -62,36 +62,36 @@ class EmployeeFunctionAssignmentResource extends Resource
                 Section::make(__('railsky.sections.function_assignment'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
 
                         Forms\Components\Select::make('employee_function_id')
-                            ->label(__('railsky.labels.function'))
+                            ->label(t('railsky.labels.function'))
                             ->relationship('employeeFunction', 'name')
                             ->searchable()
                             ->required(),
 
                         Forms\Components\DatePicker::make('assigned_at')
-                            ->label(__('railsky.labels.assigned_at_date'))
+                            ->label(t('railsky.labels.assigned_at_date'))
                             ->default(now())
                             ->required(),
 
                         Forms\Components\DatePicker::make('valid_until')
-                            ->label(__('railsky.labels.valid_until')),
+                            ->label(t('railsky.labels.valid_until')),
 
                         Forms\Components\Toggle::make('is_primary')
-                            ->label(__('railsky.labels.primary_function'))
+                            ->label(t('railsky.labels.primary_function'))
                             ->default(false),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.fields.active'))
+                            ->label(t('railsky.fields.active'))
                             ->default(true),
 
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.remarks'))
+                            ->label(t('railsky.labels.remarks'))
                             ->rows(3),
                     ])->columns(2),
 
@@ -103,17 +103,17 @@ class EmployeeFunctionAssignmentResource extends Resource
                             ->relationship('divisionVisibilities')
                             ->schema([
                                 Forms\Components\Select::make('operational_division_id')
-                                    ->label(__('railsky.labels.operational_division'))
+                                    ->label(t('railsky.labels.operational_division'))
                                     ->relationship('operationalDivision', 'name')
                                     ->required()
                                     ->searchable(),
 
                                 Forms\Components\Toggle::make('is_active')
-                                    ->label(__('railsky.fields.active'))
+                                    ->label(t('railsky.fields.active'))
                                     ->default(true),
 
                                 Forms\Components\Textarea::make('notes')
-                                    ->label(__('railsky.labels.notes'))
+                                    ->label(t('railsky.labels.notes'))
                                     ->maxLength(500)
                                     ->rows(2),
                             ])
@@ -132,35 +132,35 @@ class EmployeeFunctionAssignmentResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.labels.employee'))
+                    ->label(t('railsky.labels.employee'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('employeeFunction.name')
-                    ->label(__('railsky.labels.function'))
+                    ->label(t('railsky.labels.function'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('assigned_at')
-                    ->label(__('railsky.labels.assigned_at_date'))
+                    ->label(t('railsky.labels.assigned_at_date'))
                     ->date()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('valid_until')
-                    ->label(__('railsky.labels.valid_until'))
+                    ->label(t('railsky.labels.valid_until'))
                     ->date()
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_primary')
-                    ->label(__('railsky.labels.primary_short'))
+                    ->label(t('railsky.labels.primary_short'))
                     ->boolean(),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.fields.active'))
+                    ->label(t('railsky.fields.active'))
                     ->boolean(),
 
                 Tables\Columns\TextColumn::make('visibleInDivisions.name')
-                    ->label(__('railsky.labels.visible_in_divisions'))
+                    ->label(t('railsky.labels.visible_in_divisions'))
                     ->badge()
                     ->separator(',')
                     ->limit(3)
@@ -171,13 +171,13 @@ class EmployeeFunctionAssignmentResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->label(__('railsky.fields.updated_at'))
+                    ->label(t('railsky.fields.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -186,17 +186,17 @@ class EmployeeFunctionAssignmentResource extends Resource
                 Tables\Filters\TrashedFilter::make(),
 
                 Tables\Filters\SelectFilter::make('employee_function_id')
-                    ->label(__('railsky.labels.function'))
+                    ->label(t('railsky.labels.function'))
                     ->relationship('employeeFunction', 'name')
                     ->searchable()
                     ->preload(),
 
                 Tables\Filters\Filter::make('is_primary')
-                    ->label(__('railsky.labels.only_primary_functions'))
+                    ->label(t('railsky.labels.only_primary_functions'))
                     ->query(fn (Builder $query): Builder => $query->where('is_primary', true)),
 
                 Tables\Filters\Filter::make('is_active')
-                    ->label(__('railsky.labels.only_active'))
+                    ->label(t('railsky.labels.only_active'))
                     ->query(fn (Builder $query): Builder => $query->where('is_active', true))
                     ->default(),
             ])

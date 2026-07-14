@@ -22,6 +22,8 @@ class EmployeeFunctionsTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\EmployeeFunction::query())
+            ->modelLabel('Mitarbeiterfunktion')
+            ->pluralModelLabel('Mitarbeiterfunktionen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

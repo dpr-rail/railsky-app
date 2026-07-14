@@ -22,7 +22,7 @@ class CreateInfTrainPathOrder extends CreateRecord
         return [
             $this->getCreateFormAction(),
             Actions\Action::make('createAndAddPaths')
-                ->label(__('railsky.infrastructure.train_path_order.labels.save_and_capture_paths'))
+                ->label(t('railsky.infrastructure.train_path_order.labels.save_and_capture_paths'))
                 ->icon('heroicon-o-plus-circle')
                 ->color('success')
                 ->action(function () {

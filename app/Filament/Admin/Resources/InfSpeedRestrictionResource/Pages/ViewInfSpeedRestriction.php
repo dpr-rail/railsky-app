@@ -19,7 +19,7 @@ class ViewInfSpeedRestriction extends ViewRecord
 
             // Submit for approval action
             Actions\Action::make('submitForApproval')
-                ->label(__('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
+                ->label(t('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
                 ->icon('heroicon-o-paper-airplane')
                 ->color('info')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_DRAFT)
@@ -36,7 +36,7 @@ class ViewInfSpeedRestriction extends ViewRecord
 
             // Approve action
             Actions\Action::make('approve')
-                ->label(__('railsky.infrastructure.speed_restrictions.actions.approve'))
+                ->label(t('railsky.infrastructure.speed_restrictions.actions.approve'))
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_PENDING)
@@ -53,7 +53,7 @@ class ViewInfSpeedRestriction extends ViewRecord
 
             // Activate action
             Actions\Action::make('activate')
-                ->label(__('railsky.infrastructure.speed_restrictions.actions.activate'))
+                ->label(t('railsky.infrastructure.speed_restrictions.actions.activate'))
                 ->icon('heroicon-o-play')
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_APPROVED)
@@ -70,13 +70,13 @@ class ViewInfSpeedRestriction extends ViewRecord
 
             // Lift action
             Actions\Action::make('lift')
-                ->label(__('railsky.infrastructure.speed_restrictions.actions.lift'))
+                ->label(t('railsky.infrastructure.speed_restrictions.actions.lift'))
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_ACTIVE)
                 ->form([
                     \Filament\Forms\Components\Textarea::make('lift_reason')
-                        ->label(__('railsky.infrastructure.speed_restrictions.labels.lift_reason'))
+                        ->label(t('railsky.infrastructure.speed_restrictions.labels.lift_reason'))
                         ->required()
                         ->rows(3),
                 ])

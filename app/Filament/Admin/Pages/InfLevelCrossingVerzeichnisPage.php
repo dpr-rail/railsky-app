@@ -51,6 +51,11 @@ class InfLevelCrossingVerzeichnisPage extends Page
         return __('railsky.infrastructure.level_crossing.verzeichnis.navigation_label');
     }
 
+    public function getTitle(): string
+    {
+        return __('railsky.infrastructure.level_crossing.verzeichnis.navigation_label');
+    }
+
     public static function getNavigationIcon(): string|BackedEnum|null
     {
         return 'heroicon-o-table-cells';
@@ -98,14 +103,14 @@ class InfLevelCrossingVerzeichnisPage extends Page
     {
         return [
             Action::make('export_pdf')
-                ->label(__('railsky.infrastructure.level_crossing.verzeichnis.export_pdf'))
+                ->label(t('railsky.infrastructure.level_crossing.verzeichnis.export_pdf'))
                 ->icon('heroicon-o-document-text')
                 ->color('primary')
                 ->url(route('buvne.verzeichnis.pdf'))
                 ->openUrlInNewTab(),
 
             Action::make('export_excel')
-                ->label(__('railsky.infrastructure.level_crossing.verzeichnis.export_excel'))
+                ->label(t('railsky.infrastructure.level_crossing.verzeichnis.export_excel'))
                 ->icon('heroicon-o-table-cells')
                 ->color('success')
                 ->action(function () {

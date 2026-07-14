@@ -72,18 +72,18 @@ class UserProfile extends Page implements HasForms
                 Section::make(__('railsky.pages.user_profile.personal_information'))
                     ->schema([
                         TextInput::make('name')
-                            ->label(__('railsky.fields.name'))
+                            ->label(t('railsky.fields.name'))
                             ->required()
                             ->maxLength(255),
 
                         TextInput::make('email')
-                            ->label(__('railsky.fields.email'))
+                            ->label(t('railsky.fields.email'))
                             ->email()
                             ->required()
                             ->maxLength(255),
 
                         Select::make('timezone')
-                            ->label(__('railsky.labels.timezone'))
+                            ->label(t('railsky.labels.timezone'))
                             ->options([
                                 'Europe/Berlin' => 'Europe/Berlin (MEZ)',
                                 'Europe/London' => 'Europe/London (GMT)',
@@ -92,7 +92,7 @@ class UserProfile extends Page implements HasForms
                             ->default('Europe/Berlin'),
 
                         Select::make('locale')
-                            ->label(__('railsky.labels.language'))
+                            ->label(t('railsky.labels.language'))
                             ->options([
                                 'de' => 'Deutsch',
                                 'en' => 'English',
@@ -105,7 +105,7 @@ class UserProfile extends Page implements HasForms
                     ->description(t('railsky.pages.user_profile.signature_description'))
                     ->schema([
                         FileUpload::make('signature_path')
-                            ->label(__('railsky.labels.upload_signature'))
+                            ->label(t('railsky.labels.upload_signature'))
                             ->image()
                             ->imageEditor()
                             ->imageEditorAspectRatios([
@@ -136,14 +136,14 @@ class UserProfile extends Page implements HasForms
                 Section::make(__('railsky.pages.user_profile.change_password'))
                     ->schema([
                         TextInput::make('current_password')
-                            ->label(__('railsky.pages.user_profile.current_password'))
+                            ->label(t('railsky.pages.user_profile.current_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
                             ->requiredWith('new_password'),
 
                         TextInput::make('new_password')
-                            ->label(__('railsky.pages.user_profile.new_password'))
+                            ->label(t('railsky.pages.user_profile.new_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
@@ -151,7 +151,7 @@ class UserProfile extends Page implements HasForms
                             ->minLength(8),
 
                         TextInput::make('new_password_confirmation')
-                            ->label(__('railsky.pages.user_profile.confirm_new_password'))
+                            ->label(t('railsky.pages.user_profile.confirm_new_password'))
                             ->password()
                             ->revealable()
                             ->dehydrated(false)
@@ -264,7 +264,7 @@ class UserProfile extends Page implements HasForms
     {
         return [
             Action::make('save')
-                ->label(__('railsky.common.save'))
+                ->label(t('railsky.common.save'))
                 ->action('save')
                 ->color('primary'),
         ];

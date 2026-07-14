@@ -19,6 +19,8 @@ class EventFactorsTable extends BaseSettingsTable
     {
         return $table
             ->query(EventFactor::query())
+            ->modelLabel('Ereignisfaktor')
+            ->pluralModelLabel('Ereignisfaktoren')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

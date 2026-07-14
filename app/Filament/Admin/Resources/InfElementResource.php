@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class InfElementResource extends Resource
 {
@@ -87,41 +88,37 @@ class InfElementResource extends Resource
 
                 Section::make(__('railsky.infrastructure.sections.element_details'))
                     ->schema([
-                        Forms\Components\Select::make('element_type_id')
-                            ->label(__('railsky.infrastructure.labels.element_type'))
-                            ->options(fn () => InfElementType::active()
-                                ->whereNotNull('parent_id')
-                                ->orderBy('sort_order')
-                                ->get()
-                                ->mapWithKeys(fn ($type) => [$type->id => $type->full_path])
-                            )
+                        Forms\Components\ViewField::make('element_type_id')
+                            ->label(t('railsky.infrastructure.labels.element_type'))
+                            ->view('filament.forms.components.element-type-tree-radio')
+                            ->viewData(fn () => ['elementTypesTree' => static::buildElementTypeTree()])
                             ->required()
-                            ->searchable()
-                            ->preload()
                             ->live(debounce: 300)
                             ->afterStateUpdated(function (callable $set, $state) {
                                 // Reset element_attributes when type changes
                                 $set('element_attributes', []);
-                            }),
+                            })
+                            ->columnSpanFull(),
 
                         Forms\Components\Select::make('parent_id')
-                            ->label(__('railsky.infrastructure.labels.parent_element'))
+                            ->label(t('railsky.infrastructure.labels.parent_element'))
                             ->options(fn (Get $get) => InfElement::where('line_id', app(InfLineAccessService::class)->getActiveLine()?->id)
+                                ->with('elementType')
                                 ->orderBy('km_from')
                                 ->get()
-                                ->mapWithKeys(fn ($el) => [$el->id => ($el->code ?: $el->name ?: "ID: {$el->id}")])
+                                ->mapWithKeys(fn (InfElement $el) => [$el->id => static::formatParentElementLabel($el)])
                             )
                             ->searchable()
                             ->preload()
                             ->helperText(t('railsky.infrastructure.help.parent_element')),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->maxLength(100)
                             ->placeholder('W1'),
 
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name'))
+                            ->label(t('railsky.labels.name'))
                             ->maxLength(255)
                             ->placeholder('Weiche 1'),
                     ])->columns(2),
@@ -129,14 +126,14 @@ class InfElementResource extends Resource
                 Section::make(__('railsky.infrastructure.sections.position'))
                     ->schema([
                         Forms\Components\TextInput::make('km_from')
-                            ->label(__('railsky.infrastructure.labels.km_from'))
+                            ->label(t('railsky.infrastructure.labels.km_from'))
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
                             ->required(),
 
                         Forms\Components\TextInput::make('km_to')
-                            ->label(__('railsky.infrastructure.labels.km_to'))
+                            ->label(t('railsky.infrastructure.labels.km_to'))
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
@@ -152,14 +149,14 @@ class InfElementResource extends Resource
                             }),
 
                         Forms\Components\TextInput::make('latitude')
-                            ->label(__('railsky.infrastructure.labels.latitude'))
+                            ->label(t('railsky.infrastructure.labels.latitude'))
                             ->numeric()
                             ->step(0.0000001)
                             ->minValue(-90)
                             ->maxValue(90),
 
                         Forms\Components\TextInput::make('longitude')
-                            ->label(__('railsky.infrastructure.labels.longitude'))
+                            ->label(t('railsky.infrastructure.labels.longitude'))
                             ->numeric()
                             ->step(0.0000001)
                             ->minValue(-180)
@@ -169,7 +166,7 @@ class InfElementResource extends Resource
                 Section::make(__('railsky.infrastructure.sections.status_validity'))
                     ->schema([
                         Forms\Components\Select::make('state')
-                            ->label(__('railsky.infrastructure.labels.state'))
+                            ->label(t('railsky.infrastructure.labels.state'))
                             ->options([
                                 InfElement::STATE_OPERATIONAL => __('railsky.infrastructure.options.state.operational'),
                                 InfElement::STATE_PLANNED => __('railsky.infrastructure.options.state.planned'),
@@ -180,23 +177,23 @@ class InfElementResource extends Resource
                             ->required(),
 
                         Forms\Components\DatePicker::make('valid_from')
-                            ->label(__('railsky.labels.valid_from'))
+                            ->label(t('railsky.labels.valid_from'))
                             ->default(now()),
 
                         Forms\Components\DatePicker::make('valid_to')
-                            ->label(__('railsky.labels.valid_to')),
+                            ->label(t('railsky.labels.valid_to')),
                     ])->columns(3),
 
                 Section::make(__('railsky.infrastructure.sections.external_reference'))
                     ->schema([
                         Forms\Components\Toggle::make('is_external_reference')
-                            ->label(__('railsky.infrastructure.labels.is_external_reference'))
+                            ->label(t('railsky.infrastructure.labels.is_external_reference'))
                             ->helperText(t('railsky.infrastructure.help.is_external_reference'))
                             ->live()
                             ->default(false),
 
                         Forms\Components\TextInput::make('external_owner_name')
-                            ->label(__('railsky.infrastructure.labels.external_owner_name'))
+                            ->label(t('railsky.infrastructure.labels.external_owner_name'))
                             ->placeholder(__('railsky.infrastructure.placeholders.external_owner_name'))
                             ->maxLength(255)
                             ->visible(fn (Get $get) => $get('is_external_reference')),
@@ -206,7 +203,7 @@ class InfElementResource extends Resource
                 Section::make(__('railsky.labels.notes'))
                     ->schema([
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->rows(3)
                             ->columnSpanFull(),
                     ])->collapsible(),
@@ -220,6 +217,57 @@ class InfElementResource extends Resource
                     ->collapsible()
                     ->key(fn (Get $get): string => 'type_attributes_'.($get('element_type_id') ?? 'none')),
             ]);
+    }
+
+    /**
+     * Format the option label for the parent element select: start-km, element
+     * type, and (if present) the element name.
+     */
+    protected static function formatParentElementLabel(InfElement $el): string
+    {
+        $label = implode(' – ', array_filter([$el->km_position, $el->elementType?->name]));
+
+        if (filled($el->name)) {
+            $label .= ' – '.$el->name;
+        }
+
+        return $label;
+    }
+
+    /**
+     * Build the hierarchical tree of active element types for the
+     * tree-view radio selector (root categories → selectable leaf types).
+     */
+    protected static function buildElementTypeTree(): array
+    {
+        $types = InfElementType::active()->orderBy('sort_order')->get();
+        $typesById = $types->keyBy('id');
+
+        $tree = [];
+        foreach ($types as $type) {
+            if ($type->parent_id === null) {
+                $tree[] = static::buildElementTypeTreeNode($type, $typesById);
+            }
+        }
+
+        return $tree;
+    }
+
+    protected static function buildElementTypeTreeNode(InfElementType $type, Collection $typesById): array
+    {
+        $children = $typesById->filter(fn (InfElementType $t) => $t->parent_id === $type->id)
+            ->map(fn (InfElementType $child) => static::buildElementTypeTreeNode($child, $typesById))
+            ->values()
+            ->toArray();
+
+        return [
+            'id' => $type->id,
+            'name' => $type->name,
+            'color' => $type->color ?? '#6b7280',
+            // Only non-root types are directly assignable to an element.
+            'selectable' => $type->parent_id !== null,
+            'children' => $children,
+        ];
     }
 
     /**
@@ -364,28 +412,28 @@ class InfElementResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable()
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('elementType.name_de')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->sortable()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('km_from')
-                    ->label(__('railsky.infrastructure.labels.km'))
+                    ->label(t('railsky.infrastructure.labels.km'))
                     ->formatStateUsing(fn (InfElement $record): string => $record->km_position)
                     ->sortable(),
 
                 Tables\Columns\BadgeColumn::make('state')
-                    ->label(__('railsky.infrastructure.labels.state'))
+                    ->label(t('railsky.infrastructure.labels.state'))
                     ->colors([
                         'success' => InfElement::STATE_OPERATIONAL,
                         'info' => InfElement::STATE_PLANNED,
@@ -401,19 +449,19 @@ class InfElementResource extends Resource
                     }),
 
                 Tables\Columns\IconColumn::make('has_coordinates')
-                    ->label(__('railsky.infrastructure.labels.geo'))
+                    ->label(t('railsky.infrastructure.labels.geo'))
                     ->boolean()
                     ->trueIcon('heroicon-o-map-pin')
                     ->falseIcon('heroicon-o-x-mark')
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('parent.code')
-                    ->label(__('railsky.infrastructure.labels.parent'))
+                    ->label(t('railsky.infrastructure.labels.parent'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\IconColumn::make('is_external_reference')
-                    ->label(__('railsky.infrastructure.labels.external'))
+                    ->label(t('railsky.infrastructure.labels.external'))
                     ->boolean()
                     ->trueIcon('heroicon-o-building-office')
                     ->falseIcon('heroicon-o-home')
@@ -422,48 +470,43 @@ class InfElementResource extends Resource
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('external_owner_name')
-                    ->label(__('railsky.infrastructure.labels.external_owner'))
+                    ->label(t('railsky.infrastructure.labels.external_owner'))
                     ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('km_from')
             ->filters([
-                Tables\Filters\SelectFilter::make('line_id')
-                    ->label(__('railsky.infrastructure.labels.line'))
-                    ->relationship('line', 'name')
-                    ->searchable()
-                    ->preload(),
-
                 Tables\Filters\SelectFilter::make('element_type_id')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->relationship('elementType', 'name_de')
                     ->searchable()
                     ->preload(),
 
                 Tables\Filters\SelectFilter::make('state')
-                    ->label(__('railsky.infrastructure.labels.state'))
+                    ->label(t('railsky.infrastructure.labels.state'))
                     ->options([
                         InfElement::STATE_OPERATIONAL => __('railsky.infrastructure.options.state.operational'),
                         InfElement::STATE_PLANNED => __('railsky.infrastructure.options.state.planned'),
                         InfElement::STATE_CLOSED => __('railsky.infrastructure.options.state.closed'),
                         InfElement::STATE_DISMANTLED => __('railsky.infrastructure.options.state.dismantled'),
-                    ]),
+                    ])
+                    ->default(InfElement::STATE_OPERATIONAL),
 
                 Tables\Filters\TernaryFilter::make('has_coordinates')
-                    ->label(__('railsky.infrastructure.labels.has_coordinates'))
+                    ->label(t('railsky.infrastructure.labels.has_coordinates'))
                     ->queries(
                         true: fn (Builder $query) => $query->whereNotNull('latitude')->whereNotNull('longitude'),
                         false: fn (Builder $query) => $query->whereNull('latitude')->orWhereNull('longitude'),
                     ),
 
                 Tables\Filters\TernaryFilter::make('is_external_reference')
-                    ->label(__('railsky.infrastructure.labels.ownership'))
+                    ->label(t('railsky.infrastructure.labels.ownership'))
                     ->placeholder(__('railsky.infrastructure.filters.all_elements'))
                     ->trueLabel(__('railsky.infrastructure.filters.external_only'))
                     ->falseLabel(__('railsky.infrastructure.filters.own_only')),

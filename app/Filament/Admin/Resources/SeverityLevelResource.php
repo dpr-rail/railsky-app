@@ -63,41 +63,41 @@ class SeverityLevelResource extends Resource
                 Section::make(__('railsky.sections.severity_level_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name_english'))
+                            ->label(t('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('name_de')
-                            ->label(__('railsky.labels.name_german'))
+                            ->label(t('railsky.labels.name_german'))
                             ->maxLength(255),
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->maxLength(50)
                             ->unique(ignoreRecord: true),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3),
                         Forms\Components\Textarea::make('description_de')
-                            ->label(__('railsky.labels.description_german'))
+                            ->label(t('railsky.labels.description_german'))
                             ->rows(3),
                         Forms\Components\ColorPicker::make('color')
-                            ->label(__('railsky.labels.color'))
+                            ->label(t('railsky.labels.color'))
                             ->hex(),
                         Forms\Components\TextInput::make('level')
-                            ->label(__('railsky.labels.level'))
+                            ->label(t('railsky.labels.level'))
                             ->numeric()
                             ->required()
                             ->minValue(1)
                             ->maxValue(10),
                         Forms\Components\Toggle::make('requires_immediate_action')
-                            ->label(__('railsky.labels.requires_immediate_action')),
+                            ->label(t('railsky.labels.requires_immediate_action')),
                         Forms\Components\Toggle::make('requires_notification')
-                            ->label(__('railsky.labels.requires_notification')),
+                            ->label(t('railsky.labels.requires_notification')),
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.fields.active'))
+                            ->label(t('railsky.fields.active'))
                             ->default(true),
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -109,38 +109,38 @@ class SeverityLevelResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable(),
                 Tables\Columns\ColorColumn::make('color')
-                    ->label(__('railsky.labels.color')),
+                    ->label(t('railsky.labels.color')),
                 Tables\Columns\TextColumn::make('level')
-                    ->label(__('railsky.labels.level'))
+                    ->label(t('railsky.labels.level'))
                     ->sortable(),
                 Tables\Columns\IconColumn::make('requires_immediate_action')
-                    ->label(__('railsky.labels.immediate_action_short'))
+                    ->label(t('railsky.labels.immediate_action_short'))
                     ->boolean(),
                 Tables\Columns\IconColumn::make('requires_notification')
-                    ->label(__('railsky.labels.notification_short'))
+                    ->label(t('railsky.labels.notification_short'))
                     ->boolean(),
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(__('railsky.fields.active')),
+                    ->label(t('railsky.fields.active')),
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.labels.order_short'))
+                    ->label(t('railsky.labels.order_short'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),

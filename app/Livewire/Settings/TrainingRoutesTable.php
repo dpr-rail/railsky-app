@@ -28,6 +28,8 @@ class TrainingRoutesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\TrainingRoute::query()->withCount('sections'))
+            ->modelLabel('Trainingsroute')
+            ->pluralModelLabel('Trainingsrouten')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

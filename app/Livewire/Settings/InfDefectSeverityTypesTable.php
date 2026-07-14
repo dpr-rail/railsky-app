@@ -21,6 +21,8 @@ class InfDefectSeverityTypesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfDefectSeverityType::query())
+            ->modelLabel('Mängelschweregradtyp')
+            ->pluralModelLabel('Mängelschweregradtypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('label')->label('Bezeichnung')->searchable()->sortable(),

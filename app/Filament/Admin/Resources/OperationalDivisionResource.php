@@ -62,18 +62,18 @@ class OperationalDivisionResource extends Resource
                 Section::make(__('railsky.sections.operational_division_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name'))
+                            ->label(t('railsky.labels.name'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50),
 
                         Forms\Components\Select::make('type')
-                            ->label(__('railsky.labels.type'))
+                            ->label(t('railsky.labels.type'))
                             ->options([
                                 'eiu' => __('railsky.options.division_type.eiu'),
                                 'evu' => __('railsky.options.division_type.evu'),
@@ -81,7 +81,7 @@ class OperationalDivisionResource extends Resource
                             ->required(),
 
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(3)
                             ->columnSpanFull(),
                     ])->columns(2),
@@ -89,23 +89,23 @@ class OperationalDivisionResource extends Resource
                 Section::make(__('railsky.sections.address'))
                     ->schema([
                         Forms\Components\TextInput::make('street')
-                            ->label(__('railsky.labels.street'))
+                            ->label(t('railsky.labels.street'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('house_number')
-                            ->label(__('railsky.labels.house_number'))
+                            ->label(t('railsky.labels.house_number'))
                             ->maxLength(20),
 
                         Forms\Components\TextInput::make('postal_code')
-                            ->label(__('railsky.labels.postal_code'))
+                            ->label(t('railsky.labels.postal_code'))
                             ->maxLength(20),
 
                         Forms\Components\TextInput::make('city')
-                            ->label(__('railsky.labels.city'))
+                            ->label(t('railsky.labels.city'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('country')
-                            ->label(__('railsky.labels.country'))
+                            ->label(t('railsky.labels.country'))
                             ->default('Deutschland')
                             ->maxLength(255),
                     ])->columns(3),
@@ -113,12 +113,12 @@ class OperationalDivisionResource extends Resource
                 Section::make(__('railsky.sections.contact'))
                     ->schema([
                         Forms\Components\TextInput::make('contact_email')
-                            ->label(__('railsky.labels.contact_email'))
+                            ->label(t('railsky.labels.contact_email'))
                             ->email()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('contact_phone')
-                            ->label(__('railsky.labels.contact_phone'))
+                            ->label(t('railsky.labels.contact_phone'))
                             ->tel()
                             ->maxLength(50),
                     ])->columns(2),
@@ -126,11 +126,11 @@ class OperationalDivisionResource extends Resource
                 Section::make(__('railsky.sections.status_settings'))
                     ->schema([
                         Forms\Components\Toggle::make('is_primary')
-                            ->label(__('railsky.labels.is_primary'))
+                            ->label(t('railsky.labels.is_primary'))
                             ->helperText(t('railsky.help.primary_division_only')),
 
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->options([
                                 'active' => __('railsky.options.status.active'),
                                 'inactive' => __('railsky.options.status.inactive'),
@@ -144,7 +144,7 @@ class OperationalDivisionResource extends Resource
                     ->description(t('railsky.sections.additional_configurations'))
                     ->schema([
                         Forms\Components\KeyValue::make('settings')
-                            ->label(__('railsky.labels.settings'))
+                            ->label(t('railsky.labels.settings'))
                             ->helperText(t('railsky.help.key_value_settings')),
                     ])
                     ->collapsible()
@@ -157,16 +157,16 @@ class OperationalDivisionResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable(),
 
                 Tables\Columns\BadgeColumn::make('type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->colors([
                         'primary' => 'eiu',
                         'success' => 'evu',
@@ -178,21 +178,21 @@ class OperationalDivisionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('deployment_locations_count')
-                    ->label(__('railsky.labels.deployment_locations'))
+                    ->label(t('railsky.labels.deployment_locations'))
                     ->counts('deploymentLocations')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('employees_count')
-                    ->label(__('railsky.labels.employees'))
+                    ->label(t('railsky.labels.employees'))
                     ->counts('employees')
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_primary')
-                    ->label(__('railsky.labels.primary'))
+                    ->label(t('railsky.labels.primary'))
                     ->boolean(),
 
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->colors([
                         'success' => 'active',
                         'warning' => 'inactive',
@@ -206,21 +206,21 @@ class OperationalDivisionResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->options([
                         'eiu' => __('railsky.options.division_type.eiu_short'),
                         'evu' => __('railsky.options.division_type.evu_short'),
                     ]),
 
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         'active' => __('railsky.options.status.active'),
                         'inactive' => __('railsky.options.status.inactive'),
@@ -228,7 +228,7 @@ class OperationalDivisionResource extends Resource
                     ]),
 
                 Tables\Filters\SelectFilter::make('is_primary')
-                    ->label(__('railsky.labels.primary_division'))
+                    ->label(t('railsky.labels.primary_division'))
                     ->options([
                         '1' => __('railsky.options.boolean.yes'),
                         '0' => __('railsky.options.boolean.no'),

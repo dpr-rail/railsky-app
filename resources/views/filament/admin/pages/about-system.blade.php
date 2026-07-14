@@ -39,6 +39,11 @@
                 {{ __('railsky.pages.about_system.repository') }}: github.com/{{ $github_repo }}
             </a>
             <br>
+            <a href="https://github.com/{{ $github_repo }}/blob/main/docs/README.md" target="_blank" rel="noopener"
+               class="text-sm text-primary-600 dark:text-primary-400 hover:underline">
+                {{ __('railsky.pages.about_system.documentation') }}
+            </a>
+            <br>
             <a href="https://github.com/{{ $github_repo }}/blob/main/docs/CHANGELOG.md" target="_blank" rel="noopener"
                class="text-sm text-primary-600 dark:text-primary-400 hover:underline">
                 {{ __('railsky.pages.about_system.changelog') }}

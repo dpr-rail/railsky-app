@@ -64,26 +64,26 @@ class QualificationResource extends Resource
                 Section::make(__('railsky.sections.qualification_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
                         Forms\Components\Select::make('qualification_type_id')
-                            ->label(__('railsky.labels.qualification_type'))
+                            ->label(t('railsky.labels.qualification_type'))
                             ->relationship('qualificationType', 'name_de')
                             ->required(),
                         Forms\Components\TextInput::make('certificate_number')
-                            ->label(__('railsky.labels.certificate_number')),
+                            ->label(t('railsky.labels.certificate_number')),
                         Forms\Components\DatePicker::make('issue_date')
-                            ->label(__('railsky.labels.issue_date'))
+                            ->label(t('railsky.labels.issue_date'))
                             ->required(),
                         Forms\Components\DatePicker::make('expiry_date')
-                            ->label(__('railsky.labels.expiry_date')),
+                            ->label(t('railsky.labels.expiry_date')),
                         Forms\Components\TextInput::make('issuing_authority')
-                            ->label(__('railsky.labels.issuing_authority')),
+                            ->label(t('railsky.labels.issuing_authority')),
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->options([
                                 'valid' => __('railsky.options.qualification_status.valid'),
                                 'expiring' => __('railsky.options.qualification_status.expiring'),
@@ -94,15 +94,15 @@ class QualificationResource extends Resource
                             ->default('valid')
                             ->required(),
                         Forms\Components\DatePicker::make('last_refresher_date')
-                            ->label(__('railsky.labels.last_refresher_date')),
+                            ->label(t('railsky.labels.last_refresher_date')),
                         Forms\Components\DatePicker::make('next_refresher_date')
-                            ->label(__('railsky.labels.next_refresher_date')),
+                            ->label(t('railsky.labels.next_refresher_date')),
                         Forms\Components\FileUpload::make('document_path')
-                            ->label(__('railsky.labels.document'))
+                            ->label(t('railsky.labels.document'))
                             ->directory('qualifications')
                             ->acceptedFileTypes(['application/pdf', 'image/*']),
                         Forms\Components\Textarea::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->rows(3),
                     ])->columns(2),
             ]);
@@ -113,29 +113,29 @@ class QualificationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number'))
+                    ->label(t('railsky.labels.employee_number'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('employee.first_name')
-                    ->label(__('railsky.labels.first_name'))
+                    ->label(t('railsky.labels.first_name'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.last_name')
-                    ->label(__('railsky.labels.last_name'))
+                    ->label(t('railsky.labels.last_name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('qualificationType.name_de')
-                    ->label(__('railsky.labels.qualification'))
+                    ->label(t('railsky.labels.qualification'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('certificate_number')
-                    ->label(__('railsky.labels.certificate_number'))
+                    ->label(t('railsky.labels.certificate_number'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('issue_date')
-                    ->label(__('railsky.labels.issued'))
+                    ->label(t('railsky.labels.issued'))
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.labels.expires'))
+                    ->label(t('railsky.labels.expires'))
                     ->date()
                     ->sortable()
                     ->color(fn ($record) => match (true) {
@@ -145,7 +145,7 @@ class QualificationResource extends Resource
                         default => 'success'
                     }),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->colors([
                         'success' => 'valid',
                         'warning' => 'expiring',
@@ -162,7 +162,7 @@ class QualificationResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         'valid' => __('railsky.options.qualification_status.valid'),
                         'expiring' => __('railsky.options.qualification_status.expiring'),
@@ -171,15 +171,15 @@ class QualificationResource extends Resource
                         'revoked' => __('railsky.options.qualification_status.revoked'),
                     ]),
                 Tables\Filters\SelectFilter::make('qualification_type_id')
-                    ->label(__('railsky.labels.qualification_type'))
+                    ->label(t('railsky.labels.qualification_type'))
                     ->relationship('qualificationType', 'name_de'),
                 Tables\Filters\Filter::make('expiring_soon')
-                    ->label(__('railsky.filters.expiring_soon'))
+                    ->label(t('railsky.filters.expiring_soon'))
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('expiry_date')
                         ->whereBetween('expiry_date', [now(), now()->addDays(60)])
                     ),
                 Tables\Filters\Filter::make('expired')
-                    ->label(__('railsky.filters.expired'))
+                    ->label(t('railsky.filters.expired'))
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('expiry_date')
                         ->where('expiry_date', '<', now())
                     ),
@@ -188,16 +188,16 @@ class QualificationResource extends Resource
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('renew')
-                    ->label(__('railsky.actions.renew'))
+                    ->label(t('railsky.actions.renew'))
                     ->icon('heroicon-o-arrow-path')
                     ->color('success')
                     ->visible(fn ($record) => $record->status === 'expiring' || $record->status === 'expired')
                     ->form([
                         Forms\Components\DatePicker::make('new_expiry_date')
-                            ->label(__('railsky.labels.new_expiry_date'))
+                            ->label(t('railsky.labels.new_expiry_date'))
                             ->required(),
                         Forms\Components\TextInput::make('new_certificate_number')
-                            ->label(__('railsky.labels.new_certificate_number')),
+                            ->label(t('railsky.labels.new_certificate_number')),
                     ])
                     ->action(function ($record, array $data) {
                         $record->update([

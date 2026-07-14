@@ -19,7 +19,7 @@ class ViewInfSpeedChartVersion extends ViewRecord
 
             // Generate action
             Actions\Action::make('generate')
-                ->label(__('railsky.infrastructure.speed_chart.actions.generate'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.generate'))
                 ->icon('heroicon-o-cog')
                 ->color('info')
                 ->requiresConfirmation()
@@ -35,7 +35,7 @@ class ViewInfSpeedChartVersion extends ViewRecord
 
             // View VzG action
             Actions\Action::make('viewChart')
-                ->label(__('railsky.infrastructure.speed_chart.actions.view'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.view'))
                 ->icon('heroicon-o-eye')
                 ->color('gray')
                 ->visible(fn (): bool => $this->record->has_generated_data)
@@ -43,7 +43,7 @@ class ViewInfSpeedChartVersion extends ViewRecord
 
             // Activate action
             Actions\Action::make('activate')
-                ->label(__('railsky.infrastructure.speed_chart.actions.activate'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.activate'))
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status !== InfSpeedChartVersion::STATUS_ACTIVE && $this->record->has_generated_data)
@@ -60,7 +60,7 @@ class ViewInfSpeedChartVersion extends ViewRecord
 
             // Archive action
             Actions\Action::make('archive')
-                ->label(__('railsky.infrastructure.speed_chart.actions.archive'))
+                ->label(t('railsky.infrastructure.speed_chart.actions.archive'))
                 ->icon('heroicon-o-archive-box')
                 ->color('warning')
                 ->visible(fn (): bool => $this->record->status === InfSpeedChartVersion::STATUS_ACTIVE)

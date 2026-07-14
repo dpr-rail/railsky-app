@@ -25,7 +25,7 @@ class TrafficCountsRelationManager extends RelationManager
     {
         return $schema->components([
             Select::make('count_day')
-                ->label(__('railsky.infrastructure.level_crossing.fields.count_day'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.count_day'))
                 ->options([
                     1 => __('railsky.infrastructure.level_crossing.labels.count_day_1'),
                     2 => __('railsky.infrastructure.level_crossing.labels.count_day_2'),
@@ -34,10 +34,10 @@ class TrafficCountsRelationManager extends RelationManager
                 ->required(),
 
             DatePicker::make('count_date')
-                ->label(__('railsky.infrastructure.level_crossing.fields.count_date')),
+                ->label(t('railsky.infrastructure.level_crossing.fields.count_date')),
 
             Select::make('weekday')
-                ->label(__('railsky.infrastructure.level_crossing.fields.weekday'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.weekday'))
                 ->options([
                     1 => __('railsky.infrastructure.level_crossing.options.weekday.1'),
                     2 => __('railsky.infrastructure.level_crossing.options.weekday.2'),
@@ -49,35 +49,35 @@ class TrafficCountsRelationManager extends RelationManager
                 ]),
 
             TextInput::make('counter_name')
-                ->label(__('railsky.infrastructure.level_crossing.fields.counter_name'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.counter_name'))
                 ->maxLength(255),
 
             \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.daily_totals'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('total_motorcycles')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.total_motorcycles'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.total_motorcycles'))
                         ->numeric()
                         ->default(0)
                         ->live(onBlur: true)
                         ->afterStateUpdated(fn ($component, $state, $set, $get) => self::recalcK($set, $get)),
 
                     TextInput::make('total_cars')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.total_cars'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.total_cars'))
                         ->numeric()
                         ->default(0)
                         ->live(onBlur: true)
                         ->afterStateUpdated(fn ($component, $state, $set, $get) => self::recalcK($set, $get)),
 
                     TextInput::make('total_trucks')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.total_trucks'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.total_trucks'))
                         ->numeric()
                         ->default(0)
                         ->live(onBlur: true)
                         ->afterStateUpdated(fn ($component, $state, $set, $get) => self::recalcK($set, $get)),
 
                     TextInput::make('total_truck_trains')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.total_truck_trains'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.total_truck_trains'))
                         ->numeric()
                         ->default(0)
                         ->live(onBlur: true)
@@ -88,20 +88,20 @@ class TrafficCountsRelationManager extends RelationManager
                 ->columns(2)
                 ->schema([
                     TextInput::make('pcu_sum')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.pcu_sum'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.pcu_sum'))
                         ->numeric()
                         ->readOnly()
                         ->helperText(t('railsky.infrastructure.level_crossing.help.pcu_formula')),
 
                     TextInput::make('k_daily')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.k_daily'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.k_daily'))
                         ->numeric()
                         ->readOnly()
                         ->helperText(t('railsky.infrastructure.level_crossing.help.k_daily_formula')),
                 ]),
 
             Textarea::make('notes')
-                ->label(__('railsky.infrastructure.level_crossing.fields.notes'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.notes'))
                 ->rows(2),
         ]);
     }
@@ -125,30 +125,30 @@ class TrafficCountsRelationManager extends RelationManager
         return $table
             ->columns([
                 TextColumn::make('count_day')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.count_day'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.count_day'))
                     ->formatStateUsing(fn ($state) => __('railsky.infrastructure.level_crossing.labels.day_prefix', ['day' => $state]))
                     ->badge(),
 
                 TextColumn::make('count_date')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.date_short'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.date_short'))
                     ->date('d.m.Y'),
 
                 TextColumn::make('weekday_label')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.weekday')),
+                    ->label(t('railsky.infrastructure.level_crossing.fields.weekday')),
 
                 TextColumn::make('total_cars')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.total_cars')),
+                    ->label(t('railsky.infrastructure.level_crossing.fields.total_cars')),
 
                 TextColumn::make('total_trucks')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.total_trucks')),
+                    ->label(t('railsky.infrastructure.level_crossing.fields.total_trucks')),
 
                 TextColumn::make('k_daily')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.k_value_short'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.k_value_short'))
                     ->numeric(1)
                     ->suffix(' PKW-E/Tag'),
 
                 TextColumn::make('counter_name')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.counter_name'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.counter_name'))
                     ->toggleable(),
             ])
             ->defaultSort('count_day')

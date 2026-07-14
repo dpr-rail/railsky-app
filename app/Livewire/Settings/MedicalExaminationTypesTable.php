@@ -20,6 +20,8 @@ class MedicalExaminationTypesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\MedicalExaminationType::query())
+            ->modelLabel('Medizinischer Untersuchungstyp')
+            ->pluralModelLabel('Medizinische Untersuchungstypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

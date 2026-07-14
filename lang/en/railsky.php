@@ -270,6 +270,8 @@ return [
         ],
         'authority_report_settings' => [
             'navigation_label' => 'Authority Reports - Settings',
+            'label' => 'Authority Report Setting',
+            'plural_label' => 'Authority Reports - Settings',
             'report_types' => [
                 'employment_declaration' => 'Employment Declaration',
                 'competence_check' => 'Competence Check',
@@ -2433,6 +2435,7 @@ return [
             'repository' => 'Source code',
             'changelog' => 'Changelog',
             'third_party_components' => 'Third-party components',
+            'documentation' => 'Documentation',
             'imprint' => 'Imprint',
             'imprint_empty' => 'No imprint configured yet. Please fill it in under System Settings.',
             'update_available' => 'New version available: :version',
@@ -3831,11 +3834,15 @@ return [
         ],
         'messages' => [
             'no_attributes_defined' => 'No attributes defined for this element type.',
+            'no_element_types_defined' => 'No element types defined.',
         ],
         'filters' => [
             'all_elements' => 'All Elements',
             'external_only' => 'External Only',
             'own_only' => 'Own Only',
+            'show_all' => 'Show All',
+            'hide_all' => 'Hide All',
+            'partially_visible' => 'Partially visible',
         ],
         'symbol' => [
             'linear_start' => 'Start',
@@ -4328,8 +4335,8 @@ return [
             ],
         ],
         'pages' => [
-            'book' => ['navigation_label' => 'Train Control Book'],
-            'telephone_book' => ['navigation_label' => 'Telephone Log'],
+            'book' => ['navigation_label' => 'Train Control Book', 'title' => 'Train Control Book'],
+            'telephone_book' => ['navigation_label' => 'Telephone Log', 'title' => 'Telephone Log'],
         ],
         'sections' => [
             'configuration' => 'Configure Train Control Section',
@@ -4443,6 +4450,7 @@ return [
             'reject_location' => 'Reject Location',
             'new_entry' => 'Add Entry',
             'invalidate' => 'Invalidate',
+            'import_from_line' => 'Import from Line',
         ],
         'forms' => [
             'new_train' => 'Register New Train',
@@ -4477,6 +4485,11 @@ return [
             'command_revoked' => 'Order revoked',
             'book_closed' => 'Book closed',
             'book_pdf_generating' => 'Generating PDF ...',
+            'import_from_line_heading' => 'Import configuration from line',
+            'import_from_line_description' => 'Imports all operational points of the assigned line, in ascending km order, as stations. The operational point with the lowest km is marked as the start station, the one with the highest km as the end station. Any existing stations of this configuration will be replaced.',
+            'import_from_line_no_line' => 'This configuration has no assigned line.',
+            'import_from_line_no_stations' => 'The assigned line has no operational points.',
+            'import_from_line_success' => ':count stations imported from the line',
             'no_configurations' => 'No train control sections configured',
             'no_configuration' => 'No train control configuration available',
             'no_configuration_hint' => 'Please create a train control configuration under Settings.',
@@ -5276,10 +5289,102 @@ return [
             'no_requirement_selected' => 'No requirement selected.',
             'overall_fallback' => 'Overall',
         ],
+        'resources' => [
+            'exam_assessment' => [
+                'label' => 'Exam Assessment',
+                'plural_label' => 'Exam Assessments',
+                'navigation_label' => 'Exam Assessments',
+            ],
+            'exam_certificate' => [
+                'label' => 'Exam Certificate',
+                'plural_label' => 'Exam Certificates',
+                'navigation_label' => 'Exam Certificates',
+            ],
+            'exam_registration' => [
+                'label' => 'Exam Registration',
+                'plural_label' => 'Exam Registrations',
+                'navigation_label' => 'Exam Registrations',
+            ],
+            'exam_session' => [
+                'label' => 'Exam Session',
+                'plural_label' => 'Exam Sessions',
+                'navigation_label' => 'Exam Sessions',
+            ],
+            'exam_type' => [
+                'label' => 'Exam Type',
+                'plural_label' => 'Exam Types',
+                'navigation_label' => 'Exam Types',
+            ],
+            'learning_unit_type' => [
+                'label' => 'Learning Unit Type',
+                'plural_label' => 'Learning Unit Types',
+                'navigation_label' => 'Learning Unit Types',
+            ],
+            'professional_experience_type' => [
+                'label' => 'Professional Experience Type',
+                'plural_label' => 'Professional Experience Types',
+                'navigation_label' => 'Professional Experience Types',
+            ],
+            'training_assignment' => [
+                'label' => 'Training Assignment',
+                'plural_label' => 'Training Assignments',
+                'navigation_label' => 'Training Assignments',
+            ],
+            'training_content_type' => [
+                'label' => 'Training Content Type',
+                'plural_label' => 'Training Content Types',
+                'navigation_label' => 'Training Content Types',
+            ],
+            'training_feedback_form' => [
+                'label' => 'Training Feedback Form',
+                'plural_label' => 'Training Feedback Forms',
+                'navigation_label' => 'Training Feedback Forms',
+            ],
+            'training_location' => [
+                'label' => 'Training Location',
+                'plural_label' => 'Training Locations',
+                'navigation_label' => 'Training Locations',
+            ],
+            'training_manager_function_assignment' => [
+                'label' => 'Training Manager Assignment',
+                'plural_label' => 'Training Manager Assignments',
+                'navigation_label' => 'Training Manager Assignments',
+            ],
+            'training_route' => [
+                'label' => 'Training Route',
+                'plural_label' => 'Training Routes',
+                'navigation_label' => 'Training Routes',
+            ],
+        ],
     ],
 
     'impersonation' => [
         'banner' => 'You are impersonating :name.',
+    ],
+
+    'permission_names' => [
+        'impersonate_users' => 'Impersonate users',
+        'view_own_training_assignment' => 'View own training assignment',
+        'record_own_learning_unit' => 'Record own learning unit',
+        'submit_trainee_feedback' => 'Submit trainee feedback',
+        'view_own_training_progress' => 'View own training progress',
+        'view_assigned_trainees' => 'View assigned trainees',
+        'confirm_learning_record' => 'Confirm learning record',
+        'reject_learning_record' => 'Reject learning record',
+        'submit_trainer_feedback' => 'Submit trainer feedback',
+        'manage_training_content_types' => 'Manage training content types',
+        'manage_professional_experience_types' => 'Manage professional experience types',
+        'manage_learning_unit_types' => 'Manage learning unit types',
+        'manage_training_routes' => 'Manage training routes',
+        'manage_training_locations' => 'Manage training locations',
+        'manage_training_requirements' => 'Manage training requirements',
+        'create_training_assignment' => 'Create training assignment',
+        'modify_training_assignment' => 'Modify training assignment',
+        'view_all_training_assignments' => 'View all training assignments',
+        'view_training_progress_reports' => 'View training progress reports',
+        'manage_feedback_forms' => 'Manage feedback forms',
+        'configure_training_management_settings' => 'Configure training management settings',
+        'assign_training_managers_to_functions' => 'Assign training managers to functions',
     ],
 
     'inline_translate' => [

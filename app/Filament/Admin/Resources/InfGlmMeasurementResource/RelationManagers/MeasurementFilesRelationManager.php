@@ -37,21 +37,21 @@ class MeasurementFilesRelationManager extends RelationManager
     {
         return $schema->schema([
             Forms\Components\TextInput::make('file_name')
-                ->label(__('railsky.track_geometry.labels.file_name'))
+                ->label(t('railsky.track_geometry.labels.file_name'))
                 ->maxLength(500)
                 ->nullable(),
             Forms\Components\Select::make('import_model_id')
-                ->label(__('railsky.track_geometry.labels.import_model_override'))
+                ->label(t('railsky.track_geometry.labels.import_model_override'))
                 ->helperText(t('railsky.track_geometry.help.import_model_override'))
                 ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                 ->nullable()
                 ->searchable(),
             Forms\Components\TextInput::make('sort_order')
-                ->label(__('railsky.fields.sort_order'))
+                ->label(t('railsky.fields.sort_order'))
                 ->integer()
                 ->default(0),
             Forms\Components\Textarea::make('notes')
-                ->label(__('railsky.fields.notes'))
+                ->label(t('railsky.fields.notes'))
                 ->rows(2)
                 ->nullable(),
         ]);
@@ -68,7 +68,7 @@ class MeasurementFilesRelationManager extends RelationManager
                     ->sortable()
                     ->width(50),
                 Tables\Columns\TextColumn::make('file_name')
-                    ->label(__('railsky.track_geometry.labels.file_name'))
+                    ->label(t('railsky.track_geometry.labels.file_name'))
                     ->searchable()
                     ->limit(40),
                 Tables\Columns\TextColumn::make('km_range')
@@ -76,11 +76,11 @@ class MeasurementFilesRelationManager extends RelationManager
                     ->getStateUsing(fn ($record) => $record->km_range)
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('row_count')
-                    ->label(__('railsky.track_geometry.labels.row_count'))
+                    ->label(t('railsky.track_geometry.labels.row_count'))
                     ->numeric()
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'gray',
@@ -91,27 +91,27 @@ class MeasurementFilesRelationManager extends RelationManager
                     })
                     ->formatStateUsing(fn ($state) => __("railsky.track_geometry.measurement.status.{$state}")),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 Actions\Action::make('upload_file')
-                    ->label(__('railsky.track_geometry.actions.upload_file'))
+                    ->label(t('railsky.track_geometry.actions.upload_file'))
                     ->icon('heroicon-o-arrow-up-tray')
                     ->color('primary')
                     ->modalWidth('lg')
                     ->form([
                         Forms\Components\FileUpload::make('glm_files')
-                            ->label(__('railsky.track_geometry.labels.glm_files'))
+                            ->label(t('railsky.track_geometry.labels.glm_files'))
                             ->multiple()
                             ->required()
                             ->disk('local')
                             ->directory('glm-uploads')
                             ->maxSize(50 * 1024),
                         Forms\Components\Select::make('import_model_id')
-                            ->label(__('railsky.track_geometry.labels.import_model_override'))
+                            ->label(t('railsky.track_geometry.labels.import_model_override'))
                             ->helperText(t('railsky.track_geometry.help.import_model_override'))
                             ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                             ->nullable()
@@ -166,25 +166,25 @@ class MeasurementFilesRelationManager extends RelationManager
             ])
             ->recordActions([
                 Actions\Action::make('correct_stationierung')
-                    ->label(__('railsky.track_geometry.actions.correct_stationierung'))
+                    ->label(t('railsky.track_geometry.actions.correct_stationierung'))
                     ->icon('heroicon-o-wrench')
                     ->color('warning')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurementFile::STATUS_COMPLETED)
                     ->form([
                         Forms\Components\TextInput::make('from_row')
-                            ->label(__('railsky.track_geometry.labels.correction_from_row'))
+                            ->label(t('railsky.track_geometry.labels.correction_from_row'))
                             ->integer()
                             ->required()
                             ->minValue(1),
                         Forms\Components\Select::make('direction')
-                            ->label(__('railsky.track_geometry.labels.correction_direction'))
+                            ->label(t('railsky.track_geometry.labels.correction_direction'))
                             ->options([
                                 'forward' => __('railsky.track_geometry.options.direction.forward'),
                                 'backward' => __('railsky.track_geometry.options.direction.backward'),
                             ])
                             ->required(),
                         Forms\Components\TextInput::make('new_km_value')
-                            ->label(__('railsky.track_geometry.labels.new_km_value'))
+                            ->label(t('railsky.track_geometry.labels.new_km_value'))
                             ->numeric()
                             ->step(0.001)
                             ->required()
@@ -224,7 +224,7 @@ class MeasurementFilesRelationManager extends RelationManager
                     }),
 
                 Actions\Action::make('generate_defects')
-                    ->label(__('railsky.track_geometry.actions.generate_defects'))
+                    ->label(t('railsky.track_geometry.actions.generate_defects'))
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('danger')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurementFile::STATUS_COMPLETED)
@@ -241,7 +241,7 @@ class MeasurementFilesRelationManager extends RelationManager
                     }),
 
                 Actions\Action::make('visualization')
-                    ->label(__('railsky.track_geometry.actions.visualization'))
+                    ->label(t('railsky.track_geometry.actions.visualization'))
                     ->icon('heroicon-o-presentation-chart-line')
                     ->color('info')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurementFile::STATUS_COMPLETED)

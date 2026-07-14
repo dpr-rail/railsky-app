@@ -25,19 +25,19 @@ class ListInfGlmMeasurements extends ListRecords
             Actions\CreateAction::make(),
 
             Actions\Action::make('bulk_import_directory')
-                ->label(__('railsky.track_geometry.actions.bulk_import_directory'))
+                ->label(t('railsky.track_geometry.actions.bulk_import_directory'))
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('warning')
                 ->modalWidth('xl')
                 ->form([
                     Forms\Components\TextInput::make('campaign_name')
-                        ->label(__('railsky.track_geometry.labels.campaign_name'))
+                        ->label(t('railsky.track_geometry.labels.campaign_name'))
                         ->helperText(t('railsky.track_geometry.help.campaign_name'))
                         ->nullable()
                         ->maxLength(255),
 
                     Forms\Components\FileUpload::make('glm_files')
-                        ->label(__('railsky.track_geometry.labels.glm_files'))
+                        ->label(t('railsky.track_geometry.labels.glm_files'))
                         ->multiple()
                         ->required()
                         ->disk('local')
@@ -45,24 +45,24 @@ class ListInfGlmMeasurements extends ListRecords
                         ->maxSize(50 * 1024),
 
                     Forms\Components\Select::make('import_model_id')
-                        ->label(__('railsky.track_geometry.import_model.label'))
+                        ->label(t('railsky.track_geometry.import_model.label'))
                         ->options(InfGlmImportModel::orderBy('name')->pluck('name', 'id'))
                         ->required()
                         ->searchable(),
 
                     Grid::make(2)->schema([
                         Forms\Components\DatePicker::make('measurement_date')
-                            ->label(__('railsky.track_geometry.labels.measurement_date'))
+                            ->label(t('railsky.track_geometry.labels.measurement_date'))
                             ->default(now()->toDateString())
                             ->required(),
 
                         Forms\Components\TextInput::make('measured_by')
-                            ->label(__('railsky.track_geometry.labels.measured_by'))
+                            ->label(t('railsky.track_geometry.labels.measured_by'))
                             ->maxLength(255),
                     ]),
 
                     Forms\Components\Toggle::make('skip_existing')
-                        ->label(__('railsky.track_geometry.labels.skip_existing'))
+                        ->label(t('railsky.track_geometry.labels.skip_existing'))
                         ->default(true),
                 ])
                 ->action(function (array $data): void {

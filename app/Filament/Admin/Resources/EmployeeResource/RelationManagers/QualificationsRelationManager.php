@@ -22,15 +22,15 @@ class QualificationsRelationManager extends RelationManager
             ->recordTitleAttribute('qualificationType.name')
             ->columns([
                 Tables\Columns\TextColumn::make('qualificationType.name')
-                    ->label(__('railsky.labels.competency_type')),
+                    ->label(t('railsky.labels.competency_type')),
                 Tables\Columns\TextColumn::make('issue_date')
-                    ->label(__('railsky.labels.issued_date'))
+                    ->label(t('railsky.labels.issued_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.labels.expiry_date'))
+                    ->label(t('railsky.labels.expiry_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status')),
+                    ->label(t('railsky.labels.status')),
             ])
             ->filters([
                 //

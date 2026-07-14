@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ExamAssessmentResource extends Resource
 {
@@ -27,11 +26,29 @@ class ExamAssessmentResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Exam Organization';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 12;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.exam_organization');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.exam_assessment.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.exam_assessment.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.exam_assessment.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -41,7 +58,7 @@ class ExamAssessmentResource extends Resource
                     ->schema([
                         Forms\Components\Select::make('exam_session_id')
                             ->relationship('examSession', 'id')
-                            ->label(__('railsky.training.labels.exam_session'))
+                            ->label(t('railsky.training.labels.exam_session'))
                             ->required()
                             ->searchable()
                             ->getOptionLabelFromRecordUsing(function ($record) {
@@ -53,7 +70,7 @@ class ExamAssessmentResource extends Resource
 
                         Forms\Components\Select::make('exam_assessment_form_id')
                             ->relationship('assessmentForm', 'name')
-                            ->label(__('railsky.training.labels.assessment_form'))
+                            ->label(t('railsky.training.labels.assessment_form'))
                             ->required(),
 
                         Forms\Components\Select::make('result')
@@ -83,7 +100,7 @@ class ExamAssessmentResource extends Resource
                 Section::make(__('railsky.training.sections.assessment_data'))
                     ->schema([
                         Forms\Components\KeyValue::make('assessment_data')
-                            ->label(__('railsky.training.labels.assessment_form_responses'))
+                            ->label(t('railsky.training.labels.assessment_form_responses'))
                             ->addActionLabel(__('railsky.training.actions.add_field'))
                             ->reorderable(false),
                     ]),
@@ -95,7 +112,7 @@ class ExamAssessmentResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('examSession.examRegistration.employee.first_name')
-                    ->label(__('railsky.training.labels.candidate'))
+                    ->label(t('railsky.training.labels.candidate'))
                     ->formatStateUsing(function ($record) {
                         $employee = $record->examSession->examRegistration->employee;
 
@@ -105,12 +122,12 @@ class ExamAssessmentResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examSession.examRegistration.examType.name')
-                    ->label(__('railsky.training.labels.exam_type'))
+                    ->label(t('railsky.training.labels.exam_type'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('examSession.scheduled_date')
-                    ->label(__('railsky.training.labels.exam_date'))
+                    ->label(t('railsky.training.labels.exam_date'))
                     ->dateTime()
                     ->sortable(),
 
@@ -136,7 +153,7 @@ class ExamAssessmentResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('approvals')
-                    ->label(__('railsky.training.labels.approvals'))
+                    ->label(t('railsky.training.labels.approvals'))
                     ->formatStateUsing(function ($record) {
                         $total = $record->approvals()->count();
                         $approved = $record->approvals()->where('approved', true)->count();

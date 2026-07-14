@@ -24,32 +24,32 @@ class SignsRelationManager extends RelationManager
     {
         return $schema->components([
             Select::make('sign_type')
-                ->label(__('railsky.infrastructure.level_crossing.fields.sign_type'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.sign_type'))
                 ->options(InfLevelCrossingSign::typeOptions())
                 ->required()
                 ->live(),
 
             TextInput::make('count_rdb')
-                ->label(__('railsky.infrastructure.level_crossing.fields.count_rdb'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.count_rdb'))
                 ->numeric()
                 ->default(0)
                 ->suffix(__('railsky.infrastructure.level_crossing.labels.pieces')),
 
             TextInput::make('count_ldb')
-                ->label(__('railsky.infrastructure.level_crossing.fields.count_ldb'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.count_ldb'))
                 ->numeric()
                 ->default(0)
                 ->suffix(__('railsky.infrastructure.level_crossing.labels.pieces')),
 
             TextInput::make('speed_kmh')
-                ->label(__('railsky.infrastructure.level_crossing.fields.speed_kmh'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.speed_kmh'))
                 ->numeric()
                 ->suffix('km/h')
                 ->visible(fn ($get) => $get('sign_type') === 'bild_274')
                 ->helperText(t('railsky.infrastructure.level_crossing.help.speed_kmh_bild274')),
 
             TextInput::make('description')
-                ->label(__('railsky.infrastructure.level_crossing.fields.description'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.description'))
                 ->maxLength(255),
         ]);
     }
@@ -59,24 +59,24 @@ class SignsRelationManager extends RelationManager
         return $table
             ->columns([
                 TextColumn::make('sign_type')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.sign_type'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.sign_type'))
                     ->formatStateUsing(fn ($state) => InfLevelCrossingSign::typeOptions()[$state] ?? $state),
 
                 TextColumn::make('count_rdb')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.rdb_abbr'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.rdb_abbr'))
                     ->alignCenter(),
 
                 TextColumn::make('count_ldb')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.ldb_abbr'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.ldb_abbr'))
                     ->alignCenter(),
 
                 TextColumn::make('speed_kmh')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.speed_abbr'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.speed_abbr'))
                     ->suffix(' km/h')
                     ->placeholder('–'),
 
                 TextColumn::make('description')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.description'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.description'))
                     ->toggleable(),
             ])
             ->recordActions([

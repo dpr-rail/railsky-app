@@ -19,6 +19,8 @@ class InfZuglaufmeldungTypesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfZuglaufmeldungType::query())
+            ->modelLabel('Zugmeldungstyp')
+            ->pluralModelLabel('Zugmeldungstypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('label')->label('Bezeichnung')->searchable()->sortable(),

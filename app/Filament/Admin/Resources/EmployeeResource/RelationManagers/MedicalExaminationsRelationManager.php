@@ -22,15 +22,15 @@ class MedicalExaminationsRelationManager extends RelationManager
             ->recordTitleAttribute('medicalExaminationType.name')
             ->columns([
                 Tables\Columns\TextColumn::make('medicalExaminationType.name')
-                    ->label(__('railsky.labels.examination_type')),
+                    ->label(t('railsky.labels.examination_type')),
                 Tables\Columns\TextColumn::make('examination_date')
-                    ->label(__('railsky.labels.examination_date'))
+                    ->label(t('railsky.labels.examination_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('next_examination_date')
-                    ->label(__('railsky.labels.next_examination_date'))
+                    ->label(t('railsky.labels.next_examination_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('result')
-                    ->label(__('railsky.labels.result')),
+                    ->label(t('railsky.labels.result')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

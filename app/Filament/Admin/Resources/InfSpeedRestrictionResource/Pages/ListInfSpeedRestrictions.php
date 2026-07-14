@@ -21,7 +21,7 @@ class ListInfSpeedRestrictions extends ListRecords
 
         return [
             Actions\Action::make('exportPdf')
-                ->label(__('railsky.infrastructure.speed_restrictions.actions.export_pdf'))
+                ->label(t('railsky.infrastructure.speed_restrictions.actions.export_pdf'))
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
                 ->visible(fn () => $activeLine !== null)

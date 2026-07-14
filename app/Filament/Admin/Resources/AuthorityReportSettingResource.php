@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class AuthorityReportSettingResource extends Resource
 {
@@ -27,15 +26,28 @@ class AuthorityReportSettingResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Administration';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $navigationLabel = null;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.administration');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.admin.authority_report_settings.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.admin.authority_report_settings.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.admin.authority_report_settings.plural_label');
     }
 
     protected static ?int $navigationSort = 99;
@@ -48,14 +60,14 @@ class AuthorityReportSettingResource extends Resource
                     ->description(t('railsky.admin.authority_report_settings.sections.authority_settings_description'))
                     ->schema([
                         Forms\Components\TextInput::make('authority_email')
-                            ->label(__('railsky.admin.authority_report_settings.fields.authority_email'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.authority_email'))
                             ->email()
                             ->required()
                             ->maxLength(255)
                             ->helperText(t('railsky.admin.authority_report_settings.fields.authority_email_help')),
 
                         Forms\Components\TextInput::make('competence_check_interval_months')
-                            ->label(__('railsky.admin.authority_report_settings.fields.competence_check_interval'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.competence_check_interval'))
                             ->numeric()
                             ->required()
                             ->default(36)
@@ -65,7 +77,7 @@ class AuthorityReportSettingResource extends Resource
                             ->helperText(t('railsky.admin.authority_report_settings.fields.competence_check_interval_help')),
 
                         Forms\Components\TextInput::make('retention_period_years')
-                            ->label(__('railsky.admin.authority_report_settings.fields.retention_period'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.retention_period'))
                             ->numeric()
                             ->required()
                             ->default(10)
@@ -80,29 +92,29 @@ class AuthorityReportSettingResource extends Resource
                     ->description(t('railsky.admin.authority_report_settings.sections.contact_person_description'))
                     ->schema([
                         Forms\Components\TextInput::make('contact_person_first_name')
-                            ->label(__('railsky.labels.first_name'))
+                            ->label(t('railsky.labels.first_name'))
                             ->maxLength(100),
 
                         Forms\Components\TextInput::make('contact_person_last_name')
-                            ->label(__('railsky.labels.last_name'))
+                            ->label(t('railsky.labels.last_name'))
                             ->maxLength(100),
 
                         Forms\Components\TextInput::make('contact_person_phone')
-                            ->label(__('railsky.labels.phone'))
+                            ->label(t('railsky.labels.phone'))
                             ->tel()
                             ->maxLength(50),
 
                         Forms\Components\TextInput::make('contact_person_mobile')
-                            ->label(__('railsky.labels.mobile'))
+                            ->label(t('railsky.labels.mobile'))
                             ->tel()
                             ->maxLength(50),
 
                         Forms\Components\TextInput::make('contact_person_fax')
-                            ->label(__('railsky.admin.authority_report_settings.fields.fax'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.fax'))
                             ->maxLength(50),
 
                         Forms\Components\TextInput::make('contact_person_email')
-                            ->label(__('railsky.fields.email'))
+                            ->label(t('railsky.fields.email'))
                             ->email()
                             ->maxLength(255),
                     ])
@@ -113,7 +125,7 @@ class AuthorityReportSettingResource extends Resource
                     ->description(t('railsky.admin.authority_report_settings.sections.pdf_templates_description'))
                     ->schema([
                         Forms\Components\FileUpload::make('employment_declaration_template')
-                            ->label(__('railsky.admin.authority_report_settings.fields.employment_declaration_template'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.employment_declaration_template'))
                             ->disk('local')
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
@@ -126,7 +138,7 @@ class AuthorityReportSettingResource extends Resource
                         Forms\Components\Hidden::make('employment_declaration_field_mapping'),
 
                         Forms\Components\FileUpload::make('competence_check_template')
-                            ->label(__('railsky.admin.authority_report_settings.fields.competence_check_template'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.competence_check_template'))
                             ->disk('local')
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
@@ -139,7 +151,7 @@ class AuthorityReportSettingResource extends Resource
                         Forms\Components\Hidden::make('competence_check_field_mapping'),
 
                         Forms\Components\FileUpload::make('certificate_proof_template')
-                            ->label(__('railsky.admin.authority_report_settings.fields.certificate_proof_template'))
+                            ->label(t('railsky.admin.authority_report_settings.fields.certificate_proof_template'))
                             ->disk('local')
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
@@ -160,29 +172,29 @@ class AuthorityReportSettingResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('authority_email')
-                    ->label(__('railsky.admin.authority_report_settings.fields.authority_email'))
+                    ->label(t('railsky.admin.authority_report_settings.fields.authority_email'))
                     ->searchable()
                     ->copyable(),
 
                 Tables\Columns\TextColumn::make('competence_check_interval_months')
-                    ->label(__('railsky.admin.authority_report_settings.fields.check_interval'))
+                    ->label(t('railsky.admin.authority_report_settings.fields.check_interval'))
                     ->formatStateUsing(fn ($state) => $state.' '.__('railsky.labels.months'))
                     ->badge()
                     ->color('info'),
 
                 Tables\Columns\TextColumn::make('interval_description')
-                    ->label(__('railsky.admin.authority_report_settings.fields.interval_description'))
+                    ->label(t('railsky.admin.authority_report_settings.fields.interval_description'))
                     ->badge()
                     ->color('success'),
 
                 Tables\Columns\TextColumn::make('retention_period_years')
-                    ->label(__('railsky.admin.authority_report_settings.fields.retention'))
+                    ->label(t('railsky.admin.authority_report_settings.fields.retention'))
                     ->formatStateUsing(fn ($state) => $state.' '.__('railsky.labels.years'))
                     ->badge()
                     ->color('warning'),
 
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->label(__('railsky.labels.last_modified'))
+                    ->label(t('railsky.labels.last_modified'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
             ])
@@ -192,7 +204,7 @@ class AuthorityReportSettingResource extends Resource
             ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('configure_employment_mapping')
-                    ->label(__('railsky.admin.authority_report_settings.actions.configure_employment_mapping'))
+                    ->label(t('railsky.admin.authority_report_settings.actions.configure_employment_mapping'))
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
                     ->visible(fn ($record) => ! empty($record->employment_declaration_template) && file_exists(storage_path('app/private/'.$record->employment_declaration_template)))
@@ -201,7 +213,7 @@ class AuthorityReportSettingResource extends Resource
                         'type' => 'employment_declaration',
                     ])),
                 Actions\Action::make('configure_competence_mapping')
-                    ->label(__('railsky.admin.authority_report_settings.actions.configure_competence_mapping'))
+                    ->label(t('railsky.admin.authority_report_settings.actions.configure_competence_mapping'))
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
                     ->visible(fn ($record) => ! empty($record->competence_check_template) && file_exists(storage_path('app/private/'.$record->competence_check_template)))
@@ -210,7 +222,7 @@ class AuthorityReportSettingResource extends Resource
                         'type' => 'competence_check',
                     ])),
                 Actions\Action::make('configure_certificate_mapping')
-                    ->label(__('railsky.admin.authority_report_settings.actions.configure_certificate_mapping'))
+                    ->label(t('railsky.admin.authority_report_settings.actions.configure_certificate_mapping'))
                     ->icon('heroicon-o-arrows-right-left')
                     ->color('info')
                     ->visible(fn ($record) => ! empty($record->certificate_proof_template) && file_exists(storage_path('app/private/'.$record->certificate_proof_template)))
@@ -226,7 +238,7 @@ class AuthorityReportSettingResource extends Resource
             ->emptyStateDescription(t('railsky.admin.authority_report_settings.empty_state.description'))
             ->emptyStateActions([
                 Actions\CreateAction::make()
-                    ->label(__('railsky.admin.authority_report_settings.actions.create_settings')),
+                    ->label(t('railsky.admin.authority_report_settings.actions.create_settings')),
             ]);
     }
 

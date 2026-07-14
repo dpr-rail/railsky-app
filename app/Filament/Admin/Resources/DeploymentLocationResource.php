@@ -66,29 +66,29 @@ class DeploymentLocationResource extends Resource
                 Section::make(__('railsky.sections.deployment_location_details'))
                     ->schema([
                         Forms\Components\Select::make('operational_division_id')
-                            ->label(__('railsky.labels.operational_division'))
+                            ->label(t('railsky.labels.operational_division'))
                             ->options(OperationalDivision::pluck('name', 'id'))
                             ->searchable()
                             ->required()
                             ->helperText(t('railsky.help.operational_division_assignment')),
 
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name'))
+                            ->label(t('railsky.labels.name'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50),
 
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(3),
 
                         Forms\Components\Select::make('supervisor_id')
-                            ->label(__('railsky.labels.supervisor'))
+                            ->label(t('railsky.labels.supervisor'))
                             ->options(Employee::get()
                                 ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                 ->toArray())
@@ -97,11 +97,11 @@ class DeploymentLocationResource extends Resource
                             ->helperText(t('railsky.help.supervisor_for_employees')),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.labels.is_active'))
+                            ->label(t('railsky.labels.is_active'))
                             ->default(true),
 
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -109,19 +109,19 @@ class DeploymentLocationResource extends Resource
                 Section::make(__('railsky.sections.address'))
                     ->schema([
                         Forms\Components\TextInput::make('address')
-                            ->label(__('railsky.labels.street_and_number'))
+                            ->label(t('railsky.labels.street_and_number'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('postal_code')
-                            ->label(__('railsky.labels.postal_code'))
+                            ->label(t('railsky.labels.postal_code'))
                             ->maxLength(10),
 
                         Forms\Components\TextInput::make('city')
-                            ->label(__('railsky.labels.city'))
+                            ->label(t('railsky.labels.city'))
                             ->maxLength(255),
 
                         Forms\Components\Select::make('country')
-                            ->label(__('railsky.labels.country'))
+                            ->label(t('railsky.labels.country'))
                             ->options([
                                 'DE' => __('railsky.options.country.de'),
                                 'AT' => __('railsky.options.country.at'),
@@ -139,12 +139,12 @@ class DeploymentLocationResource extends Resource
                     ->description(t('railsky.help.gps_coordinates_optional'))
                     ->schema([
                         Forms\Components\TextInput::make('latitude')
-                            ->label(__('railsky.labels.latitude'))
+                            ->label(t('railsky.labels.latitude'))
                             ->numeric()
                             ->step(0.00000001),
 
                         Forms\Components\TextInput::make('longitude')
-                            ->label(__('railsky.labels.longitude'))
+                            ->label(t('railsky.labels.longitude'))
                             ->numeric()
                             ->step(0.00000001),
                     ])->columns(2)
@@ -158,44 +158,44 @@ class DeploymentLocationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('operationalDivision.name')
-                    ->label(__('railsky.labels.operational_division'))
+                    ->label(t('railsky.labels.operational_division'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('supervisor.first_name')
-                    ->label(__('railsky.labels.supervisor'))
+                    ->label(t('railsky.labels.supervisor'))
                     ->formatStateUsing(fn ($record) => $record->supervisor ?
                         $record->supervisor->employee_number.' - '.$record->supervisor->first_name.' '.$record->supervisor->last_name :
                         '-')
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('employees_count')
-                    ->label(__('railsky.labels.employees'))
+                    ->label(t('railsky.labels.employees'))
                     ->counts('employees')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('city')
-                    ->label(__('railsky.labels.city'))
+                    ->label(t('railsky.labels.city'))
                     ->searchable(),
 
                 Tables\Columns\BooleanColumn::make('is_active')
-                    ->label(__('railsky.labels.is_active')),
+                    ->label(t('railsky.labels.is_active')),
 
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.labels.order'))
+                    ->label(t('railsky.labels.order'))
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -204,12 +204,12 @@ class DeploymentLocationResource extends Resource
                 Tables\Filters\TrashedFilter::make(),
 
                 Tables\Filters\SelectFilter::make('operational_division_id')
-                    ->label(__('railsky.labels.operational_division'))
+                    ->label(t('railsky.labels.operational_division'))
                     ->options(OperationalDivision::pluck('name', 'id'))
                     ->searchable(),
 
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),
@@ -221,12 +221,12 @@ class DeploymentLocationResource extends Resource
                 Actions\DeleteAction::make(),
 
                 Actions\Action::make('change_supervisor')
-                    ->label(__('railsky.actions.change_supervisor'))
+                    ->label(t('railsky.actions.change_supervisor'))
                     ->icon('heroicon-o-user-group')
                     ->color('warning')
                     ->form([
                         Forms\Components\Select::make('new_supervisor_id')
-                            ->label(__('railsky.labels.new_supervisor'))
+                            ->label(t('railsky.labels.new_supervisor'))
                             ->options(Employee::get()
                                 ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                 ->toArray())
@@ -245,12 +245,12 @@ class DeploymentLocationResource extends Resource
                     Actions\ForceDeleteBulkAction::make(),
 
                     Actions\BulkAction::make('bulk_change_supervisor')
-                        ->label(__('railsky.actions.change_supervisor'))
+                        ->label(t('railsky.actions.change_supervisor'))
                         ->icon('heroicon-o-user-group')
                         ->color('warning')
                         ->form([
                             Forms\Components\Select::make('new_supervisor_id')
-                                ->label(__('railsky.labels.new_supervisor'))
+                                ->label(t('railsky.labels.new_supervisor'))
                                 ->options(Employee::get()
                                     ->mapWithKeys(fn ($employee) => [$employee->id => $employee->employee_number.' - '.$employee->first_name.' '.$employee->last_name])
                                     ->toArray())

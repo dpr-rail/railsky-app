@@ -70,7 +70,7 @@ class InformalCorrespondence extends Page implements HasForms
                 Section::make(__('railsky.sections.new_message'))
                     ->schema([
                         Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->options(function () {
                                 return Employee::query()
                                     ->get()
@@ -88,7 +88,7 @@ class InformalCorrespondence extends Page implements HasForms
                             }),
 
                         Select::make('parent_id')
-                            ->label(__('railsky.labels.reply_to'))
+                            ->label(t('railsky.labels.reply_to'))
                             ->options(function (Get $get) {
                                 $employeeId = $get('employee_id');
                                 if (! $employeeId) {
@@ -106,17 +106,17 @@ class InformalCorrespondence extends Page implements HasForms
                             ->helperText(t('railsky.help.leave_empty_for_new_conversation')),
 
                         TextInput::make('subject')
-                            ->label(__('railsky.labels.subject'))
+                            ->label(t('railsky.labels.subject'))
                             ->required()
                             ->maxLength(255),
 
                         Textarea::make('body')
-                            ->label(__('railsky.labels.message'))
+                            ->label(t('railsky.labels.message'))
                             ->required()
                             ->rows(8),
 
                         Textarea::make('notes')
-                            ->label(__('railsky.labels.internal_notes'))
+                            ->label(t('railsky.labels.internal_notes'))
                             ->rows(3)
                             ->helperText(t('railsky.help.internal_notes_not_in_email')),
                     ])
@@ -190,7 +190,7 @@ class InformalCorrespondence extends Page implements HasForms
     {
         return [
             \Filament\Actions\Action::make('create')
-                ->label(__('railsky.actions.save_as_draft'))
+                ->label(t('railsky.actions.save_as_draft'))
                 ->action('create')
                 ->color('primary'),
         ];

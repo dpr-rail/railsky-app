@@ -74,7 +74,7 @@ class InfGlmVisualizationPage extends Page
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(InfGlmMeasurementResource::getUrl('edit', ['record' => $this->record]))
                 ->color('gray'),

@@ -20,6 +20,8 @@ class ProfessionalExperienceTypesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\ProfessionalExperienceType::query())
+            ->modelLabel('Berufserfahrungstyp')
+            ->pluralModelLabel('Berufserfahrungstypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

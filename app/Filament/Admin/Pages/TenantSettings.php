@@ -76,13 +76,13 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.general_information'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.pages.tenant_settings.company_name'))
+                            ->label(t('railsky.pages.tenant_settings.company_name'))
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
 
                         Forms\Components\Placeholder::make('current_logo')
-                            ->label(__('railsky.pages.tenant_settings.current_logo'))
+                            ->label(t('railsky.pages.tenant_settings.current_logo'))
                             ->content(function () {
                                 $tenant = current_tenant();
                                 if ($tenant && $tenant->logo) {
@@ -98,7 +98,7 @@ class TenantSettings extends Page implements HasForms
                             ->visible(fn () => current_tenant()->logo),
 
                         Forms\Components\FileUpload::make('logo')
-                            ->label(__('railsky.pages.tenant_settings.upload_new_logo'))
+                            ->label(t('railsky.pages.tenant_settings.upload_new_logo'))
                             ->image()
                             ->disk('public')
                             ->directory('tenant-logos')
@@ -112,16 +112,16 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.contact_information'))
                     ->schema([
                         Forms\Components\TextInput::make('contact_name')
-                            ->label(__('railsky.pages.tenant_settings.contact_person'))
+                            ->label(t('railsky.pages.tenant_settings.contact_person'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('contact_email')
-                            ->label(__('railsky.fields.email'))
+                            ->label(t('railsky.fields.email'))
                             ->email()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('contact_phone')
-                            ->label(__('railsky.labels.phone'))
+                            ->label(t('railsky.labels.phone'))
                             ->tel()
                             ->maxLength(255),
                     ])->columns(3),
@@ -129,19 +129,19 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.address'))
                     ->schema([
                         Forms\Components\TextInput::make('address')
-                            ->label(__('railsky.pages.tenant_settings.street'))
+                            ->label(t('railsky.pages.tenant_settings.street'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('postal_code')
-                            ->label(__('railsky.pages.tenant_settings.postal_code'))
+                            ->label(t('railsky.pages.tenant_settings.postal_code'))
                             ->maxLength(20),
 
                         Forms\Components\TextInput::make('city')
-                            ->label(__('railsky.pages.tenant_settings.city'))
+                            ->label(t('railsky.pages.tenant_settings.city'))
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('country')
-                            ->label(__('railsky.pages.tenant_settings.country'))
+                            ->label(t('railsky.pages.tenant_settings.country'))
                             ->default('Deutschland')
                             ->maxLength(255),
                     ])->columns(4),
@@ -149,7 +149,7 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.default_settings'))
                     ->schema([
                         Forms\Components\Select::make('default_nationality_code')
-                            ->label(__('railsky.pages.tenant_settings.default_nationality'))
+                            ->label(t('railsky.pages.tenant_settings.default_nationality'))
                             ->options(\App\Models\Nationality::getForSelect())
                             ->searchable()
                             ->default('DE')
@@ -159,7 +159,7 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.design_settings'))
                     ->schema([
                         Forms\Components\Select::make('design_theme_id')
-                            ->label(__('railsky.pages.tenant_settings.design_theme'))
+                            ->label(t('railsky.pages.tenant_settings.design_theme'))
                             ->options(function () {
                                 return \App\Models\DesignTheme::where('is_active', true)
                                     ->pluck('name', 'id')
@@ -186,7 +186,7 @@ class TenantSettings extends Page implements HasForms
                 Section::make(__('railsky.pages.tenant_settings.imprint_section'))
                     ->schema([
                         Forms\Components\Textarea::make('imprint_text')
-                            ->label(__('railsky.pages.tenant_settings.imprint_text'))
+                            ->label(t('railsky.pages.tenant_settings.imprint_text'))
                             ->helperText(t('railsky.pages.tenant_settings.imprint_text_help'))
                             ->rows(6)
                             ->columnSpanFull(),
@@ -219,7 +219,7 @@ class TenantSettings extends Page implements HasForms
     {
         return [
             Actions\Action::make('save')
-                ->label(__('railsky.common.save'))
+                ->label(t('railsky.common.save'))
                 ->submit('save'),
         ];
     }

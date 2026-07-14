@@ -87,15 +87,15 @@ class InfGlmMeasurementResource extends Resource
             Section::make(__('railsky.fields.general'))
                 ->schema([
                     Forms\Components\TextInput::make('name')
-                        ->label(__('railsky.fields.name'))
+                        ->label(t('railsky.fields.name'))
                         ->required()
                         ->maxLength(255),
                     Forms\Components\DatePicker::make('measurement_date')
-                        ->label(__('railsky.track_geometry.labels.measurement_date'))
+                        ->label(t('railsky.track_geometry.labels.measurement_date'))
                         ->required()
                         ->default(today()),
                     Forms\Components\TextInput::make('measured_by')
-                        ->label(__('railsky.track_geometry.labels.measured_by'))
+                        ->label(t('railsky.track_geometry.labels.measured_by'))
                         ->nullable()
                         ->maxLength(255),
                 ])->columns(3),
@@ -104,7 +104,7 @@ class InfGlmMeasurementResource extends Resource
                 ->schema([
                     Forms\Components\Hidden::make('line_id'),
                     Forms\Components\Select::make('import_model_id')
-                        ->label(__('railsky.track_geometry.import_model.label'))
+                        ->label(t('railsky.track_geometry.import_model.label'))
                         ->helperText(t('railsky.track_geometry.help.import_model_for_campaign'))
                         ->options(InfGlmImportModel::active()->orderBy('name')->pluck('name', 'id'))
                         ->required()
@@ -114,7 +114,7 @@ class InfGlmMeasurementResource extends Resource
             Section::make(__('railsky.fields.notes'))
                 ->schema([
                     Forms\Components\Textarea::make('notes')
-                        ->label(__('railsky.fields.notes'))
+                        ->label(t('railsky.fields.notes'))
                         ->rows(3)
                         ->columnSpanFull(),
                 ])->collapsed(),
@@ -126,19 +126,19 @@ class InfGlmMeasurementResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('measurement_date')
-                    ->label(__('railsky.track_geometry.labels.measurement_date'))
+                    ->label(t('railsky.track_geometry.labels.measurement_date'))
                     ->date('d.m.Y')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('importModel.name')
-                    ->label(__('railsky.track_geometry.import_model.label'))
+                    ->label(t('railsky.track_geometry.import_model.label'))
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('files_count')
-                    ->label(__('railsky.track_geometry.measurement_file.plural_label'))
+                    ->label(t('railsky.track_geometry.measurement_file.plural_label'))
                     ->counts('files')
                     ->badge()
                     ->color('info'),
@@ -147,7 +147,7 @@ class InfGlmMeasurementResource extends Resource
                     ->getStateUsing(fn ($record) => $record->km_range)
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'gray',
@@ -158,19 +158,19 @@ class InfGlmMeasurementResource extends Resource
                     })
                     ->formatStateUsing(fn ($state) => __("railsky.track_geometry.measurement.status.{$state}")),
                 Tables\Columns\TextColumn::make('defects_count')
-                    ->label(__('railsky.inspection.resources.defect.plural_label'))
+                    ->label(t('railsky.inspection.resources.defect.plural_label'))
                     ->counts('defects')
                     ->badge()
                     ->color('danger'),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         'pending' => __('railsky.track_geometry.measurement.status.pending'),
                         'importing' => __('railsky.track_geometry.measurement.status.importing'),
@@ -180,14 +180,14 @@ class InfGlmMeasurementResource extends Resource
             ])
             ->recordActions([
                 Actions\Action::make('visualization')
-                    ->label(__('railsky.track_geometry.actions.visualization'))
+                    ->label(t('railsky.track_geometry.actions.visualization'))
                     ->icon('heroicon-o-presentation-chart-line')
                     ->color('info')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurement::STATUS_COMPLETED)
                     ->url(fn ($record) => InfGlmMeasurementResource::getUrl('visualization', ['record' => $record])),
 
                 Actions\Action::make('generate_defects')
-                    ->label(__('railsky.track_geometry.actions.generate_defects'))
+                    ->label(t('railsky.track_geometry.actions.generate_defects'))
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('danger')
                     ->visible(fn ($record) => $record->status === InfGlmMeasurement::STATUS_COMPLETED)

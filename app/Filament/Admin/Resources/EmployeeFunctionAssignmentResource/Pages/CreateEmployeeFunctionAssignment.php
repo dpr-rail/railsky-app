@@ -79,7 +79,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
             ->body(__('railsky.messages.create_employment_start_report_prompt', ['employee' => $employee->full_name]))
             ->recordActions([
                 NotificationAction::make('create_report')
-                    ->label(__('railsky.actions.create_report'))
+                    ->label(t('railsky.actions.create_report'))
                     ->url(AuthorityReportResource::getUrl('create', [
                         'employee_id' => $employee->id,
                         'additional_certificate_id' => $certificate->id,
@@ -88,7 +88,7 @@ class CreateEmployeeFunctionAssignment extends CreateRecord
                     ->button()
                     ->markAsRead(),
                 NotificationAction::make('dismiss')
-                    ->label(__('railsky.actions.later'))
+                    ->label(t('railsky.actions.later'))
                     ->close()
                     ->markAsRead(),
             ])

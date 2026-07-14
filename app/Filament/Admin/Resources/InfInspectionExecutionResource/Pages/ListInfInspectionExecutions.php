@@ -16,7 +16,7 @@ class ListInfInspectionExecutions extends ListRecords
     {
         return [
             Actions\Action::make('generate')
-                ->label(__('railsky.actions.generate_inspections'))
+                ->label(t('railsky.actions.generate_inspections'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->action(function () {

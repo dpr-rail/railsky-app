@@ -93,7 +93,7 @@ class EmployeeFieldRequirementResource extends Resource
                     ->description(t('railsky.help.field_requirement_scope'))
                     ->schema([
                         Forms\Components\Select::make('employee_function_id')
-                            ->label(__('railsky.labels.function'))
+                            ->label(t('railsky.labels.function'))
                             ->options(EmployeeFunction::pluck('name', 'id'))
                             ->searchable()
                             ->nullable()
@@ -109,7 +109,7 @@ class EmployeeFieldRequirementResource extends Resource
                 Section::make(__('railsky.sections.field_details'))
                     ->schema([
                         Forms\Components\Select::make('field_name')
-                            ->label(__('railsky.labels.field'))
+                            ->label(t('railsky.labels.field'))
                             ->options(function (callable $get, $record) {
                                 // Get selected function
                                 $employeeFunctionId = $get('employee_function_id');
@@ -173,7 +173,7 @@ class EmployeeFieldRequirementResource extends Resource
                             }),
 
                         Forms\Components\Select::make('requirement_level')
-                            ->label(__('railsky.labels.requirement_level'))
+                            ->label(t('railsky.labels.requirement_level'))
                             ->options([
                                 EmployeeFieldRequirement::LEVEL_HIDDEN => __('railsky.options.requirement_level.hidden'),
                                 EmployeeFieldRequirement::LEVEL_OPTIONAL => __('railsky.options.requirement_level.optional'),
@@ -184,13 +184,13 @@ class EmployeeFieldRequirementResource extends Resource
                             ->live(),
 
                         Forms\Components\TextInput::make('display_order')
-                            ->label(__('railsky.labels.display_order'))
+                            ->label(t('railsky.labels.display_order'))
                             ->numeric()
                             ->default(0)
                             ->helperText(t('railsky.help.smaller_numbers_shown_first')),
 
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(2)
                             ->columnSpanFull()
                             ->helperText(t('railsky.help.optional_explanation_for_user')),
@@ -201,7 +201,7 @@ class EmployeeFieldRequirementResource extends Resource
                     ->description(t('railsky.help.additional_validation_rules_json'))
                     ->schema([
                         Forms\Components\KeyValue::make('validation_rules')
-                            ->label(__('railsky.labels.validation_rules'))
+                            ->label(t('railsky.labels.validation_rules'))
                             ->keyLabel(__('railsky.labels.rule'))
                             ->valueLabel(__('railsky.labels.value'))
                             ->helperText(t('railsky.help.validation_rules_example')),
@@ -217,7 +217,7 @@ class EmployeeFieldRequirementResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with('employeeFunction'))
             ->columns([
                 Tables\Columns\TextColumn::make('field_label')
-                    ->label(__('railsky.labels.field'))
+                    ->label(t('railsky.labels.field'))
                     ->searchable(query: function ($query, $search) {
                         return $query->where('field_name', 'like', "%{$search}%");
                     })
@@ -226,12 +226,12 @@ class EmployeeFieldRequirementResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('scope_description')
-                    ->label(__('railsky.sections.scope'))
+                    ->label(t('railsky.sections.scope'))
                     ->badge()
                     ->color(fn ($record) => $record->isTenantWide() ? 'success' : 'info'),
 
                 Tables\Columns\TextColumn::make('requirement_level')
-                    ->label(__('railsky.labels.requirement_short'))
+                    ->label(t('railsky.labels.requirement_short'))
                     ->badge()
                     ->formatStateUsing(fn ($state) => match ($state) {
                         EmployeeFieldRequirement::LEVEL_HIDDEN => __('railsky.options.requirement_level.hidden_short'),
@@ -247,18 +247,18 @@ class EmployeeFieldRequirementResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('display_order')
-                    ->label(__('railsky.labels.order_short'))
+                    ->label(t('railsky.labels.order_short'))
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('employee_function_id')
-                    ->label(__('railsky.labels.function'))
+                    ->label(t('railsky.labels.function'))
                     ->options(fn () => [
                         'null' => __('railsky.labels.tenant_wide'),
                         ...EmployeeFunction::pluck('name', 'id')->toArray(),
@@ -272,7 +272,7 @@ class EmployeeFieldRequirementResource extends Resource
                     }),
 
                 Tables\Filters\SelectFilter::make('requirement_level')
-                    ->label(__('railsky.labels.requirement_level'))
+                    ->label(t('railsky.labels.requirement_level'))
                     ->options([
                         EmployeeFieldRequirement::LEVEL_HIDDEN => __('railsky.options.requirement_level.hidden_short'),
                         EmployeeFieldRequirement::LEVEL_OPTIONAL => __('railsky.options.requirement_level.optional_short'),

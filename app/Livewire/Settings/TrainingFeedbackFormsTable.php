@@ -20,6 +20,8 @@ class TrainingFeedbackFormsTable extends BaseSettingsTable
     {
         return $table
             ->query(TrainingFeedbackForm::query())
+            ->modelLabel('Feedback-Formular')
+            ->pluralModelLabel('Feedback-Formulare')
             ->columns([
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('form_type')->label('Typ')->badge(),

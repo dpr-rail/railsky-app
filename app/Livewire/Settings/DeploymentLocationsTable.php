@@ -26,6 +26,8 @@ class DeploymentLocationsTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\DeploymentLocation::query())
+            ->modelLabel('Einsatzstelle')
+            ->pluralModelLabel('Einsatzstellen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

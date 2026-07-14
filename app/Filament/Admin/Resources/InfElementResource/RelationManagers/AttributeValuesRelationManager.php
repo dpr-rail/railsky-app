@@ -31,7 +31,7 @@ class AttributeValuesRelationManager extends RelationManager
         return $schema
             ->schema([
                 Forms\Components\Select::make('attribute_id')
-                    ->label(__('railsky.labels.attribute'))
+                    ->label(t('railsky.labels.attribute'))
                     ->options($availableAttributes->mapWithKeys(fn ($attr) => [
                         $attr->id => app()->getLocale() === 'de' ? $attr->label_de : ($attr->label_en ?? $attr->label_de),
                     ]))
@@ -42,46 +42,46 @@ class AttributeValuesRelationManager extends RelationManager
 
                 // Dynamic value fields based on data type
                 Forms\Components\TextInput::make('value_string')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'string')
                     ->maxLength(65535),
 
                 Forms\Components\Textarea::make('value_string')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'text')
                     ->rows(3),
 
                 Forms\Components\TextInput::make('value_integer')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'integer')
                     ->numeric()
                     ->integer(),
 
                 Forms\Components\TextInput::make('value_decimal')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'decimal')
                     ->numeric()
                     ->step(0.000001),
 
                 Forms\Components\Toggle::make('value_boolean')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'boolean'),
 
                 Forms\Components\DatePicker::make('value_date')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'date'),
 
                 Forms\Components\DateTimePicker::make('value_datetime')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'datetime'),
 
                 Forms\Components\Select::make('value_string')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'enum')
                     ->options(fn (Get $get) => $this->getEnumOptions($get('attribute_id'))),
 
                 Forms\Components\Select::make('value_reference')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->visible(fn (Get $get) => $this->getAttributeDataType($get('attribute_id')) === 'reference')
                     ->options(fn (Get $get) => $this->getReferenceOptions($get('attribute_id')))
                     ->searchable(),
@@ -94,21 +94,21 @@ class AttributeValuesRelationManager extends RelationManager
             ->recordTitleAttribute('attribute.label_de')
             ->columns([
                 Tables\Columns\TextColumn::make('attribute.label_de')
-                    ->label(__('railsky.labels.attribute'))
+                    ->label(t('railsky.labels.attribute'))
                     ->sortable()
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('attribute.data_type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->badge()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('display_value')
-                    ->label(__('railsky.labels.value'))
+                    ->label(t('railsky.labels.value'))
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->label(__('railsky.labels.updated_at'))
+                    ->label(t('railsky.labels.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

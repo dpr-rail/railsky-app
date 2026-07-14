@@ -37,18 +37,18 @@ class InfGlmImportPreviewPage extends Page
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(InfGlmImportModelResource::getUrl('edit', ['record' => $this->record]))
                 ->color('gray'),
 
             Actions\Action::make('upload_test_file')
-                ->label(__('railsky.track_geometry.actions.upload_test_file'))
+                ->label(t('railsky.track_geometry.actions.upload_test_file'))
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('primary')
                 ->form([
                     Forms\Components\FileUpload::make('test_file')
-                        ->label(__('railsky.track_geometry.labels.glm_file'))
+                        ->label(t('railsky.track_geometry.labels.glm_file'))
                         ->required()
                         ->disk('local')
                         ->directory('glm-preview')
@@ -56,7 +56,7 @@ class InfGlmImportPreviewPage extends Page
                         ->maxSize(10 * 1024),
 
                     Forms\Components\TextInput::make('max_rows')
-                        ->label(__('railsky.track_geometry.labels.preview_max_rows'))
+                        ->label(t('railsky.track_geometry.labels.preview_max_rows'))
                         ->integer()
                         ->default(50)
                         ->minValue(5)

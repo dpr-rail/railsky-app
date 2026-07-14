@@ -20,30 +20,30 @@ class MedicalExaminationTypeForm
                 Section::make(__('railsky.sections.medical_examination_type_details'))
                     ->schema([
                         TextInput::make('name')
-                            ->label(__('railsky.labels.name_english'))
+                            ->label(t('railsky.labels.name_english'))
                             ->required()
                             ->maxLength(255),
 
                         TextInput::make('name_de')
-                            ->label(__('railsky.labels.name_german'))
+                            ->label(t('railsky.labels.name_german'))
                             ->maxLength(255),
 
                         TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(50),
 
                         Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3),
 
                         Textarea::make('description_de')
-                            ->label(__('railsky.labels.description_german'))
+                            ->label(t('railsky.labels.description_german'))
                             ->rows(3),
 
                         Select::make('type')
-                            ->label(__('railsky.labels.examination_base_type'))
+                            ->label(t('railsky.labels.examination_base_type'))
                             ->options([
                                 'medical' => __('railsky.options.examination_type.medical'),
                                 'psychological' => __('railsky.options.examination_type.psychological'),
@@ -53,27 +53,27 @@ class MedicalExaminationTypeForm
                             ->helperText(t('railsky.help.examination_base_type')),
 
                         TextInput::make('validity_months')
-                            ->label(__('railsky.labels.validity_duration_months'))
+                            ->label(t('railsky.labels.validity_duration_months'))
                             ->numeric()
                             ->required()
                             ->default(36)
                             ->helperText(t('railsky.help.default_validity_duration')),
 
                         TextInput::make('renewal_reminder_days')
-                            ->label(__('railsky.labels.renewal_reminder_days'))
+                            ->label(t('railsky.labels.renewal_reminder_days'))
                             ->numeric()
                             ->default(60),
 
                         Toggle::make('is_mandatory')
-                            ->label(__('railsky.labels.mandatory_examination'))
+                            ->label(t('railsky.labels.mandatory_examination'))
                             ->default(false),
 
                         Toggle::make('is_active')
-                            ->label(__('railsky.fields.active'))
+                            ->label(t('railsky.fields.active'))
                             ->default(true),
 
                         TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(2),
@@ -82,7 +82,7 @@ class MedicalExaminationTypeForm
                     ->description(t('railsky.help.functions_requiring_examination'))
                     ->schema([
                         Select::make('required_for_functions')
-                            ->label(__('railsky.labels.required_for_functions'))
+                            ->label(t('railsky.labels.required_for_functions'))
                             ->multiple()
                             ->options(EmployeeFunction::pluck('name', 'id'))
                             ->searchable()
@@ -94,24 +94,24 @@ class MedicalExaminationTypeForm
                     ->description(t('railsky.help.age_dependent_requirements'))
                     ->schema([
                         Repeater::make('age_requirements')
-                            ->label(__('railsky.labels.age_dependent_intervals'))
+                            ->label(t('railsky.labels.age_dependent_intervals'))
                             ->schema([
                                 TextInput::make('min_age')
-                                    ->label(__('railsky.labels.min_age'))
+                                    ->label(t('railsky.labels.min_age'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(16)
                                     ->maxValue(99),
 
                                 TextInput::make('max_age')
-                                    ->label(__('railsky.labels.max_age'))
+                                    ->label(t('railsky.labels.max_age'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(16)
                                     ->maxValue(99),
 
                                 TextInput::make('interval_months')
-                                    ->label(__('railsky.labels.interval_months'))
+                                    ->label(t('railsky.labels.interval_months'))
                                     ->numeric()
                                     ->required()
                                     ->minValue(1)
@@ -126,16 +126,16 @@ class MedicalExaminationTypeForm
                 Section::make(__('railsky.sections.external_providers'))
                     ->schema([
                         Toggle::make('requires_external_provider')
-                            ->label(__('railsky.labels.requires_external_provider'))
+                            ->label(t('railsky.labels.requires_external_provider'))
                             ->reactive(),
 
                         Textarea::make('external_provider_requirements')
-                            ->label(__('railsky.labels.external_provider_requirements'))
+                            ->label(t('railsky.labels.external_provider_requirements'))
                             ->rows(3)
                             ->visible(fn ($get) => $get('requires_external_provider')),
 
                         TextInput::make('standard_cost')
-                            ->label(__('railsky.labels.standard_cost'))
+                            ->label(t('railsky.labels.standard_cost'))
                             ->numeric()
                             ->step(0.01)
                             ->prefix('€'),

@@ -20,7 +20,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn () => static::getResource()::getUrl('index'))
                 ->color('gray'),
@@ -34,19 +34,19 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                 Section::make(__('railsky.sections.event_information'))
                     ->schema([
                         TextEntry::make('name')
-                            ->label(__('railsky.labels.event_name')),
+                            ->label(t('railsky.labels.event_name')),
                         TextEntry::make('employeeMonitoring.employee.full_name')
-                            ->label(__('railsky.labels.employee')),
+                            ->label(t('railsky.labels.employee')),
                         TextEntry::make('employeeMonitoring.employee.deploymentLocation.name')
-                            ->label(__('railsky.labels.deployment_location')),
+                            ->label(t('railsky.labels.deployment_location')),
                         TextEntry::make('window_start_date')
-                            ->label(__('railsky.labels.window_start'))
+                            ->label(t('railsky.labels.window_start'))
                             ->date('d.m.Y'),
                         TextEntry::make('window_end_date')
-                            ->label(__('railsky.labels.window_end'))
+                            ->label(t('railsky.labels.window_end'))
                             ->date('d.m.Y'),
                         TextEntry::make('planned_date')
-                            ->label(__('railsky.fields.planned_date'))
+                            ->label(t('railsky.fields.planned_date'))
                             ->date('d.m.Y')
                             ->placeholder('-'),
                     ])
@@ -55,7 +55,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                 Section::make(__('railsky.sections.execution_details'))
                     ->schema([
                         TextEntry::make('status')
-                            ->label(__('railsky.fields.status'))
+                            ->label(t('railsky.fields.status'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'completed' => 'success',
@@ -72,17 +72,17 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                                 default => $state,
                             }),
                         TextEntry::make('executor.full_name')
-                            ->label(__('railsky.labels.executor'))
+                            ->label(t('railsky.labels.executor'))
                             ->placeholder('-'),
                         TextEntry::make('executed_at')
-                            ->label(__('railsky.labels.executed_at'))
+                            ->label(t('railsky.labels.executed_at'))
                             ->dateTime('d.m.Y H:i')
                             ->placeholder('-'),
                         TextEntry::make('location')
-                            ->label(__('railsky.labels.location'))
+                            ->label(t('railsky.labels.location'))
                             ->placeholder('-'),
                         TextEntry::make('overall_score')
-                            ->label(__('railsky.labels.overall_score'))
+                            ->label(t('railsky.labels.overall_score'))
                             ->suffix('%')
                             ->placeholder('-')
                             ->visible(fn ($record) => $record->overall_score !== null),
@@ -98,10 +98,10 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                                 Grid::make(3)
                                     ->schema([
                                         TextEntry::make('criteria_name')
-                                            ->label(__('railsky.labels.criterion'))
+                                            ->label(t('railsky.labels.criterion'))
                                             ->weight('bold'),
                                         TextEntry::make('criteria_type')
-                                            ->label(__('railsky.labels.type'))
+                                            ->label(t('railsky.labels.type'))
                                             ->badge()
                                             ->formatStateUsing(fn (string $state): string => match ($state) {
                                                 'score' => __('railsky.criterion_types.score'),
@@ -117,7 +117,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                                                 default => $state,
                                             }),
                                         TextEntry::make('value_display')
-                                            ->label(__('railsky.labels.value'))
+                                            ->label(t('railsky.labels.value'))
                                             ->state(function ($record) {
                                                 return match ($record->criteria_type) {
                                                     'score' => "{$record->score} / {$record->max_score} (".number_format($record->getPercentageScore(), 1).'%)',
@@ -130,12 +130,12 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                                             }),
                                     ]),
                                 ImageEntry::make('text_value')
-                                    ->label(__('railsky.labels.signature'))
+                                    ->label(t('railsky.labels.signature'))
                                     ->disk('local')
                                     ->visible(fn ($record) => $record->criteria_type === 'signature' && $record->text_value)
                                     ->height(100),
                                 TextEntry::make('note_value')
-                                    ->label(__('railsky.labels.note'))
+                                    ->label(t('railsky.labels.note'))
                                     ->visible(fn ($record) => $record->criteria_type === 'select_with_note' && $record->note_value)
                                     ->columnSpanFull(),
                             ])
@@ -147,17 +147,17 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                 Section::make(__('railsky.sections.observations_recommendations'))
                     ->schema([
                         TextEntry::make('observations')
-                            ->label(__('railsky.labels.observations'))
+                            ->label(t('railsky.labels.observations'))
                             ->markdown()
                             ->placeholder('-')
                             ->columnSpanFull(),
                         TextEntry::make('recommendations')
-                            ->label(__('railsky.labels.recommendations'))
+                            ->label(t('railsky.labels.recommendations'))
                             ->markdown()
                             ->placeholder('-')
                             ->columnSpanFull(),
                         TextEntry::make('notes')
-                            ->label(__('railsky.labels.notes'))
+                            ->label(t('railsky.labels.notes'))
                             ->markdown()
                             ->placeholder('-')
                             ->columnSpanFull(),

@@ -35,20 +35,20 @@ class ContentItemsRelationManager extends RelationManager
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->label(__('railsky.training.labels.content_type')),
+                    ->label(t('railsky.training.labels.content_type')),
 
                 Forms\Components\TextInput::make('required_repetitions')
                     ->required()
                     ->numeric()
                     ->minValue(1)
                     ->default(1)
-                    ->label(__('railsky.training.labels.required_repetitions')),
+                    ->label(t('railsky.training.labels.required_repetitions')),
 
                 Forms\Components\TextInput::make('completed_repetitions')
                     ->numeric()
                     ->minValue(0)
                     ->default(0)
-                    ->label(__('railsky.training.labels.completed_repetitions'))
+                    ->label(t('railsky.training.labels.completed_repetitions'))
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText(t('railsky.training.help.completed_repetitions_auto')),
@@ -56,7 +56,7 @@ class ContentItemsRelationManager extends RelationManager
                 Forms\Components\Textarea::make('modification_reason')
                     ->rows(2)
                     ->columnSpanFull()
-                    ->label(__('railsky.training.labels.modification_reason'))
+                    ->label(t('railsky.training.labels.modification_reason'))
                     ->helperText(t('railsky.training.help.modification_reason')),
             ]);
     }
@@ -67,33 +67,33 @@ class ContentItemsRelationManager extends RelationManager
             ->recordTitleAttribute('trainingContentType.name')
             ->columns([
                 Tables\Columns\TextColumn::make('trainingContentType.name')
-                    ->label(__('railsky.training.labels.content_type'))
+                    ->label(t('railsky.training.labels.content_type'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('trainingContentType.measurement_unit')
-                    ->label(__('railsky.training.labels.unit'))
+                    ->label(t('railsky.training.labels.unit'))
                     ->badge(),
 
                 Tables\Columns\TextColumn::make('required_repetitions')
-                    ->label(__('railsky.training.labels.required'))
+                    ->label(t('railsky.training.labels.required'))
                     ->sortable()
                     ->alignCenter(),
 
                 Tables\Columns\TextColumn::make('completed_repetitions')
-                    ->label(__('railsky.status.completed'))
+                    ->label(t('railsky.status.completed'))
                     ->sortable()
                     ->alignCenter()
                     ->color(fn ($record) => $record->isCompleted() ? 'success' : 'warning'),
 
                 Tables\Columns\TextColumn::make('progress')
-                    ->label(__('railsky.labels.progress'))
+                    ->label(t('railsky.labels.progress'))
                     ->getStateUsing(fn ($record) => $record->completionPercentage().'%')
                     ->badge()
                     ->color(fn ($record) => $record->isCompleted() ? 'success' : 'warning'),
 
                 Tables\Columns\IconColumn::make('is_completed')
-                    ->label(__('railsky.status.completed'))
+                    ->label(t('railsky.status.completed'))
                     ->boolean()
                     ->getStateUsing(fn ($record) => $record->isCompleted())
                     ->trueIcon('heroicon-o-check-circle')
@@ -102,14 +102,14 @@ class ContentItemsRelationManager extends RelationManager
                     ->falseColor('gray'),
 
                 Tables\Columns\TextColumn::make('modification_reason')
-                    ->label(__('railsky.training.labels.modified'))
+                    ->label(t('railsky.training.labels.modified'))
                     ->limit(30)
                     ->tooltip(fn ($record) => $record->modification_reason)
                     ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_completed')
-                    ->label(__('railsky.status.completed'))
+                    ->label(t('railsky.status.completed'))
                     ->queries(
                         true: fn ($query) => $query->whereColumn('completed_repetitions', '>=', 'required_repetitions'),
                         false: fn ($query) => $query->whereColumn('completed_repetitions', '<', 'required_repetitions'),
@@ -117,12 +117,12 @@ class ContentItemsRelationManager extends RelationManager
             ])
             ->headerActions([
                 Actions\CreateAction::make()
-                    ->label(__('railsky.training.actions.add_content_item'))
+                    ->label(t('railsky.training.actions.add_content_item'))
                     ->modalHeading(t('railsky.training.labels.add_training_content_item_heading')),
             ])
             ->recordActions([
                 Actions\Action::make('record_learning')
-                    ->label(__('railsky.training.actions.record_learning'))
+                    ->label(t('railsky.training.actions.record_learning'))
                     ->icon('heroicon-o-plus-circle')
                     ->color('success')
                     ->visible(fn ($record) => ! $record->isCompleted() && $this->getOwnerRecord()->status === 'active')
@@ -145,7 +145,7 @@ class ContentItemsRelationManager extends RelationManager
                                 ->icon('heroicon-o-book-open')
                                 ->schema([
                                     Forms\Components\Placeholder::make('content_type_info')
-                                        ->label(__('railsky.training.labels.measurement_unit'))
+                                        ->label(t('railsky.training.labels.measurement_unit'))
                                         ->content(ucfirst($measurementUnit))
                                         ->columnSpanFull(),
                                 ]),
@@ -153,13 +153,13 @@ class ContentItemsRelationManager extends RelationManager
                             Section::make(__('railsky.training.sections.session_details'))
                                 ->schema([
                                     Forms\Components\DatePicker::make('completed_date')
-                                        ->label(__('railsky.training.labels.date'))
+                                        ->label(t('railsky.training.labels.date'))
                                         ->required()
                                         ->default(now())
                                         ->maxDate(now()),
 
                                     Forms\Components\TimePicker::make('start_time')
-                                        ->label(__('railsky.training.labels.start_time'))
+                                        ->label(t('railsky.training.labels.start_time'))
                                         ->seconds(false)
                                         ->live()
                                         ->afterStateUpdated(function ($state, $set, $get) use ($canCalculateDuration, $measurementUnit) {
@@ -167,7 +167,7 @@ class ContentItemsRelationManager extends RelationManager
                                         }),
 
                                     Forms\Components\TimePicker::make('end_time')
-                                        ->label(__('railsky.training.labels.end_time'))
+                                        ->label(t('railsky.training.labels.end_time'))
                                         ->seconds(false)
                                         ->live()
                                         ->afterStateUpdated(function ($state, $set, $get) use ($canCalculateDuration, $measurementUnit) {
@@ -175,11 +175,11 @@ class ContentItemsRelationManager extends RelationManager
                                         }),
 
                                     Forms\Components\TextInput::make('shift_name')
-                                        ->label(__('railsky.training.labels.shift_name'))
+                                        ->label(t('railsky.training.labels.shift_name'))
                                         ->placeholder(__('railsky.training.help.shift_name_placeholder')),
 
                                     Forms\Components\TextInput::make('duration_value')
-                                        ->label(__('railsky.training.labels.duration'))
+                                        ->label(t('railsky.training.labels.duration'))
                                         ->numeric()
                                         ->minValue($contentType->minimum_duration ?? 0.01)
                                         ->step(0.01)
@@ -199,7 +199,7 @@ class ContentItemsRelationManager extends RelationManager
                                         ->helperText(t('railsky.training.help.credit_ratio', ['ratio' => $contentType->alternative_ratio_value])),
 
                                     Forms\Components\Placeholder::make('credited_duration_preview')
-                                        ->label(__('railsky.training.labels.credited_duration'))
+                                        ->label(t('railsky.training.labels.credited_duration'))
                                         ->visible($contentType->has_alternative_ratio)
                                         ->content(function (Get $get) use ($contentType, $measurementUnit) {
                                             $duration = (float) ($get('duration_value') ?? 0);
@@ -223,7 +223,7 @@ class ContentItemsRelationManager extends RelationManager
                             Section::make(__('railsky.training.sections.trainer_information'))
                                 ->schema([
                                     Forms\Components\Radio::make('trainer_type')
-                                        ->label(__('railsky.training.labels.trainer_type'))
+                                        ->label(t('railsky.training.labels.trainer_type'))
                                         ->options([
                                             'internal' => __('railsky.training.options.trainer_type.internal'),
                                             'external' => __('railsky.training.options.trainer_type.external'),
@@ -233,7 +233,7 @@ class ContentItemsRelationManager extends RelationManager
                                         ->live(),
 
                                     Forms\Components\Select::make('trainer_employee_id')
-                                        ->label(__('railsky.training.labels.internal_trainer'))
+                                        ->label(t('railsky.training.labels.internal_trainer'))
                                         ->options(function () {
                                             return Employee::where('id', '!=', Auth::user()->employee_id ?? 0)
                                                 ->get()
@@ -245,19 +245,19 @@ class ContentItemsRelationManager extends RelationManager
                                         ->required(fn (Get $get) => $get('trainer_type') === 'internal'),
 
                                     Forms\Components\TextInput::make('external_trainer_name')
-                                        ->label(__('railsky.training.labels.trainer_name'))
+                                        ->label(t('railsky.training.labels.trainer_name'))
                                         ->visible(fn (Get $get) => $get('trainer_type') === 'external')
                                         ->required(fn (Get $get) => $get('trainer_type') === 'external'),
 
                                     Forms\Components\TextInput::make('external_trainer_company')
-                                        ->label(__('railsky.training.labels.trainer_company'))
+                                        ->label(t('railsky.training.labels.trainer_company'))
                                         ->visible(fn (Get $get) => $get('trainer_type') === 'external'),
                                 ]),
 
                             Section::make(__('railsky.training.sections.notes'))
                                 ->schema([
                                     Forms\Components\Textarea::make('trainee_notes')
-                                        ->label(__('railsky.labels.notes'))
+                                        ->label(t('railsky.labels.notes'))
                                         ->rows(2)
                                         ->placeholder(__('railsky.training.help.learning_session_notes_placeholder')),
                                 ]),
@@ -356,7 +356,7 @@ class ContentItemsRelationManager extends RelationManager
                     ->modalWidth('xl'),
 
                 Actions\Action::make('view_records')
-                    ->label(__('railsky.training.actions.view_records'))
+                    ->label(t('railsky.training.actions.view_records'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->modalHeading(t('railsky.training.labels.learning_records_heading'))

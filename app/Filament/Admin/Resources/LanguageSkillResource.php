@@ -63,13 +63,13 @@ class LanguageSkillResource extends Resource
                 Section::make(__('railsky.sections.language_skill_details'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
-                            ->label(__('railsky.labels.employee'))
+                            ->label(t('railsky.labels.employee'))
                             ->relationship('employee', 'last_name')
                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->required(),
                         Forms\Components\Select::make('language')
-                            ->label(__('railsky.labels.language'))
+                            ->label(t('railsky.labels.language'))
                             ->options([
                                 'german' => __('railsky.options.language.german'),
                                 'english' => __('railsky.options.language.english'),
@@ -92,7 +92,7 @@ class LanguageSkillResource extends Resource
                             ->required()
                             ->searchable(),
                         Forms\Components\Select::make('level')
-                            ->label(__('railsky.labels.language_level'))
+                            ->label(t('railsky.labels.language_level'))
                             ->options([
                                 'A1' => __('railsky.options.language_level.a1'),
                                 'A2' => __('railsky.options.language_level.a2'),
@@ -104,10 +104,10 @@ class LanguageSkillResource extends Resource
                             ])
                             ->required(),
                         Forms\Components\TextInput::make('certificate')
-                            ->label(__('railsky.labels.certificate'))
+                            ->label(t('railsky.labels.certificate'))
                             ->maxLength(255),
                         Forms\Components\DatePicker::make('certificate_date')
-                            ->label(__('railsky.labels.certificate_date')),
+                            ->label(t('railsky.labels.certificate_date')),
                     ])->columns(2),
             ]);
     }
@@ -117,14 +117,14 @@ class LanguageSkillResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.labels.employee_number_short'))
+                    ->label(t('railsky.labels.employee_number_short'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.full_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->employee->first_name.' '.$record->employee->last_name)
                     ->searchable(['employee.first_name', 'employee.last_name']),
                 Tables\Columns\SelectColumn::make('language')
-                    ->label(__('railsky.labels.language'))
+                    ->label(t('railsky.labels.language'))
                     ->options([
                         'german' => __('railsky.options.language.german'),
                         'english' => __('railsky.options.language.english'),
@@ -145,23 +145,23 @@ class LanguageSkillResource extends Resource
                         'other' => __('railsky.options.language.other'),
                     ]),
                 Tables\Columns\BadgeColumn::make('level')
-                    ->label(__('railsky.labels.level_short'))
+                    ->label(t('railsky.labels.level_short'))
                     ->colors([
                         'danger' => ['A1', 'A2'],
                         'warning' => ['B1', 'B2'],
                         'success' => ['C1', 'C2', 'native'],
                     ]),
                 Tables\Columns\TextColumn::make('certificate')
-                    ->label(__('railsky.labels.certificate'))
+                    ->label(t('railsky.labels.certificate'))
                     ->limit(30),
                 Tables\Columns\TextColumn::make('certificate_date')
-                    ->label(__('railsky.labels.certificate_date'))
+                    ->label(t('railsky.labels.certificate_date'))
                     ->date()
                     ->sortable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('language')
-                    ->label(__('railsky.labels.language'))
+                    ->label(t('railsky.labels.language'))
                     ->options([
                         'german' => __('railsky.options.language.german'),
                         'english' => __('railsky.options.language.english'),
@@ -171,7 +171,7 @@ class LanguageSkillResource extends Resource
                         'other' => __('railsky.options.language.other'),
                     ]),
                 Tables\Filters\SelectFilter::make('level')
-                    ->label(__('railsky.labels.language_level'))
+                    ->label(t('railsky.labels.language_level'))
                     ->options([
                         'A1' => __('railsky.options.language_level.a1'),
                         'A2' => __('railsky.options.language_level.a2'),

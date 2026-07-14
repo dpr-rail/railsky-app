@@ -14,7 +14,7 @@ class ListInfElementTypes extends ListRecords
     {
         return [
             Actions\Action::make('viewTree')
-                ->label(__('railsky.infrastructure.element_types.view_tree'))
+                ->label(t('railsky.infrastructure.element_types.view_tree'))
                 ->icon('heroicon-o-rectangle-group')
                 ->url(fn () => route('filament.admin.pages.element-type-tree')),
             Actions\CreateAction::make(),

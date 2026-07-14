@@ -55,13 +55,13 @@ class InfInspectionChecklistResource extends Resource
         return $schema->schema([
             Section::make()->schema([
                 Forms\Components\Select::make('element_type_id')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->options(InfElementType::where('is_active', true)->orderBy('name_de')->pluck('name_de', 'id'))
                     ->required()
                     ->searchable(),
 
                 Forms\Components\TextInput::make('name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->required()
                     ->maxLength(255),
 
@@ -70,7 +70,7 @@ class InfInspectionChecklistResource extends Resource
                     ->maxLength(255),
 
                 Forms\Components\Textarea::make('description')
-                    ->label(__('railsky.fields.description'))
+                    ->label(t('railsky.fields.description'))
                     ->rows(3)
                     ->columnSpanFull(),
 
@@ -80,16 +80,16 @@ class InfInspectionChecklistResource extends Resource
                     ->columnSpanFull(),
 
                 Forms\Components\TextInput::make('sort_order')
-                    ->label(__('railsky.labels.sort_order'))
+                    ->label(t('railsky.labels.sort_order'))
                     ->numeric()
                     ->default(0),
 
                 Forms\Components\Toggle::make('is_active')
-                    ->label(__('railsky.labels.is_active'))
+                    ->label(t('railsky.labels.is_active'))
                     ->default(true),
 
                 Forms\Components\FileUpload::make('photos')
-                    ->label(__('railsky.inspection.labels.reference_photos'))
+                    ->label(t('railsky.inspection.labels.reference_photos'))
                     ->multiple()
                     ->image()
                     ->directory('checklist-photos')
@@ -103,44 +103,44 @@ class InfInspectionChecklistResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('name', $direction)),
 
                 Tables\Columns\TextColumn::make('elementType.name_de')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->sortable()
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('items_count')
-                    ->label(__('railsky.inspection.resources.checklist_item.plural_label'))
+                    ->label(t('railsky.inspection.resources.checklist_item.plural_label'))
                     ->counts('items')
                     ->badge()
                     ->color('gray'),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.labels.is_active'))
+                    ->label(t('railsky.labels.is_active'))
                     ->boolean()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.labels.sort_order'))
+                    ->label(t('railsky.labels.sort_order'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('element_type_id')
-                    ->label(__('railsky.infrastructure.labels.element_type'))
+                    ->label(t('railsky.infrastructure.labels.element_type'))
                     ->options(InfElementType::where('is_active', true)->orderBy('name_de')->pluck('name_de', 'id'))
                     ->searchable(),
 
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label(__('railsky.labels.is_active')),
+                    ->label(t('railsky.labels.is_active')),
             ])
             ->recordActions([
                 Actions\Action::make('manage_items')
-                    ->label(__('railsky.inspection.resources.checklist_item.plural_label'))
+                    ->label(t('railsky.inspection.resources.checklist_item.plural_label'))
                     ->icon('heroicon-o-list-bullet')
                     ->url(fn ($record) => static::getUrl('manage-items', ['record' => $record])),
                 Actions\EditAction::make(),

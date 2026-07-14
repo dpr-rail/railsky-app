@@ -59,23 +59,23 @@ class InfTimetablePriceResource extends Resource
             Section::make(__('railsky.infrastructure.timetable_price.sections.configuration'))->schema([
                 Grid::make(2)->schema([
                     Forms\Components\Select::make('train_type')
-                        ->label(__('railsky.infrastructure.timetable_price.labels.train_type_optional'))
+                        ->label(t('railsky.infrastructure.timetable_price.labels.train_type_optional'))
                         ->options(InfTrainPath::getTrainTypeOptions())
                         ->nullable()
                         ->placeholder(__('railsky.infrastructure.timetable_price.labels.all_train_types')),
                 ]),
                 Grid::make(3)->schema([
                     Forms\Components\TextInput::make('price_per_km')
-                        ->label(__('railsky.infrastructure.timetable_price.labels.price_per_km'))
+                        ->label(t('railsky.infrastructure.timetable_price.labels.price_per_km'))
                         ->required()
                         ->numeric()
                         ->step(0.0001)
                         ->prefix('€'),
                     Forms\Components\DatePicker::make('valid_from')
-                        ->label(__('railsky.infrastructure.timetable_price.labels.valid_from'))
+                        ->label(t('railsky.infrastructure.timetable_price.labels.valid_from'))
                         ->required(),
                     Forms\Components\DatePicker::make('valid_to')
-                        ->label(__('railsky.infrastructure.timetable_price.labels.valid_to')),
+                        ->label(t('railsky.infrastructure.timetable_price.labels.valid_to')),
                 ]),
             ]),
         ]);
@@ -88,10 +88,10 @@ class InfTimetablePriceResource extends Resource
                 'line_id', app(InfLineAccessService::class)->getActiveLine()?->id
             ))
             ->columns([
-                Tables\Columns\TextColumn::make('train_type')->label(__('railsky.infrastructure.labels.train_type'))->placeholder(__('railsky.infrastructure.timetable_price.labels.all_short')),
-                Tables\Columns\TextColumn::make('price_per_km')->label(__('railsky.infrastructure.timetable_price.labels.price_per_km_short'))->money('EUR', 4),
-                Tables\Columns\TextColumn::make('valid_from')->label(__('railsky.infrastructure.timetable_price.labels.from_short'))->date(),
-                Tables\Columns\TextColumn::make('valid_to')->label(__('railsky.infrastructure.timetable_price.labels.to_short'))->date()->placeholder('–'),
+                Tables\Columns\TextColumn::make('train_type')->label(t('railsky.infrastructure.labels.train_type'))->placeholder(__('railsky.infrastructure.timetable_price.labels.all_short')),
+                Tables\Columns\TextColumn::make('price_per_km')->label(t('railsky.infrastructure.timetable_price.labels.price_per_km_short'))->money('EUR', 4),
+                Tables\Columns\TextColumn::make('valid_from')->label(t('railsky.infrastructure.timetable_price.labels.from_short'))->date(),
+                Tables\Columns\TextColumn::make('valid_to')->label(t('railsky.infrastructure.timetable_price.labels.to_short'))->date()->placeholder('–'),
             ])
             ->defaultSort('line_id')
             ->recordActions([

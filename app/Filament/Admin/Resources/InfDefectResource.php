@@ -88,23 +88,23 @@ class InfDefectResource extends Resource
                 Section::make(__('railsky.inspection.sections.defect_details'))
                     ->schema([
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->maxLength(100),
                         Forms\Components\TextInput::make('title')
-                            ->label(__('railsky.fields.title'))
+                            ->label(t('railsky.fields.title'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.fields.description'))
+                            ->label(t('railsky.fields.description'))
                             ->rows(3)
                             ->columnSpanFull(),
                         Forms\Components\Select::make('severity')
-                            ->label(__('railsky.inspection.labels.severity'))
+                            ->label(t('railsky.inspection.labels.severity'))
                             ->options(fn () => InfDefectSeverityType::toSelectOptions())
                             ->required()
                             ->default(fn () => InfDefectSeverityType::active()->first()?->code),
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.fields.status'))
+                            ->label(t('railsky.fields.status'))
                             ->options([
                                 InfDefect::STATUS_OPEN => __('railsky.inspection.options.defect_status.open'),
                                 InfDefect::STATUS_IN_PROGRESS => __('railsky.inspection.options.defect_status.in_progress'),
@@ -118,7 +118,7 @@ class InfDefectResource extends Resource
                 Section::make(__('railsky.inspection.sections.location'))
                     ->schema([
                         Forms\Components\Select::make('line_id')
-                            ->label(__('railsky.infrastructure.labels.line'))
+                            ->label(t('railsky.infrastructure.labels.line'))
                             ->options(
                                 InfLine::active()->orderBy('code')->get()
                                     ->mapWithKeys(fn ($l) => [$l->id => $l->display_name])
@@ -128,7 +128,7 @@ class InfDefectResource extends Resource
                             ->searchable()
                             ->reactive(),
                         Forms\Components\Select::make('element_id')
-                            ->label(__('railsky.infrastructure.labels.element'))
+                            ->label(t('railsky.infrastructure.labels.element'))
                             ->options(fn ($get) => $get('line_id')
                                 ? InfElement::onLine($get('line_id'))->orderBy('code')
                                     ->get()->mapWithKeys(fn ($e) => [$e->id => $e->display_name])
@@ -137,7 +137,7 @@ class InfDefectResource extends Resource
                             ->nullable()
                             ->reactive(),
                         Forms\Components\TextInput::make('km_location')
-                            ->label(__('railsky.inspection.labels.km_location'))
+                            ->label(t('railsky.inspection.labels.km_location'))
                             ->numeric()
                             ->step(0.001)
                             ->helperText('Nur für element-unabhängige Mängel – bei Element- oder Prüfungsbezug entfällt die km-Angabe.')
@@ -157,14 +157,14 @@ class InfDefectResource extends Resource
                 Section::make(__('railsky.inspection.sections.assignment'))
                     ->schema([
                         Forms\Components\Select::make('assigned_to_id')
-                            ->label(__('railsky.inspection.labels.assigned_to'))
+                            ->label(t('railsky.inspection.labels.assigned_to'))
                             ->options(User::orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->nullable(),
                         Forms\Components\DatePicker::make('due_date')
-                            ->label(__('railsky.inspection.labels.due_date')),
+                            ->label(t('railsky.inspection.labels.due_date')),
                         Forms\Components\Select::make('inspection_execution_id')
-                            ->label(__('railsky.inspection.resources.execution.label'))
+                            ->label(t('railsky.inspection.resources.execution.label'))
                             ->options(
                                 InfInspectionExecution::completed()
                                     ->with('element', 'inspectionEvent')
@@ -183,7 +183,7 @@ class InfDefectResource extends Resource
                 Section::make(__('railsky.inspection.labels.photos'))
                     ->schema([
                         Forms\Components\FileUpload::make('photos')
-                            ->label(__('railsky.inspection.labels.photos'))
+                            ->label(t('railsky.inspection.labels.photos'))
                             ->multiple()
                             ->image()
                             ->directory('defect-photos')
@@ -194,9 +194,9 @@ class InfDefectResource extends Resource
                 Section::make(__('railsky.inspection.sections.resolution'))
                     ->schema([
                         Forms\Components\DateTimePicker::make('resolved_at')
-                            ->label(__('railsky.inspection.labels.resolved_at')),
+                            ->label(t('railsky.inspection.labels.resolved_at')),
                         Forms\Components\Select::make('resolved_by_id')
-                            ->label(__('railsky.fields.resolved_by'))
+                            ->label(t('railsky.fields.resolved_by'))
                             ->options(User::orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->nullable(),
@@ -210,16 +210,16 @@ class InfDefectResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('title')
-                    ->label(__('railsky.fields.title'))
+                    ->label(t('railsky.fields.title'))
                     ->searchable()
                     ->sortable()
                     ->limit(50),
                 Tables\Columns\TextColumn::make('severity')
-                    ->label(__('railsky.inspection.labels.severity'))
+                    ->label(t('railsky.inspection.labels.severity'))
                     ->badge()
                     ->color(function (string $state): string {
                         static $colors = null;
@@ -234,7 +234,7 @@ class InfDefectResource extends Resource
                         return $labels[$state] ?? $state;
                     }),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         InfDefect::STATUS_OPEN => 'danger',
@@ -245,17 +245,17 @@ class InfDefectResource extends Resource
                     })
                     ->formatStateUsing(fn ($state) => __("railsky.inspection.options.defect_status.{$state}")),
                 Tables\Columns\TextColumn::make('element.display_name')
-                    ->label(__('railsky.infrastructure.labels.element'))
+                    ->label(t('railsky.infrastructure.labels.element'))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('km_location')
-                    ->label(__('railsky.inspection.labels.km_location'))
+                    ->label(t('railsky.inspection.labels.km_location'))
                     ->suffix(' km')
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('assignedTo.name')
-                    ->label(__('railsky.inspection.labels.assigned_to'))
+                    ->label(t('railsky.inspection.labels.assigned_to'))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('due_date')
-                    ->label(__('railsky.inspection.labels.due_date'))
+                    ->label(t('railsky.inspection.labels.due_date'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn ($record) => ($record->due_date && $record->due_date->isPast()
@@ -263,17 +263,17 @@ class InfDefectResource extends Resource
                         ? 'danger' : null)
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->dateTime('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('severity')
-                    ->label(__('railsky.inspection.labels.severity'))
+                    ->label(t('railsky.inspection.labels.severity'))
                     ->options(fn () => InfDefectSeverityType::toSelectOptions()),
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         InfDefect::STATUS_OPEN => __('railsky.inspection.options.defect_status.open'),
                         InfDefect::STATUS_IN_PROGRESS => __('railsky.inspection.options.defect_status.in_progress'),
@@ -281,11 +281,11 @@ class InfDefectResource extends Resource
                         InfDefect::STATUS_VERIFIED => __('railsky.inspection.options.defect_status.verified'),
                     ]),
                 Tables\Filters\Filter::make('overdue')
-                    ->label(__('railsky.inspection.labels.overdue'))
+                    ->label(t('railsky.inspection.labels.overdue'))
                     ->query(fn (Builder $query) => $query->overdue())
                     ->toggle(),
                 Tables\Filters\SelectFilter::make('inspection_execution_id')
-                    ->label(__('railsky.inspection.resources.execution.label'))
+                    ->label(t('railsky.inspection.resources.execution.label'))
                     ->relationship('inspectionExecution', 'id')
                     ->getOptionLabelFromRecordUsing(fn ($record) => '#'.$record->id.' – '.($record->element?->display_name ?? '—').' / '.($record->inspectionEvent?->name ?? '—'))
                     ->searchable()
@@ -294,7 +294,7 @@ class InfDefectResource extends Resource
             ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('resolve')
-                    ->label(__('railsky.inspection.options.defect_status.resolved'))
+                    ->label(t('railsky.inspection.options.defect_status.resolved'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn ($record) => in_array($record->status, [InfDefect::STATUS_OPEN, InfDefect::STATUS_IN_PROGRESS]))

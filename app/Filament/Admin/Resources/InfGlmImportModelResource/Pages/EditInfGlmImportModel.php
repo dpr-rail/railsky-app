@@ -15,7 +15,7 @@ class EditInfGlmImportModel extends EditRecord
     {
         return [
             Actions\Action::make('preview')
-                ->label(__('railsky.track_geometry.actions.preview_file'))
+                ->label(t('railsky.track_geometry.actions.preview_file'))
                 ->icon('heroicon-o-beaker')
                 ->color('info')
                 ->url(fn (Model $record) => InfGlmImportModelResource::getUrl('preview', ['record' => $record])),

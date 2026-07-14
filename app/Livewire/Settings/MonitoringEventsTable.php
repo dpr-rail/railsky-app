@@ -20,6 +20,8 @@ class MonitoringEventsTable extends BaseSettingsTable
     {
         return $table
             ->query(MonitoringEvent::query())
+            ->modelLabel('Überwachungsereignis')
+            ->pluralModelLabel('Überwachungsereignisse')
             ->columns([
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('monitoringCycle.name')->label('Zyklus')->sortable(),

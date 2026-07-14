@@ -32,23 +32,23 @@ class DefectsRelationManager extends RelationManager
             Section::make(__('railsky.inspection.sections.defect_details'))
                 ->schema([
                     Forms\Components\TextInput::make('code')
-                        ->label(__('railsky.labels.code'))
+                        ->label(t('railsky.labels.code'))
                         ->maxLength(100),
                     Forms\Components\TextInput::make('title')
-                        ->label(__('railsky.fields.title'))
+                        ->label(t('railsky.fields.title'))
                         ->required()
                         ->maxLength(255),
                     Forms\Components\Textarea::make('description')
-                        ->label(__('railsky.fields.description'))
+                        ->label(t('railsky.fields.description'))
                         ->rows(3)
                         ->columnSpanFull(),
                     Forms\Components\Select::make('severity')
-                        ->label(__('railsky.inspection.labels.severity'))
+                        ->label(t('railsky.inspection.labels.severity'))
                         ->options(fn () => InfDefectSeverityType::toSelectOptions())
                         ->required()
                         ->default(fn () => InfDefectSeverityType::active()->first()?->code),
                     Forms\Components\Select::make('status')
-                        ->label(__('railsky.fields.status'))
+                        ->label(t('railsky.fields.status'))
                         ->options([
                             InfDefect::STATUS_OPEN => __('railsky.inspection.options.defect_status.open'),
                             InfDefect::STATUS_IN_PROGRESS => __('railsky.inspection.options.defect_status.in_progress'),
@@ -78,7 +78,7 @@ class DefectsRelationManager extends RelationManager
             Section::make(__('railsky.inspection.sections.assignment'))
                 ->schema([
                     Forms\Components\Select::make('inspection_execution_id')
-                        ->label(__('railsky.inspection.resources.execution.label'))
+                        ->label(t('railsky.inspection.resources.execution.label'))
                         ->options(
                             InfInspectionExecution::completed()
                                 ->where('element_id', $element->id)
@@ -92,18 +92,18 @@ class DefectsRelationManager extends RelationManager
                         ->searchable()
                         ->nullable(),
                     Forms\Components\Select::make('assigned_to_id')
-                        ->label(__('railsky.inspection.labels.assigned_to'))
+                        ->label(t('railsky.inspection.labels.assigned_to'))
                         ->options(User::orderBy('name')->pluck('name', 'id'))
                         ->searchable()
                         ->nullable(),
                     Forms\Components\DatePicker::make('due_date')
-                        ->label(__('railsky.inspection.labels.due_date')),
+                        ->label(t('railsky.inspection.labels.due_date')),
                 ])->columns(2),
 
             Section::make(__('railsky.inspection.labels.photos'))
                 ->schema([
                     Forms\Components\FileUpload::make('photos')
-                        ->label(__('railsky.inspection.labels.photos'))
+                        ->label(t('railsky.inspection.labels.photos'))
                         ->multiple()
                         ->image()
                         ->directory('defect-photos')
@@ -114,9 +114,9 @@ class DefectsRelationManager extends RelationManager
             Section::make(__('railsky.inspection.sections.resolution'))
                 ->schema([
                     Forms\Components\DateTimePicker::make('resolved_at')
-                        ->label(__('railsky.inspection.labels.resolved_at')),
+                        ->label(t('railsky.inspection.labels.resolved_at')),
                     Forms\Components\Select::make('resolved_by_id')
-                        ->label(__('railsky.fields.resolved_by'))
+                        ->label(t('railsky.fields.resolved_by'))
                         ->options(User::orderBy('name')->pluck('name', 'id'))
                         ->searchable()
                         ->nullable(),
@@ -131,15 +131,15 @@ class DefectsRelationManager extends RelationManager
             ->recordTitleAttribute('title')
             ->columns([
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('title')
-                    ->label(__('railsky.fields.title'))
+                    ->label(t('railsky.fields.title'))
                     ->searchable()
                     ->limit(50),
                 Tables\Columns\TextColumn::make('severity')
-                    ->label(__('railsky.inspection.labels.severity'))
+                    ->label(t('railsky.inspection.labels.severity'))
                     ->badge()
                     ->color(function (string $state): string {
                         static $colors = null;
@@ -154,7 +154,7 @@ class DefectsRelationManager extends RelationManager
                         return $labels[$state] ?? $state;
                     }),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         InfDefect::STATUS_OPEN => 'danger',
@@ -165,10 +165,10 @@ class DefectsRelationManager extends RelationManager
                     })
                     ->formatStateUsing(fn ($state) => __("railsky.inspection.options.defect_status.{$state}")),
                 Tables\Columns\TextColumn::make('assignedTo.name')
-                    ->label(__('railsky.inspection.labels.assigned_to'))
+                    ->label(t('railsky.inspection.labels.assigned_to'))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('due_date')
-                    ->label(__('railsky.inspection.labels.due_date'))
+                    ->label(t('railsky.inspection.labels.due_date'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->color(fn ($record) => ($record->due_date && $record->due_date->isPast()
@@ -185,14 +185,14 @@ class DefectsRelationManager extends RelationManager
                     ->falseColor('gray')
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.fields.created_at'))
+                    ->label(t('railsky.fields.created_at'))
                     ->date('d.m.Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
-                    ->label(__('railsky.fields.status'))
+                    ->label(t('railsky.fields.status'))
                     ->options([
                         InfDefect::STATUS_OPEN => __('railsky.inspection.options.defect_status.open'),
                         InfDefect::STATUS_IN_PROGRESS => __('railsky.inspection.options.defect_status.in_progress'),
@@ -200,10 +200,10 @@ class DefectsRelationManager extends RelationManager
                         InfDefect::STATUS_VERIFIED => __('railsky.inspection.options.defect_status.verified'),
                     ]),
                 Tables\Filters\SelectFilter::make('severity')
-                    ->label(__('railsky.inspection.labels.severity'))
+                    ->label(t('railsky.inspection.labels.severity'))
                     ->options(fn () => InfDefectSeverityType::toSelectOptions()),
                 Tables\Filters\Filter::make('overdue')
-                    ->label(__('railsky.inspection.labels.overdue'))
+                    ->label(t('railsky.inspection.labels.overdue'))
                     ->query(fn ($query) => $query->overdue())
                     ->toggle(),
             ])
@@ -220,7 +220,7 @@ class DefectsRelationManager extends RelationManager
             ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('resolve')
-                    ->label(__('railsky.inspection.options.defect_status.resolved'))
+                    ->label(t('railsky.inspection.options.defect_status.resolved'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn ($record) => in_array($record->status, [InfDefect::STATUS_OPEN, InfDefect::STATUS_IN_PROGRESS]))

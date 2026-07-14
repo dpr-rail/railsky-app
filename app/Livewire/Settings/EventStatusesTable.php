@@ -20,6 +20,8 @@ class EventStatusesTable extends BaseSettingsTable
     {
         return $table
             ->query(EventStatus::query())
+            ->modelLabel('Ereignisstatus')
+            ->pluralModelLabel('Ereignisstatus')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

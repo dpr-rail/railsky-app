@@ -60,43 +60,43 @@ class ElementTypeTree extends Page implements HasForms
     public function editTypeAction(): Action
     {
         return Action::make('editTypeAction')
-            ->label(__('railsky.infrastructure.element_types.edit_type'))
+            ->label(t('railsky.infrastructure.element_types.edit_type'))
             ->slideOver()
             ->form([
                 Section::make(__('railsky.infrastructure.sections.element_type_details'))
                     ->schema([
                         Forms\Components\Select::make('parent_id')
-                            ->label(__('railsky.infrastructure.labels.parent_type'))
+                            ->label(t('railsky.infrastructure.labels.parent_type'))
                             ->options(fn () => InfElementType::where('id', '!=', $this->editingTypeId)->pluck('name_de', 'id'))
                             ->searchable()
                             ->preload(),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->maxLength(100),
 
                         Forms\Components\TextInput::make('name_de')
-                            ->label(__('railsky.labels.name_de'))
+                            ->label(t('railsky.labels.name_de'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('name_en')
-                            ->label(__('railsky.labels.name_en'))
+                            ->label(t('railsky.labels.name_en'))
                             ->maxLength(255),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.display_settings'))
                     ->schema([
                         Forms\Components\TextInput::make('icon')
-                            ->label(__('railsky.labels.icon'))
+                            ->label(t('railsky.labels.icon'))
                             ->maxLength(100),
 
                         Forms\Components\ColorPicker::make('color')
-                            ->label(__('railsky.labels.color')),
+                            ->label(t('railsky.labels.color')),
 
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(3),
@@ -104,31 +104,31 @@ class ElementTypeTree extends Page implements HasForms
                 Section::make(__('railsky.infrastructure.sections.technical_settings'))
                     ->schema([
                         Forms\Components\Toggle::make('is_point_element')
-                            ->label(__('railsky.infrastructure.labels.is_point_element'))
+                            ->label(t('railsky.infrastructure.labels.is_point_element'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.labels.is_active'))
+                            ->label(t('railsky.labels.is_active'))
                             ->default(true),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.map_visibility'))
                     ->schema([
                         Forms\Components\Toggle::make('show_on_geographic')
-                            ->label(__('railsky.infrastructure.labels.show_on_geographic'))
+                            ->label(t('railsky.infrastructure.labels.show_on_geographic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_schematic')
-                            ->label(__('railsky.infrastructure.labels.show_on_schematic'))
+                            ->label(t('railsky.infrastructure.labels.show_on_schematic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_geometric')
-                            ->label(__('railsky.infrastructure.labels.show_on_geometric'))
+                            ->label(t('railsky.infrastructure.labels.show_on_geometric'))
                             ->default(false)
                             ->live(),
 
                         Forms\Components\Select::make('geometric_layer')
-                            ->label(__('railsky.infrastructure.labels.geometric_layer'))
+                            ->label(t('railsky.infrastructure.labels.geometric_layer'))
                             ->options([
                                 'gradient' => __('railsky.infrastructure.options.geometric_layer.gradient'),
                                 'curvature' => __('railsky.infrastructure.options.geometric_layer.curvature'),
@@ -158,46 +158,46 @@ class ElementTypeTree extends Page implements HasForms
     public function createTypeAction(): Action
     {
         return Action::make('createTypeAction')
-            ->label(__('railsky.infrastructure.element_types.create_new'))
+            ->label(t('railsky.infrastructure.element_types.create_new'))
             ->icon('heroicon-o-plus')
             ->slideOver()
             ->form([
                 Section::make(__('railsky.infrastructure.sections.element_type_details'))
                     ->schema([
                         Forms\Components\Select::make('parent_id')
-                            ->label(__('railsky.infrastructure.labels.parent_type'))
+                            ->label(t('railsky.infrastructure.labels.parent_type'))
                             ->options(fn () => InfElementType::pluck('name_de', 'id'))
                             ->searchable()
                             ->preload(),
 
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->unique(InfElementType::class, 'code')
                             ->maxLength(100)
                             ->alphaDash(),
 
                         Forms\Components\TextInput::make('name_de')
-                            ->label(__('railsky.labels.name_de'))
+                            ->label(t('railsky.labels.name_de'))
                             ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('name_en')
-                            ->label(__('railsky.labels.name_en'))
+                            ->label(t('railsky.labels.name_en'))
                             ->maxLength(255),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.display_settings'))
                     ->schema([
                         Forms\Components\TextInput::make('icon')
-                            ->label(__('railsky.labels.icon'))
+                            ->label(t('railsky.labels.icon'))
                             ->maxLength(100),
 
                         Forms\Components\ColorPicker::make('color')
-                            ->label(__('railsky.labels.color')),
+                            ->label(t('railsky.labels.color')),
 
                         Forms\Components\TextInput::make('sort_order')
-                            ->label(__('railsky.labels.sort_order'))
+                            ->label(t('railsky.labels.sort_order'))
                             ->numeric()
                             ->default(0),
                     ])->columns(3),
@@ -205,31 +205,31 @@ class ElementTypeTree extends Page implements HasForms
                 Section::make(__('railsky.infrastructure.sections.technical_settings'))
                     ->schema([
                         Forms\Components\Toggle::make('is_point_element')
-                            ->label(__('railsky.infrastructure.labels.is_point_element'))
+                            ->label(t('railsky.infrastructure.labels.is_point_element'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('railsky.labels.is_active'))
+                            ->label(t('railsky.labels.is_active'))
                             ->default(true),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.map_visibility'))
                     ->schema([
                         Forms\Components\Toggle::make('show_on_geographic')
-                            ->label(__('railsky.infrastructure.labels.show_on_geographic'))
+                            ->label(t('railsky.infrastructure.labels.show_on_geographic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_schematic')
-                            ->label(__('railsky.infrastructure.labels.show_on_schematic'))
+                            ->label(t('railsky.infrastructure.labels.show_on_schematic'))
                             ->default(true),
 
                         Forms\Components\Toggle::make('show_on_geometric')
-                            ->label(__('railsky.infrastructure.labels.show_on_geometric'))
+                            ->label(t('railsky.infrastructure.labels.show_on_geometric'))
                             ->default(false)
                             ->live(),
 
                         Forms\Components\Select::make('geometric_layer')
-                            ->label(__('railsky.infrastructure.labels.geometric_layer'))
+                            ->label(t('railsky.infrastructure.labels.geometric_layer'))
                             ->options([
                                 'gradient' => __('railsky.infrastructure.options.geometric_layer.gradient'),
                                 'curvature' => __('railsky.infrastructure.options.geometric_layer.curvature'),
@@ -256,7 +256,7 @@ class ElementTypeTree extends Page implements HasForms
         return [
             $this->createTypeAction(),
             Action::make('backToList')
-                ->label(__('railsky.infrastructure.element_types.back_to_list'))
+                ->label(t('railsky.infrastructure.element_types.back_to_list'))
                 ->icon('heroicon-o-table-cells')
                 ->url(fn () => route('filament.admin.resources.inf-element-types.index'))
                 ->color('gray'),

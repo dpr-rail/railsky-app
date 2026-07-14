@@ -21,6 +21,8 @@ class TrainingManagerFunctionAssignmentsTable extends BaseSettingsTable
     {
         return $table
             ->query(TrainingManagerFunctionAssignment::query()->with(['user', 'employeeFunction']))
+            ->modelLabel('Ausbildungsmanager-Zuordnung')
+            ->pluralModelLabel('Ausbildungsmanager-Zuordnungen')
             ->columns([
                 TextColumn::make('user.name')->label('Ausbildungsmanager')->searchable()->sortable(),
                 TextColumn::make('employeeFunction.name')->label('Mitarbeiterfunktion')->sortable(),

@@ -27,11 +27,11 @@ class AssessmentFormsRelationManager extends RelationManager
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->label(__('railsky.training.labels.form_name')),
+                            ->label(t('railsky.training.labels.form_name')),
 
                         Forms\Components\Textarea::make('description')
                             ->rows(2)
-                            ->label(__('railsky.labels.description')),
+                            ->label(t('railsky.labels.description')),
                     ]),
 
                 Section::make(__('railsky.training.sections.form_fields_niederschrift'))
@@ -43,7 +43,7 @@ class AssessmentFormsRelationManager extends RelationManager
                                     ->schema([
                                         Forms\Components\TextInput::make('field_name')
                                             ->required()
-                                            ->label(__('railsky.training.labels.field_key'))
+                                            ->label(t('railsky.training.labels.field_key'))
                                             ->helperText(t('railsky.training.help.field_key_internal_identifier')),
 
                                         Forms\Components\Select::make('field_type')
@@ -59,33 +59,33 @@ class AssessmentFormsRelationManager extends RelationManager
                                                 'likert_scale' => __('railsky.training.options.assessment_field_type.likert_scale'),
                                                 'pass_fail' => __('railsky.training.options.assessment_field_type.pass_fail'),
                                             ])
-                                            ->label(__('railsky.training.labels.field_type'))
+                                            ->label(t('railsky.training.labels.field_type'))
                                             ->live(),
 
                                         Forms\Components\TextInput::make('label')
                                             ->required()
-                                            ->label(__('railsky.training.labels.display_label')),
+                                            ->label(t('railsky.training.labels.display_label')),
 
                                         Forms\Components\Toggle::make('required')
                                             ->default(false)
-                                            ->label(__('railsky.training.labels.required')),
+                                            ->label(t('railsky.training.labels.required')),
                                     ]),
 
                                 Forms\Components\Textarea::make('options')
                                     ->rows(2)
-                                    ->label(__('railsky.training.labels.options_one_per_line'))
+                                    ->label(t('railsky.training.labels.options_one_per_line'))
                                     ->visible(fn (Get $get) => $get('field_type') === 'select')
                                     ->helperText(t('railsky.training.help.options_one_per_line_pass_help')),
 
                                 Fieldset::make(__('railsky.training.sections.passing_criteria'))
                                     ->schema([
                                         Forms\Components\Toggle::make('has_passing_criterion')
-                                            ->label(__('railsky.training.labels.has_passing_criterion'))
+                                            ->label(t('railsky.training.labels.has_passing_criterion'))
                                             ->live()
                                             ->helperText(t('railsky.training.help.has_passing_criterion_help')),
 
                                         Forms\Components\Select::make('passing_criterion_type')
-                                            ->label(__('railsky.training.labels.criterion_type'))
+                                            ->label(t('railsky.training.labels.criterion_type'))
                                             ->options([
                                                 'minimum_value' => __('railsky.training.options.passing_criterion_type.minimum_value'),
                                                 'maximum_value' => __('railsky.training.options.passing_criterion_type.maximum_value'),
@@ -97,7 +97,7 @@ class AssessmentFormsRelationManager extends RelationManager
                                             ->live(),
 
                                         Forms\Components\TextInput::make('passing_threshold')
-                                            ->label(__('railsky.training.labels.threshold_value'))
+                                            ->label(t('railsky.training.labels.threshold_value'))
                                             ->numeric()
                                             ->helperText(t('railsky.training.help.threshold_value_help'))
                                             ->visible(fn (Get $get) => $get('has_passing_criterion') &&
@@ -105,7 +105,7 @@ class AssessmentFormsRelationManager extends RelationManager
                                             ),
 
                                         Forms\Components\Textarea::make('passing_options')
-                                            ->label(__('railsky.training.labels.passing_options'))
+                                            ->label(t('railsky.training.labels.passing_options'))
                                             ->rows(2)
                                             ->helperText(t('railsky.training.help.passing_options_help'))
                                             ->visible(fn (Get $get) => $get('has_passing_criterion') &&
@@ -118,12 +118,12 @@ class AssessmentFormsRelationManager extends RelationManager
                                 Fieldset::make(__('railsky.training.sections.operational_danger'))
                                     ->schema([
                                         Forms\Components\Toggle::make('allow_operational_danger')
-                                            ->label(__('railsky.training.labels.enable_operational_danger_detection'))
+                                            ->label(t('railsky.training.labels.enable_operational_danger_detection'))
                                             ->default(true)
                                             ->helperText(t('railsky.training.help.enable_operational_danger_detection_help')),
 
                                         Forms\Components\Textarea::make('operational_danger_help')
-                                            ->label(__('railsky.training.labels.operational_danger_guidance'))
+                                            ->label(t('railsky.training.labels.operational_danger_guidance'))
                                             ->rows(2)
                                             ->placeholder(__('railsky.training.help.operational_danger_placeholder'))
                                             ->helperText(t('railsky.training.help.operational_danger_guidance_help')),
@@ -132,7 +132,7 @@ class AssessmentFormsRelationManager extends RelationManager
 
                                 Forms\Components\Textarea::make('helperText')
                                     ->rows(1)
-                                    ->label(__('railsky.training.labels.helper_text_for_examiner')),
+                                    ->label(t('railsky.training.labels.helper_text_for_examiner')),
                             ])
                             ->collapsible()
                             ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
@@ -147,13 +147,13 @@ class AssessmentFormsRelationManager extends RelationManager
                             ->relationship()
                             ->schema([
                                 Forms\Components\Select::make('qualification_type_id')
-                                    ->label(__('railsky.training.labels.competency'))
+                                    ->label(t('railsky.training.labels.competency'))
                                     ->options(fn () => QualificationType::orderBy('name')->pluck('name', 'id'))
                                     ->required()
                                     ->searchable(),
 
                                 Forms\Components\Select::make('schema_field_key')
-                                    ->label(__('railsky.training.labels.linked_form_field'))
+                                    ->label(t('railsky.training.labels.linked_form_field'))
                                     ->options(function (Get $get) {
                                         $schema = $get('../../schema') ?? [];
                                         $options = [];
@@ -170,13 +170,13 @@ class AssessmentFormsRelationManager extends RelationManager
                                     ->required(),
 
                                 Forms\Components\Textarea::make('assessment_criteria')
-                                    ->label(__('railsky.training.labels.assessment_notes'))
+                                    ->label(t('railsky.training.labels.assessment_notes'))
                                     ->rows(2)
                                     ->helperText(t('railsky.training.help.assessment_notes_help'))
                                     ->columnSpan(2),
 
                                 Forms\Components\TextInput::make('display_order')
-                                    ->label(__('railsky.training.labels.display_order'))
+                                    ->label(t('railsky.training.labels.display_order'))
                                     ->numeric()
                                     ->minValue(0)
                                     ->default(0)
@@ -197,19 +197,19 @@ class AssessmentFormsRelationManager extends RelationManager
                     ->schema([
                         Forms\Components\Toggle::make('requires_all_examiners_approval')
                             ->default(false)
-                            ->label(__('railsky.training.labels.require_all_examiners_approval'))
+                            ->label(t('railsky.training.labels.require_all_examiners_approval'))
                             ->helperText(t('railsky.training.help.require_all_examiners_help')),
 
                         Forms\Components\Toggle::make('requires_manager_approval')
                             ->default(true)
-                            ->label(__('railsky.training.labels.require_manager_approval'))
+                            ->label(t('railsky.training.labels.require_manager_approval'))
                             ->helperText(t('railsky.training.help.require_manager_approval_help')),
                     ])
                     ->columns(2),
 
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ]);
     }
 
@@ -227,25 +227,25 @@ class AssessmentFormsRelationManager extends RelationManager
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('schema')
-                    ->label(__('railsky.labels.fields'))
+                    ->label(t('railsky.labels.fields'))
                     ->formatStateUsing(fn ($state) => count($state ?? []).' field(s)'),
 
                 Tables\Columns\TextColumn::make('competencyMappings')
-                    ->label(__('railsky.labels.competencies'))
+                    ->label(t('railsky.labels.competencies'))
                     ->formatStateUsing(fn ($record) => $record->competencyMappings->count().' competency(ies)')
                     ->color(fn ($record) => $record->competencyMappings->count() > 0 ? 'success' : 'warning'),
 
                 Tables\Columns\IconColumn::make('requires_all_examiners_approval')
                     ->boolean()
-                    ->label(__('railsky.labels.all_examiners')),
+                    ->label(t('railsky.labels.all_examiners')),
 
                 Tables\Columns\IconColumn::make('requires_manager_approval')
                     ->boolean()
-                    ->label(__('railsky.labels.manager')),
+                    ->label(t('railsky.labels.manager')),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
-                    ->label(__('railsky.labels.active')),
+                    ->label(t('railsky.labels.active')),
             ])
             ->filters([
                 //

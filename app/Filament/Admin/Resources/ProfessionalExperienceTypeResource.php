@@ -13,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class ProfessionalExperienceTypeResource extends Resource
 {
@@ -27,11 +26,29 @@ class ProfessionalExperienceTypeResource extends Resource
 
     protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Training Management';
-
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('railsky.navigation.groups.training');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.professional_experience_type.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.professional_experience_type.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.professional_experience_type.plural_label');
+    }
 
     public static function form(Schema $schema): Schema
     {

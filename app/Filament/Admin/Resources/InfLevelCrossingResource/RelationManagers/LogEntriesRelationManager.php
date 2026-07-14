@@ -28,7 +28,7 @@ class LogEntriesRelationManager extends RelationManager
     {
         return $schema->components([
             Select::make('entry_type')
-                ->label(__('railsky.infrastructure.level_crossing.fields.entry_type'))
+                ->label(t('railsky.infrastructure.level_crossing.fields.entry_type'))
                 ->options(InfLevelCrossingLogEntry::typeOptions())
                 ->required()
                 ->live(),
@@ -39,11 +39,11 @@ class LogEntriesRelationManager extends RelationManager
                 ->columns(2)
                 ->schema([
                     DatePicker::make('acceptance_date')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.acceptance_date'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.acceptance_date'))
                         ->required(fn ($get) => $get('entry_type') === InfLevelCrossingLogEntry::TYPE_ACCEPTANCE),
 
                     TextInput::make('accepted_by')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.accepted_by'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.accepted_by'))
                         ->maxLength(255),
                 ]),
 
@@ -58,25 +58,25 @@ class LogEntriesRelationManager extends RelationManager
                 ->columns(2)
                 ->schema([
                     DateTimePicker::make('event_at')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.event_at'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.event_at'))
                         ->seconds(false),
 
                     DateTimePicker::make('resolved_at')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.resolved_at'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.resolved_at'))
                         ->seconds(false),
 
                     Textarea::make('description')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.description'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.description'))
                         ->rows(3)
                         ->columnSpanFull(),
 
                     Textarea::make('fault_analysis')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.fault_analysis'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.fault_analysis'))
                         ->rows(3)
                         ->columnSpanFull(),
 
                     TextInput::make('confirmed_by')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.confirmed_by'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.confirmed_by'))
                         ->maxLength(255),
                 ]),
 
@@ -86,23 +86,23 @@ class LogEntriesRelationManager extends RelationManager
                 ->columns(2)
                 ->schema([
                     DateTimePicker::make('event_at')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.operation_at'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.operation_at'))
                         ->seconds(false),
 
                     TextInput::make('meter_id')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.meter_id'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.meter_id'))
                         ->maxLength(50),
 
                     TextInput::make('train_number')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.train_number'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.train_number'))
                         ->maxLength(20),
 
                     Textarea::make('reason')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.reason'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.reason'))
                         ->rows(2),
 
                     Textarea::make('inspection_notes')
-                        ->label(__('railsky.infrastructure.level_crossing.fields.inspection_notes'))
+                        ->label(t('railsky.infrastructure.level_crossing.fields.inspection_notes'))
                         ->rows(2),
                 ]),
         ]);
@@ -113,7 +113,7 @@ class LogEntriesRelationManager extends RelationManager
         return $table
             ->columns([
                 TextColumn::make('entry_type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->formatStateUsing(fn ($state) => InfLevelCrossingLogEntry::typeOptions()[$state] ?? $state)
                     ->badge()
                     ->color(fn ($state) => match ($state) {
@@ -125,29 +125,29 @@ class LogEntriesRelationManager extends RelationManager
                     }),
 
                 TextColumn::make('event_at')
-                    ->label(__('railsky.labels.timestamp'))
+                    ->label(t('railsky.labels.timestamp'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
 
                 TextColumn::make('description')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.description'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.description'))
                     ->limit(60)
                     ->tooltip(fn ($state) => $state),
 
                 TextColumn::make('resolved_at')
-                    ->label(__('railsky.infrastructure.level_crossing.labels.resolved_short'))
+                    ->label(t('railsky.infrastructure.level_crossing.labels.resolved_short'))
                     ->dateTime('d.m.Y H:i')
                     ->placeholder(__('railsky.infrastructure.level_crossing.labels.still_open'))
                     ->color(fn ($state) => $state ? 'success' : 'danger'),
 
                 TextColumn::make('confirmed_by')
-                    ->label(__('railsky.infrastructure.level_crossing.fields.confirmed_by'))
+                    ->label(t('railsky.infrastructure.level_crossing.fields.confirmed_by'))
                     ->toggleable(),
             ])
             ->defaultSort('event_at', 'desc')
             ->filters([
                 SelectFilter::make('entry_type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->options(InfLevelCrossingLogEntry::typeOptions()),
             ])
             ->recordActions([

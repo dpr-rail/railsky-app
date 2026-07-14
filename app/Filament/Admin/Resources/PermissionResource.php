@@ -67,7 +67,7 @@ class PermissionResource extends Resource
                     Grid::make(2)
                         ->schema([
                             TextInput::make('name')
-                                ->label(__('railsky.labels.name'))
+                                ->label(t('railsky.labels.name'))
                                 ->required()
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
@@ -83,17 +83,17 @@ class PermissionResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
 
                 TextColumn::make('roles_count')
-                    ->label(__('railsky.labels.roles_count'))
+                    ->label(t('railsky.labels.roles_count'))
                     ->counts('roles')
                     ->sortable(),
 
                 TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

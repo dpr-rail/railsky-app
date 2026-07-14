@@ -37,20 +37,20 @@ class ExpiringQualificationsWidget extends BaseWidget
             )
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
-                    ->label(__('railsky.widgets.expiring_qualifications.employee_number'))
+                    ->label(t('railsky.widgets.expiring_qualifications.employee_number'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('employee.first_name')
-                    ->label(__('railsky.widgets.expiring_qualifications.first_name')),
+                    ->label(t('railsky.widgets.expiring_qualifications.first_name')),
                 Tables\Columns\TextColumn::make('employee.last_name')
-                    ->label(__('railsky.widgets.expiring_qualifications.last_name'))
+                    ->label(t('railsky.widgets.expiring_qualifications.last_name'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('qualificationType.name_de')
-                    ->label(__('railsky.widgets.expiring_qualifications.qualification'))
+                    ->label(t('railsky.widgets.expiring_qualifications.qualification'))
                     ->wrap(),
                 Tables\Columns\TextColumn::make('certificate_number')
-                    ->label(__('railsky.widgets.expiring_qualifications.certificate_number')),
+                    ->label(t('railsky.widgets.expiring_qualifications.certificate_number')),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.widgets.expiring_qualifications.expires'))
+                    ->label(t('railsky.widgets.expiring_qualifications.expires'))
                     ->date()
                     ->color(fn ($record) => match (true) {
                         $record->expiry_date->isPast() => 'danger',
@@ -60,7 +60,7 @@ class ExpiringQualificationsWidget extends BaseWidget
                     })
                     ->weight('bold'),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.widgets.expiring_qualifications.days_remaining'))
+                    ->label(t('railsky.widgets.expiring_qualifications.days_remaining'))
                     ->formatStateUsing(fn ($record) => $record->expiry_date->diffInDays(now(), false).' '.__('railsky.widgets.expiring_qualifications.days'))
                     ->color(fn ($record) => match (true) {
                         $record->expiry_date->isPast() => 'danger',
@@ -71,7 +71,7 @@ class ExpiringQualificationsWidget extends BaseWidget
             ])
             ->recordActions([
                 Action::make('contact_employee')
-                    ->label(__('railsky.widgets.expiring_qualifications.contact'))
+                    ->label(t('railsky.widgets.expiring_qualifications.contact'))
                     ->icon('heroicon-o-envelope')
                     ->url(fn ($record) => "mailto:{$record->employee->email}?subject=Qualifikation%20läuft%20ab&body=Ihre%20Qualifikation%20{$record->qualificationType->name_de}%20läuft%20am%20{$record->expiry_date->format('d.m.Y')}%20ab.")
                     ->openUrlInNewTab(),

@@ -25,14 +25,14 @@ class UserAssignmentsRelationManager extends RelationManager
         return $schema
             ->schema([
                 Forms\Components\Select::make('user_id')
-                    ->label(__('railsky.labels.user'))
+                    ->label(t('railsky.labels.user'))
                     ->options(fn () => User::orderBy('name')->pluck('name', 'id'))
                     ->required()
                     ->searchable()
                     ->preload(),
 
                 Forms\Components\Select::make('role')
-                    ->label(__('railsky.labels.role'))
+                    ->label(t('railsky.labels.role'))
                     ->options([
                         InfUserLineAssignment::ROLE_ADMIN => __('railsky.infrastructure.options.line_role.admin'),
                         InfUserLineAssignment::ROLE_EDITOR => __('railsky.infrastructure.options.line_role.editor'),
@@ -43,7 +43,7 @@ class UserAssignmentsRelationManager extends RelationManager
                     ->default(InfUserLineAssignment::ROLE_VIEWER),
 
                 Forms\Components\Textarea::make('notes')
-                    ->label(__('railsky.labels.notes'))
+                    ->label(t('railsky.labels.notes'))
                     ->rows(2)
                     ->columnSpanFull(),
             ]);
@@ -55,17 +55,17 @@ class UserAssignmentsRelationManager extends RelationManager
             ->recordTitleAttribute('user.name')
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
-                    ->label(__('railsky.labels.user'))
+                    ->label(t('railsky.labels.user'))
                     ->searchable()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('user.email')
-                    ->label(__('railsky.labels.email'))
+                    ->label(t('railsky.labels.email'))
                     ->searchable()
                     ->toggleable(),
 
                 Tables\Columns\BadgeColumn::make('role')
-                    ->label(__('railsky.labels.role'))
+                    ->label(t('railsky.labels.role'))
                     ->colors([
                         'danger' => InfUserLineAssignment::ROLE_ADMIN,
                         'warning' => InfUserLineAssignment::ROLE_EDITOR,
@@ -81,17 +81,17 @@ class UserAssignmentsRelationManager extends RelationManager
                     }),
 
                 Tables\Columns\TextColumn::make('assigned_at')
-                    ->label(__('railsky.labels.assigned_at'))
+                    ->label(t('railsky.labels.assigned_at'))
                     ->dateTime()
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('assignedBy.name')
-                    ->label(__('railsky.labels.assigned_by'))
+                    ->label(t('railsky.labels.assigned_by'))
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('role')
-                    ->label(__('railsky.labels.role'))
+                    ->label(t('railsky.labels.role'))
                     ->options([
                         InfUserLineAssignment::ROLE_ADMIN => __('railsky.infrastructure.options.line_role.admin'),
                         InfUserLineAssignment::ROLE_EDITOR => __('railsky.infrastructure.options.line_role.editor'),

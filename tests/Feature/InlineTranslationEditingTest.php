@@ -103,3 +103,21 @@ it('rejects non-admin users from toggling inline translate mode', function () {
 
     $response->assertForbidden();
 });
+
+it('renders a Filament resource label as a clickable span once translate mode is on', function () {
+    actingAsInlineTranslateAdmin();
+    Settings::current()->update(['setup_completed' => true]);
+
+    $response = $this->get(route('filament.admin.resources.roles.index'));
+
+    $response->assertOk();
+    $response->assertDontSee('data-i18n-key="railsky.labels.name"', false);
+
+    $this->post(route('admin.toggle-inline-translate'));
+    \App\Support\InlineEditMode::flush();
+
+    $response = $this->get(route('filament.admin.resources.roles.index'));
+
+    $response->assertOk();
+    $response->assertSee('data-i18n-key="railsky.labels.name"', false);
+});

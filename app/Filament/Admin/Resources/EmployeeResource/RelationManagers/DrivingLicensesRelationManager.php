@@ -22,15 +22,15 @@ class DrivingLicensesRelationManager extends RelationManager
             ->recordTitleAttribute('license_class')
             ->columns([
                 Tables\Columns\TextColumn::make('license_class')
-                    ->label(__('railsky.labels.license_class')),
+                    ->label(t('railsky.labels.license_class')),
                 Tables\Columns\TextColumn::make('issued_date')
-                    ->label(__('railsky.labels.issued_date'))
+                    ->label(t('railsky.labels.issued_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('expiry_date')
-                    ->label(__('railsky.labels.expiry_date'))
+                    ->label(t('railsky.labels.expiry_date'))
                     ->date(),
                 Tables\Columns\TextColumn::make('issuing_authority')
-                    ->label(__('railsky.labels.issuing_authority')),
+                    ->label(t('railsky.labels.issuing_authority')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

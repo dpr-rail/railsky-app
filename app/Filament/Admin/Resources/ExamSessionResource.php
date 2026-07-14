@@ -35,6 +35,21 @@ class ExamSessionResource extends Resource
 
     protected static ?int $navigationSort = 11;
 
+    public static function getNavigationLabel(): string
+    {
+        return __('railsky.training.resources.exam_session.navigation_label');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('railsky.training.resources.exam_session.label');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('railsky.training.resources.exam_session.plural_label');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

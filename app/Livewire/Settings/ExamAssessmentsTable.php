@@ -21,6 +21,8 @@ class ExamAssessmentsTable extends BaseSettingsTable
     {
         return $table
             ->query(ExamAssessmentForm::query())
+            ->modelLabel('Bewertungsformular')
+            ->pluralModelLabel('Bewertungsformulare')
             ->columns([
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('examType.name')->label('Prüfungstyp')->sortable(),

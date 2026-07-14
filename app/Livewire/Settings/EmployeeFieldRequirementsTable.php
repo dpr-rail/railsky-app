@@ -21,6 +21,8 @@ class EmployeeFieldRequirementsTable extends BaseSettingsTable
     {
         return $table
             ->query(EmployeeFieldRequirement::query()->with('employeeFunction'))
+            ->modelLabel('Pflichtfeld-Konfiguration')
+            ->pluralModelLabel('Pflichtfeld-Konfigurationen')
             ->columns([
                 TextColumn::make('employeeFunction.name')->label('Funktion')->searchable()->sortable(),
                 TextColumn::make('field_name')->label('Feldname')->searchable()->sortable(),

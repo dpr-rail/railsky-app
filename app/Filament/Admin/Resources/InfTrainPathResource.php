@@ -87,29 +87,29 @@ class InfTrainPathResource extends Resource
             // Zeile 1: Zugkennzeichen
             Grid::make(6)->schema([
                 Forms\Components\TextInput::make('train_number')
-                    ->label(__('railsky.infrastructure.train_path.labels.train_number'))->required()->maxLength(50),
+                    ->label(t('railsky.infrastructure.train_path.labels.train_number'))->required()->maxLength(50),
                 Forms\Components\Select::make('train_type')
-                    ->label(__('railsky.infrastructure.labels.train_type'))
+                    ->label(t('railsky.infrastructure.labels.train_type'))
                     ->options(InfTrainPath::getTrainTypeOptions())
                     ->required()->live(),
                 Forms\Components\TextInput::make('vehicle_type')
-                    ->label(__('railsky.infrastructure.train_path.labels.vehicle_type'))->maxLength(100)->placeholder('z.B. VT 642'),
+                    ->label(t('railsky.infrastructure.train_path.labels.vehicle_type'))->maxLength(100)->placeholder('z.B. VT 642'),
                 Forms\Components\TextInput::make('train_length_m')
-                    ->label(__('railsky.infrastructure.train_path.labels.length_m'))->numeric()->step(0.1),
+                    ->label(t('railsky.infrastructure.train_path.labels.length_m'))->numeric()->step(0.1),
                 Forms\Components\TextInput::make('train_weight_t')
-                    ->label(__('railsky.infrastructure.train_path.labels.weight_t'))->numeric()->step(0.1),
+                    ->label(t('railsky.infrastructure.train_path.labels.weight_t'))->numeric()->step(0.1),
                 Forms\Components\TextInput::make('max_speed_kmh')
-                    ->label(__('railsky.infrastructure.train_path.labels.max_speed_kmh'))->numeric()->minValue(1)->maxValue(300),
+                    ->label(t('railsky.infrastructure.train_path.labels.max_speed_kmh'))->numeric()->minValue(1)->maxValue(300),
             ]),
 
             // Zeile 2: EVU + Notizen
             Grid::make(6)->schema([
                 Forms\Components\Select::make('railway_operator_id')
-                    ->label(__('railsky.infrastructure.train_path.labels.railway_operator'))
+                    ->label(t('railsky.infrastructure.train_path.labels.railway_operator'))
                     ->options(InfRailwayOperator::active()->orderBy('name')->get()->pluck('display_name', 'id'))
                     ->searchable()->required()->live(),
                 Forms\Components\Select::make('order_id')
-                    ->label(__('railsky.infrastructure.train_path.labels.order'))
+                    ->label(t('railsky.infrastructure.train_path.labels.order'))
                     ->options(fn (Get $get) => $get('railway_operator_id')
                         ? InfTrainPathOrder::where('railway_operator_id', $get('railway_operator_id'))
                             ->whereIn('status', [InfTrainPathOrder::STATUS_OPEN, InfTrainPathOrder::STATUS_OFFERED, InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED])
@@ -117,17 +117,17 @@ class InfTrainPathResource extends Resource
                         : [])
                     ->searchable()->nullable(),
                 Forms\Components\Textarea::make('notes')
-                    ->label(__('railsky.labels.notes'))->rows(1)->columnSpan(4),
+                    ->label(t('railsky.labels.notes'))->rows(1)->columnSpan(4),
             ]),
 
             // Verkehrstage-Kalender (volle Breite)
             OperatingDaysCalendar::make('operating_dates')
-                ->label(__('railsky.infrastructure.train_path.labels.operating_days')),
+                ->label(t('railsky.infrastructure.train_path.labels.operating_days')),
 
             // Von / Bis / Abfahrt für automatische Halt-Berechnung (nur beim Anlegen sichtbar)
             Grid::make(3)->schema([
                 Forms\Components\Select::make('from_station_id')
-                    ->label(__('railsky.infrastructure.train_path.labels.from_station'))
+                    ->label(t('railsky.infrastructure.train_path.labels.from_station'))
                     ->options(fn (Get $get) => $stationQuery((int) $get('to_station_id') ?: null))
                     ->searchable()
                     ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
@@ -138,7 +138,7 @@ class InfTrainPathResource extends Resource
                         $livewire->dispatch('stopsClear');
                     }),
                 Forms\Components\Select::make('to_station_id')
-                    ->label(__('railsky.infrastructure.train_path.labels.to_station'))
+                    ->label(t('railsky.infrastructure.train_path.labels.to_station'))
                     ->options(fn (Get $get) => $stationQuery((int) $get('from_station_id') ?: null))
                     ->searchable()
                     ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
@@ -149,13 +149,13 @@ class InfTrainPathResource extends Resource
                         $livewire->dispatch('stopsClear');
                     }),
                 Forms\Components\TimePicker::make('initial_departure_time')
-                    ->label(__('railsky.infrastructure.train_path.labels.departure_from'))
+                    ->label(t('railsky.infrastructure.train_path.labels.departure_from'))
                     ->seconds(false)
                     ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
                     ->dehydrated(false)
                     ->hintAction(
                         Actions\Action::make('calculate_stops')
-                            ->label(__('railsky.infrastructure.train_path.labels.calculate_stops'))
+                            ->label(t('railsky.infrastructure.train_path.labels.calculate_stops'))
                             ->icon('heroicon-o-calculator')
                             ->color('info')
                             ->action(function (Get $get, Set $set, \Livewire\Component $livewire) {
@@ -458,7 +458,7 @@ class InfTrainPathResource extends Resource
             // mountAction() doesn't work reliably from form schema actions.
             SchemaActions::make([
                 Actions\Action::make('show_conflict_modal')
-                    ->label(__('railsky.infrastructure.train_path.labels.check_conflicts'))
+                    ->label(t('railsky.infrastructure.train_path.labels.check_conflicts'))
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('warning')
                     ->action(function (Get $get, \Livewire\Component $livewire): void {
@@ -500,7 +500,7 @@ class InfTrainPathResource extends Resource
 
             // Halte als HTML-Tabelle (volle Breite, keine Karten)
             StopsTable::make('stops_json')
-                ->label(__('railsky.infrastructure.train_path.labels.stops')),
+                ->label(t('railsky.infrastructure.train_path.labels.stops')),
 
             // Umlauf-Verknüpfung (nur auf Edit-Seite)
             Section::make(__('railsky.infrastructure.train_path.sections.umlauf'))
@@ -508,7 +508,7 @@ class InfTrainPathResource extends Resource
                 ->compact()
                 ->schema([
                     Forms\Components\Placeholder::make('current_umlauf')
-                        ->label(__('railsky.infrastructure.train_path.labels.current_umlauf'))
+                        ->label(t('railsky.infrastructure.train_path.labels.current_umlauf'))
                         ->content(fn ($record) => $record?->umlauf?->name
                             ? $record->umlauf->name
                             : ($record?->umlauf_id
@@ -516,7 +516,7 @@ class InfTrainPathResource extends Resource
                                 : __('railsky.infrastructure.train_path.labels.no_umlauf'))),
 
                     Forms\Components\Select::make('link_to_train_path_id')
-                        ->label(__('railsky.infrastructure.train_path.labels.link_train_path'))
+                        ->label(t('railsky.infrastructure.train_path.labels.link_train_path'))
                         ->options(function ($record) {
                             if (! $record) {
                                 return [];
@@ -546,12 +546,12 @@ class InfTrainPathResource extends Resource
             Section::make(__('railsky.infrastructure.train_path.sections.fee'))->collapsed()->compact()->schema([
                 Grid::make(2)->schema([
                     Forms\Components\TextInput::make('total_km')
-                        ->label(__('railsky.infrastructure.train_path.labels.total_km'))
+                        ->label(t('railsky.infrastructure.train_path.labels.total_km'))
                         ->disabled()
                         ->dehydrated(false)
                         ->placeholder('—'),
                     Forms\Components\TextInput::make('total_price')
-                        ->label(__('railsky.infrastructure.train_path.labels.total_fee'))
+                        ->label(t('railsky.infrastructure.train_path.labels.total_fee'))
                         ->disabled()
                         ->dehydrated(false)
                         ->prefix('€')
@@ -581,31 +581,31 @@ class InfTrainPathResource extends Resource
             })
             ->columns([
                 Tables\Columns\TextColumn::make('train_number')
-                    ->label(__('railsky.infrastructure.train_path.labels.train_number_short'))
+                    ->label(t('railsky.infrastructure.train_path.labels.train_number_short'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('train_type')
-                    ->label(__('railsky.infrastructure.labels.type'))
+                    ->label(t('railsky.infrastructure.labels.type'))
                     ->formatStateUsing(fn ($state) => InfTrainPath::getTrainTypeOptions()[$state] ?? $state),
                 Tables\Columns\TextColumn::make('vehicle_type')
-                    ->label(__('railsky.infrastructure.train_path.labels.vehicle'))
+                    ->label(t('railsky.infrastructure.train_path.labels.vehicle'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('start_station')
-                    ->label(__('railsky.infrastructure.train_path.labels.start'))
+                    ->label(t('railsky.infrastructure.train_path.labels.start'))
                     ->getStateUsing(fn ($record) => $record->stops->first()?->element?->code ?? '–'),
                 Tables\Columns\TextColumn::make('departure')
-                    ->label(__('railsky.infrastructure.train_path.labels.departure'))
+                    ->label(t('railsky.infrastructure.train_path.labels.departure'))
                     ->getStateUsing(fn ($record) => $record->stops->first()?->departure_time
                         ? substr($record->stops->first()->departure_time, 0, 5)
                         : '–'),
                 Tables\Columns\TextColumn::make('end_station')
-                    ->label(__('railsky.infrastructure.train_path.labels.destination'))
+                    ->label(t('railsky.infrastructure.train_path.labels.destination'))
                     ->getStateUsing(fn ($record) => $record->stops->sortBy('sort_order')->last()?->element?->code ?? '–'),
                 Tables\Columns\TextColumn::make('railwayOperator.short_code')
-                    ->label(__('railsky.infrastructure.train_path.labels.railway_operator_short'))
+                    ->label(t('railsky.infrastructure.train_path.labels.railway_operator_short'))
                     ->placeholder('–'),
                 Tables\Columns\TextColumn::make('operating_days_info')
-                    ->label(__('railsky.infrastructure.train_path.labels.operating_days'))
+                    ->label(t('railsky.infrastructure.train_path.labels.operating_days'))
                     ->getStateUsing(function ($record) {
                         $count = $record->operating_days_count ?? 0;
                         if ($count === 0) {
@@ -620,7 +620,7 @@ class InfTrainPathResource extends Resource
                         return "{$count} (ab {$date->format('d.m.Y')})";
                     }),
                 Tables\Columns\BadgeColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->colors([
                         'gray' => 'draft',
                         'warning' => 'requested',
@@ -636,7 +636,7 @@ class InfTrainPathResource extends Resource
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('total_price')
-                    ->label(__('railsky.infrastructure.train_path.sections.fee'))
+                    ->label(t('railsky.infrastructure.train_path.sections.fee'))
                     ->money('EUR')
                     ->placeholder('–'),
             ])
@@ -655,13 +655,13 @@ class InfTrainPathResource extends Resource
             ])
             ->recordActions([
                 Actions\Action::make('request')
-                    ->label(__('railsky.infrastructure.train_path.labels.request'))
+                    ->label(t('railsky.infrastructure.train_path.labels.request'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('warning')
                     ->visible(fn (InfTrainPath $record) => $record->status === InfTrainPath::STATUS_DRAFT)
                     ->action(fn (InfTrainPath $record) => $record->updateQuietly(['status' => InfTrainPath::STATUS_REQUESTED])),
                 Actions\Action::make('confirm')
-                    ->label(__('railsky.infrastructure.train_path.labels.confirm'))
+                    ->label(t('railsky.infrastructure.train_path.labels.confirm'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (InfTrainPath $record) => $record->status === InfTrainPath::STATUS_REQUESTED)
@@ -680,13 +680,13 @@ class InfTrainPathResource extends Resource
                         Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.confirmed'))->send();
                     }),
                 Actions\Action::make('reject')
-                    ->label(__('railsky.infrastructure.train_path.labels.reject'))
+                    ->label(t('railsky.infrastructure.train_path.labels.reject'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->visible(fn (InfTrainPath $record) => $record->status === InfTrainPath::STATUS_REQUESTED)
                     ->form([
                         Forms\Components\Textarea::make('rejected_reason')
-                            ->label(__('railsky.infrastructure.train_path.labels.rejection_reason'))
+                            ->label(t('railsky.infrastructure.train_path.labels.rejection_reason'))
                             ->required(),
                     ])
                     ->action(function (InfTrainPath $record, array $data) {
@@ -697,24 +697,24 @@ class InfTrainPathResource extends Resource
                         Notification::make()->warning()->title(__('railsky.infrastructure.train_path.messages.rejected'))->send();
                     }),
                 Actions\Action::make('buchfahrplan_pdf')
-                    ->label(__('railsky.infrastructure.train_path.labels.buchfahrplan_pdf'))
+                    ->label(t('railsky.infrastructure.train_path.labels.buchfahrplan_pdf'))
                     ->icon('heroicon-o-document-arrow-down')
                     ->color('gray')
                     ->url(fn (InfTrainPath $record) => route('timetable.buchfahrplan.pdf', $record))
                     ->openUrlInNewTab(),
                 Actions\Action::make('send_buchfahrplan')
-                    ->label(__('railsky.infrastructure.train_path.labels.send_by_email'))
+                    ->label(t('railsky.infrastructure.train_path.labels.send_by_email'))
                     ->icon('heroicon-o-envelope')
                     ->color('info')
                     ->visible(fn (InfTrainPath $record) => $record->railwayOperator?->email !== null)
                     ->form([
                         Forms\Components\TextInput::make('recipient_email')
-                            ->label(__('railsky.infrastructure.train_path.labels.recipient_email'))
+                            ->label(t('railsky.infrastructure.train_path.labels.recipient_email'))
                             ->email()
                             ->required()
                             ->default(fn (InfTrainPath $record) => $record->railwayOperator?->email),
                         Forms\Components\Textarea::make('message')
-                            ->label(__('railsky.infrastructure.train_path.labels.message_optional'))
+                            ->label(t('railsky.infrastructure.train_path.labels.message_optional'))
                             ->rows(3),
                     ])
                     ->action(function (InfTrainPath $record, array $data) {

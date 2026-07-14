@@ -30,12 +30,17 @@ class MobileAppSetup extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'Mobile App Setup';
+        return __('railsky.pages.mobile_app_setup.navigation_label');
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Administration';
+        return __('railsky.navigation.administration');
+    }
+
+    public function getTitle(): string
+    {
+        return __('railsky.pages.mobile_app_setup.title');
     }
 
     public ?string $qrCodeSvg = null;

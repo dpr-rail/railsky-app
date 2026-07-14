@@ -727,4 +727,9 @@ class ZlbBookPage extends Page
     {
         return __('railsky.navigation.groups.zlb');
     }
+
+    public function getTitle(): string
+    {
+        return __('railsky.zlb.pages.book.title');
+    }
 }

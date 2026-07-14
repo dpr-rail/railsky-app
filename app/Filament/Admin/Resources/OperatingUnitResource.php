@@ -54,7 +54,7 @@ class OperatingUnitResource extends Resource
                 Section::make(__('railsky.sections.operating_unit_details'))
                     ->schema([
                         Forms\Components\Select::make('type')
-                            ->label(__('railsky.labels.type'))
+                            ->label(t('railsky.labels.type'))
                             ->required()
                             ->options([
                                 'evu' => 'EVU Betriebsteil (Personalmanagement)',
@@ -63,24 +63,24 @@ class OperatingUnitResource extends Resource
                             ->helperText('Wählen Sie den Typ basierend auf dem gebuchten Modul')
                             ->disabled(fn ($record) => $record !== null), // Disable on edit
                         Forms\Components\TextInput::make('name')
-                            ->label(__('railsky.labels.name'))
+                            ->label(t('railsky.labels.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('code')
-                            ->label(__('railsky.labels.code'))
+                            ->label(t('railsky.labels.code'))
                             ->required()
                             ->maxLength(10)
                             ->unique(ignoreRecord: true),
                         Forms\Components\Textarea::make('description')
-                            ->label(__('railsky.labels.description'))
+                            ->label(t('railsky.labels.description'))
                             ->rows(3),
                         Forms\Components\Toggle::make('is_primary')
-                            ->label(__('railsky.labels.primary_operating_unit'))
+                            ->label(t('railsky.labels.primary_operating_unit'))
                             ->helperText(t('railsky.help.first_operating_unit_per_module'))
                             ->default(false)
                             ->disabled(), // Cannot be manually set
                         Forms\Components\Select::make('status')
-                            ->label(__('railsky.labels.status'))
+                            ->label(t('railsky.labels.status'))
                             ->options([
                                 'active' => __('railsky.options.status.active'),
                                 'inactive' => __('railsky.options.status.inactive'),
@@ -91,13 +91,13 @@ class OperatingUnitResource extends Resource
                 Section::make(__('railsky.sections.address'))
                     ->schema([
                         Forms\Components\TextInput::make('street')
-                            ->label(__('railsky.labels.street')),
+                            ->label(t('railsky.labels.street')),
                         Forms\Components\TextInput::make('city')
-                            ->label(__('railsky.labels.city')),
+                            ->label(t('railsky.labels.city')),
                         Forms\Components\TextInput::make('postal_code')
-                            ->label(__('railsky.labels.postal_code')),
+                            ->label(t('railsky.labels.postal_code')),
                         Forms\Components\TextInput::make('country')
-                            ->label(__('railsky.labels.country'))
+                            ->label(t('railsky.labels.country'))
                             ->default('Germany'),
                     ])->columns(2),
             ]);
@@ -108,7 +108,7 @@ class OperatingUnitResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('type')
-                    ->label(__('railsky.labels.type'))
+                    ->label(t('railsky.labels.type'))
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'evu' => 'EVU',
                         'eiu' => 'EIU',
@@ -123,19 +123,19 @@ class OperatingUnitResource extends Resource
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->label(__('railsky.labels.name'))
+                    ->label(t('railsky.labels.name'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_primary')
-                    ->label(__('railsky.labels.primary'))
+                    ->label(t('railsky.labels.primary'))
                     ->boolean()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active' => 'success',
@@ -144,7 +144,7 @@ class OperatingUnitResource extends Resource
                     })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label(__('railsky.labels.created_at'))
+                    ->label(t('railsky.labels.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -152,7 +152,7 @@ class OperatingUnitResource extends Resource
             ->filters([
                 Tables\Filters\TrashedFilter::make(),
                 Tables\Filters\SelectFilter::make('is_active')
-                    ->label(__('railsky.labels.status'))
+                    ->label(t('railsky.labels.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),

@@ -39,7 +39,7 @@ class ElementInspectionTimeline extends Page
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn (): string => static::getResource()::getUrl('view', ['record' => $this->record->id])),
         ];

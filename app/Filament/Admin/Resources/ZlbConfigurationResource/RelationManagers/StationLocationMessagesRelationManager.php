@@ -35,7 +35,7 @@ class StationLocationMessagesRelationManager extends RelationManager
             Section::make(__('railsky.zlb.sections.station_location_message'))
                 ->schema([
                     Forms\Components\Select::make('zlb_station_config_id')
-                        ->label(__('railsky.zlb.labels.zuglaufstelle'))
+                        ->label(t('railsky.zlb.labels.zuglaufstelle'))
                         ->options(
                             ZlbStationConfig::query()
                                 ->where('zlb_configuration_id', $configuration->id)
@@ -48,20 +48,20 @@ class StationLocationMessagesRelationManager extends RelationManager
                         ->searchable(),
 
                     Forms\Components\Textarea::make('message_text')
-                        ->label(__('railsky.zlb.labels.message_text'))
+                        ->label(t('railsky.zlb.labels.message_text'))
                         ->required()
                         ->rows(3)
                         ->maxLength(500)
                         ->columnSpanFull(),
 
                     Forms\Components\TextInput::make('sort_order')
-                        ->label(__('railsky.zlb.labels.sort_order'))
+                        ->label(t('railsky.zlb.labels.sort_order'))
                         ->numeric()
                         ->default(0)
                         ->required(),
 
                     Forms\Components\Toggle::make('is_active')
-                        ->label(__('railsky.zlb.labels.is_active'))
+                        ->label(t('railsky.zlb.labels.is_active'))
                         ->default(true),
                 ])->columns(2),
         ]);
@@ -73,21 +73,21 @@ class StationLocationMessagesRelationManager extends RelationManager
             ->defaultSort('sort_order')
             ->columns([
                 Tables\Columns\TextColumn::make('stationConfig.infElement.name')
-                    ->label(__('railsky.zlb.labels.zuglaufstelle'))
+                    ->label(t('railsky.zlb.labels.zuglaufstelle'))
                     ->placeholder('—')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('message_text')
-                    ->label(__('railsky.zlb.labels.message_text'))
+                    ->label(t('railsky.zlb.labels.message_text'))
                     ->limit(80)
                     ->tooltip(fn ($record) => $record->message_text),
 
                 Tables\Columns\TextColumn::make('sort_order')
-                    ->label(__('railsky.zlb.labels.sort_order'))
+                    ->label(t('railsky.zlb.labels.sort_order'))
                     ->sortable(),
 
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.zlb.labels.is_active'))
+                    ->label(t('railsky.zlb.labels.is_active'))
                     ->boolean(),
             ])
             ->headerActions([

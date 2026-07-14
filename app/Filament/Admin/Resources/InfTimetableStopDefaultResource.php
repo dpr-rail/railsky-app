@@ -74,7 +74,7 @@ class InfTimetableStopDefaultResource extends Resource
         return $schema->schema([
             Section::make(__('railsky.infrastructure.timetable_stop_default.sections.stop_config'))->schema([
                 Forms\Components\Select::make('element_id')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.operational_point'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.operational_point'))
                     ->options($elementOptions)
                     ->required()
                     ->searchable()
@@ -83,7 +83,7 @@ class InfTimetableStopDefaultResource extends Resource
 
                 Grid::make(3)->schema([
                     Forms\Components\Select::make('direction')
-                        ->label(__('railsky.infrastructure.labels.direction'))
+                        ->label(t('railsky.infrastructure.labels.direction'))
                         ->options([
                             InfTimetableStopDefault::DIRECTION_ASCENDING => __('railsky.infrastructure.timetable_stop_default.fields.direction_ascending_km'),
                             InfTimetableStopDefault::DIRECTION_DESCENDING => __('railsky.infrastructure.timetable_stop_default.fields.direction_descending_km'),
@@ -93,7 +93,7 @@ class InfTimetableStopDefaultResource extends Resource
                         ->default(InfTimetableStopDefault::DIRECTION_BOTH),
 
                     Forms\Components\Select::make('stop_type_id')
-                        ->label(__('railsky.infrastructure.timetable_stop_default.fields.default_stop_type'))
+                        ->label(t('railsky.infrastructure.timetable_stop_default.fields.default_stop_type'))
                         ->options(
                             InfStopType::active()->orderBy('sort_order')->get()
                                 ->mapWithKeys(fn ($t) => [$t->id => "{$t->code} – {$t->label_de}"])
@@ -103,7 +103,7 @@ class InfTimetableStopDefaultResource extends Resource
                         ->placeholder(__('railsky.infrastructure.timetable_stop_default.labels.none_option')),
 
                     Forms\Components\Select::make('default_platform')
-                        ->label(__('railsky.infrastructure.timetable_stop_default.fields.default_platform'))
+                        ->label(t('railsky.infrastructure.timetable_stop_default.fields.default_platform'))
                         ->placeholder(__('railsky.infrastructure.timetable_stop_default.labels.no_default_option'))
                         ->nullable()
                         ->options(fn (Get $get) => InfElement::where('parent_id', (int) $get('element_id'))
@@ -117,10 +117,10 @@ class InfTimetableStopDefaultResource extends Resource
 
                 Grid::make(2)->schema([
                     Forms\Components\Toggle::make('is_active')
-                        ->label(__('railsky.labels.active'))
+                        ->label(t('railsky.labels.active'))
                         ->default(true),
                     Forms\Components\TextInput::make('sort_order')
-                        ->label(__('railsky.labels.sort_order'))
+                        ->label(t('railsky.labels.sort_order'))
                         ->numeric()
                         ->default(0),
                 ]),
@@ -136,13 +136,13 @@ class InfTimetableStopDefaultResource extends Resource
             ))
             ->columns([
                 Tables\Columns\TextColumn::make('element.code')
-                    ->label(__('railsky.infrastructure.timetable_stop_default.labels.bs_short'))
+                    ->label(t('railsky.infrastructure.timetable_stop_default.labels.bs_short'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('element.name')
-                    ->label(__('railsky.infrastructure.speed_restrictions.labels.operational_point'))
+                    ->label(t('railsky.infrastructure.speed_restrictions.labels.operational_point'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('direction')
-                    ->label(__('railsky.infrastructure.labels.direction'))
+                    ->label(t('railsky.infrastructure.labels.direction'))
                     ->formatStateUsing(fn ($state) => match ($state) {
                         'ascending' => __('railsky.infrastructure.timetable_stop_default.options.direction_display.ascending'),
                         'descending' => __('railsky.infrastructure.timetable_stop_default.options.direction_display.descending'),
@@ -150,13 +150,13 @@ class InfTimetableStopDefaultResource extends Resource
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('stopType.code')
-                    ->label(__('railsky.infrastructure.timetable_stop_default.labels.stop_type_short'))
+                    ->label(t('railsky.infrastructure.timetable_stop_default.labels.stop_type_short'))
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('default_platform')
-                    ->label(__('railsky.infrastructure.timetable_stop_default.labels.platform_short'))
+                    ->label(t('railsky.infrastructure.timetable_stop_default.labels.platform_short'))
                     ->placeholder('—'),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label(__('railsky.labels.active'))
+                    ->label(t('railsky.labels.active'))
                     ->boolean(),
             ])
             ->defaultSort('sort_order')

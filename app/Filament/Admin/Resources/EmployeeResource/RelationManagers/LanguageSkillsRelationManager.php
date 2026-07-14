@@ -22,13 +22,13 @@ class LanguageSkillsRelationManager extends RelationManager
             ->recordTitleAttribute('language')
             ->columns([
                 Tables\Columns\TextColumn::make('language')
-                    ->label(__('railsky.labels.language')),
+                    ->label(t('railsky.labels.language')),
                 Tables\Columns\TextColumn::make('speaking_level')
-                    ->label(__('railsky.labels.speaking_level')),
+                    ->label(t('railsky.labels.speaking_level')),
                 Tables\Columns\TextColumn::make('writing_level')
-                    ->label(__('railsky.labels.writing_level')),
+                    ->label(t('railsky.labels.writing_level')),
                 Tables\Columns\TextColumn::make('reading_level')
-                    ->label(__('railsky.labels.reading_level')),
+                    ->label(t('railsky.labels.reading_level')),
             ])
             ->recordActions([
                 Actions\ViewAction::make(),

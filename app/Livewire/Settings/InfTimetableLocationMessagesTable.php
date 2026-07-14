@@ -24,6 +24,8 @@ class InfTimetableLocationMessagesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfTimetableLocationMessage::query()->with(['element', 'zuglaufmeldungType']))
+            ->modelLabel('Fahrplan-Standortmeldung')
+            ->pluralModelLabel('Fahrplan-Standortmeldungen')
             ->columns([
                 TextColumn::make('element.name')->label('Betriebsstelle')->searchable()->sortable(),
                 TextColumn::make('zuglaufmeldungType.label')->label('Meldungstyp')->sortable(),

@@ -19,7 +19,7 @@ class ViewApiKey extends ViewRecord
         return [
             Actions\EditAction::make(),
             Actions\DeleteAction::make()
-                ->label(__('railsky.actions.revoke'))
+                ->label(t('railsky.actions.revoke'))
                 ->modalHeading(t('railsky.modals.revoke_api_key'))
                 ->modalDescription(t('railsky.modals.revoke_api_key_description')),
         ];
@@ -50,22 +50,22 @@ class ViewApiKey extends ViewRecord
                         Grid::make(2)
                             ->schema([
                                 TextEntry::make('name')
-                                    ->label(__('railsky.fields.name')),
+                                    ->label(t('railsky.fields.name')),
 
                                 TextEntry::make('key_prefix')
-                                    ->label(__('railsky.labels.key_prefix'))
+                                    ->label(t('railsky.labels.key_prefix'))
                                     ->formatStateUsing(fn (string $state): string => $state.'...')
                                     ->badge()
                                     ->color('gray'),
 
                                 TextEntry::make('is_active')
-                                    ->label(__('railsky.fields.status'))
+                                    ->label(t('railsky.fields.status'))
                                     ->formatStateUsing(fn (bool $state): string => $state ? __('railsky.options.status.active') : __('railsky.options.status.inactive'))
                                     ->badge()
                                     ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
 
                                 TextEntry::make('rate_limit')
-                                    ->label(__('railsky.labels.rate_limit'))
+                                    ->label(t('railsky.labels.rate_limit'))
                                     ->suffix(' '.__('railsky.labels.requests_per_hour'))
                                     ->badge()
                                     ->color('primary'),
@@ -75,7 +75,7 @@ class ViewApiKey extends ViewRecord
                 Section::make(__('railsky.sections.module_access'))
                     ->schema([
                         TextEntry::make('allowed_modules')
-                            ->label(__('railsky.labels.allowed_modules'))
+                            ->label(t('railsky.labels.allowed_modules'))
                             ->listWithLineBreaks()
                             ->bulleted()
                             ->formatStateUsing(function ($state) {
@@ -93,7 +93,7 @@ class ViewApiKey extends ViewRecord
                             ->color('primary'),
 
                         TextEntry::make('permissions')
-                            ->label(__('railsky.labels.api_permissions'))
+                            ->label(t('railsky.labels.api_permissions'))
                             ->listWithLineBreaks()
                             ->bulleted()
                             ->formatStateUsing(fn ($state): string => collect($state)->map(fn ($perm) => match ($perm) {
@@ -110,7 +110,7 @@ class ViewApiKey extends ViewRecord
                 Section::make(__('railsky.sections.security_restrictions'))
                     ->schema([
                         TextEntry::make('ip_whitelist')
-                            ->label(__('railsky.labels.ip_whitelist'))
+                            ->label(t('railsky.labels.ip_whitelist'))
                             ->listWithLineBreaks()
                             ->bulleted()
                             ->formatStateUsing(fn ($state): string => empty($state) ? '🌐 '.__('railsky.labels.all_ips_allowed') : implode(', ', $state)
@@ -119,7 +119,7 @@ class ViewApiKey extends ViewRecord
                             ->color(fn ($state): string => empty($state) ? 'warning' : 'success'),
 
                         TextEntry::make('expires_at')
-                            ->label(__('railsky.labels.expiration_date'))
+                            ->label(t('railsky.labels.expiration_date'))
                             ->dateTime()
                             ->placeholder(__('railsky.labels.never'))
                             ->badge()
@@ -143,7 +143,7 @@ class ViewApiKey extends ViewRecord
                         Grid::make(3)
                             ->schema([
                                 TextEntry::make('last_used_at')
-                                    ->label(__('railsky.labels.last_used'))
+                                    ->label(t('railsky.labels.last_used'))
                                     ->dateTime()
                                     ->since()
                                     ->placeholder(__('railsky.labels.never_used'))
@@ -151,14 +151,14 @@ class ViewApiKey extends ViewRecord
                                     ->color('gray'),
 
                                 TextEntry::make('created_at')
-                                    ->label(__('railsky.fields.created_at'))
+                                    ->label(t('railsky.fields.created_at'))
                                     ->dateTime()
                                     ->since()
                                     ->badge()
                                     ->color('gray'),
 
                                 TextEntry::make('createdBy.name')
-                                    ->label(__('railsky.labels.created_by'))
+                                    ->label(t('railsky.labels.created_by'))
                                     ->badge()
                                     ->color('primary'),
                             ]),
@@ -167,7 +167,7 @@ class ViewApiKey extends ViewRecord
                 Section::make(__('railsky.sections.notes'))
                     ->schema([
                         TextEntry::make('notes')
-                            ->label(__('railsky.labels.internal_notes'))
+                            ->label(t('railsky.labels.internal_notes'))
                             ->placeholder(__('railsky.labels.no_notes'))
                             ->columnSpanFull(),
                     ])

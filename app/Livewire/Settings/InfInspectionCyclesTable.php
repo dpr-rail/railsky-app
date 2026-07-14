@@ -19,6 +19,8 @@ class InfInspectionCyclesTable extends BaseSettingsTable
     {
         return $table
             ->query(InfInspectionCycle::query())
+            ->modelLabel('Prüfzyklus')
+            ->pluralModelLabel('Prüfzyklen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),

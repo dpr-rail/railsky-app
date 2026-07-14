@@ -36,7 +36,7 @@ class ManageChecklistItems extends ManageRelatedRecords
     {
         return [
             Actions\Action::make('back')
-                ->label(__('railsky.actions.back'))
+                ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn (): string => static::getResource()::getUrl('edit', ['record' => $this->record->id])),
         ];
@@ -50,17 +50,17 @@ class ManageChecklistItems extends ManageRelatedRecords
             Section::make(__('railsky.inspection.resources.checklist_item.label'))
                 ->schema([
                     Forms\Components\TextInput::make('code')
-                        ->label(__('railsky.labels.code'))
+                        ->label(t('railsky.labels.code'))
                         ->maxLength(100)
                         ->nullable(),
 
                     Forms\Components\TextInput::make('sort_order')
-                        ->label(__('railsky.labels.sort_order'))
+                        ->label(t('railsky.labels.sort_order'))
                         ->numeric()
                         ->default(0),
 
                     Forms\Components\TextInput::make('name')
-                        ->label(__('railsky.fields.name'))
+                        ->label(t('railsky.fields.name'))
                         ->required()
                         ->maxLength(255)
                         ->columnSpanFull(),
@@ -71,7 +71,7 @@ class ManageChecklistItems extends ManageRelatedRecords
                         ->columnSpanFull(),
 
                     Forms\Components\Textarea::make('description')
-                        ->label(__('railsky.fields.description'))
+                        ->label(t('railsky.fields.description'))
                         ->rows(2)
                         ->columnSpanFull(),
 
@@ -81,7 +81,7 @@ class ManageChecklistItems extends ManageRelatedRecords
                         ->columnSpanFull(),
 
                     Forms\Components\Select::make('item_type')
-                        ->label(__('railsky.inspection.labels.item_type'))
+                        ->label(t('railsky.inspection.labels.item_type'))
                         ->options([
                             'check' => __('railsky.inspection.options.item_type.check'),
                             'measurement' => __('railsky.inspection.options.item_type.measurement'),
@@ -94,19 +94,19 @@ class ManageChecklistItems extends ManageRelatedRecords
             Section::make(__('railsky.inspection.sections.options'))
                 ->schema([
                     Forms\Components\Toggle::make('is_required')
-                        ->label(__('railsky.inspection.labels.is_required'))
+                        ->label(t('railsky.inspection.labels.is_required'))
                         ->default(true),
 
                     Forms\Components\Toggle::make('allows_comment')
-                        ->label(__('railsky.inspection.labels.allows_comment'))
+                        ->label(t('railsky.inspection.labels.allows_comment'))
                         ->default(true),
 
                     Forms\Components\Toggle::make('allows_photo')
-                        ->label(__('railsky.inspection.labels.allows_photo'))
+                        ->label(t('railsky.inspection.labels.allows_photo'))
                         ->default(true),
 
                     Forms\Components\Toggle::make('allows_document')
-                        ->label(__('railsky.inspection.labels.allows_document'))
+                        ->label(t('railsky.inspection.labels.allows_document'))
                         ->default(true),
                 ])->columns(4),
 
@@ -114,7 +114,7 @@ class ManageChecklistItems extends ManageRelatedRecords
                 ->visible(fn (Get $get) => $get('item_type') === 'measurement')
                 ->schema([
                     Forms\Components\Select::make('unit')
-                        ->label(__('railsky.inspection.labels.unit'))
+                        ->label(t('railsky.inspection.labels.unit'))
                         ->options([
                             'mm' => __('railsky.inspection.options.unit.mm'),
                             'cm' => __('railsky.inspection.options.unit.cm'),
@@ -127,13 +127,13 @@ class ManageChecklistItems extends ManageRelatedRecords
                         ->nullable(),
 
                     Forms\Components\TextInput::make('unit_label')
-                        ->label(__('railsky.inspection.labels.unit_label'))
+                        ->label(t('railsky.inspection.labels.unit_label'))
                         ->maxLength(50)
                         ->visible(fn (Get $get) => $get('unit') === 'custom')
                         ->nullable(),
 
                     Forms\Components\TextInput::make('decimal_places')
-                        ->label(__('railsky.inspection.labels.decimal_places'))
+                        ->label(t('railsky.inspection.labels.decimal_places'))
                         ->numeric()
                         ->minValue(0)
                         ->maxValue(6)
@@ -145,13 +145,13 @@ class ManageChecklistItems extends ManageRelatedRecords
                 ->description(t('railsky.inspection.help.sr100'))
                 ->schema([
                     Forms\Components\TextInput::make('sr100_lower')
-                        ->label(__('railsky.inspection.labels.sr100_lower'))
+                        ->label(t('railsky.inspection.labels.sr100_lower'))
                         ->numeric()
                         ->step(0.0001)
                         ->nullable(),
 
                     Forms\Components\TextInput::make('sr100_upper')
-                        ->label(__('railsky.inspection.labels.sr100_upper'))
+                        ->label(t('railsky.inspection.labels.sr100_upper'))
                         ->numeric()
                         ->step(0.0001)
                         ->nullable(),
@@ -163,13 +163,13 @@ class ManageChecklistItems extends ManageRelatedRecords
                 ->description(t('railsky.inspection.help.srlim'))
                 ->schema([
                     Forms\Components\TextInput::make('srlim_lower')
-                        ->label(__('railsky.inspection.labels.srlim_lower'))
+                        ->label(t('railsky.inspection.labels.srlim_lower'))
                         ->numeric()
                         ->step(0.0001)
                         ->nullable(),
 
                     Forms\Components\TextInput::make('srlim_upper')
-                        ->label(__('railsky.inspection.labels.srlim_upper'))
+                        ->label(t('railsky.inspection.labels.srlim_upper'))
                         ->numeric()
                         ->step(0.0001)
                         ->nullable(),
@@ -179,7 +179,7 @@ class ManageChecklistItems extends ManageRelatedRecords
             Section::make(__('railsky.inspection.labels.applicable_events'))
                 ->schema([
                     Forms\Components\Select::make('inspectionEvents')
-                        ->label(__('railsky.inspection.labels.applicable_events'))
+                        ->label(t('railsky.inspection.labels.applicable_events'))
                         ->multiple()
                         ->relationship('inspectionEvents', 'name')
                         ->options(
@@ -202,17 +202,17 @@ class ManageChecklistItems extends ManageRelatedRecords
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('code')
-                    ->label(__('railsky.labels.code'))
+                    ->label(t('railsky.labels.code'))
                     ->placeholder('—'),
 
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label(__('railsky.fields.name'))
+                    ->label(t('railsky.fields.name'))
                     ->getStateUsing(fn ($record) => $record->display_name)
                     ->searchable(['name', 'name_de'])
                     ->limit(60),
 
                 Tables\Columns\BadgeColumn::make('item_type')
-                    ->label(__('railsky.inspection.labels.item_type'))
+                    ->label(t('railsky.inspection.labels.item_type'))
                     ->colors([
                         'primary' => 'check',
                         'warning' => 'measurement',
@@ -220,13 +220,13 @@ class ManageChecklistItems extends ManageRelatedRecords
                     ->formatStateUsing(fn ($state) => __("railsky.inspection.options.item_type.{$state}")),
 
                 Tables\Columns\IconColumn::make('is_required')
-                    ->label(__('railsky.inspection.labels.is_required'))
+                    ->label(t('railsky.inspection.labels.is_required'))
                     ->boolean()
                     ->trueIcon('heroicon-o-star')
                     ->falseIcon('heroicon-o-minus'),
 
                 Tables\Columns\TextColumn::make('unit')
-                    ->label(__('railsky.inspection.labels.unit'))
+                    ->label(t('railsky.inspection.labels.unit'))
                     ->placeholder('—')
                     ->formatStateUsing(fn ($state, $record) => $state === 'custom'
                         ? ($record->unit_label ?: '—')

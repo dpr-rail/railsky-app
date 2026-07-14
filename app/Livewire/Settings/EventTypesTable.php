@@ -20,6 +20,8 @@ class EventTypesTable extends BaseSettingsTable
 
         return $table
             ->query(\App\Models\EventType::query())
+            ->modelLabel('Ereignistyp')
+            ->pluralModelLabel('Ereignistypen')
             ->columns([
                 TextColumn::make('code')->label('Code')->searchable()->sortable(),
                 TextColumn::make('name_de')->label('Name')->searchable()->sortable(),
