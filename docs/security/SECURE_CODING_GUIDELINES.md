@@ -2,8 +2,8 @@
 ## BSI-TR-03185 Compliance Dokument
 
 **Produkt:** Railsky - Railway Infrastructure & Personnel Management System
-**Version:** 1.0
-**Datum:** 2025-10-24
+**Version:** 1.1
+**Datum:** 2026-07-14
 **Status:** Mandatory for all Developers
 **Verantwortlich:** Lead Developer + Security Team
 
@@ -104,7 +104,7 @@ public function authorize()
 - HTTP Headers
 - File Uploads
 - API Request Bodies
-- Webhooks (auch von "vertrauenswürdigen" Quellen wie Stripe)
+- Webhooks (auch von "vertrauenswürdigen" Quellen wie TrassenFlix)
 
 ---
 
@@ -444,75 +444,51 @@ $request->validate([
 ]);
 ```
 
-### 7.3 Authorization (Gates & Policies)
+### 7.3 Authorization (Modul-/Feature-Gating + RBAC)
 
-**✅ Filament Resource Policy:**
-```php
-// app/Policies/EmployeePolicy.php
-class EmployeePolicy
-{
-    public function viewAny(User $user): bool
-    {
-        return $user->can('view-employees');
-    }
+Railsky ist self-hosted/single-tenant — es gibt keine Tenant-Trennung mehr. Zugriffskontrolle
+läuft über zwei Ebenen: (1) ist das Modul/Feature überhaupt aktiviert, (2) hat die Rolle des
+Users die passende CRUD-Berechtigung dafür.
 
-    public function view(User $user, Employee $employee): bool
-    {
-        // Nur eigenen Tenant
-        return $user->tenant_id === $employee->tenant_id
-            && $user->can('view-employees');
-    }
-
-    public function create(User $user): bool
-    {
-        return $user->can('create-employees');
-    }
-
-    public function update(User $user, Employee $employee): bool
-    {
-        return $user->tenant_id === $employee->tenant_id
-            && $user->can('update-employees');
-    }
-
-    public function delete(User $user, Employee $employee): bool
-    {
-        return $user->tenant_id === $employee->tenant_id
-            && $user->can('delete-employees');
-    }
-}
-```
-
-**✅ Policy in Filament Resource verknüpfen:**
+**✅ Resource/Page hinter Modul + Feature gaten (`HasModuleAccess`-Trait):**
 ```php
 // app/Filament/Admin/Resources/EmployeeResource.php
-protected static ?string $policy = EmployeePolicy::class;
-```
+use App\Filament\Concerns\HasModuleAccess;
 
-### 7.4 Multi-Tenancy Isolation
-
-**✅ IMMER Global Scope verwenden:**
-```php
-// app/Models/Employee.php
-class Employee extends Model
+class EmployeeResource extends Resource
 {
-    protected static function booted()
-    {
-        // Automatisches Tenant-Filtering
-        static::addGlobalScope('tenant', function (Builder $builder) {
-            if (auth()->check()) {
-                $builder->where('tenant_id', auth()->user()->tenant_id);
-            }
-        });
+    use HasModuleAccess;
 
-        // Automatisches Setzen bei create()
-        static::creating(function ($model) {
-            if (auth()->check() && !$model->tenant_id) {
-                $model->tenant_id = auth()->user()->tenant_id;
-            }
-        });
-    }
+    protected static ?string $requiredModule = 'personal_management';
+    protected static ?string $requiredFeature = null; // Core-Feature des Moduls
 }
 ```
+
+Der Trait überschreibt `canViewAny()/canCreate()/canEdit()/canDelete()/canView()` und prüft
+dabei zwei Dinge, bevor Zugriff gewährt wird:
+1. Ist `personal_management` (bzw. `$requiredFeature`) in `installed_modules` aktiviert?
+   (`ModuleAccessService`, gecacht)
+2. Hat der eingeloggte User über seine Rolle die Berechtigung
+   `{view|create|update|delete}_personal_management`? (Spatie `laravel-permission`)
+
+**✅ Zusätzliche datensatzbezogene Regeln (z.B. Mitarbeiter-Hierarchie) als eigenes Trait,
+nicht per Tenant-Filter:**
+```php
+// app/Filament/Concerns/HasEmployeeAccessControl.php
+public static function canView($record): bool
+{
+    if (! static::hasModulePermission('view')) {
+        return false;
+    }
+
+    return app(EmployeeAccessControlService::class)->canAccessEmployee(auth()->user(), $record);
+}
+```
+
+**Wichtig:** Es gibt aktuell **keine** feingranulare Per-Resource-CRUD-Policy (klassische
+Laravel-`Policy`-Klassen pro Model) — die Berechtigungsprüfung ist grobkörnig je Modul/Feature.
+Wer `update_personal_management` hat, darf jeden Employee-Datensatz bearbeiten (vorbehaltlich
+zusätzlicher Traits wie `HasEmployeeAccessControl`).
 
 ---
 
@@ -708,38 +684,36 @@ class StoreEmployeeRequest extends FormRequest
 }
 ```
 
-### 10.4 Webhook Signature Verification (Stripe)
+### 10.4 Webhook Token Verification (TrassenFlix)
 
-**✅ IMMER Signatures prüfen:**
+**✅ IMMER das Secret timing-safe vergleichen, nie mit `===`:**
 ```php
-use Stripe\Webhook;
-use Stripe\Exception\SignatureVerificationException;
-
-public function handleWebhook(Request $request)
+// app/Http/Middleware/TrassenFlixWebhookMiddleware.php
+class TrassenFlixWebhookMiddleware
 {
-    $payload = $request->getContent();
-    $sigHeader = $request->header('Stripe-Signature');
-    $secret = config('services.stripe.webhook_secret');
+    public function handle(Request $request, Closure $next): Response
+    {
+        $settings = Settings::current();
+        $expectedSecret = $settings->trassenflix_settings['webhook_secret'] ?? null;
 
-    try {
-        $event = Webhook::constructEvent($payload, $sigHeader, $secret);
-    } catch (SignatureVerificationException $e) {
-        // INVALID Signature -> Reject
-        Log::warning('Invalid Stripe webhook signature', [
-            'ip' => $request->ip(),
-        ]);
-        return response()->json(['error' => 'Invalid signature'], 400);
+        if (! $expectedSecret) {
+            return response()->json(['error' => 'TrassenFlix integration not configured'], 503);
+        }
+
+        $providedSecret = $request->bearerToken();
+
+        // hash_equals() statt === verhindert Timing-Angriffe auf den String-Vergleich
+        if (! $providedSecret || ! hash_equals($expectedSecret, $providedSecret)) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        return $next($request);
     }
-
-    // Nur jetzt Event verarbeiten
-    match ($event->type) {
-        'payment_intent.succeeded' => $this->handlePaymentSuccess($event),
-        // ...
-    };
-
-    return response()->json(['success' => true]);
 }
 ```
+
+Das Secret wird pro Installation auf der Infrastruktur-Einstellungsseite konfiguriert und muss
+mit dem in TrassenFlix hinterlegten Wert übereinstimmen (siehe `docs/modules/infrastructure.md`).
 
 ---
 
@@ -908,58 +882,62 @@ composer update vendor/package-name
 
 ---
 
-## 14. Multi-Tenancy Security
+## 14. Modul-/Feature-Zugriffskontrolle
 
-### 14.1 Tenant Isolation
+Railsky ist self-hosted/single-tenant — es gibt keine Mandantentrennung zu schützen. Der
+sicherheitsrelevante Zugriffsschutz besteht stattdessen darin, dass deaktivierte Module/
+Features und fehlende RBAC-Berechtigungen tatsächlich den Zugriff verweigern (siehe auch
+Abschnitt 7.3).
 
-**✅ MUSS in jedem Model:**
+### 14.1 Neue Resource korrekt gaten
+
+**✅ MUSS bei jeder neuen Resource/Page mit Modul-Bezug:**
 ```php
-protected static function booted()
+use App\Filament\Concerns\HasModuleAccess;
+
+class InfLineResource extends Resource
 {
-    static::addGlobalScope('tenant', function (Builder $builder) {
-        if (auth()->check()) {
-            $builder->where('tenant_id', auth()->user()->tenant_id);
-        }
-    });
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = 'infrastructure_module';
+    protected static ?string $requiredFeature = null; // oder z.B. 'inf_train_control'
 }
 ```
 
-**✅ Tests für Tenant Isolation:**
+Danach `config/resource_modules.php` ergänzen und `php artisan modules:assign-resources
+--dry-run` laufen lassen, um zu prüfen, dass das Trait/die Properties korrekt gesetzt wurden.
+
+### 14.2 Tests für Modul-/Feature-Zugriffskontrolle
+
+**✅ Sowohl den positiven als auch den negativen Fall testen:**
 ```php
-test('user cannot access other tenant data', function () {
-    $tenant1 = Tenant::factory()->create();
-    $tenant2 = Tenant::factory()->create();
+it('blocks a user without the matching module permission from a gated resource', function () {
+    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user->syncRoles([]); // Rolle ohne Berechtigungen
 
-    $employee1 = Employee::factory()->create(['tenant_id' => $tenant1->id]);
-    $employee2 = Employee::factory()->create(['tenant_id' => $tenant2->id]);
+    $this->actingAs($user)->get('/employees')->assertForbidden();
+});
 
-    $user = User::factory()->create(['tenant_id' => $tenant1->id]);
+it('lets a role scoped to a single module through, but not other modules', function () {
+    $role = Role::firstOrCreate(['name' => 'infrastructure_only', 'guard_name' => 'web']);
+    $role->syncPermissions([
+        'view_infrastructure_module', 'create_infrastructure_module',
+        'update_infrastructure_module', 'delete_infrastructure_module',
+    ]);
+
+    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user->syncRoles([$role]);
 
     $this->actingAs($user);
-
-    // Sollte nur eigenen Tenant sehen
-    expect(Employee::find($employee1->id))->not->toBeNull();
-    expect(Employee::find($employee2->id))->toBeNull(); // WICHTIG!
+    $this->get('/inf-lines')->assertOk();       // eigenes Modul: erlaubt
+    $this->get('/employees')->assertForbidden(); // anderes Modul: verweigert
 });
 ```
 
-### 14.2 Filament Tenant Awareness
-
-**✅ In Resource konfigurieren:**
-```php
-use Filament\Resources\Resource;
-
-class EmployeeResource extends Resource
-{
-    protected static ?string $tenantOwnershipRelationshipName = 'tenant';
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()->tenant_id);
-    }
-}
-```
+**Wichtig:** `RefreshDatabase` migriert nur, es seedet nicht — `installed_modules` ist ohne
+expliziten Seeder-Aufruf leer, wodurch `update()` darauf zum No-Op wird und jede gegatete
+Resource fälschlich mit 403 statt 200 antwortet. Immer zuerst `(new
+InstalledModuleSeeder)->run()` aufrufen, bevor Module aktiviert werden.
 
 ---
 

@@ -2,8 +2,8 @@
 ## BSI-TR-03185 Compliance Dokument
 
 **Produkt:** Railsky - Railway Infrastructure & Personnel Management System
-**Version:** 1.0
-**Datum:** 2025-10-24
+**Version:** 1.1
+**Datum:** 2026-07-14
 **Status:** Active
 **Verantwortlich:** Security Team + DevOps
 
@@ -218,7 +218,7 @@ composer show --all | grep "abandoned"
 1. **Issue erstellen** (GitHub Issues mit Label `security`)
 2. **SECURITY.md aktualisieren** (Abschnitt "Known Vulnerabilities")
 3. **Workaround implementieren** (wenn möglich)
-4. **Kommunizieren** (an betroffene Kunden/Tenants)
+4. **Kommunizieren** (via GitHub Security Advisory, siehe `SECURITY.md`)
 
 **Beispiel-Entry in SECURITY.md:**
 ```markdown
@@ -226,32 +226,36 @@ composer show --all | grep "abandoned"
 
 | Package | Version | CVE | Severity | Status | ETA |
 |---------|---------|-----|----------|--------|-----|
-| stripe/stripe-php | 13.0.0 | CVE-2024-XXXXX | Medium | Patch in Entwicklung | 2025-11-01 |
-| **Workaround:** API-Aufrufe über Proxy mit Rate Limiting
+| laravel/framework | 12.29.0 | CVE-2024-XXXXX | Medium | Patch in Entwicklung | 2025-11-01 |
+| **Workaround:** Rate Limiting auf betroffenem Endpunkt verschärfen
 ```
 
 ---
 
 ## 5. Lizenzen-Compliance
 
+Railsky selbst ist unter **AGPL-3.0-or-later** lizenziert (siehe `LICENSE` im Repository-Root).
+Das ändert die Lizenzpolitik gegenüber einem proprietären Produkt grundlegend: Copyleft-
+Lizenzen bei Dependencies sind kein Problem mehr, da Railsky selbst bereits Copyleft ist.
+
 ### 5.1 Erlaubte Lizenzen
 
 | Lizenz | Status | Bedingungen | Verwendung |
 |--------|--------|-------------|------------|
 | **MIT** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Laravel, Filament, Livewire |
-| **Apache-2.0** | ✅ Erlaubt | Copyright + Lizenztext erforderlich | Stripe SDK |
-| **BSD-3-Clause** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Doctrine DBAL |
+| **Apache-2.0** | ✅ Erlaubt | Copyright + Lizenztext erforderlich | — |
+| **BSD-3-Clause** | ✅ Erlaubt | Copyright-Hinweis erforderlich | — |
 | **ISC** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Viele NPM-Packages |
-| **LGPL** | ⚠️ Erlaubt | Dynamisches Linking OK | Nur als externe Library |
+| **LGPL-3.0** | ✅ Erlaubt | Kompatibel mit AGPL-3.0 | tecnickcom/tcpdf |
+| **GPL / AGPL** | ✅ Erlaubt | Kompatibel, da Railsky selbst AGPL-3.0 ist | — |
 
 ### 5.2 Nicht erlaubte Lizenzen
 
 | Lizenz | Status | Grund |
 |--------|--------|-------|
-| **GPL** | ❌ Nicht erlaubt | Copyleft-Konflikt mit proprietärem Code |
-| **AGPL** | ❌ Nicht erlaubt | Network-Copyleft (SaaS betroffen) |
-| **Proprietary** | ❌ Nicht erlaubt | Ohne kommerzielle Lizenz |
-| **No License** | ❌ Nicht erlaubt | Copyright-Risiko |
+| **Proprietary ohne kompatible OSS-Lizenz** | ❌ Nicht erlaubt | Nicht mit AGPL-3.0-Weitergabe vereinbar |
+| **No License** | ❌ Nicht erlaubt | Copyright-Risiko, keine Nutzungserlaubnis |
+| **Lizenzen mit AGPL-inkompatiblen Zusatzbedingungen** | ❌ Nicht erlaubt | Einzelfallprüfung erforderlich |
 
 ### 5.3 Lizenz-Überprüfung
 
@@ -265,6 +269,7 @@ composer licenses
 # laravel/framework               v12.29.0 MIT
 # filament/filament               v4.0.17  MIT
 # spatie/laravel-permission       v6.21.0  MIT
+# tecnickcom/tcpdf                6.10.0   LGPL-3.0-or-later
 
 # JSON-Format für Automatisierung
 composer licenses --format=json > licenses.json
@@ -276,9 +281,9 @@ composer licenses --format=json > licenses.json
 - name: Check Licenses
   run: |
     composer licenses --format=json > licenses.json
-    # Prüfe ob unerlaubte Lizenzen dabei sind
-    if grep -q "GPL\|AGPL" licenses.json; then
-      echo "❌ Unerlaubte Lizenz gefunden!"
+    # Prüfe auf Lizenzen ohne erkennbare OSI-Zulassung (nicht GPL/AGPL — die sind erlaubt)
+    if grep -q '"license": \[\s*\]' licenses.json; then
+      echo "⚠️ Package ohne erkennbare Lizenzangabe gefunden — manuell prüfen"
       exit 1
     fi
 ```
@@ -328,13 +333,7 @@ php artisan licenses:generate > THIRD_PARTY_LICENSES.md
 - `laravel/sanctum` - ✅ Offiziell, Laravel Core Team
 - `spatie/laravel-permission` - ✅ Spatie (vertrauenswürdiger Maintainer)
 - `pragmarx/google2fa-laravel` - ✅ Aktiv gewartet, viele Downloads
-
-**Payment:**
-- `stripe/stripe-php` - ✅ Offizielles SDK von Stripe Inc.
-- `laravel/cashier` - ✅ Offiziell, Laravel Core Team
-
-**Multi-Tenancy:**
-- `stancl/tenancy` - ✅ Archtech (bekannter Maintainer), aktiv gewartet
+- `lab404/laravel-impersonate` - ✅ Aktiv gewartet (Admin-Impersonation)
 
 **Monitoring:**
 - Priority 1 für Security Updates
@@ -344,17 +343,18 @@ php artisan licenses:generate > THIRD_PARTY_LICENSES.md
 ### 6.2 Wichtige Dependencies (Medium Risk)
 
 **Database & Storage:**
-- `doctrine/dbal` - ✅ Doctrine Project, sehr aktiv
-- `predis/predis` - ✅ Offizieller Redis Client für PHP
+- `doctrine/dbal` - ✅ Doctrine Project, sehr aktiv (für Migrationen mit `->change()`)
 
 **PDF Generation:**
 - `barryvdh/laravel-dompdf` - ✅ Barry vd. Heuvel (bekannter Maintainer)
 - `tecnickcom/tcpdf` - ✅ Tecnick.com, sehr aktiv
+- `setasign/fpdi` - ✅ Setasign, aktiv gewartet
 
 **Utilities:**
-- `spatie/laravel-activitylog` - ✅ Spatie
 - `spatie/browsershot` - ✅ Spatie
-- `spatie/laravel-medialibrary` - ✅ Spatie
+- `simplesoftwareio/simple-qrcode` - ✅ Aktiv gewartet (Mobile-App-Onboarding)
+- `phpoffice/phpspreadsheet` - ✅ PHPOffice, sehr aktiv (Excel-Import/-Export)
+- `darkaonline/l5-swagger` + `zircote/swagger-php` - ✅ API-Dokumentation
 
 **Monitoring:**
 - Priority 2 für Security Updates
@@ -664,7 +664,7 @@ composer outdated --direct > dependencies-report.txt
 
 ## Action Items
 - [ ] Update laravel/framework (v12.29.0 → v12.30.0) - Security
-- [ ] Update stripe/stripe-php (v13.0.0 → v13.1.0) - Feature
+- [ ] Update filament/filament (v4.0.17 → v4.0.18) - Feature
 - [ ] Evaluate alternatives for X (maintenance concern)
 
 ## Major Upgrades Planned
@@ -762,6 +762,7 @@ php artisan licenses:generate
 | Datum | Änderung | Autor | Grund |
 |-------|----------|-------|-------|
 | 2025-10-24 | Initial Version | Security Team | BSI-TR-03185 Compliance |
+| 2026-07-14 | Stripe/Cashier/stancl-tenancy als Dependencies entfernt, Lizenzpolitik an AGPL-3.0-Eigenlizenz angepasst (GPL/AGPL sind jetzt erlaubt statt verboten), Dependency-Liste korrigiert | Security Team | Open-Source-Pivot |
 
 ### 14.2 Review-Zyklus
 
@@ -774,7 +775,7 @@ php artisan licenses:generate
 **Erstellt:** 2025-10-24
 **Nächste Review:** Bei Major-Release oder Security-Incident
 **Verantwortlich:** Security Team + DevOps Team
-**Version:** 1.0
+**Version:** 1.1
 
 ---
 

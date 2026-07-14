@@ -72,7 +72,7 @@ Wir nutzen das **Common Vulnerability Scoring System (CVSS v3.1)** zur Bewertung
 
 | Schweregrad | CVSS Score | Beschreibung | Beispiel |
 |-------------|------------|--------------|----------|
-| **Kritisch** | 9.0-10.0 | Schwachstelle ermöglicht vollständige Systemkompromittierung | SQL Injection, RCE, Tenant Data Leakage |
+| **Kritisch** | 9.0-10.0 | Schwachstelle ermöglicht vollständige Systemkompromittierung | SQL Injection, RCE, unautorisierter Datenzugriff über Rollen/Rechte hinweg |
 | **Hoch** | 7.0-8.9 | Schwachstelle ermöglicht erhebliche Beeinträchtigung | Session Hijacking, Privilege Escalation |
 | **Mittel** | 4.0-6.9 | Schwachstelle erfordert spezielle Bedingungen | CSRF, Information Disclosure |
 | **Niedrig** | 0.1-3.9 | Minimale Sicherheitsauswirkung | UI Spoofing, Minor Info Leak |
@@ -82,7 +82,6 @@ Wir nutzen das **Common Vulnerability Scoring System (CVSS v3.1)** zur Bewertung
 - ✅ Erforderliche Benutzerinteraktion
 - ✅ Zugriffskomplexität
 - ✅ Öffentliche Verfügbarkeit von Exploits
-- ✅ Anzahl betroffener Kunden/Tenants
 
 ---
 
@@ -99,7 +98,7 @@ Wir nutzen das **Common Vulnerability Scoring System (CVSS v3.1)** zur Bewertung
 ### 5.2 Analyse und Bewertung (3-10 Tage)
 ```
 1. CVSS-Score ermitteln
-2. Bedrohungsmodell prüfen (THREAT_MODEL.md)
+2. Bedrohungsmodell prüfen (docs/security/THREAT_MODEL.md)
 3. Betroffene Versionen identifizieren
 4. Grundursache (Root Cause) analysieren
 5. Auswirkung auf Produktionsumgebungen bewerten
@@ -155,13 +154,12 @@ Basierend auf Schweregrad und Auswirkung wird entschieden:
 
 ## 6. Kommunikation und Disclosure (PROD.FIX.A.9)
 
-### 6.1 An betroffene Kunden/Tenants
+### 6.1 An Betreiber selbst gehosteter Installationen
 **Zeitpunkt:** Sobald Patch verfügbar ist
 
 **Kanäle:**
-- 📧 E-Mail an alle Tenant-Admins
-- 🔔 In-App Notification (Database Channel)
-- 📢 Security Advisory auf Website
+- 📢 GitHub Security Advisory / Release Notes
+- 🔔 In-App Notification (Database Channel), sofern der Admin die Instanz aktualisiert hat
 
 **Inhalt:**
 ```
@@ -182,12 +180,12 @@ Basierend auf Schweregrad und Auswirkung wird entschieden:
 
 ### 6.3 Öffentliche Bekanntgabe
 **Zeitpunkt:**
-- Nach Patch-Deployment bei allen Kunden (SaaS)
-- 90 Tage nach Disclosure an Kunden (On-Premise)
+- Sobald der Patch als Release verfügbar ist — da jede Installation self-hosted ist und
+  eigenständig aktualisiert werden muss, gibt es keine zentrale Rollout-Phase abzuwarten
+- Spätestens 90 Tage nach Meldung, auch ohne verfügbaren Patch
 - Oder früher nach Abstimmung mit Melder
 
 **Plattformen:**
-- Railsky Security Advisories (eigene Website)
 - GitHub Security Advisories
 - CVE Database (bei CVSS ≥ 7.0)
 - Optional: CSAF-Dokument nach BSI-TR-03191
@@ -230,9 +228,8 @@ Basierend auf Schweregrad und Auswirkung wird entschieden:
 
 ### Patch installieren (Empfohlen)
 ```bash
-# SaaS: Automatisch deployed
-# On-Premise:
-composer update railsky/railsky
+git pull
+composer install --no-dev --optimize-autoloader
 php artisan migrate
 php artisan cache:clear
 ```
@@ -372,7 +369,7 @@ Nach jeder **kritischen oder hohen** Schwachstelle:
 ### 11.3 Dokumentation
 - Post-Mortem Report (intern)
 - Lessons Learned
-- Updates an THREAT_MODEL.md
+- Updates an docs/security/THREAT_MODEL.md
 
 ---
 
@@ -384,7 +381,8 @@ Nach jeder **kritischen oder hohen** Schwachstelle:
   - Kritisch: < 7 Tage
   - Hoch: < 30 Tage
   - Mittel: < 90 Tage
-- **Patch Coverage:** > 95% der Kunden innerhalb von 30 Tagen
+- **Release-to-Advisory-Zeit:** Advisory wird zeitgleich mit dem Patch-Release veröffentlicht
+  (keine zentrale Rollout-Messung möglich, da jede Installation self-hosted ist)
 
 ### 12.2 Reporting
 - Quartalsweiser Security Report an Management
@@ -429,14 +427,14 @@ Bei Sicherheitsvorfällen mit personenbezogenen Daten:
 ### Kritisch (9.0-10.0)
 - SQL Injection mit Datenbankzugriff
 - Remote Code Execution (RCE)
-- Tenant-übergreifender Datenzugriff (Multi-Tenancy Bypass)
+- Umgehung der Modul-/Feature-Zugriffskontrolle (deaktivierte Module bleiben erreichbar)
 - Authentication Bypass
 
 ### Hoch (7.0-8.9)
 - Session Hijacking
 - Privilege Escalation (User → Admin)
 - Stored XSS mit Admin-Zugriff
-- Subscription Bypass
+- Rollen-/Rechte-Eskalation über die RBAC-Berechtigungsprüfung
 
 ### Mittel (4.0-6.9)
 - CSRF bei nicht-kritischen Operationen

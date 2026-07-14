@@ -1,9 +1,9 @@
 # BSI-TR-03185 Compliance Status
 ## Railsky - Railway Infrastructure & Personnel Management System
 
-**Datum:** 2025-10-24
+**Datum:** 2026-07-14
 **Status:** ✅ COMPLIANT (~96%)
-**Version:** 1.1
+**Version:** 1.2
 
 ---
 
@@ -148,7 +148,7 @@ Die Railsky-Anwendung (Backend + Mobile App) wurde vollständig auf Konformität
 - ✅ Logging & Error Handling (Sensitive Data Redaction)
 - ✅ Cryptography (Laravel Encryption, Random Values)
 - ✅ Dependencies & Third-Party Code
-- ✅ Multi-Tenancy Security (Global Scopes, Tenant Isolation)
+- ✅ Modul-/Feature-Zugriffskontrolle (`HasModuleAccess`, RBAC je Modul/Feature)
 - ✅ Code Review Checklist
 - ✅ Tools & Automation (Psalm, Pint, Pest)
 
@@ -577,7 +577,7 @@ Security Issue → Security Team (48h Response)
 - ✅ QR-Code Onboarding (AES-256 encrypted, 5 min TTL)
 - ✅ Device-bound Sanctum Tokens (X-Device-ID validation)
 - ✅ One-Time-Token (cannot be reused)
-- ✅ Manual Login Fallback (email + password + tenant subdomain)
+- ✅ Manual Login Fallback (email + password, server URL configured once in-app)
 
 **Integrity Protection:**
 - ✅ HMAC-SHA256 for signature verification
@@ -591,7 +591,7 @@ Security Issue → Security Team (48h Response)
 
 ### 13.5 QR-Code Onboarding Security
 
-**Implementation:** `/src/app/Filament/Admin/Pages/MobileAppSetup.php`
+**Implementation:** `/src/app/Filament/Admin/Pages/UserProfile.php` (`generateQrCode()`)
 
 **Security Controls:**
 1. **AES-256 Encryption:** QR payload encrypted before generation
@@ -618,7 +618,7 @@ Mobile → Store Token (KeyStore) + Encryption Key → Initial Sync
 **Security:**
 - ✅ Permission-based data filtering (user only sees authorized employees)
 - ✅ Device-ID validation on every sync
-- ✅ Rate limiting (1000 req/hour/tenant)
+- ✅ Rate limiting (1000 req/hour)
 - ✅ Background sync every 1 min (if network available)
 
 **Data Synchronization:**
@@ -699,7 +699,7 @@ Mobile → Store Token (KeyStore) + Encryption Key → Initial Sync
 **Rooted Device Exploit:**
 1. User reports: "Data changed without my knowledge"
 2. Check audit logs: Suspicious sync activity from rooted device
-3. Force logout all sessions for tenant
+3. Force logout all sessions for the affected user
 4. Require password reset
 5. Block rooted devices (optional policy change)
 
