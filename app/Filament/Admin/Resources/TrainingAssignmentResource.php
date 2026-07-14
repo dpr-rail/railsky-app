@@ -52,7 +52,7 @@ class TrainingAssignmentResource extends Resource
                             ->searchable(['first_name', 'last_name', 'employee_number'])
                             ->preload()
                             ->label(__('railsky.training.labels.trainee_employee'))
-                            ->helperText(__('railsky.training.help.select_trainee')),
+                            ->helperText(t('railsky.training.help.select_trainee')),
 
                         Forms\Components\Select::make('target_function_id')
                             ->relationship('targetFunction', 'name')
@@ -60,7 +60,7 @@ class TrainingAssignmentResource extends Resource
                             ->searchable()
                             ->preload()
                             ->label(__('railsky.training.labels.target_function'))
-                            ->helperText(__('railsky.training.help.target_function')),
+                            ->helperText(t('railsky.training.help.target_function')),
 
                         Forms\Components\Select::make('professional_experience_type_id')
                             ->relationship('professionalExperienceType', 'name')
@@ -68,7 +68,7 @@ class TrainingAssignmentResource extends Resource
                             ->searchable()
                             ->preload()
                             ->label(__('railsky.training.labels.professional_experience_type'))
-                            ->helperText(__('railsky.training.help.professional_experience_type')),
+                            ->helperText(t('railsky.training.help.professional_experience_type')),
                     ])->columns(3),
 
                 Section::make(__('railsky.training.sections.training_manager_dates'))
@@ -80,7 +80,7 @@ class TrainingAssignmentResource extends Resource
                             ->searchable(['first_name', 'last_name'])
                             ->preload()
                             ->label(__('railsky.training.labels.training_manager'))
-                            ->helperText(__('railsky.training.help.training_manager')),
+                            ->helperText(t('railsky.training.help.training_manager')),
 
                         Forms\Components\DatePicker::make('start_date')
                             ->required()
@@ -95,11 +95,11 @@ class TrainingAssignmentResource extends Resource
                             ->label(__('railsky.training.labels.actual_completion_date'))
                             ->disabled()
                             ->dehydrated(false)
-                            ->helperText(__('railsky.training.help.auto_completion_date')),
+                            ->helperText(t('railsky.training.help.auto_completion_date')),
                     ])->columns(2),
 
                 Section::make(__('railsky.training.sections.deployment_locations'))
-                    ->description(__('railsky.training.help.deployment_locations_description'))
+                    ->description(t('railsky.training.help.deployment_locations_description'))
                     ->schema([
                         Forms\Components\Select::make('deployment_location_ids')
                             ->options(fn () => \App\Models\DeploymentLocation::active()->pluck('name', 'id'))
@@ -107,7 +107,7 @@ class TrainingAssignmentResource extends Resource
                             ->searchable()
                             ->preload()
                             ->label(__('railsky.training.labels.deployment_locations'))
-                            ->helperText(__('railsky.training.help.deployment_locations_autofill'))
+                            ->helperText(t('railsky.training.help.deployment_locations_autofill'))
                             ->afterStateHydrated(function (Forms\Components\Select $component, ?TrainingAssignment $record) {
                                 if (! $record) {
                                     return;
@@ -145,7 +145,7 @@ class TrainingAssignmentResource extends Resource
                             ->rows(3)
                             ->columnSpanFull()
                             ->label(__('railsky.training.labels.justification_for_reduction'))
-                            ->helperText(__('railsky.training.help.justification_for_reduction')),
+                            ->helperText(t('railsky.training.help.justification_for_reduction')),
                     ])->columns(1),
             ]);
     }
@@ -245,7 +245,7 @@ class TrainingAssignmentResource extends Resource
                     ->label(__('railsky.training.filters.active_assignments'))
                     ->query(fn ($query) => $query->where('status', 'active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('provision_user')

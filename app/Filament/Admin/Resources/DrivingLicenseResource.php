@@ -149,7 +149,7 @@ class DrivingLicenseResource extends Resource
                     ->label(__('railsky.labels.expiring_soon'))
                     ->query(fn (Builder $query): Builder => $query->whereBetween('expiry_date', [now(), now()->addDays(60)])),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

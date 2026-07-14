@@ -49,7 +49,7 @@ class ElementsRelationManager extends RelationManager
                             )
                             ->searchable()
                             ->preload()
-                            ->helperText(__('railsky.infrastructure.help.parent_element')),
+                            ->helperText(t('railsky.infrastructure.help.parent_element')),
 
                         Forms\Components\TextInput::make('code')
                             ->label(__('railsky.labels.code'))
@@ -194,7 +194,7 @@ class ElementsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

@@ -51,7 +51,7 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->employment_declaration_template))
-                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
+                ->modalHeading(t('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.employment_declaration')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,
@@ -63,7 +63,7 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->competence_check_template))
-                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
+                ->modalHeading(t('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.competence_check')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,
@@ -75,7 +75,7 @@ class ManageAuthorityReportSettings extends ManageRecords
                 ->icon('heroicon-o-arrows-right-left')
                 ->color('info')
                 ->visible(fn ($record) => ! empty($record->certificate_proof_template))
-                ->modalHeading(__('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
+                ->modalHeading(t('railsky.admin.authority_report_settings.modals.configure_field_mapping_for', ['type' => __('railsky.admin.authority_report_settings.report_types.certificate_proof')]))
                 ->modalWidth('7xl')
                 ->modalContent(fn ($record) => view('livewire.admin.authority-report-field-mapping', [
                     'settingId' => $record->id,

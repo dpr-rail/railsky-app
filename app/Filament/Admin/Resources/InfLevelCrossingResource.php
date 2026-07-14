@@ -128,14 +128,14 @@ class InfLevelCrossingResource extends Resource
 
                             Section::make(__('railsky.infrastructure.level_crossing.sections.security_speed'))
                                 ->columns(4)
-                                ->description(__('railsky.infrastructure.level_crossing.help.road_type_managed_on_element'))
+                                ->description(t('railsky.infrastructure.level_crossing.help.road_type_managed_on_element'))
                                 ->schema([
                                     Placeholder::make('road_type_display')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.road_type'))
                                         ->content(fn ($record) => $record
                                             ? (self::roadTypeOptions()[$record->road_type] ?? ($record->road_type ?? '–'))
                                             : '–')
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.calc_path_from_road_type')),
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.calc_path_from_road_type')),
 
                                     Placeholder::make('technical_security_display')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.technical_security'))
@@ -147,7 +147,7 @@ class InfLevelCrossingResource extends Resource
                                         ->label(__('railsky.infrastructure.level_crossing.fields.veue_ri'))
                                         ->numeric()
                                         ->suffix('km/h')
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.veue_ri_permitted_speed')),
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.veue_ri_permitted_speed')),
 
                                     TextInput::make('veue_geri_kmh')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.veue_geri'))
@@ -159,7 +159,7 @@ class InfLevelCrossingResource extends Resource
                                 ->schema([
                                     Toggle::make('is_in_braking_distance')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.is_in_braking_distance'))
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.in_braking_distance_hint'))
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.in_braking_distance_hint'))
                                         ->columnSpanFull(),
                                 ]),
 
@@ -168,14 +168,14 @@ class InfLevelCrossingResource extends Resource
                                 ->schema([
                                     TextInput::make('blocking_distance_ldb_m')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.blocking_distance_ldb'))
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.blocking_distance_ldb_hint'))
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.blocking_distance_ldb_hint'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('m'),
 
                                     TextInput::make('blocking_distance_rdb_m')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.blocking_distance_rdb'))
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.blocking_distance_rdb_hint'))
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.blocking_distance_rdb_hint'))
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('m'),
@@ -189,7 +189,7 @@ class InfLevelCrossingResource extends Resource
                                         ->numeric()
                                         ->step(0.1)
                                         ->suffix('%')
-                                        ->helperText(__('railsky.infrastructure.level_crossing.help.grade_surcharge')),
+                                        ->helperText(t('railsky.infrastructure.level_crossing.help.grade_surcharge')),
 
                                     TextInput::make('grade_rdb_pct')
                                         ->label(__('railsky.infrastructure.level_crossing.fields.grade_rdb'))
@@ -370,7 +370,7 @@ class InfLevelCrossingResource extends Resource
                     ->label(__('railsky.infrastructure.level_crossing.fields.road_type'))
                     ->options(self::roadTypeOptions()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

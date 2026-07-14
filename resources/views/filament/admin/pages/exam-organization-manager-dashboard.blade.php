@@ -21,7 +21,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Registrations</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.pending_registrations') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $statistics['pending_registrations'] }}</p>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Upcoming Sessions</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.upcoming_sessions') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $statistics['upcoming_sessions'] }}</p>
                     </div>
                 </div>
@@ -51,7 +51,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Assessments</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.pending_assessments') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $statistics['pending_assessments'] }}</p>
                     </div>
                 </div>
@@ -66,7 +66,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Draft Certificates</p>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.draft_certificates') }}</p>
                         <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $statistics['draft_certificates'] }}</p>
                     </div>
                 </div>
@@ -76,27 +76,27 @@
         {{-- Pending Registrations Table --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Pending Registrations</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.exam_organization_manager_dashboard.pending_registrations') }}</h2>
                 @if($pendingRegistrations->isNotEmpty())
                     <a href="{{ route('filament.admin.resources.exam-registrations.index', ['tableFilters[status][value]' => 'submitted']) }}"
                        class="text-sm text-primary-600 hover:underline">
-                        View All
+                        {{ __('railsky.pages.exam_organization_manager_dashboard.view_all') }}
                     </a>
                 @endif
             </div>
 
             @if($pendingRegistrations->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No pending registrations.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.no_pending_registrations') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Candidate</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sequence</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Submitted</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.sequence_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.submitted_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.actions_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -111,7 +111,7 @@
                                     <td class="px-4 py-3 text-sm">
                                         <a href="{{ route('filament.admin.resources.exam-registrations.view', $registration) }}"
                                            class="text-primary-600 hover:underline">
-                                            Review
+                                            {{ __('railsky.pages.exam_organization_manager_dashboard.review_action') }}
                                         </a>
                                     </td>
                                 </tr>
@@ -125,28 +125,28 @@
         {{-- Upcoming Sessions --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Upcoming Exam Sessions</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.exam_organization_manager_dashboard.upcoming_exam_sessions_heading') }}</h2>
                 @if($upcomingSessions->isNotEmpty())
                     <a href="{{ route('filament.admin.resources.exam-sessions.index') }}"
                        class="text-sm text-primary-600 hover:underline">
-                        View All
+                        {{ __('railsky.pages.exam_organization_manager_dashboard.view_all') }}
                     </a>
                 @endif
             </div>
 
             @if($upcomingSessions->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No upcoming sessions.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.no_upcoming_sessions') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Candidate</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Location</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Examiners</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.date_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.location_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.examiners_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.status_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -189,28 +189,28 @@
         {{-- Pending Assessments --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Assessments Awaiting Approval</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.exam_organization_manager_dashboard.assessments_awaiting_approval') }}</h2>
                 @if($pendingAssessments->isNotEmpty())
                     <a href="{{ route('filament.admin.resources.exam-assessments.index') }}"
                        class="text-sm text-primary-600 hover:underline">
-                        View All
+                        {{ __('railsky.pages.exam_organization_manager_dashboard.view_all') }}
                     </a>
                 @endif
             </div>
 
             @if($pendingAssessments->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No assessments awaiting approval.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.no_assessments_awaiting') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Candidate</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Result</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Approvals</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.date_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.result_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.approvals_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.actions_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -244,7 +244,7 @@
                                     <td class="px-4 py-3 text-sm">
                                         <a href="{{ route('filament.admin.resources.exam-assessments.view', $assessment) }}"
                                            class="text-primary-600 hover:underline">
-                                            Review
+                                            {{ __('railsky.pages.exam_organization_manager_dashboard.review_action') }}
                                         </a>
                                     </td>
                                 </tr>
@@ -258,27 +258,27 @@
         {{-- Draft Certificates --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Draft Certificates</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.exam_organization_manager_dashboard.draft_certificates') }}</h2>
                 @if($draftCertificates->isNotEmpty())
                     <a href="{{ route('filament.admin.resources.exam-certificates.index', ['tableFilters[status][value]' => 'draft']) }}"
                        class="text-sm text-primary-600 hover:underline">
-                        View All
+                        {{ __('railsky.pages.exam_organization_manager_dashboard.view_all') }}
                     </a>
                 @endif
             </div>
 
             @if($draftCertificates->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No draft certificates.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.no_draft_certificates') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Certificate No.</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Candidate</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.certificate_number_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.created_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.actions_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -293,7 +293,7 @@
                                     <td class="px-4 py-3 text-sm">
                                         <a href="{{ route('filament.admin.resources.exam-certificates.view', $certificate) }}"
                                            class="text-primary-600 hover:underline">
-                                            Review & Issue
+                                            {{ __('railsky.pages.exam_organization_manager_dashboard.review_and_issue') }}
                                         </a>
                                     </td>
                                 </tr>
@@ -307,27 +307,27 @@
         {{-- Recent Certificates --}}
         <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10" style="padding: 1.5rem;">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recently Issued Certificates</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('railsky.pages.exam_organization_manager_dashboard.recently_issued_certificates') }}</h2>
                 @if($recentCertificates->isNotEmpty())
                     <a href="{{ route('filament.admin.resources.exam-certificates.index', ['tableFilters[status][value]' => 'issued']) }}"
                        class="text-sm text-primary-600 hover:underline">
-                        View All
+                        {{ __('railsky.pages.exam_organization_manager_dashboard.view_all') }}
                     </a>
                 @endif
             </div>
 
             @if($recentCertificates->isEmpty())
-                <p class="text-gray-500 dark:text-gray-400">No certificates issued yet.</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('railsky.pages.exam_organization_manager_dashboard.no_certificates_issued') }}</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Certificate No.</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Candidate</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Exam Type</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Issue Date</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.certificate_number_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.candidate_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.exam_type_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.issue_date_column') }}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('railsky.pages.exam_organization_manager_dashboard.actions_column') }}</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
@@ -342,7 +342,7 @@
                                     <td class="px-4 py-3 text-sm">
                                         <a href="{{ route('filament.admin.resources.exam-certificates.view', $certificate) }}"
                                            class="text-primary-600 hover:underline">
-                                            View
+                                            {{ __('railsky.actions.view') }}
                                         </a>
                                     </td>
                                 </tr>

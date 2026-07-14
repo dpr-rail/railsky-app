@@ -35,7 +35,7 @@ class ZlbConfigurationsTable extends BaseSettingsTable
                     ->model(ZlbConfiguration::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('stations')
                     ->label('Stationen & Meldungen')
                     ->icon('heroicon-o-map-pin')

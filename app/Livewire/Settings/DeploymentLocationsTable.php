@@ -36,7 +36,7 @@ class DeploymentLocationsTable extends BaseSettingsTable
                     ->model($modelClass)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('manage_requirements')
                     ->label('Anforderungen verwalten')
                     ->icon('heroicon-o-academic-cap')

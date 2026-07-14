@@ -84,7 +84,7 @@ class AdditionalCertificateResource extends Resource
                                         Forms\Components\Placeholder::make('status_display')
                                             ->label(__('railsky.fields.status'))
                                             ->content(fn ($record) => $record ? AdditionalCertificate::STATUSES[$record->status] ?? $record->status : __('railsky.options.status.in_progress'))
-                                            ->helperText(__('railsky.help.status_change_via_actions')),
+                                            ->helperText(t('railsky.help.status_change_via_actions')),
                                     ])->columns(2),
                             ]),
 
@@ -99,7 +99,7 @@ class AdditionalCertificateResource extends Resource
                                             ->label(__('railsky.labels.class_b_variant'))
                                             ->options(AdditionalCertificate::CLASS_B_TYPES)
                                             ->nullable()
-                                            ->helperText(__('railsky.help.b_class_selection')),
+                                            ->helperText(t('railsky.help.b_class_selection')),
                                     ])->columns(2),
                             ]),
 
@@ -114,7 +114,7 @@ class AdditionalCertificateResource extends Resource
                                             ->bulkToggleable()
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->language}: {$record->level}"
                                             )
-                                            ->helperText(__('railsky.help.select_language_skills')),
+                                            ->helperText(t('railsky.help.select_language_skills')),
                                     ]),
                             ]),
 
@@ -202,7 +202,7 @@ class AdditionalCertificateResource extends Resource
                     ->query(fn (Builder $query): Builder => $query->expiring()
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('generate_preview')
                     ->label(__('railsky.actions.preview'))
                     ->icon('heroicon-o-eye')
@@ -227,7 +227,7 @@ class AdditionalCertificateResource extends Resource
                             ->label(__('railsky.labels.suspension_reason'))
                             ->required()
                             ->rows(4)
-                            ->helperText(__('railsky.help.suspension_reason')),
+                            ->helperText(t('railsky.help.suspension_reason')),
                     ])
                     ->action(function ($record, array $data) {
                         $timestamp = now()->format('Y-m-d H:i:s');
@@ -252,7 +252,7 @@ class AdditionalCertificateResource extends Resource
                             ->label(__('railsky.labels.revocation_reason'))
                             ->required()
                             ->rows(4)
-                            ->helperText(__('railsky.help.revocation_reason')),
+                            ->helperText(t('railsky.help.revocation_reason')),
                     ])
                     ->action(function ($record, array $data) {
                         $timestamp = now()->format('Y-m-d H:i:s');

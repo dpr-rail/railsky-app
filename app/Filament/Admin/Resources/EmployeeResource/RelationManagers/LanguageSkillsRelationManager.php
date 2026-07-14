@@ -30,7 +30,7 @@ class LanguageSkillsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('reading_level')
                     ->label(__('railsky.labels.reading_level')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ]);
     }

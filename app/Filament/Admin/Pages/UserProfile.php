@@ -102,7 +102,7 @@ class UserProfile extends Page implements HasForms
                     ->columns(2),
 
                 Section::make(__('railsky.pages.user_profile.signature'))
-                    ->description(__('railsky.pages.user_profile.signature_description'))
+                    ->description(t('railsky.pages.user_profile.signature_description'))
                     ->schema([
                         FileUpload::make('signature_path')
                             ->label(__('railsky.labels.upload_signature'))
@@ -116,7 +116,7 @@ class UserProfile extends Page implements HasForms
                             ->maxSize(1024)
                             ->directory('signatures')
                             ->visibility('private')
-                            ->helperText(__('railsky.help.signature_upload'))
+                            ->helperText(t('railsky.help.signature_upload'))
                             ->imagePreviewHeight('100')
                             ->panelLayout('compact'),
 

@@ -120,7 +120,7 @@ class InfRailwayOperatorResource extends Resource
                         : __('railsky.infrastructure.railway_operator.messages.not_yet_synced')),
             ])
             ->defaultSort('name')
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('sync_to_trassenflix')
                     ->label(__('railsky.infrastructure.railway_operator.actions.send_to_trassenflix'))
                     ->icon('heroicon-o-arrow-up-tray')

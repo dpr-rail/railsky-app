@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -74,6 +75,29 @@ class AuditLogService
             ]);
         } catch (\Throwable $e) {
             Log::error('AuditLogService: failed to write auth audit log', ['error' => $e->getMessage()]);
+        }
+    }
+
+    public function logImpersonation(string $event, User $impersonator, User $impersonated): void
+    {
+        try {
+            AuditLog::create([
+                'tenant_id' => $this->resolveTenantId($impersonator),
+                'user_id' => $impersonator->id,
+                'user_email' => $impersonator->email,
+                'user_name' => $impersonator->name,
+                'ip_address' => Request::ip(),
+                'user_agent' => Request::userAgent(),
+                'event' => $event,
+                'auditable_type' => User::class,
+                'auditable_id' => $impersonated->id,
+                'auditable_label' => $impersonated->email,
+                'tags' => 'impersonation',
+                'url' => Request::fullUrl(),
+                'http_method' => Request::method(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('AuditLogService: failed to write impersonation audit log', ['error' => $e->getMessage()]);
         }
     }
 

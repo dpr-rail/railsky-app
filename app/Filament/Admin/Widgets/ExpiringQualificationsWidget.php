@@ -69,15 +69,15 @@ class ExpiringQualificationsWidget extends BaseWidget
                         default => 'warning'
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('contact_employee')
                     ->label(__('railsky.widgets.expiring_qualifications.contact'))
                     ->icon('heroicon-o-envelope')
                     ->url(fn ($record) => "mailto:{$record->employee->email}?subject=Qualifikation%20läuft%20ab&body=Ihre%20Qualifikation%20{$record->qualificationType->name_de}%20läuft%20am%20{$record->expiry_date->format('d.m.Y')}%20ab.")
                     ->openUrlInNewTab(),
             ])
-            ->emptyStateHeading(__('railsky.widgets.expiring_qualifications.no_expiring'))
-            ->emptyStateDescription(__('railsky.widgets.expiring_qualifications.all_current'))
+            ->emptyStateHeading(t('railsky.widgets.expiring_qualifications.no_expiring'))
+            ->emptyStateDescription(t('railsky.widgets.expiring_qualifications.all_current'))
             ->emptyStateIcon('heroicon-o-academic-cap');
     }
 }

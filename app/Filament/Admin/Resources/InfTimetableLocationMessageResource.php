@@ -120,7 +120,7 @@ class InfTimetableLocationMessageResource extends Resource
                 Tables\Columns\IconColumn::make('is_active')->label('Aktiv')->boolean(),
             ])
             ->defaultSort('element_id')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

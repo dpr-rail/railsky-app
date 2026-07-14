@@ -69,7 +69,7 @@ class SecurityEventResource extends Resource
                                     ->schema([
                                         Forms\Components\TextInput::make('event_number')
                                             ->label(__('railsky.labels.event_number'))
-                                            ->helperText(__('railsky.help.event_number_generation'))
+                                            ->helperText(t('railsky.help.event_number_generation'))
                                             ->placeholder(__('railsky.placeholders.auto_generated'))
                                             ->unique(table: 'security_events', column: 'event_number', ignoreRecord: true)
                                             ->maxLength(255),
@@ -320,7 +320,7 @@ class SecurityEventResource extends Resource
                         ->where('follow_up_date', '<', now())
                         ->whereHas('eventStatus', fn ($q) => $q->where('is_final_status', false))),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

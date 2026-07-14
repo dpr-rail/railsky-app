@@ -1,10 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "dpr-rail/railsky",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "Railsky — self-hosted railway infrastructure and personnel management (Laravel + Filament).",
+    "keywords": ["laravel", "filament", "railway"],
+    "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
@@ -14,6 +14,7 @@
         "filament/filament": "^4.0",
         "filament/infolists": "*",
         "filament/spatie-laravel-media-library-plugin": "^4.0",
+        "lab404/laravel-impersonate": "^1.7",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.2",
         "laravel/tinker": "^2.10.1",
@@ -44,7 +45,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/TenancyHelper.php"
+            "app/Helpers/TenancyHelper.php",
+            "app/Support/helpers.php"
         ]
     },
     "autoload-dev": {

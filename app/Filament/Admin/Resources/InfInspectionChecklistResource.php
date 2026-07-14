@@ -138,7 +138,7 @@ class InfInspectionChecklistResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.labels.is_active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('manage_items')
                     ->label(__('railsky.inspection.resources.checklist_item.plural_label'))
                     ->icon('heroicon-o-list-bullet')

@@ -66,6 +66,36 @@ it('hits every parameterless GET route as an authenticated admin without a 500',
         collect($failures)->map(fn ($status, $uri) => "  /{$uri} => {$status}")->implode("\n"));
 });
 
+it('hits every parameterless GET route with inline translate mode active without a 500', function () {
+    setUpSmokeTestAdmin();
+    session(['inline_translate_mode' => true]);
+    \App\Support\InlineEditMode::flush();
+
+    $skipUriPrefixes = ['api/', 'storage/', 'up', 'sanctum/', 'livewire/'];
+    $skipUris = ['settings-page', 'infrastructure-dashboard'];
+
+    $uris = collect(Route::getRoutes())
+        ->filter(fn ($route) => in_array('GET', $route->methods()))
+        ->map(fn ($route) => $route->uri())
+        ->filter(fn ($uri) => ! str_contains($uri, '{'))
+        ->reject(fn ($uri) => collect($skipUriPrefixes)->contains(fn ($prefix) => str_starts_with($uri, $prefix)))
+        ->reject(fn ($uri) => in_array($uri, $skipUris))
+        ->unique()
+        ->values();
+
+    $failures = [];
+    foreach ($uris as $uri) {
+        $response = $this->get('/'.$uri);
+        $status = method_exists($response, 'status') ? $response->status() : $response->getStatusCode();
+        if ($status >= 500) {
+            $failures[$uri] = $status;
+        }
+    }
+
+    $this->assertEmpty($failures, "The following routes returned a 500 with inline translate mode active:\n".
+        collect($failures)->map(fn ($status, $uri) => "  /{$uri} => {$status}")->implode("\n"));
+});
+
 // Pest's dataset ->with() hits a version-specific bug in this project
 // ($__latestDescription must not be accessed before initialization), so
 // each excluded page gets its own explicit isolated test instead.

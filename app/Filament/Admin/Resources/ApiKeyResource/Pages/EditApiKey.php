@@ -16,8 +16,8 @@ class EditApiKey extends EditRecord
             Actions\ViewAction::make(),
             Actions\DeleteAction::make()
                 ->label(__('railsky.actions.revoke'))
-                ->modalHeading(__('railsky.modals.revoke_api_key'))
-                ->modalDescription(__('railsky.modals.revoke_api_key_description')),
+                ->modalHeading(t('railsky.modals.revoke_api_key'))
+                ->modalDescription(t('railsky.modals.revoke_api_key_description')),
         ];
     }
 

@@ -4,6 +4,7 @@ namespace App\Filament\Concerns;
 
 use App\Services\ModuleAccessService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * Gates a Filament Resource or Page behind an installed_modules entry.
@@ -15,12 +16,14 @@ use Illuminate\Database\Eloquent\Model;
  * property interface, but checked against ModuleAccessService instead of
  * a paid subscription.
  *
- * Also enforces coarse-grained CRUD permissions (view/create/update/delete)
- * per module/feature via Spatie roles: a Resource gated by
- * $requiredFeature/$requiredModule requires the matching
- * "{action}_{code}" permission (see RolesAndPermissionsSeeder::MODULE_CODES).
- * Resources with no module/feature requirement are unaffected — CRUD is
- * open to any panel user, same as before this trait existed.
+ * Also enforces per-Resource/Page CRUD permissions (view/create/update/delete)
+ * via Spatie roles: every class using this trait requires the matching
+ * "{action}_{code}" permission, where {code} is derived from the class's own
+ * name (see getPermissionCode()) — see RolesAndPermissionsSeeder, which seeds
+ * these permissions for every Resource/Page registered on the panel.
+ * $requiredModule/$requiredFeature separately gate on the tenant-wide
+ * module/feature on-off switch (hasRequiredModuleAccess()) — both checks
+ * must pass.
  */
 trait HasModuleAccess
 {
@@ -30,7 +33,44 @@ trait HasModuleAccess
             return false;
         }
 
+        if (! static::hasModulePermission('view')) {
+            return false;
+        }
+
         return parent::canAccess();
+    }
+
+    /**
+     * Permission code for this Resource/Page, derived from its own class
+     * name (e.g. EmployeeResource -> 'employee', SettingsPage -> 'settings').
+     * Stable regardless of which module/feature (if any) the class is gated
+     * by, and collision-checked against all registered panel Resources/Pages.
+     */
+    public static function getPermissionCode(): string
+    {
+        return Str::snake(preg_replace('/(Resource|Page)$/', '', class_basename(static::class)));
+    }
+
+    /**
+     * Module/feature code this class belongs to, for grouping purposes only
+     * (e.g. RoleResource's permission UI) — has no bearing on access checks.
+     */
+    public static function getModuleGroupKey(): ?string
+    {
+        return static::$requiredFeature ?? static::$requiredModule ?? null;
+    }
+
+    /**
+     * The top-level module code this class belongs to (e.g.
+     * 'personal_management'), regardless of any sub-feature — public
+     * accessor since $requiredModule itself is protected. Used by
+     * ModuleAccessService::userCanAccessResourceGroup() to determine which
+     * "sidebar family" (personnel vs. infrastructure) a Resource/Page
+     * belongs to.
+     */
+    public static function getRequiredModule(): ?string
+    {
+        return static::$requiredModule ?? null;
     }
 
     public static function canViewAny(): bool
@@ -60,20 +100,18 @@ trait HasModuleAccess
 
     protected static function hasModulePermission(string $action): bool
     {
-        $code = static::$requiredFeature ?? static::$requiredModule ?? null;
-
-        if ($code === null) {
-            return true;
-        }
-
         $user = auth()->user();
 
-        return $user !== null && $user->can("{$action}_{$code}");
+        return $user !== null && $user->can("{$action}_".static::getPermissionCode());
     }
 
     public static function shouldRegisterNavigation(): bool
     {
         if (! static::hasRequiredModuleAccess()) {
+            return false;
+        }
+
+        if (! static::hasModulePermission('view')) {
             return false;
         }
 

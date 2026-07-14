@@ -241,6 +241,7 @@ return [
         'class_b_single_choice' => 'Only one class B variant selectable',
         'additional_info' => 'Additional information for the supplementary certificate',
         'restrictions' => 'Restrictions of the supplementary certificate',
+        'valid_until_after_issued' => 'The validity date must not be before the issue date',
     ],
 
     'placeholders' => [

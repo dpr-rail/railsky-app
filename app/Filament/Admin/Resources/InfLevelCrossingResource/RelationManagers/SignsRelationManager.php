@@ -46,7 +46,7 @@ class SignsRelationManager extends RelationManager
                 ->numeric()
                 ->suffix('km/h')
                 ->visible(fn ($get) => $get('sign_type') === 'bild_274')
-                ->helperText(__('railsky.infrastructure.level_crossing.help.speed_kmh_bild274')),
+                ->helperText(t('railsky.infrastructure.level_crossing.help.speed_kmh_bild274')),
 
             TextInput::make('description')
                 ->label(__('railsky.infrastructure.level_crossing.fields.description'))
@@ -79,7 +79,7 @@ class SignsRelationManager extends RelationManager
                     ->label(__('railsky.infrastructure.level_crossing.fields.description'))
                     ->toggleable(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

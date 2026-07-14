@@ -36,7 +36,7 @@ class InfTravelTimesTable extends BaseSettingsTable
                     ->model(InfTravelTime::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

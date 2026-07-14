@@ -32,7 +32,7 @@ class SuspensionsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('status')
                     ->label(__('railsky.labels.status')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ])
             ->modifyQueryUsing(fn ($query) => $query->with('suspensionReason'));

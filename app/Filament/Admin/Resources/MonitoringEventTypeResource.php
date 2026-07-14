@@ -76,7 +76,7 @@ class MonitoringEventTypeResource extends Resource
                             ->nullable()
                             ->searchable()
                             ->options(self::getHeroIcons())
-                            ->helperText(__('railsky.help.select_icon_for_mobile_app'))
+                            ->helperText(t('railsky.help.select_icon_for_mobile_app'))
                             ->columnSpanFull(),
                         Forms\Components\Textarea::make('description')
                             ->label(__('railsky.labels.description_en'))
@@ -92,7 +92,7 @@ class MonitoringEventTypeResource extends Resource
                             ->label(__('railsky.labels.visible_to_roles'))
                             ->multiple()
                             ->options(Role::pluck('name', 'id')->toArray())
-                            ->helperText(__('railsky.help.visible_to_all_roles')),
+                            ->helperText(t('railsky.help.visible_to_all_roles')),
                     ]),
 
                 Section::make(__('railsky.sections.evaluation_criteria'))
@@ -214,7 +214,7 @@ class MonitoringEventTypeResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

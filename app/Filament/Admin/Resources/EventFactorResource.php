@@ -75,7 +75,7 @@ class EventFactorResource extends Resource
                         Forms\Components\TextInput::make('broader')
                             ->label(__('railsky.labels.broader'))
                             ->maxLength(50)
-                            ->helperText(__('railsky.help.parent_code_hierarchy')),
+                            ->helperText(t('railsky.help.parent_code_hierarchy')),
 
                         Forms\Components\TextInput::make('top_concept_of')
                             ->label(__('railsky.labels.top_concept_of'))
@@ -181,7 +181,7 @@ class EventFactorResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

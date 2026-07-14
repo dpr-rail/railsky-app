@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmailLogResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmailLog;
 use BackedEnum;
 use Filament\Actions;
@@ -16,6 +17,12 @@ use Filament\Tables\Table;
 
 class EmailLogResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = EmailLog::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -159,7 +166,7 @@ class EmailLogResource extends Resource
                             ->when($data['until'], fn ($q, $v) => $q->whereDate('sent_at', '<=', $v));
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
             ])
             ->bulkActions([]);

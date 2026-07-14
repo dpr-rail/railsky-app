@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\DeploymentLocationResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\DeploymentLocation;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
@@ -19,6 +20,12 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class DeploymentLocationResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = DeploymentLocation::class;
 
     protected static bool $shouldRegisterNavigation = false;
@@ -63,7 +70,7 @@ class DeploymentLocationResource extends Resource
                             ->options(OperationalDivision::pluck('name', 'id'))
                             ->searchable()
                             ->required()
-                            ->helperText(__('railsky.help.operational_division_assignment')),
+                            ->helperText(t('railsky.help.operational_division_assignment')),
 
                         Forms\Components\TextInput::make('name')
                             ->label(__('railsky.labels.name'))
@@ -87,7 +94,7 @@ class DeploymentLocationResource extends Resource
                                 ->toArray())
                             ->searchable()
                             ->nullable()
-                            ->helperText(__('railsky.help.supervisor_for_employees')),
+                            ->helperText(t('railsky.help.supervisor_for_employees')),
 
                         Forms\Components\Toggle::make('is_active')
                             ->label(__('railsky.labels.is_active'))
@@ -129,7 +136,7 @@ class DeploymentLocationResource extends Resource
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.coordinates'))
-                    ->description(__('railsky.help.gps_coordinates_optional'))
+                    ->description(t('railsky.help.gps_coordinates_optional'))
                     ->schema([
                         Forms\Components\TextInput::make('latitude')
                             ->label(__('railsky.labels.latitude'))
@@ -208,7 +215,7 @@ class DeploymentLocationResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

@@ -94,7 +94,7 @@ class InfTimetablePriceResource extends Resource
                 Tables\Columns\TextColumn::make('valid_to')->label(__('railsky.infrastructure.timetable_price.labels.to_short'))->date()->placeholder('–'),
             ])
             ->defaultSort('line_id')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

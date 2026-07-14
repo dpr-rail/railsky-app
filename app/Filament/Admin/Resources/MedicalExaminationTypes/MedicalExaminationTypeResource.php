@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\MedicalExaminationTypes\Pages\EditMedicalExamin
 use App\Filament\Admin\Resources\MedicalExaminationTypes\Pages\ListMedicalExaminationTypes;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\Schemas\MedicalExaminationTypeForm;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\Tables\MedicalExaminationTypesTable;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\MedicalExaminationType;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -15,6 +16,12 @@ use Filament\Tables\Table;
 
 class MedicalExaminationTypeResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = MedicalExaminationType::class;
 
     protected static bool $shouldRegisterNavigation = false;

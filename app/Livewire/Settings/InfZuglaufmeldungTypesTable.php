@@ -28,7 +28,7 @@ class InfZuglaufmeldungTypesTable extends BaseSettingsTable
                     ->model(InfZuglaufmeldungType::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

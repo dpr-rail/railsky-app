@@ -51,13 +51,13 @@ class ContentItemsRelationManager extends RelationManager
                     ->label(__('railsky.training.labels.completed_repetitions'))
                     ->disabled()
                     ->dehydrated(false)
-                    ->helperText(__('railsky.training.help.completed_repetitions_auto')),
+                    ->helperText(t('railsky.training.help.completed_repetitions_auto')),
 
                 Forms\Components\Textarea::make('modification_reason')
                     ->rows(2)
                     ->columnSpanFull()
                     ->label(__('railsky.training.labels.modification_reason'))
-                    ->helperText(__('railsky.training.help.modification_reason')),
+                    ->helperText(t('railsky.training.help.modification_reason')),
             ]);
     }
 
@@ -118,9 +118,9 @@ class ContentItemsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make()
                     ->label(__('railsky.training.actions.add_content_item'))
-                    ->modalHeading(__('railsky.training.labels.add_training_content_item_heading')),
+                    ->modalHeading(t('railsky.training.labels.add_training_content_item_heading')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('record_learning')
                     ->label(__('railsky.training.actions.record_learning'))
                     ->icon('heroicon-o-plus-circle')
@@ -196,7 +196,7 @@ class ContentItemsRelationManager extends RelationManager
                                         ->label($contentType->alternative_ratio_label ?? __('railsky.training.labels.alternative_credit'))
                                         ->visible($contentType->has_alternative_ratio)
                                         ->live()
-                                        ->helperText(__('railsky.training.help.credit_ratio', ['ratio' => $contentType->alternative_ratio_value])),
+                                        ->helperText(t('railsky.training.help.credit_ratio', ['ratio' => $contentType->alternative_ratio_value])),
 
                                     Forms\Components\Placeholder::make('credited_duration_preview')
                                         ->label(__('railsky.training.labels.credited_duration'))
@@ -351,7 +351,7 @@ class ContentItemsRelationManager extends RelationManager
                             ->success()
                             ->send();
                     })
-                    ->modalHeading(__('railsky.training.labels.record_learning_session_heading'))
+                    ->modalHeading(t('railsky.training.labels.record_learning_session_heading'))
                     ->modalSubmitActionLabel(__('railsky.training.actions.record'))
                     ->modalWidth('xl'),
 
@@ -359,7 +359,7 @@ class ContentItemsRelationManager extends RelationManager
                     ->label(__('railsky.training.actions.view_records'))
                     ->icon('heroicon-o-eye')
                     ->color('info')
-                    ->modalHeading(__('railsky.training.labels.learning_records_heading'))
+                    ->modalHeading(t('railsky.training.labels.learning_records_heading'))
                     ->modalContent(fn ($record) => view('filament.admin.components.learning-records-list', [
                         'records' => $record->learningRecords()->with(['trainer', 'trainee'])->get(),
                     ]))

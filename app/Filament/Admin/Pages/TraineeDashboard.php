@@ -156,7 +156,7 @@ class TraineeDashboard extends Page implements HasTable
                     ->date()
                     ->label(__('railsky.labels.expected_completion')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('view_details')
                     ->label(__('railsky.pages.training_manager_dashboard.view_details'))
                     ->icon('heroicon-o-eye')

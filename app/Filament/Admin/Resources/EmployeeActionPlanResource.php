@@ -79,7 +79,7 @@ class EmployeeActionPlanResource extends Resource
                                             )
                                             ->searchable()
                                             ->nullable()
-                                            ->helperText(__('railsky.help.suspension_optional')),
+                                            ->helperText(t('railsky.help.suspension_optional')),
 
                                         Forms\Components\TextInput::make('title')
                                             ->label(__('railsky.labels.title'))
@@ -93,7 +93,7 @@ class EmployeeActionPlanResource extends Resource
                                         Forms\Components\DatePicker::make('deadline')
                                             ->label(__('railsky.labels.deadline'))
                                             ->nullable()
-                                            ->helperText(__('railsky.help.deadline_standalone')),
+                                            ->helperText(t('railsky.help.deadline_standalone')),
 
                                         Forms\Components\Select::make('status')
                                             ->label(__('railsky.labels.status'))
@@ -240,7 +240,7 @@ class EmployeeActionPlanResource extends Resource
                                                     ->label(__('railsky.labels.verification_criteria'))
                                                     ->rows(2)
                                                     ->columnSpan(2)
-                                                    ->helperText(__('railsky.help.verification_criteria')),
+                                                    ->helperText(t('railsky.help.verification_criteria')),
 
                                                 Forms\Components\Toggle::make('is_verified')
                                                     ->label(__('railsky.labels.is_verified'))
@@ -394,7 +394,7 @@ class EmployeeActionPlanResource extends Resource
 
                 Tables\Filters\TrashedFilter::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

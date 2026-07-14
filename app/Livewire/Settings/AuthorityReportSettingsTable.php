@@ -31,7 +31,7 @@ class AuthorityReportSettingsTable extends BaseSettingsTable
                     ->model(AuthorityReportSetting::class)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

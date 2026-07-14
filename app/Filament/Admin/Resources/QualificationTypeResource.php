@@ -98,7 +98,7 @@ class QualificationTypeResource extends Resource
                             ->options(QualificationType::ADDITIONAL_CERTIFICATE_SECTIONS)
                             ->nullable()
                             ->visible(fn (callable $get) => $get('category') === 'additional_certificate')
-                            ->helperText(__('railsky.help.certificate_section')),
+                            ->helperText(t('railsky.help.certificate_section')),
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.validity_and_requirements'))
@@ -106,7 +106,7 @@ class QualificationTypeResource extends Resource
                         Forms\Components\TextInput::make('validity_months')
                             ->label(__('railsky.labels.validity_months'))
                             ->numeric()
-                            ->helperText(__('railsky.help.renewal_months')),
+                            ->helperText(t('railsky.help.renewal_months')),
                         Forms\Components\Toggle::make('requires_medical')
                             ->label(__('railsky.labels.requires_medical'))
                             ->default(false),
@@ -165,7 +165,7 @@ class QualificationTypeResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

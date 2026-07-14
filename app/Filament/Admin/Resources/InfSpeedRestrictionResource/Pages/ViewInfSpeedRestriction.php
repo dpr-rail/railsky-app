@@ -24,8 +24,8 @@ class ViewInfSpeedRestriction extends ViewRecord
                 ->color('info')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_DRAFT)
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
-                ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.submit_for_approval'))
+                ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.submit_for_approval'))
+                ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.submit_for_approval'))
                 ->action(function (): void {
                     $this->record->submitForApproval();
                     Notification::make()
@@ -41,8 +41,8 @@ class ViewInfSpeedRestriction extends ViewRecord
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_PENDING)
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.approve'))
-                ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.approve'))
+                ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.approve'))
+                ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.approve'))
                 ->action(function (): void {
                     $this->record->approve(auth()->user());
                     Notification::make()
@@ -58,8 +58,8 @@ class ViewInfSpeedRestriction extends ViewRecord
                 ->color('success')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_APPROVED)
                 ->requiresConfirmation()
-                ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.activate'))
-                ->modalDescription(__('railsky.infrastructure.speed_restrictions.confirm.activate'))
+                ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.activate'))
+                ->modalDescription(t('railsky.infrastructure.speed_restrictions.confirm.activate'))
                 ->action(function (): void {
                     $this->record->activate();
                     Notification::make()
@@ -80,7 +80,7 @@ class ViewInfSpeedRestriction extends ViewRecord
                         ->required()
                         ->rows(3),
                 ])
-                ->modalHeading(__('railsky.infrastructure.speed_restrictions.actions.lift'))
+                ->modalHeading(t('railsky.infrastructure.speed_restrictions.actions.lift'))
                 ->action(function (array $data): void {
                     $this->record->lift(auth()->user(), $data['lift_reason']);
                     Notification::make()

@@ -33,7 +33,7 @@ class MonitoringCyclesTable extends BaseSettingsTable
                     ->model($modelClass)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),
             ])

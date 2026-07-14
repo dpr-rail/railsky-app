@@ -184,7 +184,7 @@ class QualificationResource extends Resource
                         ->where('expiry_date', '<', now())
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('renew')

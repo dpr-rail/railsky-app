@@ -35,7 +35,7 @@ class FunctionAssignmentsRelationManager extends RelationManager
             ->headerActions([
                 // Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 // Actions\EditAction::make(),
                 // Actions\DeleteAction::make(),

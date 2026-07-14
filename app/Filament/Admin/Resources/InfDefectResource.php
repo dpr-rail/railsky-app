@@ -291,7 +291,7 @@ class InfDefectResource extends Resource
                     ->searchable()
                     ->placeholder(__('railsky.labels.all')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('resolve')
                     ->label(__('railsky.inspection.options.defect_status.resolved'))

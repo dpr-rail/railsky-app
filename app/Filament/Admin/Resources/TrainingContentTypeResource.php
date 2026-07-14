@@ -200,7 +200,7 @@ class TrainingContentTypeResource extends Resource
                     ])
                     ->label('Measurement Unit'),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

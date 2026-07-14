@@ -102,7 +102,7 @@ class InfSpeedChartVersionResource extends Resource
                             ->required()
                             ->maxLength(50)
                             ->placeholder('2025-01')
-                            ->helperText(__('railsky.infrastructure.speed_chart.help.version_code')),
+                            ->helperText(t('railsky.infrastructure.speed_chart.help.version_code')),
 
                         Forms\Components\Select::make('status')
                             ->label(__('railsky.labels.status'))
@@ -125,7 +125,7 @@ class InfSpeedChartVersionResource extends Resource
 
                         Forms\Components\DatePicker::make('valid_to')
                             ->label(__('railsky.labels.valid_to'))
-                            ->helperText(__('railsky.infrastructure.speed_chart.help.valid_to')),
+                            ->helperText(t('railsky.infrastructure.speed_chart.help.valid_to')),
                     ])->columns(2),
 
                 Section::make(__('railsky.labels.notes'))
@@ -251,7 +251,7 @@ class InfSpeedChartVersionResource extends Resource
                         false: fn (Builder $query) => $query->whereNull('generated_data'),
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
 
@@ -261,8 +261,8 @@ class InfSpeedChartVersionResource extends Resource
                     ->icon('heroicon-o-cog')
                     ->color('info')
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_chart.actions.generate'))
-                    ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.generate'))
+                    ->modalHeading(t('railsky.infrastructure.speed_chart.actions.generate'))
+                    ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.generate'))
                     ->action(function (InfSpeedChartVersion $record): void {
                         $record->generate(auth()->user());
                         Notification::make()
@@ -286,8 +286,8 @@ class InfSpeedChartVersionResource extends Resource
                     ->color('success')
                     ->visible(fn (InfSpeedChartVersion $record): bool => $record->status !== InfSpeedChartVersion::STATUS_ACTIVE && $record->has_generated_data)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_chart.actions.activate'))
-                    ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.activate'))
+                    ->modalHeading(t('railsky.infrastructure.speed_chart.actions.activate'))
+                    ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.activate'))
                     ->action(function (InfSpeedChartVersion $record): void {
                         $record->activate();
                         Notification::make()
@@ -303,8 +303,8 @@ class InfSpeedChartVersionResource extends Resource
                     ->color('warning')
                     ->visible(fn (InfSpeedChartVersion $record): bool => $record->status === InfSpeedChartVersion::STATUS_ACTIVE)
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.speed_chart.actions.archive'))
-                    ->modalDescription(__('railsky.infrastructure.speed_chart.confirm.archive'))
+                    ->modalHeading(t('railsky.infrastructure.speed_chart.actions.archive'))
+                    ->modalDescription(t('railsky.infrastructure.speed_chart.confirm.archive'))
                     ->action(function (InfSpeedChartVersion $record): void {
                         $record->archive();
                         Notification::make()

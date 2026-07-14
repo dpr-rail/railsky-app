@@ -173,7 +173,7 @@ class InfInspectionExecutionResource extends Resource
                     ->query(fn (Builder $query) => $query->overdue())
                     ->toggle(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('execute')
                     ->label(fn ($record) => $record->status === InfInspectionExecution::STATUS_IN_PROGRESS
                         ? __('railsky.actions.continue')
@@ -249,7 +249,7 @@ class InfInspectionExecutionResource extends Resource
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('warning')
                     ->modalWidth('2xl')
-                    ->modalHeading(__('railsky.inspection.labels.record_defect'))
+                    ->modalHeading(t('railsky.inspection.labels.record_defect'))
                     ->form(fn ($record) => [
                         Forms\Components\TextInput::make('title')
                             ->label(__('railsky.inspection.labels.defect_title'))

@@ -139,7 +139,7 @@ class ExamSessionResource extends Resource
                     ->query(fn ($query) => $query->where('scheduled_date', '>', now()))
                     ->label('Upcoming Only'),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('start')

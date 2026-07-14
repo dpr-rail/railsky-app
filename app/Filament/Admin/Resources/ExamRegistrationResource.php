@@ -190,7 +190,7 @@ class ExamRegistrationResource extends Resource
                     ->relationship('examType', 'name')
                     ->label(__('railsky.training.labels.exam_type')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('approve')

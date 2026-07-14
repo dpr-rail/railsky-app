@@ -129,7 +129,7 @@ class TypeAttributesRelationManager extends RelationManager
                         Forms\Components\TextInput::make('group_name')
                             ->label(__('railsky.infrastructure.labels.group_name'))
                             ->maxLength(100)
-                            ->helperText(__('railsky.infrastructure.help.attribute_group')),
+                            ->helperText(t('railsky.infrastructure.help.attribute_group')),
 
                         Forms\Components\TextInput::make('display_order')
                             ->label(__('railsky.labels.sort_order'))
@@ -237,7 +237,7 @@ class TypeAttributesRelationManager extends RelationManager
                         return $data;
                     }),
             ])
-            ->actions([
+            ->recordActions([
 
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()

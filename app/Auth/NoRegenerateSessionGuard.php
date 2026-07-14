@@ -3,6 +3,7 @@
 namespace App\Auth;
 
 use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
  * Custom SessionGuard that does NOT regenerate session on login.
@@ -41,5 +42,33 @@ class NoRegenerateSessionGuard extends SessionGuard
 
         // NOTE: We do NOT call $this->session->regenerate() here!
         // This is the key difference from the parent class.
+    }
+
+    /**
+     * Log a user into the application without firing the Login event.
+     *
+     * Required by lab404/laravel-impersonate: the stock SessionGuard doesn't
+     * define this method, so calling it silently throws a BadMethodCallException
+     * (via the Macroable trait) that ImpersonateManager::take() swallows —
+     * leaving the "impersonated_by" session flag set without ever switching
+     * the authenticated user.
+     */
+    public function quietLogin(Authenticatable $user): void
+    {
+        $this->updateSession($user->getAuthIdentifier());
+
+        $this->setUser($user);
+    }
+
+    /**
+     * Logout the user without updating remember_token and without firing the Logout event.
+     */
+    public function quietLogout(): void
+    {
+        $this->clearUserDataFromStorage();
+
+        $this->user = null;
+
+        $this->loggedOut = true;
     }
 }

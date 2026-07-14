@@ -84,7 +84,7 @@ class EmployeeResource extends Resource
                                             ->getOptionLabelFromRecordUsing(fn ($record) => $record ? "{$record->name} ({$record->email})" : null)
                                             ->preload()
                                             ->nullable()
-                                            ->helperText(__('railsky.help.link_employee_to_user')),
+                                            ->helperText(t('railsky.help.link_employee_to_user')),
                                         Forms\Components\TextInput::make('first_name')
                                             ->label(__('railsky.labels.first_name'))
                                             ->required(),
@@ -292,7 +292,7 @@ class EmployeeResource extends Resource
                     ->date()
                     ->sortable(),
             ])
-            ->actionsPosition(\Filament\Tables\Enums\RecordActionsPosition::BeforeColumns)
+            ->recordActionsPosition(\Filament\Tables\Enums\RecordActionsPosition::BeforeColumns)
             ->filters([
                 Tables\Filters\Filter::make('last_name')
                     ->form([
@@ -339,7 +339,7 @@ class EmployeeResource extends Resource
                             );
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make()
                     ->iconButton(),
                 Actions\EditAction::make()

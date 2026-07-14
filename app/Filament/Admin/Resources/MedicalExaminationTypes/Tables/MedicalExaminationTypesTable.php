@@ -82,7 +82,7 @@ class MedicalExaminationTypesTable
                         '0' => __('railsky.labels.no'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

@@ -184,7 +184,7 @@ class InfTrainPathOrderResource extends Resource
                     ->trueLabel(__('railsky.infrastructure.train_path_order.labels.trassenflix_only'))
                     ->falseLabel(__('railsky.infrastructure.train_path_order.labels.internal_only')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('push_buchfahrplan')
                     ->label(fn (InfTrainPathOrder $record) => $record->trassenflix_no_offer
                         ? __('railsky.infrastructure.train_path_order.messages.action_label_delivery')
@@ -199,7 +199,7 @@ class InfTrainPathOrderResource extends Resource
                             InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED,
                         ])
                         && static::allTrassenProcessed($record))
-                    ->modalHeading(__('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
+                    ->modalHeading(t('railsky.infrastructure.train_path_order.modal.send_buchfahrplan_offer'))
                     ->form([
                         Forms\Components\Textarea::make('comment')
                             ->label(__('railsky.infrastructure.train_path_order.labels.comment_for_customer'))
@@ -246,8 +246,8 @@ class InfTrainPathOrderResource extends Resource
                         InfTrainPathOrder::STATUS_REJECTED,
                     ]))
                     ->requiresConfirmation()
-                    ->modalHeading(__('railsky.infrastructure.train_path_order.modal.reopen_order'))
-                    ->modalDescription(__('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
+                    ->modalHeading(t('railsky.infrastructure.train_path_order.modal.reopen_order'))
+                    ->modalDescription(t('railsky.infrastructure.train_path_order.help.reopen_confirm_description'))
                     ->form([
                         Forms\Components\Textarea::make('comment')
                             ->label(__('railsky.infrastructure.train_path_order.labels.comment_optional'))
@@ -286,7 +286,7 @@ class InfTrainPathOrderResource extends Resource
                     ->label(__('railsky.infrastructure.train_path_order.labels.cancel'))
                     ->icon('heroicon-o-no-symbol')
                     ->color('danger')
-                    ->modalHeading(__('railsky.infrastructure.train_path_order.modal.cancel_order'))
+                    ->modalHeading(t('railsky.infrastructure.train_path_order.modal.cancel_order'))
                     ->form([
                         Forms\Components\Textarea::make('comment')
                             ->label(__('railsky.infrastructure.train_path_order.labels.cancellation_reason_optional'))
@@ -325,8 +325,8 @@ class InfTrainPathOrderResource extends Resource
                     ->label(__('railsky.infrastructure.train_path_order.labels.export_buchfahrplan'))
                     ->icon('heroicon-o-document-arrow-down')
                     ->color('gray')
-                    ->modalHeading(__('railsky.infrastructure.train_path_order.modal.export_buchfahrplan'))
-                    ->modalDescription(__('railsky.infrastructure.train_path_order.help.export_description'))
+                    ->modalHeading(t('railsky.infrastructure.train_path_order.modal.export_buchfahrplan'))
+                    ->modalDescription(t('railsky.infrastructure.train_path_order.help.export_description'))
                     ->modalSubmitActionLabel(__('railsky.infrastructure.train_path_order.modal.create_pdf'))
                     ->modalWidth('lg')
                     ->form(function (InfTrainPathOrder $record): array {

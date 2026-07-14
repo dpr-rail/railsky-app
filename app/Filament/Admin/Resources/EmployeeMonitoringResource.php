@@ -68,7 +68,7 @@ class EmployeeMonitoringResource extends Resource
         return $schema
             ->schema([
                 Section::make(__('railsky.sections.cycle_assignment'))
-                    ->description(__('railsky.help.cycle_assignment_description'))
+                    ->description(t('railsky.help.cycle_assignment_description'))
                     ->schema([
                         Forms\Components\Select::make('employee_id')
                             ->label(__('railsky.labels.employee'))
@@ -128,7 +128,7 @@ class EmployeeMonitoringResource extends Resource
                             ->label(__('railsky.labels.end_date_auto_calculated'))
                             ->disabled()
                             ->dehydrated()
-                            ->helperText(__('railsky.help.auto_calculated_end_date')),
+                            ->helperText(t('railsky.help.auto_calculated_end_date')),
                     ])->columns(2),
 
                 Forms\Components\Placeholder::make('cycle_events_preview')
@@ -341,7 +341,7 @@ class EmployeeMonitoringResource extends Resource
                         ->where('follow_up_date', '<', now())
                         ->where('status', '!=', 'completed')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\Action::make('manage_events')

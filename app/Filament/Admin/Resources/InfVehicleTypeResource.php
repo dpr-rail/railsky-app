@@ -23,6 +23,8 @@ class InfVehicleTypeResource extends Resource
 
     protected static ?string $requiredFeature = 'inf_timetable_management';
 
+    protected static ?string $navigationModule = 'infrastructure';
+
     protected static ?string $model = InfVehicleType::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-truck';
@@ -171,7 +173,7 @@ class InfVehicleTypeResource extends Resource
             ]),
 
             Section::make(__('railsky.vehicle_types.sections.traction_curve'))
-                ->description(__('railsky.vehicle_types.fields.traction_curve_hint'))
+                ->description(t('railsky.vehicle_types.fields.traction_curve_hint'))
                 ->schema([
                     Forms\Components\Repeater::make('traction_curve_data')
                         ->label('')
@@ -250,7 +252,7 @@ class InfVehicleTypeResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('railsky.vehicle_types.fields.is_active')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

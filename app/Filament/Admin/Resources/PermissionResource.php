@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\PermissionResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms\Components\TextInput;
@@ -17,6 +18,12 @@ use Spatie\Permission\Models\Permission;
 
 class PermissionResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = Permission::class;
 
     // System resource - always accessible
@@ -65,7 +72,7 @@ class PermissionResource extends Resource
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
                                 ->columnSpan(2)
-                                ->helperText(__('railsky.help.permission_name_hint')),
+                                ->helperText(t('railsky.help.permission_name_hint')),
                         ]),
                 ]),
         ]);
@@ -94,7 +101,7 @@ class PermissionResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make()
                     ->before(function (Permission $record) {

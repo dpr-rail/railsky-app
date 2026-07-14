@@ -160,7 +160,7 @@ class InfTimetableStopDefaultResource extends Resource
                     ->boolean(),
             ])
             ->defaultSort('sort_order')
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

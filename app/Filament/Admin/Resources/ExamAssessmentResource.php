@@ -167,7 +167,7 @@ class ExamAssessmentResource extends Resource
                         'failed' => __('railsky.training.status.failed'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make()
                     ->visible(fn (ExamAssessment $record) => $record->isEditable()),

@@ -226,7 +226,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         return $data;
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('schedule')
                     ->label(__('railsky.actions.schedule_event'))
                     ->icon('heroicon-o-calendar')
@@ -305,7 +305,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                                 ->label(__('railsky.fields.planned_date'))
                                 ->required()
                                 ->default(now())
-                                ->helperText(__('railsky.help.planned_date_changes_status')),
+                                ->helperText(t('railsky.help.planned_date_changes_status')),
                             Forms\Components\Select::make('executor_employee_id')
                                 ->label(__('railsky.labels.executor_optional'))
                                 ->placeholder(__('railsky.placeholders.not_yet_assigned'))
@@ -641,11 +641,11 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                     Forms\Components\TextInput::make('location')
                         ->label(__('railsky.labels.location'))
                         ->default($record->location)
-                        ->helperText(__('railsky.help.required_for_completion')),
+                        ->helperText(t('railsky.help.required_for_completion')),
                     Forms\Components\DateTimePicker::make('executed_at')
                         ->label(__('railsky.labels.executed_at'))
                         ->default($record->executed_at ?? now())
-                        ->helperText(__('railsky.help.required_for_completion')),
+                        ->helperText(t('railsky.help.required_for_completion')),
                 ])->columns(2),
         ];
 
@@ -695,7 +695,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             ->maxValue($criterion['max_score'] ?? 10)
                             ->default($defaultValue)
                             ->required($isRequired)
-                            ->helperText(__('railsky.help.max_score').': '.($criterion['max_score'] ?? 10));
+                            ->helperText(t('railsky.help.max_score').': '.($criterion['max_score'] ?? 10));
                         break;
 
                     case 'likert':
@@ -790,7 +790,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             ->disabled()
                             ->default($hasExistingSignature ? __('railsky.messages.signature_provided') : __('railsky.messages.signature_pending'))
                             ->rows(2)
-                            ->helperText(__('railsky.help.signature_mobile_only'));
+                            ->helperText(t('railsky.help.signature_mobile_only'));
                         break;
                 }
 

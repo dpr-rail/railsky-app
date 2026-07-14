@@ -60,11 +60,11 @@ class RegistrationFormsRelationManager extends RelationManager
                             ->rows(2)
                             ->label(__('railsky.training.labels.options_one_per_line'))
                             ->visible(fn (Get $get) => $get('field_type') === 'select')
-                            ->helperText(__('railsky.training.help.options_one_per_line_simple_help')),
+                            ->helperText(t('railsky.training.help.options_one_per_line_simple_help')),
 
                         Forms\Components\TextInput::make('accept')
                             ->label(__('railsky.training.labels.accepted_file_types'))
-                            ->helperText(__('railsky.training.help.accepted_file_types_help'))
+                            ->helperText(t('railsky.training.help.accepted_file_types_help'))
                             ->visible(fn (Get $get) => $get('field_type') === 'file'),
 
                         Forms\Components\TextInput::make('max_size')
@@ -116,7 +116,7 @@ class RegistrationFormsRelationManager extends RelationManager
             ->headerActions([
                 Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),
             ])

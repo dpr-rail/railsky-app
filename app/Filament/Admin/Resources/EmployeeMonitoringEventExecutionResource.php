@@ -133,7 +133,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->action(function (EmployeeMonitoringEventExecution $record, array $data): void {
                                 $record->update(['planned_date' => $data['planned_date']]);
                             })
-                            ->modalHeading(__('railsky.actions.set_planned_date'))
+                            ->modalHeading(t('railsky.actions.set_planned_date'))
                             ->modalSubmitActionLabel(__('railsky.actions.save'))
                     )
                     ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
@@ -162,7 +162,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->action(function (EmployeeMonitoringEventExecution $record, array $data): void {
                                 $record->update(['executor_employee_id' => $data['executor_employee_id']]);
                             })
-                            ->modalHeading(__('railsky.actions.assign_event'))
+                            ->modalHeading(t('railsky.actions.assign_event'))
                             ->modalSubmitActionLabel(__('railsky.actions.save'))
                     )
                     ->tooltip(fn (EmployeeMonitoringEventExecution $record): string => ! $record->executed_at
@@ -222,13 +222,13 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         ->whereNotNull('planned_date')
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('execute_event')
                     ->label(__('railsky.actions.execute'))
                     ->icon('heroicon-o-play')
                     ->color('success')
                     ->visible(fn (EmployeeMonitoringEventExecution $record): bool => ! $record->executed_at)
-                    ->modalHeading(__('railsky.actions.execute_event'))
+                    ->modalHeading(t('railsky.actions.execute_event'))
                     ->form(fn (EmployeeMonitoringEventExecution $record) => self::getExecuteEventFormSchema($record))
                     ->action(fn (array $data, EmployeeMonitoringEventExecution $record) => self::executeEvent($data, $record))
                     ->modalWidth('7xl')
@@ -381,7 +381,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                             ->maxValue($criterion['max_score'] ?? 10)
                             ->default(0)
                             ->required($isRequired)
-                            ->helperText(__('railsky.help.max_score').': '.($criterion['max_score'] ?? 10));
+                            ->helperText(t('railsky.help.max_score').': '.($criterion['max_score'] ?? 10));
                         break;
 
                     case 'likert':
@@ -452,7 +452,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                     case 'signature':
                         $fieldSchema[] = SignaturePad::make("criteria.{$index}.signature_data")
                             ->label(__('railsky.labels.signature'))
-                            ->helperText(__('railsky.help.signature_pad'))
+                            ->helperText(t('railsky.help.signature_pad'))
                             ->required($isRequired)
                             ->canvasHeight(200)
                             ->penColor('#000000');

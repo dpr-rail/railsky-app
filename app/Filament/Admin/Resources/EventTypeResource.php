@@ -80,7 +80,7 @@ class EventTypeResource extends Resource
                         Forms\Components\TextInput::make('broader')
                             ->label(__('railsky.labels.broader'))
                             ->maxLength(50)
-                            ->helperText(__('railsky.help.parent_code_hierarchy')),
+                            ->helperText(t('railsky.help.parent_code_hierarchy')),
 
                         Forms\Components\TextInput::make('name')
                             ->label(__('railsky.labels.name_english'))
@@ -199,7 +199,7 @@ class EventTypeResource extends Resource
                         '0' => __('railsky.options.status.inactive'),
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

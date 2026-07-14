@@ -96,7 +96,7 @@ class EmployeeFunctionAssignmentResource extends Resource
                     ])->columns(2),
 
                 Section::make(__('railsky.sections.division_visibility'))
-                    ->description(__('railsky.help.division_visibility_description'))
+                    ->description(t('railsky.help.division_visibility_description'))
                     ->schema([
                         Forms\Components\Repeater::make('divisionVisibilities')
                             ->label('')
@@ -200,7 +200,7 @@ class EmployeeFunctionAssignmentResource extends Resource
                     ->query(fn (Builder $query): Builder => $query->where('is_active', true))
                     ->default(),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
             ])

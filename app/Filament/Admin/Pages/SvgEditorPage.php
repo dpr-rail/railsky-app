@@ -2,10 +2,17 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use Filament\Pages\Page;
 
 class SvgEditorPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $slug = 'svg-editor';

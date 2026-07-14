@@ -2,12 +2,19 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Services\SettingsCompletionService;
 use App\Services\SettingsTabAccessService;
 use Filament\Pages\Page;
 
 class SettingsPage extends Page
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static bool $shouldRegisterNavigation = false;
 
     protected string $view = 'filament.admin.pages.settings-page';

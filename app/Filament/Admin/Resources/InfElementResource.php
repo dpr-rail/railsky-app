@@ -113,7 +113,7 @@ class InfElementResource extends Resource
                             )
                             ->searchable()
                             ->preload()
-                            ->helperText(__('railsky.infrastructure.help.parent_element')),
+                            ->helperText(t('railsky.infrastructure.help.parent_element')),
 
                         Forms\Components\TextInput::make('code')
                             ->label(__('railsky.labels.code'))
@@ -140,7 +140,7 @@ class InfElementResource extends Resource
                             ->numeric()
                             ->step(0.001)
                             ->suffix('km')
-                            ->helperText(__('railsky.infrastructure.help.km_to_for_linear'))
+                            ->helperText(t('railsky.infrastructure.help.km_to_for_linear'))
                             ->visible(function (Get $get): bool {
                                 $elementTypeId = $get('element_type_id');
                                 if (! $elementTypeId) {
@@ -191,7 +191,7 @@ class InfElementResource extends Resource
                     ->schema([
                         Forms\Components\Toggle::make('is_external_reference')
                             ->label(__('railsky.infrastructure.labels.is_external_reference'))
-                            ->helperText(__('railsky.infrastructure.help.is_external_reference'))
+                            ->helperText(t('railsky.infrastructure.help.is_external_reference'))
                             ->live()
                             ->default(false),
 
@@ -363,11 +363,6 @@ class InfElementResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('line.code')
-                    ->label(__('railsky.infrastructure.labels.line'))
-                    ->sortable()
-                    ->searchable(),
-
                 Tables\Columns\TextColumn::make('code')
                     ->label(__('railsky.labels.code'))
                     ->searchable()
@@ -473,7 +468,7 @@ class InfElementResource extends Resource
                     ->trueLabel(__('railsky.infrastructure.filters.external_only'))
                     ->falseLabel(__('railsky.infrastructure.filters.own_only')),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

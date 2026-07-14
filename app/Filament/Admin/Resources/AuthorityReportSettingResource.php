@@ -45,14 +45,14 @@ class AuthorityReportSettingResource extends Resource
         return $schema
             ->schema([
                 Section::make(__('railsky.admin.authority_report_settings.sections.authority_settings'))
-                    ->description(__('railsky.admin.authority_report_settings.sections.authority_settings_description'))
+                    ->description(t('railsky.admin.authority_report_settings.sections.authority_settings_description'))
                     ->schema([
                         Forms\Components\TextInput::make('authority_email')
                             ->label(__('railsky.admin.authority_report_settings.fields.authority_email'))
                             ->email()
                             ->required()
                             ->maxLength(255)
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.authority_email_help')),
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.authority_email_help')),
 
                         Forms\Components\TextInput::make('competence_check_interval_months')
                             ->label(__('railsky.admin.authority_report_settings.fields.competence_check_interval'))
@@ -62,7 +62,7 @@ class AuthorityReportSettingResource extends Resource
                             ->minValue(1)
                             ->maxValue(120)
                             ->suffix(__('railsky.labels.months'))
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.competence_check_interval_help')),
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.competence_check_interval_help')),
 
                         Forms\Components\TextInput::make('retention_period_years')
                             ->label(__('railsky.admin.authority_report_settings.fields.retention_period'))
@@ -72,12 +72,12 @@ class AuthorityReportSettingResource extends Resource
                             ->minValue(1)
                             ->maxValue(50)
                             ->suffix(__('railsky.labels.years'))
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.retention_period_help')),
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.retention_period_help')),
                     ])
                     ->columns(1),
 
                 Section::make(__('railsky.admin.authority_report_settings.sections.contact_person'))
-                    ->description(__('railsky.admin.authority_report_settings.sections.contact_person_description'))
+                    ->description(t('railsky.admin.authority_report_settings.sections.contact_person_description'))
                     ->schema([
                         Forms\Components\TextInput::make('contact_person_first_name')
                             ->label(__('railsky.labels.first_name'))
@@ -110,7 +110,7 @@ class AuthorityReportSettingResource extends Resource
                     ->collapsed(),
 
                 Section::make(__('railsky.admin.authority_report_settings.sections.pdf_templates'))
-                    ->description(__('railsky.admin.authority_report_settings.sections.pdf_templates_description'))
+                    ->description(t('railsky.admin.authority_report_settings.sections.pdf_templates_description'))
                     ->schema([
                         Forms\Components\FileUpload::make('employment_declaration_template')
                             ->label(__('railsky.admin.authority_report_settings.fields.employment_declaration_template'))
@@ -118,7 +118,7 @@ class AuthorityReportSettingResource extends Resource
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240)
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.employment_declaration_template_help'))
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.employment_declaration_template_help'))
                             ->downloadable()
                             ->openable()
                             ->previewable(false),
@@ -131,7 +131,7 @@ class AuthorityReportSettingResource extends Resource
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240)
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.competence_check_template_help'))
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.competence_check_template_help'))
                             ->downloadable()
                             ->openable()
                             ->previewable(false),
@@ -144,7 +144,7 @@ class AuthorityReportSettingResource extends Resource
                             ->directory('authority-templates')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(10240)
-                            ->helperText(__('railsky.admin.authority_report_settings.fields.certificate_proof_template_help'))
+                            ->helperText(t('railsky.admin.authority_report_settings.fields.certificate_proof_template_help'))
                             ->downloadable()
                             ->openable()
                             ->previewable(false),
@@ -189,7 +189,7 @@ class AuthorityReportSettingResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
                 Actions\Action::make('configure_employment_mapping')
                     ->label(__('railsky.admin.authority_report_settings.actions.configure_employment_mapping'))
@@ -222,8 +222,8 @@ class AuthorityReportSettingResource extends Resource
             ->bulkActions([
                 // No bulk actions for single-record resource
             ])
-            ->emptyStateHeading(__('railsky.admin.authority_report_settings.empty_state.heading'))
-            ->emptyStateDescription(__('railsky.admin.authority_report_settings.empty_state.description'))
+            ->emptyStateHeading(t('railsky.admin.authority_report_settings.empty_state.heading'))
+            ->emptyStateDescription(t('railsky.admin.authority_report_settings.empty_state.description'))
             ->emptyStateActions([
                 Actions\CreateAction::make()
                     ->label(__('railsky.admin.authority_report_settings.actions.create_settings')),

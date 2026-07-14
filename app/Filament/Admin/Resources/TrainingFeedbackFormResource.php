@@ -218,7 +218,7 @@ class TrainingFeedbackFormResource extends Resource
                     ])
                     ->label('Form Type'),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\ViewAction::make(),
                 Actions\EditAction::make(),
                 Actions\DeleteAction::make(),

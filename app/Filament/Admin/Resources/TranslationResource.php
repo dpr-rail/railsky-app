@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TranslationResource\Pages;
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\Translation;
 use Filament\Actions;
 use Filament\Forms\Components\KeyValue;
@@ -25,6 +26,12 @@ use Illuminate\Support\Collection;
 
 class TranslationResource extends Resource
 {
+    use HasModuleAccess;
+
+    protected static ?string $requiredModule = null;
+
+    protected static ?string $requiredFeature = null;
+
     protected static ?string $model = Translation::class;
 
     protected static ?string $navigationLabel = null;
@@ -56,7 +63,7 @@ class TranslationResource extends Resource
                                 ->required()
                                 ->unique(ignoreRecord: true)
                                 ->maxLength(255)
-                                ->helperText(__('railsky.help.translation_key_example'))
+                                ->helperText(t('railsky.help.translation_key_example'))
                                 ->live(onBlur: true)
                                 ->afterStateUpdated(function ($state, callable $set, callable $get) {
                                     if ($state && $get('locale') === 'en' && ! $get('value')) {
@@ -78,7 +85,7 @@ class TranslationResource extends Resource
                                 ->label(__('railsky.columns.value'))
                                 ->required()
                                 ->rows(4)
-                                ->helperText(__('railsky.help.translated_text_placeholders'))
+                                ->helperText(t('railsky.help.translated_text_placeholders'))
                                 ->columnSpanFull(),
 
                             Select::make('group')
@@ -100,15 +107,15 @@ class TranslationResource extends Resource
                                     'api' => 'API Messages',
                                 ])
                                 ->default('general')
-                                ->helperText(__('railsky.help.categorize_translations')),
+                                ->helperText(t('railsky.help.categorize_translations')),
 
                             Toggle::make('is_html')
                                 ->label(__('railsky.labels.contains_html'))
-                                ->helperText(__('railsky.help.contains_html_markup')),
+                                ->helperText(t('railsky.help.contains_html_markup')),
 
                             Toggle::make('is_system')
                                 ->label(__('railsky.labels.system_translation'))
-                                ->helperText(__('railsky.help.system_translations_protected')),
+                                ->helperText(t('railsky.help.system_translations_protected')),
                         ]),
                 ]),
 
@@ -118,7 +125,7 @@ class TranslationResource extends Resource
                         ->label(__('railsky.labels.available_placeholders'))
                         ->keyLabel('Placeholder')
                         ->valueLabel('Description')
-                        ->helperText(__('railsky.help.define_placeholders'))
+                        ->helperText(t('railsky.help.define_placeholders'))
                         ->columnSpanFull(),
                 ])
                 ->collapsible(),
@@ -128,13 +135,13 @@ class TranslationResource extends Resource
                     Textarea::make('context')
                         ->label(__('railsky.labels.translation_context'))
                         ->rows(2)
-                        ->helperText(__('railsky.help.translation_context_usage'))
+                        ->helperText(t('railsky.help.translation_context_usage'))
                         ->columnSpanFull(),
 
                     Textarea::make('notes')
                         ->label(__('railsky.labels.translator_notes'))
                         ->rows(2)
-                        ->helperText(__('railsky.help.translator_instructions'))
+                        ->helperText(t('railsky.help.translator_instructions'))
                         ->columnSpanFull(),
                 ])
                 ->collapsible(),
@@ -264,7 +271,7 @@ class TranslationResource extends Resource
                     })
                     ),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\EditAction::make(),
 
                 Actions\Action::make('create_missing_locales')

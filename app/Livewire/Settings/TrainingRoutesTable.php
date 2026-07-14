@@ -38,7 +38,7 @@ class TrainingRoutesTable extends BaseSettingsTable
                     ->model($modelClass)
                     ->form($this->getFormSchema()),
             ])
-            ->actions([
+            ->recordActions([
                 Actions\Action::make('manage_sections')
                     ->label('Abschnitte verwalten')
                     ->icon('heroicon-o-list-bullet')
