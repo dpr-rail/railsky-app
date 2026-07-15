@@ -4,23 +4,7 @@ use App\Http\Controllers\AdditionalCertificateController;
 use App\Http\Controllers\Admin\EmployeeHierarchyController;
 use App\Http\Controllers\AuthorityReportController;
 use App\Http\Controllers\PhotoCropController;
-use App\Http\Controllers\ZlbPublicCommandController;
 use Illuminate\Support\Facades\Route;
-
-// ============================================================
-// ZLB-Befehl — Public Triebfahrzeugführer access (no auth)
-// Fixed URL: /zlb/befehl — Tf can bookmark this
-// SMS contains only PIN (no URL token)
-// ============================================================
-Route::prefix('zlb/befehl')->name('zlb.command.')->group(function () {
-    Route::get('/', [ZlbPublicCommandController::class, 'show'])->name('show');
-    Route::post('/verify', [ZlbPublicCommandController::class, 'verifyPin'])
-        ->middleware('throttle:10,15')
-        ->name('verify');
-    Route::post('/location', [ZlbPublicCommandController::class, 'submitLocation'])->name('location');
-    Route::post('/complete', [ZlbPublicCommandController::class, 'complete'])->name('complete');
-    Route::get('/pdf', [ZlbPublicCommandController::class, 'pdf'])->name('pdf');
-});
 
 // User impersonation (lab404/laravel-impersonate)
 Route::middleware(['auth'])->group(function () {

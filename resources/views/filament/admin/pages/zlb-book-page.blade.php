@@ -691,9 +691,11 @@
                                         <button wire:click="openRemarkModal({{ $entry->id }})"
                                                 class="px-1 py-0.5 text-[10px] bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
                                                 title="{{ __('railsky.zlb.actions.add_remark') }}">📝</button>
-                                        <button wire:click="openCommandModal({{ $entry->id }})"
-                                                class="px-1 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-900/30 rounded hover:bg-amber-200"
-                                                title="{{ __('railsky.zlb.actions.zlb_command') }}">📋</button>
+                                        @if(config('railsky-addons.infra_ext1') && current_tenant()->hasFeature('inf_train_control_ext1'))
+                                            <button wire:click="openCommandModal({{ $entry->id }})"
+                                                    class="px-1 py-0.5 text-[10px] bg-amber-100 dark:bg-amber-900/30 rounded hover:bg-amber-200"
+                                                    title="{{ __('infra-ext1::actions.title') }}">📋</button>
+                                        @endif
                                     @endif
                                 </div>
                             </td>
@@ -1397,12 +1399,14 @@
     </div>
 @endif
 
-{{-- ===== ZLB-Befehl Modal (delegated to Livewire component) ===== --}}
-@if($showCommandModal && $commandEntryId)
-    @livewire('zlb-command-modal', [
-        'bookId'   => $selectedBookId,
-        'entryId'  => $commandEntryId,
-    ], key('cmd-modal-'.$commandEntryId))
+{{-- ===== Optional infrastructure extension modal (private add-on, not part of this repo) ===== --}}
+@if(config('railsky-addons.infra_ext1') && current_tenant()->hasFeature('inf_train_control_ext1'))
+    @if($showCommandModal && $commandEntryId)
+        @livewire('infra-ext1-modal', [
+            'bookId'   => $selectedBookId,
+            'entryId'  => $commandEntryId,
+        ], key('cmd-modal-'.$commandEntryId))
+    @endif
 @endif
 
 {{-- ===== Ril408 ZM-Eingabe Modal (single column) ===== --}}

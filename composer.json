@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "dpr-rail/railsky",
+    "name": "railsky/railsky-app",
     "type": "project",
     "description": "Railsky — self-hosted railway infrastructure and personnel management (Laravel + Filament).",
     "keywords": ["laravel", "filament", "railway"],

@@ -115,7 +115,7 @@ class ZlbBookPage extends Page
     // --- Remark form ---
     public string $remarkText = '';
 
-    // --- ZLB-Befehl (delegated to ZlbCommandModal component) ---
+    // --- Optional infrastructure extension modal trigger (private add-on, not part of this repo) ---
     public ?int $commandEntryId = null;
 
     // ========================================
@@ -617,7 +617,7 @@ class ZlbBookPage extends Page
     }
 
     // ========================================
-    // ZLB-Befehl
+    // Optional infrastructure extension modal (private add-on)
     // ========================================
 
     public function openCommandModal(int $entryId): void

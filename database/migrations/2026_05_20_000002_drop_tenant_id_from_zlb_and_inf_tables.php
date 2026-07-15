@@ -19,20 +19,6 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('zlb_commands')) {
-            Schema::table('zlb_commands', function (Blueprint $table) {
-                if (Schema::hasIndex('zlb_commands', 'zlb_commands_tenant_id_status_index')) {
-                    $table->dropIndex('zlb_commands_tenant_id_status_index');
-                }
-                if (Schema::hasIndex('zlb_commands', 'zlb_commands_tenant_id_index')) {
-                    $table->dropIndex(['tenant_id']);
-                }
-                if (Schema::hasColumn('zlb_commands', 'tenant_id')) {
-                    $table->dropColumn('tenant_id');
-                }
-            });
-        }
-
         if (Schema::hasTable('zlb_telephone_books')) {
             Schema::table('zlb_telephone_books', function (Blueprint $table) {
                 if (Schema::hasIndex('zlb_telephone_books', 'zlb_telephone_books_tenant_id_index')) {
@@ -74,12 +60,6 @@ return new class extends Migration
     {
         if (Schema::hasTable('zlb_books') && ! Schema::hasColumn('zlb_books', 'tenant_id')) {
             Schema::table('zlb_books', function (Blueprint $table) {
-                $table->unsignedBigInteger('tenant_id')->nullable()->index()->after('id');
-            });
-        }
-
-        if (Schema::hasTable('zlb_commands') && ! Schema::hasColumn('zlb_commands', 'tenant_id')) {
-            Schema::table('zlb_commands', function (Blueprint $table) {
                 $table->unsignedBigInteger('tenant_id')->nullable()->index()->after('id');
             });
         }
