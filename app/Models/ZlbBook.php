@@ -49,11 +49,6 @@ class ZlbBook extends Model
         return $this->hasMany(ZlbEntry::class, 'zlb_book_id')->orderBy('sequence_number');
     }
 
-    public function commands(): HasMany
-    {
-        return $this->hasMany(ZlbCommand::class, 'zlb_book_id');
-    }
-
     public function sectionLocks(): HasMany
     {
         return $this->hasMany(ZlbSectionLock::class, 'zlb_book_id');
@@ -103,8 +98,16 @@ class ZlbBook extends Model
         return ($this->entries()->max('sequence_number') ?? 0) + 1;
     }
 
+    /**
+     * The commands() relation only exists if an optional extension registers it via
+     * Model::resolveRelationUsing() — falls back to 1 when none is registered.
+     */
     public function getNextCommandSequenceNumber(): int
     {
+        if (! static::relationResolver(static::class, 'commands')) {
+            return 1;
+        }
+
         return ($this->commands()->max('sequence_number') ?? 0) + 1;
     }
 

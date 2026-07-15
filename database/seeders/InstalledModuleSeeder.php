@@ -91,7 +91,7 @@ class InstalledModuleSeeder extends Seeder
             [
                 'code' => 'inf_train_control',
                 'name' => 'Zugleitbetrieb (ZLB)',
-                'description' => 'Zugmeldebuch, Fernsprechbuch, Befehle.',
+                'description' => 'Zugmeldebuch, Fernsprechbuch.',
                 'item_type' => InstalledModule::TYPE_FEATURE,
                 'parent_module_code' => 'infrastructure_module',
                 'sort_order' => 25,

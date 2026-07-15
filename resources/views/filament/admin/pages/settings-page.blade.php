@@ -377,9 +377,9 @@
                         <div class="space-y-6">
                             @livewire('settings.zlb-configurations-table')
                             @livewire('settings.inf-zuglaufmeldung-types-table')
-                            @livewire('settings.zlb-command-reasons-table')
-                            @if(current_tenant()->hasFeature('inf_train_control'))
-                                @livewire('settings.zlb-sms-settings-form')
+                            @if(config('railsky-addons.infra_ext1') && current_tenant()->hasFeature('inf_train_control_ext1'))
+                                @livewire('settings.infra-ext1-reasons')
+                                @livewire('settings.infra-ext1-sms')
                             @endif
                         </div>
                     @elseif($activeSection === 'schnittstellen')

@@ -64,11 +64,6 @@ class ZlbEntry extends Model
         return $this->hasMany(ZlbRemark::class, 'zlb_entry_id');
     }
 
-    public function commands(): HasMany
-    {
-        return $this->hasMany(ZlbCommand::class, 'zlb_entry_id');
-    }
-
     public function startStationConfig(): BelongsTo
     {
         return $this->belongsTo(ZlbStationConfig::class, 'start_station_config_id');

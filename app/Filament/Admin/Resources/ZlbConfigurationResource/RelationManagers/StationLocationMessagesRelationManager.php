@@ -12,8 +12,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 
 /**
- * Manages predefined free-text messages per Zuglaufstelle for section f) of ZLB-Befehl.
- * Tenant admin configures these; user selects one to pre-fill the Freitext field.
+ * Manages predefined free-text messages per Zuglaufstelle, selectable to pre-fill a
+ * Freitext field elsewhere in the app.
  */
 class StationLocationMessagesRelationManager extends RelationManager
 {
