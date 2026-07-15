@@ -33,7 +33,6 @@ release body, not just tagged with a module code.
 
 ```bash
 git pull
-cd src
 composer install --no-dev -o
 npm install && npm run build
 php artisan migrate --force
@@ -60,7 +59,7 @@ failure). To recover:
    php artisan migrate:rollback --step=<number of migrations this release added>
    ```
    Find the number by checking how many new files landed in `database/migrations/`
-   compared to your previous version (`git diff <old-tag> <new-tag> --stat -- src/database/migrations`).
+   compared to your previous version (`git diff <old-tag> <new-tag> --stat -- database/migrations`).
 4. As a last resort, restore the database backup you took before updating and retry the
    update once the underlying issue is understood.
 
@@ -71,7 +70,6 @@ Do not run `php artisan migrate:fresh` on a production database — it drops eve
 ```bash
 git log --oneline -5              # confirm what you actually pulled
 git checkout <previous-tag>       # roll back the code
-cd src
 composer install --no-dev -o
 php artisan migrate:rollback --step=<N>   # only if this release's migrations ran
 php artisan config:clear && php artisan cache:clear
