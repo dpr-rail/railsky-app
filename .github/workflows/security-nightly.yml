@@ -25,18 +25,16 @@ jobs:
           coverage: none
 
       - name: Install Composer Dependencies
-        working-directory: ./src
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Run Composer Audit
-        working-directory: ./src
         # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit
 
       - name: Generate SBOM (CycloneDX)
         run: |
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-          syft dir:./src -o cyclonedx-json=sbom-railsky-$(date +%Y-%m-%d).cdx.json
+          syft dir:. -o cyclonedx-json=sbom-railsky-$(date +%Y-%m-%d).cdx.json
 
       - name: Upload SBOM Artifact
         uses: actions/upload-artifact@v4

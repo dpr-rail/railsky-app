@@ -2,7 +2,7 @@ version: 2
 updates:
   # Composer Dependencies (PHP)
   - package-ecosystem: "composer"
-    directory: "/src"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -27,7 +27,7 @@ updates:
 
   # NPM Dependencies (JavaScript)
   - package-ecosystem: "npm"
-    directory: "/src"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
