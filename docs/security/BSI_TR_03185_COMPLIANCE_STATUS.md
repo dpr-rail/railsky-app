@@ -83,7 +83,7 @@ Die Railsky-Anwendung (Backend + Mobile App) wurde vollständig auf Konformität
 | **.github/workflows/ci-cd.yml** | Main CI/CD Workflow (6 Stages) | PROD.DEV.I.3 |
 | **.github/workflows/security-nightly.yml** | Nächtlicher Security Scan | PROD.FIX.A.8 |
 | **.github/workflows/sbom-release.yml** | SBOM-Generierung bei Release | PROD.DEV.L.2 |
-| **src/pre-commit-hook.sh** | Pre-Commit Validierung | PROD.TEST.A.1 |
+| **pre-commit-hook.sh** | Pre-Commit Validierung | PROD.TEST.A.1 |
 
 **CI_CD_PIPELINE.md** enthält:
 - ✅ 6-stufige Pipeline (Lint → Unit Tests → Feature Tests → Security Scan → Build → Deploy)
@@ -101,8 +101,8 @@ Die Railsky-Anwendung (Backend + Mobile App) wurde vollständig auf Konformität
 - ✅ **sbom-release.yml:** Bei jedem Release - SBOM anhängen
 
 **Implementiert:**
-- ✅ Health-Check-Endpoint in `src/routes/web.php`
-- ✅ Pre-Commit Hook-Script (`src/pre-commit-hook.sh`)
+- ✅ Health-Check-Endpoint in `routes/web.php`
+- ✅ Pre-Commit Hook-Script (`pre-commit-hook.sh`)
 
 ### 2.4 Third-Party Components Management
 
@@ -292,7 +292,7 @@ Nightly Scan → SBOM generieren → Trivy Scan → Bei Vulnerabilities: GitHub 
 
 - [ ] **Pre-Commit Hook installieren** (alle Entwickler)
   ```bash
-  cp src/pre-commit-hook.sh .git/hooks/pre-commit
+  cp pre-commit-hook.sh .git/hooks/pre-commit
   chmod +x .git/hooks/pre-commit
   ```
 
@@ -304,7 +304,6 @@ Nightly Scan → SBOM generieren → Trivy Scan → Bei Vulnerabilities: GitHub 
 
 - [ ] **Test Suite ausführen**
   ```bash
-  cd src
   ./vendor/bin/pest
   ```
 
@@ -384,7 +383,7 @@ Nightly Scan → SBOM generieren → Trivy Scan → Bei Vulnerabilities: GitHub 
 | **GitHub Actions (Security)** | `/.github/workflows/security-nightly.yml` | Nightly Security Scan |
 | **GitHub Actions (SBOM)** | `/.github/workflows/sbom-release.yml` | SBOM bei Release |
 | **Dependabot Config** | `/.github/dependabot.yml` | Automatische Dependency-Updates |
-| **Pre-Commit Hook** | `/src/pre-commit-hook.sh` | Lokale Pre-Commit Validierung |
+| **Pre-Commit Hook** | `/pre-commit-hook.sh` | Lokale Pre-Commit Validierung |
 
 ### 7.3 SBOM Artifacts
 
@@ -591,7 +590,7 @@ Security Issue → Security Team (48h Response)
 
 ### 13.5 QR-Code Onboarding Security
 
-**Implementation:** `/src/app/Filament/Admin/Pages/UserProfile.php` (`generateQrCode()`)
+**Implementation:** `app/Filament/Admin/Pages/UserProfile.php` (`generateQrCode()`)
 
 **Security Controls:**
 1. **AES-256 Encryption:** QR payload encrypted before generation

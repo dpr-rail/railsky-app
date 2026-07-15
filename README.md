@@ -36,7 +36,6 @@ Details zu jedem Modul: [`docs/modules/`](docs/modules/).
 ## Quickstart
 
 ```bash
-cd src
 composer install
 npm install && npm run build
 cp .env.example .env
@@ -79,7 +78,7 @@ Eine Übersicht der verwendeten Drittkomponenten und deren Lizenzen findet sich 
 tagesaktuelle Liste aller Composer-Abhängigkeiten samt Lizenz:
 
 ```bash
-cd src && composer licenses
+composer licenses
 ```
 
 ## Contributing
