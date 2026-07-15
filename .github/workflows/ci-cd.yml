@@ -21,11 +21,9 @@ jobs:
           coverage: none
 
       - name: Install Composer Dependencies
-        working-directory: ./src
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Run Laravel Pint
-        working-directory: ./src
         run: ./vendor/bin/pint --test
 
   unit-tests:
@@ -44,19 +42,15 @@ jobs:
           coverage: none
 
       - name: Install Composer Dependencies
-        working-directory: ./src
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Copy .env.testing
-        working-directory: ./src
         run: cp .env.example .env.testing
 
       - name: Generate Application Key
-        working-directory: ./src
         run: php artisan key:generate --env=testing
 
       - name: Run Unit Tests
-        working-directory: ./src
         run: ./vendor/bin/pest --testsuite=Unit
 
   feature-tests:
@@ -100,19 +94,15 @@ jobs:
           coverage: none
 
       - name: Install Composer Dependencies
-        working-directory: ./src
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Copy .env.testing
-        working-directory: ./src
         run: cp .env.example .env.testing
 
       - name: Generate Application Key
-        working-directory: ./src
         run: php artisan key:generate --env=testing
 
       - name: Run Migrations
-        working-directory: ./src
         env:
           DB_CONNECTION: pgsql
           DB_HOST: localhost
@@ -123,7 +113,6 @@ jobs:
         run: php artisan migrate --env=testing --force
 
       - name: Run Feature Tests
-        working-directory: ./src
         env:
           DB_CONNECTION: pgsql
           DB_HOST: localhost
@@ -149,11 +138,9 @@ jobs:
           coverage: none
 
       - name: Install Composer Dependencies
-        working-directory: ./src
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Run Composer Audit
-        working-directory: ./src
         # Known unfixable CVEs are listed in composer.json config.audit.ignore
         run: composer audit --no-dev
 
@@ -185,21 +172,18 @@ jobs:
           node-version: '22'
 
       - name: Install Composer Dependencies (Production)
-        working-directory: ./src
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
       - name: Install NPM Dependencies
-        working-directory: ./src
         run: npm ci
 
       - name: Build Assets (Vite)
-        working-directory: ./src
         run: npm run build
 
       - name: Generate SBOM (CycloneDX)
         run: |
           curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
-          syft dir:./src -o cyclonedx-json=sbom-composer-${{ github.sha }}.cdx.json
+          syft dir:. -o cyclonedx-json=sbom-composer-${{ github.sha }}.cdx.json
 
       - name: Create Build Artifact
         run: |
@@ -207,7 +191,7 @@ jobs:
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='tests' \
-            ./src
+            .
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
