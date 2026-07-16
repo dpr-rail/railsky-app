@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [opensource-single-tenant]
   pull_request:
-    branches: [main]
+    branches: [opensource-single-tenant]
 
 jobs:
   lint:
