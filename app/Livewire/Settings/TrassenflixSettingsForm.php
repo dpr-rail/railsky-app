@@ -57,7 +57,7 @@ class TrassenflixSettingsForm extends Component implements HasActions, HasForms
                     ->password()
                     ->revealable()
                     ->maxLength(255)
-                    ->helperText('Muss mit RAILSKY_ADMIN_TOKEN in TrassenFlix/includes/config.php übereinstimmen.'),
+                    ->helperText('Muss mit dem Wert unter Admin → Einstellungen → "Railsky Admin-Token" in TrassenFlix übereinstimmen (dort in der settings-Tabelle gespeichert, nicht in config.php).'),
 
                 TextInput::make('trassenflix_webhook_secret')
                     ->label('Webhook-Secret')

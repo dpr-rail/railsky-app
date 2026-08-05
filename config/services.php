@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'browsershot' => [
+        // Chromium's setuid sandbox doesn't work in an unprivileged container;
+        // Docker images set BROWSERSHOT_NO_SANDBOX=true, bare-metal installs stay sandboxed.
+        'no_sandbox' => env('BROWSERSHOT_NO_SANDBOX', false),
+    ],
+
 ];

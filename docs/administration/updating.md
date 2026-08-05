@@ -29,6 +29,27 @@ Check the release notes for anything marked as a breaking change or requiring ma
 steps (e.g. a new required `.env` variable) — these are called out explicitly in the
 release body, not just tagged with a module code.
 
+## Docker Compose deployments
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+That's it — migrations, seeding, and cache rebuilding all run automatically via the
+`app` container's entrypoint on every start, including after an update. There is no
+separate `docker compose exec app php artisan migrate --force` step to run yourself.
+
+Take a database volume snapshot before pulling (see
+[`backups.md`](backups.md#docker-compose-installations));
+if a migration in the new image fails, the `app` container will keep restarting/crash-
+looping rather than silently limping along, which is your signal to check
+`docker compose logs app` and follow the migration-failure guidance below.
+
+To roll back, set `RAILSKY_TAG` in `.env` back to the previous tag and
+`docker compose up -d` again; restore the pre-update database backup first if that
+release's migrations don't cleanly reverse (see below).
+
 ## Git-based deployments
 
 ```bash
@@ -79,19 +100,3 @@ Then restore the pre-update database backup if the rolled-back migrations don't 
 reverse the schema (some migrations, especially ones that drop columns, discard data on
 `down()` that `rollback` cannot bring back).
 
-## Docker-based deployments
-
-Railsky does not yet ship an official Dockerfile/docker-compose.yml (tracked as a
-separate follow-up). If you've containerized your own deployment, the general pattern
-is:
-
-```bash
-docker compose pull
-docker compose up -d
-docker compose exec app php artisan migrate --force
-```
-
-Adjust service/container names to your own setup. The same pre-update backup and
-migration-failure guidance above applies — take a database snapshot before
-`docker compose pull` if your setup doesn't already do this as part of its deploy
-pipeline.
