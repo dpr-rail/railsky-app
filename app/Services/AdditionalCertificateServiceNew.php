@@ -34,7 +34,7 @@ class AdditionalCertificateServiceNew
     private function generatePdfFromTemplate(AdditionalCertificate $certificate, bool $isPreview = false): string
     {
         // Load the HTML template
-        $templatePath = base_path('../Pdf templates/zb vorderseite.html');
+        $templatePath = resource_path('pdf-templates/zb-vorderseite.html');
 
         if (! file_exists($templatePath)) {
             throw new \Exception('HTML template not found: '.$templatePath);
@@ -63,7 +63,7 @@ class AdditionalCertificateServiceNew
 
         // Create PDF using Browsershot with Puppeteer (best CSS support)
         // Force landscape mode: width=210mm, height=100mm (must swap values for landscape)
-        Browsershot::html($fullHtml)
+        $browsershot = Browsershot::html($fullHtml)
             ->paperSize(100, 210, 'mm') // Swapped: height=100mm, width=210mm for landscape
             ->landscape(true)
             ->margins(0, 0, 0, 0)
@@ -75,8 +75,17 @@ class AdditionalCertificateServiceNew
                 '--print-to-pdf-no-header',
                 '--run-all-compositor-stages-before-draw',
             ])
-            ->scale(0.95) // Scale down to fit content on 2 pages
-            ->save($outputPath);
+            ->scale(0.95); // Scale down to fit content on 2 pages
+
+        if (config('services.browsershot.no_sandbox')) {
+            $browsershot->noSandbox();
+        }
+
+        if ($chromePath = env('PUPPETEER_EXECUTABLE_PATH')) {
+            $browsershot->setChromePath($chromePath);
+        }
+
+        $browsershot->save($outputPath);
 
         return $outputPath;
     }

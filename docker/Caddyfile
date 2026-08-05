@@ -1,0 +1,12 @@
+{$SITE_ADDRESS} {
+	root * /var/www/html/public
+	encode gzip
+
+	php_fastcgi app:9000
+	file_server
+
+	log {
+		output stdout
+		format console
+	}
+}

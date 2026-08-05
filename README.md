@@ -33,20 +33,16 @@ per Toggle frei, was gebraucht wird.
 
 Details zu jedem Modul: [`docs/modules/`](docs/modules/).
 
-## Quickstart
+## Quickstart (Docker Compose)
 
 ```bash
-composer install
-npm install && npm run build
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
+cp .env.docker.example .env
+# .env bearbeiten: POSTGRES_PASSWORD, SITE_ADDRESS/APP_URL setzen
+docker compose pull
+docker compose up -d
 ```
 
-Für Datenbank- und weitere Konfiguration siehe [`docs/installation.md`](docs/installation.md).
-
-> Docker-Unterstützung (Dockerfile/docker-compose.yml) ist derzeit noch nicht Teil des
-> Repos — geplantes Folgethema, siehe [`docs/administration/updating.md`](docs/administration/updating.md).
+Details, inkl. manueller Installation ohne Docker: [`docs/installation.md`](docs/installation.md).
 
 ## Voraussetzungen
 

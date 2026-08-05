@@ -38,6 +38,13 @@ class AdminSeeder extends Seeder
             $admin->assignRole($adminRole);
         }
 
+        // This seeder re-runs on every container boot (see docker/entrypoint.sh), so only
+        // print credentials when the account was actually just created — otherwise a restart
+        // would print a freshly generated password that was never applied to the existing user.
+        if (! $admin->wasRecentlyCreated) {
+            return;
+        }
+
         $this->command->info('Admin user created successfully');
         $this->command->info('   Email: admin@railsky.app');
         if ($isGenerated) {
