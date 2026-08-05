@@ -59,7 +59,7 @@ running Docker Compose installation.
 
 ```bash
 git clone https://github.com/dpr-rail/railsky-app.git
-cd railsky-app/src
+cd railsky-app
 composer install
 npm install && npm run build
 

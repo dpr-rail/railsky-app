@@ -3,6 +3,7 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [opensource-single-tenant]
+    tags: ['v*.*.*']
   pull_request:
     branches: [opensource-single-tenant]
 
@@ -201,3 +202,14 @@ jobs:
             railsky-build-${{ github.sha }}.tar.gz
             sbom-*.cdx.json
           retention-days: 30
+
+  docker-publish:
+    name: Publish Docker image
+    needs: [unit-tests, feature-tests, security-scan]
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/opensource-single-tenant' || startsWith(github.ref, 'refs/tags/v'))
+    uses: ./.github/workflows/docker-publish.yml
+    permissions:
+      contents: read
+      packages: write
