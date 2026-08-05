@@ -22,6 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
         \App\Filament\Admin\Pages\UserProfile::class,
         \App\Filament\Admin\Pages\ModuleSettings::class,
         \App\Filament\Admin\Pages\AboutSystem::class,
+        \App\Filament\Admin\Pages\TwoFactorAuthentication::class,
     ];
 
     public function run(): void
