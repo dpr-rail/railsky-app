@@ -1,8 +1,0 @@
---2026-03-09 06:51:28--  https://www.kba.de/DE/Themen/ZentraleRegister/FAER/Auskunft/formular_pdf.pdf?__blob=publicationFile
-Auflösen des Hostnamens www.kba.de (www.kba.de) … 141.38.3.30
-Verbindungsaufbau zu www.kba.de (www.kba.de)|141.38.3.30|:443 … verbunden.
-HTTP-Anforderung gesendet, auf Antwort wird gewartet … 200 200
-Länge: nicht spezifiziert [application/pdf]
-formular_pdf.pdf?__blob=publicationFile: Das Argument ist ungültig
-
-Schreiben nach ‘formular_pdf.pdf?__blob=publicationFile’ nicht möglich (Erfolg).
