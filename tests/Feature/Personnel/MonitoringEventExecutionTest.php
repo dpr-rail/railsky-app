@@ -44,12 +44,11 @@ beforeEach(function () {
         'description' => 'General observation event',
     ]);
 
-    // SQLite has 'interval_days' (not 'frequency_months') and no cycle_type/evaluation_criteria
     $cycleId = DB::table('monitoring_cycles')->insertGetId([
         'tenant_id' => $this->tenant->id,
         'name' => 'Annual Monitoring',
         'code' => 'ANNUAL',
-        'interval_days' => 365,
+        'frequency_months' => 12,
         'is_active' => 1,
         'created_at' => now(),
         'updated_at' => now(),
