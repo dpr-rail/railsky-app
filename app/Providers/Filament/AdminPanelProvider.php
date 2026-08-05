@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Admin\Pages\BulkPermissionManagement;
 use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+use App\Filament\Admin\Pages\TwoFactorAuthentication;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Filament\Admin\Resources\ApiKeyResource;
@@ -266,6 +267,10 @@ class AdminPanelProvider extends PanelProvider
                     ->label(__('railsky.pages.user_profile.navigation_label'))
                     ->url(fn (): string => route('filament.admin.pages.user-profile'))
                     ->icon('heroicon-o-user-circle'),
+                MenuItem::make()
+                    ->label(__('railsky.two_factor_setup.navigation_label'))
+                    ->url(fn (): string => TwoFactorAuthentication::getUrl())
+                    ->icon('heroicon-o-shield-check'),
             ])
             ->navigationGroups([
                 // ── Personnel module groups ─────────────────────────────────

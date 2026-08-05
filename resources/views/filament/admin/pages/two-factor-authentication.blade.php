@@ -1,7 +1,7 @@
-<x-filament::page>
+<x-filament-panels::page>
     <div class="space-y-6">
-        @if(!$isEnabled)
-            <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
+        @if(! $isEnabled)
+            <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                 <h2 class="text-lg font-semibold mb-4">{{ __('railsky.two_factor_setup.enable_heading') }}</h2>
 
                 <div class="grid md:grid-cols-2 gap-6">
@@ -11,9 +11,12 @@
                             {{ __('railsky.two_factor_setup.step_1_text') }}
                         </p>
 
-                        @if($qrCode)
-                            <div class="bg-white p-4 inline-block rounded">
-                                {!! $qrCode !!}
+                        @if($qrCodeSvg)
+                            <div class="p-4 bg-white rounded-lg border-2 border-primary-500" style="display:inline-block;">
+                                <style>.qr-svg-wrap svg { width: 200px !important; height: 200px !important; display: block; }</style>
+                                <div class="qr-svg-wrap" style="width:200px; height:200px; overflow:hidden; line-height:0;">
+                                    {!! $qrCodeSvg !!}
+                                </div>
                             </div>
                         @endif
 
@@ -29,7 +32,7 @@
                             {{ __('railsky.two_factor_setup.step_2_text') }}
                         </p>
 
-                        <form wire:submit.prevent="enable">
+                        <form wire:submit="enable">
                             {{ $this->form }}
 
                             <div class="mt-4">
@@ -42,7 +45,7 @@
                 </div>
             </div>
         @else
-            <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow">
+            <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                 <div class="flex items-center mb-4">
                     <x-heroicon-o-shield-check class="h-8 w-8 text-green-500 mr-3" />
                     <div>
@@ -59,10 +62,8 @@
                     </p>
                 </div>
 
-                <form wire:submit.prevent="disable" class="max-w-sm">
-                    @foreach($this->getDisableFormSchema() as $field)
-                        {{ $field }}
-                    @endforeach
+                <form wire:submit="disable" class="max-w-sm">
+                    {{ $this->disableForm }}
 
                     <div class="mt-4">
                         <x-filament::button type="submit" color="danger">
@@ -72,17 +73,5 @@
                 </form>
             </div>
         @endif
-
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-            <h3 class="text-sm font-semibold mb-2">{{ __('railsky.two_factor_setup.recovery_codes_heading') }}</h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                {{ __('railsky.two_factor_setup.recovery_codes_text') }}
-            </p>
-            <div class="mt-4">
-                <x-filament::button color="gray" outlined>
-                    {{ __('railsky.two_factor_setup.generate_recovery_codes_button') }}
-                </x-filament::button>
-            </div>
-        </div>
     </div>
-</x-filament::page>
+</x-filament-panels::page>
