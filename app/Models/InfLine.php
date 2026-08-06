@@ -33,7 +33,7 @@ class InfLine extends Model
         'begins_in_op_id',
         'ends_in_op_id',
         'is_active',
-        'trassenflix_route_id',
+        'reservail_route_id',
     ];
 
     protected $casts = [

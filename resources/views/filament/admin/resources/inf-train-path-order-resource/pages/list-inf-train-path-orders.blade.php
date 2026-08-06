@@ -142,12 +142,12 @@
                                     $newTrasseUrl = \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('create', ['order_id' => $order->id]);
                                     $activePaths  = $paths->filter(fn($p) => !in_array($p->status, ['rejected','cancelled']));
                                     $allProcessed = $activePaths->isNotEmpty() && $activePaths->every(fn($p) => $p->is_processed);
-                                    $showBF       = $order->trassenflix_source
-                                                 && $order->trassenflix_order_id
+                                    $showBF       = $order->reservail_source
+                                                 && $order->reservail_order_id
                                                  && in_array($order->status, ['open','offered','partially_confirmed'])
                                                  && $allProcessed;
                                     $showReject   = $order->status === 'open';
-                                    $bfLabel      = $order->trassenflix_no_offer
+                                    $bfLabel      = $order->reservail_no_offer
                                                  ? 'Buchfahrplan senden (Auslieferung)'
                                                  : 'Buchfahrplan senden (Angebot)';
                                 @endphp
@@ -317,7 +317,7 @@
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-md mx-4 p-6"
          @click.stop>
         <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-4"
-            x-text="type === 'reject' ? 'Bestellung ablehnen' : 'Buchfahrplan an TrassenFlix senden'">
+            x-text="type === 'reject' ? 'Bestellung ablehnen' : 'Buchfahrplan an Reservail senden'">
         </h3>
 
         <div class="mb-4">

@@ -6,7 +6,7 @@ use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
 use App\Services\InfLineAccessService;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -84,8 +84,8 @@ class ListInfTrainPaths extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('pull_trassenflix')
-                ->label('TrassenFlix-Bestellungen abholen')
+            Actions\Action::make('pull_reservail')
+                ->label('Reservail-Bestellungen abholen')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
@@ -96,15 +96,15 @@ class ListInfTrainPaths extends ListRecords
                         return;
                     }
 
-                    $settings = $tenant->trassenflix_settings ?? [];
+                    $settings = $tenant->reservail_settings ?? [];
                     $since = $settings['last_pull_at'] ?? null;
 
-                    $result = app(TrassenFlixSyncService::class)->pullForTenant($tenant, $since);
+                    $result = app(ReservailSyncService::class)->pullForTenant($tenant, $since);
 
                     if ($result['error']) {
                         Notification::make()
                             ->danger()
-                            ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_error_title'))
+                            ->title(__('railsky.infrastructure.train_path_order.messages.reservail_error_title'))
                             ->body($result['error'])
                             ->send();
 
@@ -114,15 +114,15 @@ class ListInfTrainPaths extends ListRecords
                     if ($result['imported'] === 0 && $result['cancelled'] === 0) {
                         $body = __('railsky.infrastructure.train_path_order.messages.no_new_orders');
                     } else {
-                        $body = __('railsky.infrastructure.train_path_order.messages.trassenflix_imported', ['count' => $result['imported']]);
+                        $body = __('railsky.infrastructure.train_path_order.messages.reservail_imported', ['count' => $result['imported']]);
                         if ($result['cancelled'] > 0) {
-                            $body .= ' | '.__('railsky.infrastructure.train_path_order.messages.trassenflix_cancelled_count', ['count' => $result['cancelled']]);
+                            $body .= ' | '.__('railsky.infrastructure.train_path_order.messages.reservail_cancelled_count', ['count' => $result['cancelled']]);
                         }
                     }
 
                     Notification::make()
                         ->success()
-                        ->title(__('railsky.infrastructure.train_path_order.messages.trassenflix_synced'))
+                        ->title(__('railsky.infrastructure.train_path_order.messages.reservail_synced'))
                         ->body($body)
                         ->send();
 

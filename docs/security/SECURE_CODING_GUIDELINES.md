@@ -104,7 +104,7 @@ public function authorize()
 - HTTP Headers
 - File Uploads
 - API Request Bodies
-- Webhooks (auch von "vertrauenswürdigen" Quellen wie TrassenFlix)
+- Webhooks (auch von "vertrauenswürdigen" Quellen wie Reservail)
 
 ---
 
@@ -684,20 +684,20 @@ class StoreEmployeeRequest extends FormRequest
 }
 ```
 
-### 10.4 Webhook Token Verification (TrassenFlix)
+### 10.4 Webhook Token Verification (Reservail)
 
 **✅ IMMER das Secret timing-safe vergleichen, nie mit `===`:**
 ```php
-// app/Http/Middleware/TrassenFlixWebhookMiddleware.php
-class TrassenFlixWebhookMiddleware
+// app/Http/Middleware/ReservailWebhookMiddleware.php
+class ReservailWebhookMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
         $settings = Settings::current();
-        $expectedSecret = $settings->trassenflix_settings['webhook_secret'] ?? null;
+        $expectedSecret = $settings->reservail_settings['webhook_secret'] ?? null;
 
         if (! $expectedSecret) {
-            return response()->json(['error' => 'TrassenFlix integration not configured'], 503);
+            return response()->json(['error' => 'Reservail integration not configured'], 503);
         }
 
         $providedSecret = $request->bearerToken();
@@ -713,7 +713,7 @@ class TrassenFlixWebhookMiddleware
 ```
 
 Das Secret wird pro Installation auf der Infrastruktur-Einstellungsseite konfiguriert und muss
-mit dem in TrassenFlix hinterlegten Wert übereinstimmen (siehe `docs/modules/infrastructure.md`).
+mit dem in Reservail hinterlegten Wert übereinstimmen (siehe `docs/modules/infrastructure.md`).
 
 ---
 

@@ -4,12 +4,12 @@ namespace App\Observers;
 
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Watches InfTrainPathOrder for status changes and pushes relevant statuses
- * back to TrassenFlix when the order originated from there.
+ * back to Reservail when the order originated from there.
  */
 class InfTrainPathOrderObserver
 {
@@ -38,7 +38,7 @@ class InfTrainPathOrderObserver
                 ->update(['status' => InfTrainPath::STATUS_CANCELLED]);
         }
 
-        if (! $order->trassenflix_source || ! $order->trassenflix_order_id) {
+        if (! $order->reservail_source || ! $order->reservail_order_id) {
             return;
         }
 
@@ -47,7 +47,7 @@ class InfTrainPathOrderObserver
         }
 
         try {
-            app(TrassenFlixSyncService::class)->pushOrderStatus($order);
+            app(ReservailSyncService::class)->pushOrderStatus($order);
         } catch (\Throwable $e) {
             Log::error('InfTrainPathOrderObserver: pushOrderStatus failed', [
                 'order_id' => $order->id,

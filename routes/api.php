@@ -22,11 +22,11 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken'])
         ->middleware(['throttle:10,1', 'mobile.app.enabled']);
 
-    // TrassenFlix webhook receiver (authenticated via shared secret in TrassenFlixWebhookMiddleware)
-    Route::post('/trassenflix/webhook',
-        [\App\Http\Controllers\Api\V1\TrassenFlixWebhookController::class, 'receive'])
-        ->middleware('trassenflix.webhook')
-        ->name('api.trassenflix.webhook');
+    // Reservail webhook receiver (authenticated via shared secret in ReservailWebhookMiddleware)
+    Route::post('/reservail/webhook',
+        [\App\Http\Controllers\Api\V1\ReservailWebhookController::class, 'receive'])
+        ->middleware('reservail.webhook')
+        ->name('api.reservail.webhook');
 });
 
 // Protected routes (Sanctum authentication + Device Binding + Rate Limiting)
