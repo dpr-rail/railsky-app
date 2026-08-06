@@ -15,33 +15,33 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Handles bidirectional synchronisation between TrassenFlix (PHP webshop)
- * and Railsky (Laravel). Railsky is the master for Stammdaten; TrassenFlix
+ * Handles bidirectional synchronisation between Reservail (PHP webshop)
+ * and Railsky (Laravel). Railsky is the master for Stammdaten; Reservail
  * is the customer-facing ordering system.
  *
  * Directions:
- *  TrassenFlix → Railsky: incoming webhooks (order.placed, order.modified, etc.)
- *  Railsky → TrassenFlix: status push via set_status.php API
- *  Railsky → TrassenFlix: master-data push via admin API (companies/routes/locations)
+ *  Reservail → Railsky: incoming webhooks (order.placed, order.modified, etc.)
+ *  Railsky → Reservail: status push via set_status.php API
+ *  Railsky → Reservail: master-data push via admin API (companies/routes/locations)
  */
-class TrassenFlixSyncService
+class ReservailSyncService
 {
     // =========================================================================
-    // Incoming: TrassenFlix webhook → Railsky
+    // Incoming: Reservail webhook → Railsky
     // =========================================================================
 
     /**
-     * Holt ausstehende Bestellungen von TrassenFlix und verarbeitet sie.
+     * Holt ausstehende Bestellungen von Reservail und verarbeitet sie.
      * Wird vom Artisan-Command UND vom Filament-Button aufgerufen.
      * Gibt Statistik zurück: ['imported' => N, 'cancelled' => N, 'skipped' => N, 'error' => ?string]
      */
     public function pullForTenant(Settings $tenant, ?string $since = null): array
     {
         $stats = ['imported' => 0, 'cancelled' => 0, 'skipped' => 0, 'error' => null];
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
 
         if (! $config) {
-            $stats['error'] = 'TrassenFlix nicht konfiguriert (URL oder Admin-Token fehlt).';
+            $stats['error'] = 'Reservail nicht konfiguriert (URL oder Admin-Token fehlt).';
 
             return $stats;
         }
@@ -65,7 +65,7 @@ class TrassenFlixSyncService
 
             $orders = $response->json();
             if (! is_array($orders)) {
-                $stats['error'] = 'Unerwartete Antwort vom TrassenFlix-Endpunkt.';
+                $stats['error'] = 'Unerwartete Antwort vom Reservail-Endpunkt.';
 
                 return $stats;
             }
@@ -76,8 +76,8 @@ class TrassenFlixSyncService
                     $stats[$result]++;
                 } catch (\Throwable $e) {
                     $stats['skipped']++;
-                    Log::error('TrassenFlix: Bestellung konnte nicht verarbeitet werden', [
-                        'trassenflix_id' => $order['id'] ?? null,
+                    Log::error('Reservail: Bestellung konnte nicht verarbeitet werden', [
+                        'reservail_id' => $order['id'] ?? null,
                         'error' => $e->getMessage(),
                     ]);
                     if (empty($stats['error'])) {
@@ -87,14 +87,14 @@ class TrassenFlixSyncService
             }
 
             // Zeitstempel des letzten erfolgreichen Pulls speichern
-            $settings = $tenant->trassenflix_settings ?? [];
+            $settings = $tenant->reservail_settings ?? [];
             $settings['last_pull_at'] = now()->toDateTimeString();
-            $tenant->trassenflix_settings = $settings;
+            $tenant->reservail_settings = $settings;
             $tenant->save();
 
         } catch (\Throwable $e) {
             $stats['error'] = $e->getMessage();
-            Log::error('TrassenFlix pullForTenant failed', ['tenant' => $tenant->id, 'error' => $e->getMessage()]);
+            Log::error('Reservail pullForTenant failed', ['tenant' => $tenant->id, 'error' => $e->getMessage()]);
         }
 
         return $stats;
@@ -106,13 +106,13 @@ class TrassenFlixSyncService
      */
     public function processOrderFromPull(array $order, Settings $tenant): string
     {
-        $trassenflixId = (int) $order['id'];
+        $reservailId = (int) $order['id'];
         $status = $order['status'] ?? null;
 
-        $existing = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixId)->first();
+        $existing = InfTrainPathOrder::where('reservail_order_id', $reservailId)->first();
 
         if ($status === 'bestellt' && $existing === null) {
-            $this->createOrderFromPull($order, $trassenflixId, $tenant);
+            $this->createOrderFromPull($order, $reservailId, $tenant);
 
             return 'imported';
         }
@@ -128,7 +128,7 @@ class TrassenFlixSyncService
                     ->where('status', InfTrainPath::STATUS_REJECTED)
                     ->update(['status' => InfTrainPath::STATUS_REQUESTED, 'is_processed' => false]);
                 $existing->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
-                $this->lockOrderInTrassenFlix($trassenflixId, $tenant);
+                $this->lockOrderInReservail($reservailId, $tenant);
 
                 return 'imported';
             }
@@ -222,7 +222,7 @@ class TrassenFlixSyncService
         return 'skipped';
     }
 
-    private function createOrderFromPull(array $detail, int $trassenflixId, Settings $tenant): void
+    private function createOrderFromPull(array $detail, int $reservailId, Settings $tenant): void
     {
         $line = $this->findLine($detail['route_id'] ?? null, $tenant);
         $operator = $this->findRailwayOperator($detail['company_id'] ?? null, $tenant);
@@ -233,24 +233,24 @@ class TrassenFlixSyncService
             'line_id' => $line?->id,
             'railway_operator_id' => $operator?->id,
             'title' => sprintf(
-                'TrassenFlix #%d – %s → %s',
-                $trassenflixId,
+                'Reservail #%d – %s → %s',
+                $reservailId,
                 $firstDep,
                 $firstArr
             ),
             'status' => InfTrainPathOrder::STATUS_OPEN,
             'notes' => $this->buildNotesFromDetail($detail),
-            'trassenflix_order_id' => $trassenflixId,
-            'trassenflix_source' => true,
-            'trassenflix_no_offer' => (bool) ($detail['no_offer'] ?? false),
+            'reservail_order_id' => $reservailId,
+            'reservail_source' => true,
+            'reservail_no_offer' => (bool) ($detail['no_offer'] ?? false),
         ]);
 
         $this->createTrainPathsFromDates($order, $detail, $line, $operator);
         $this->syncOrderFiles($order, $detail['files'] ?? [], $tenant);
 
-        // Bestellung in TrassenFlix sofort auf 'bearbeitet' setzen →
+        // Bestellung in Reservail sofort auf 'bearbeitet' setzen →
         // Kunde kann sie nicht mehr bearbeiten
-        $this->lockOrderInTrassenFlix($trassenflixId, $tenant);
+        $this->lockOrderInReservail($reservailId, $tenant);
     }
 
     private function updateOrderFromPull(InfTrainPathOrder $order, array $detail, Settings $tenant): void
@@ -259,9 +259,9 @@ class TrassenFlixSyncService
         $this->syncOrderFiles($order, $detail['files'] ?? [], $tenant);
     }
 
-    private function lockOrderInTrassenFlix(int $trassenflixOrderId, Settings $tenant): void
+    private function lockOrderInReservail(int $reservailOrderId, Settings $tenant): void
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return;
         }
@@ -269,10 +269,10 @@ class TrassenFlixSyncService
         try {
             Http::timeout(10)->post(
                 rtrim($config['url'], '/').'/api/set_status.php?token='.urlencode($config['api_token']),
-                ['order_id' => $trassenflixOrderId, 'status' => 'bearbeitet']
+                ['order_id' => $reservailOrderId, 'status' => 'bearbeitet']
             );
         } catch (\Throwable $e) {
-            Log::warning('TrassenFlix lockOrder failed', ['id' => $trassenflixOrderId, 'error' => $e->getMessage()]);
+            Log::warning('Reservail lockOrder failed', ['id' => $reservailOrderId, 'error' => $e->getMessage()]);
         }
     }
 
@@ -282,7 +282,7 @@ class TrassenFlixSyncService
         $orderId = (int) ($payload['order_id'] ?? 0);
 
         if (! $event || ! $orderId) {
-            Log::warning('TrassenFlix webhook: missing event or order_id', $payload);
+            Log::warning('Reservail webhook: missing event or order_id', $payload);
 
             return;
         }
@@ -294,21 +294,21 @@ class TrassenFlixSyncService
             'offer.accepted' => $this->handleOfferAccepted($orderId, $tenant),
             'offer.rejected' => $this->handleOfferRejected($orderId, $tenant),
             'change.requested' => $this->handleChangeRequested($orderId, $tenant),
-            default => Log::info("TrassenFlix webhook: unknown event '{$event}'"),
+            default => Log::info("Reservail webhook: unknown event '{$event}'"),
         };
     }
 
-    private function handleOrderPlaced(array $payload, int $trassenflixOrderId, Settings $tenant): void
+    private function handleOrderPlaced(array $payload, int $reservailOrderId, Settings $tenant): void
     {
         // Avoid duplicates
-        if (InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->exists()) {
-            $this->handleOrderModified($payload, $trassenflixOrderId, $tenant);
+        if (InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->exists()) {
+            $this->handleOrderModified($payload, $reservailOrderId, $tenant);
 
             return;
         }
 
-        // Fetch full order details from TrassenFlix API
-        $detail = $this->fetchOrderDetail($trassenflixOrderId, $tenant);
+        // Fetch full order details from Reservail API
+        $detail = $this->fetchOrderDetail($reservailOrderId, $tenant);
         if (! $detail) {
             return;
         }
@@ -323,36 +323,36 @@ class TrassenFlixSyncService
             'line_id' => $line?->id,
             'railway_operator_id' => $operator?->id,
             'title' => sprintf(
-                'TrassenFlix #%d – %s → %s',
-                $trassenflixOrderId,
+                'Reservail #%d – %s → %s',
+                $reservailOrderId,
                 $firstDep,
                 $firstArr
             ),
             'status' => InfTrainPathOrder::STATUS_OPEN,
             'notes' => $this->buildNotesFromDetail($detail),
-            'trassenflix_order_id' => $trassenflixOrderId,
-            'trassenflix_source' => true,
-            'trassenflix_no_offer' => (bool) ($detail['no_offer'] ?? false),
+            'reservail_order_id' => $reservailOrderId,
+            'reservail_source' => true,
+            'reservail_no_offer' => (bool) ($detail['no_offer'] ?? false),
         ]);
 
         $this->createTrainPathsFromDates($order, $detail, $line, $operator);
         $this->syncOrderFiles($order, $detail['files'] ?? [], $tenant);
 
-        // Bestellung in TrassenFlix sperren (Kunde kann sie nicht mehr bearbeiten)
-        $this->lockOrderInTrassenFlix($trassenflixOrderId, $tenant);
+        // Bestellung in Reservail sperren (Kunde kann sie nicht mehr bearbeiten)
+        $this->lockOrderInReservail($reservailOrderId, $tenant);
     }
 
-    private function handleOrderModified(array $payload, int $trassenflixOrderId, Settings $tenant): void
+    private function handleOrderModified(array $payload, int $reservailOrderId, Settings $tenant): void
     {
-        $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->first();
         if (! $order) {
             return;
         }
 
-        $this->appendComment($order, $payload['comment'] ?? null, 'TrassenFlix');
+        $this->appendComment($order, $payload['comment'] ?? null, 'Reservail');
 
         // Fetch full order including cancelled trassen for reconciliation
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return;
         }
@@ -360,7 +360,7 @@ class TrassenFlixSyncService
         try {
             $resp = Http::timeout(15)->get(
                 rtrim($config['url'], '/').'/api/admin/get_pending_orders.php',
-                ['admin_token' => $config['admin_token'], 'order_id' => $trassenflixOrderId]
+                ['admin_token' => $config['admin_token'], 'order_id' => $reservailOrderId]
             );
             if (! $resp->successful()) {
                 return;
@@ -398,70 +398,70 @@ class TrassenFlixSyncService
                 }
             }
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix handleOrderModified reconciliation failed', [
-                'order_id' => $trassenflixOrderId,
+            Log::error('Reservail handleOrderModified reconciliation failed', [
+                'order_id' => $reservailOrderId,
                 'error' => $e->getMessage(),
             ]);
         }
     }
 
-    private function handleOrderCancelled(int $trassenflixOrderId, Settings $tenant): void
+    private function handleOrderCancelled(int $reservailOrderId, Settings $tenant): void
     {
-        $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
-        if ($order && $order->trassenflix_source) {
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->first();
+        if ($order && $order->reservail_source) {
             $order->update(['status' => InfTrainPathOrder::STATUS_CANCELLED]);
         }
     }
 
-    private function handleOfferAccepted(int $trassenflixOrderId, Settings $tenant): void
+    private function handleOfferAccepted(int $reservailOrderId, Settings $tenant): void
     {
-        $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)->first();
-        if ($order && $order->trassenflix_source) {
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->first();
+        if ($order && $order->reservail_source) {
             $order->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
         }
     }
 
-    private function handleOfferRejected(int $trassenflixOrderId, Settings $tenant): void
+    private function handleOfferRejected(int $reservailOrderId, Settings $tenant): void
     {
         // Customer rejected the planner's offer → planner needs to revise → back to open
-        $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)
             ->where('tenant_id', $tenant->id)->first();
-        if ($order && $order->trassenflix_source) {
+        if ($order && $order->reservail_source) {
             $this->appendComment($order, null, 'Angebot vom Besteller abgelehnt');
             $order->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
         }
     }
 
-    private function handleChangeRequested(int $trassenflixOrderId, Settings $tenant): void
+    private function handleChangeRequested(int $reservailOrderId, Settings $tenant): void
     {
         // Customer requested revision after acceptance → planner needs to re-work → back to open
-        $order = InfTrainPathOrder::where('trassenflix_order_id', $trassenflixOrderId)
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)
             ->where('tenant_id', $tenant->id)->first();
-        if ($order && $order->trassenflix_source) {
+        if ($order && $order->reservail_source) {
             $this->appendComment($order, null, 'Überarbeitung vom Besteller gewünscht');
             $order->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
         }
     }
 
     // =========================================================================
-    // Outgoing: Railsky → TrassenFlix (status push)
+    // Outgoing: Railsky → Reservail (status push)
     // =========================================================================
 
     public function pushOrderStatus(InfTrainPathOrder $order): void
     {
-        if (! $order->trassenflix_source || ! $order->trassenflix_order_id) {
+        if (! $order->reservail_source || ! $order->reservail_order_id) {
             return;
         }
 
         $tenant = current_tenant();
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
 
         if (! $config) {
             return;
         }
 
-        $trassenflixStatus = $this->mapStatusToTrassenFlix($order);
-        if (! $trassenflixStatus) {
+        $reservailStatus = $this->mapStatusToReservail($order);
+        if (! $reservailStatus) {
             return;
         }
 
@@ -469,30 +469,30 @@ class TrassenFlixSyncService
             $response = Http::timeout(10)->post(
                 rtrim($config['url'], '/').'/api/set_status.php?token='.urlencode($config['api_token']),
                 [
-                    'order_id' => $order->trassenflix_order_id,
-                    'status' => $trassenflixStatus,
+                    'order_id' => $order->reservail_order_id,
+                    'status' => $reservailStatus,
                     'comment' => $order->notes ? substr($order->notes, 0, 500) : null,
                 ]
             );
 
             if (! $response->successful()) {
-                Log::error('TrassenFlix status push failed', [
+                Log::error('Reservail status push failed', [
                     'order_id' => $order->id,
-                    'trassenflix_order' => $order->trassenflix_order_id,
-                    'status' => $trassenflixStatus,
+                    'reservail_order' => $order->reservail_order_id,
+                    'status' => $reservailStatus,
                     'http_status' => $response->status(),
                     'body' => $response->body(),
                 ]);
             } else {
-                Log::info('TrassenFlix status push OK', [
+                Log::info('Reservail status push OK', [
                     'order_id' => $order->id,
-                    'trassenflix_order' => $order->trassenflix_order_id,
-                    'status' => $trassenflixStatus,
+                    'reservail_order' => $order->reservail_order_id,
+                    'status' => $reservailStatus,
                     'response' => $response->json(),
                 ]);
             }
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix status push exception', [
+            Log::error('Reservail status push exception', [
                 'order_id' => $order->id,
                 'error' => $e->getMessage(),
             ]);
@@ -500,19 +500,19 @@ class TrassenFlixSyncService
     }
 
     /**
-     * Pushes the order-summary Buchfahrplan PDF to TrassenFlix so the customer can download it.
+     * Pushes the order-summary Buchfahrplan PDF to Reservail so the customer can download it.
      * Returns an error string on failure, null on success.
      */
     public function pushBuchfahrplan(InfTrainPathOrder $order): ?string
     {
-        if (! $order->trassenflix_source || ! $order->trassenflix_order_id) {
-            return 'Bestellung ist keine TrassenFlix-Bestellung.';
+        if (! $order->reservail_source || ! $order->reservail_order_id) {
+            return 'Bestellung ist keine Reservail-Bestellung.';
         }
 
         $tenant = current_tenant();
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
-            return 'TrassenFlix nicht konfiguriert.';
+            return 'Reservail nicht konfiguriert.';
         }
 
         try {
@@ -527,11 +527,11 @@ class TrassenFlixSyncService
                 ->attach('file', $pdfBytes, $filename)
                 ->post(
                     rtrim($config['url'], '/').'/api/admin/receive_document.php?admin_token='.urlencode($config['admin_token']),
-                    ['order_id' => $order->trassenflix_order_id]
+                    ['order_id' => $order->reservail_order_id]
                 );
 
             if (! $response->successful()) {
-                Log::error('TrassenFlix pushBuchfahrplan failed', [
+                Log::error('Reservail pushBuchfahrplan failed', [
                     'order_id' => $order->id,
                     'http_status' => $response->status(),
                     'body' => $response->body(),
@@ -542,7 +542,7 @@ class TrassenFlixSyncService
 
             return null;
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix pushBuchfahrplan exception', [
+            Log::error('Reservail pushBuchfahrplan exception', [
                 'order_id' => $order->id,
                 'error' => $e->getMessage(),
             ]);
@@ -551,23 +551,23 @@ class TrassenFlixSyncService
         }
     }
 
-    private function mapStatusToTrassenFlix(InfTrainPathOrder $order): ?string
+    private function mapStatusToReservail(InfTrainPathOrder $order): ?string
     {
         return match ($order->status) {
             InfTrainPathOrder::STATUS_OFFERED => 'angeboten',
-            InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED => $order->trassenflix_no_offer
+            InfTrainPathOrder::STATUS_PARTIALLY_CONFIRMED => $order->reservail_no_offer
                 ? 'angenommen'
                 : 'teilweise_angeboten',
             InfTrainPathOrder::STATUS_CONFIRMED => 'angenommen',
             InfTrainPathOrder::STATUS_REJECTED => 'abgelehnt_planer',
             InfTrainPathOrder::STATUS_CANCELLED => 'storniert_planer',
-            default => null, // open: TF already knows via lockOrder
+            default => null, // open: Reservail already knows via lockOrder
         };
     }
 
-    public function reopenInTrassenFlix(InfTrainPathOrder $order): void
+    public function reopenInReservail(InfTrainPathOrder $order): void
     {
-        $config = $this->getTrassenFlixConfig(current_tenant());
+        $config = $this->getReservailConfig(current_tenant());
         if (! $config) {
             return;
         }
@@ -576,13 +576,13 @@ class TrassenFlixSyncService
             Http::timeout(10)->post(
                 rtrim($config['url'], '/').'/api/set_status.php?token='.urlencode($config['api_token']),
                 [
-                    'order_id' => $order->trassenflix_order_id,
+                    'order_id' => $order->reservail_order_id,
                     'status' => 'bearbeitet',
                     'comment' => 'Bestellung in Railsky wiedereröffnet.',
                 ]
             );
         } catch (\Throwable $e) {
-            Log::warning('TrassenFlix reopenOrder failed', ['id' => $order->trassenflix_order_id, 'error' => $e->getMessage()]);
+            Log::warning('Reservail reopenOrder failed', ['id' => $order->reservail_order_id, 'error' => $e->getMessage()]);
         }
     }
 
@@ -597,7 +597,7 @@ class TrassenFlixSyncService
     }
 
     // =========================================================================
-    // Outgoing: Railsky → TrassenFlix (master data push)
+    // Outgoing: Railsky → Reservail (master data push)
     // =========================================================================
 
     public function syncAllMasterData(Settings $tenant): array
@@ -615,10 +615,10 @@ class TrassenFlixSyncService
             $this->syncLine($line, $tenant);
             $result['routes']++;
 
-            if ($line->trassenflix_route_id) {
+            if ($line->reservail_route_id) {
                 $elements = $this->getOperationalPointElements($line->id);
                 foreach ($elements as $index => $element) {
-                    $this->syncElement($element, $line->trassenflix_route_id, $tenant, $index + 1);
+                    $this->syncElement($element, $line->reservail_route_id, $tenant, $index + 1);
                     $result['locations']++;
                 }
             }
@@ -631,7 +631,7 @@ class TrassenFlixSyncService
 
     public function syncRailwayOperator(InfRailwayOperator $operator, Settings $tenant): void
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return;
         }
@@ -645,17 +645,17 @@ class TrassenFlixSyncService
             if ($response->successful()) {
                 $companyId = $response->json('company_id');
                 if ($companyId) {
-                    $operator->withoutEvents(fn () => $operator->update(['trassenflix_company_id' => $companyId]));
+                    $operator->withoutEvents(fn () => $operator->update(['reservail_company_id' => $companyId]));
                 }
             }
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix syncRailwayOperator failed', ['id' => $operator->id, 'error' => $e->getMessage()]);
+            Log::error('Reservail syncRailwayOperator failed', ['id' => $operator->id, 'error' => $e->getMessage()]);
         }
     }
 
     public function syncLine(InfLine $line, Settings $tenant): void
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return;
         }
@@ -669,17 +669,17 @@ class TrassenFlixSyncService
             if ($response->successful()) {
                 $routeId = $response->json('route_id');
                 if ($routeId) {
-                    $line->withoutEvents(fn () => $line->update(['trassenflix_route_id' => $routeId]));
+                    $line->withoutEvents(fn () => $line->update(['reservail_route_id' => $routeId]));
                 }
             }
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix syncLine failed', ['id' => $line->id, 'error' => $e->getMessage()]);
+            Log::error('Reservail syncLine failed', ['id' => $line->id, 'error' => $e->getMessage()]);
         }
     }
 
     /**
      * Returns only elements with element type 'operational_point' (Betriebsstelle).
-     * These are the only stops relevant for TrassenFlix order routing.
+     * These are the only stops relevant for Reservail order routing.
      */
     public function getOperationalPointElements(int $lineId): \Illuminate\Database\Eloquent\Collection
     {
@@ -690,9 +690,9 @@ class TrassenFlixSyncService
             ->get();
     }
 
-    public function syncElement(InfElement $element, int $trassenflixRouteId, Settings $tenant, int $sortOrder = 0): void
+    public function syncElement(InfElement $element, int $reservailRouteId, Settings $tenant, int $sortOrder = 0): void
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return;
         }
@@ -702,7 +702,7 @@ class TrassenFlixSyncService
                 rtrim($config['url'], '/').'/api/admin/sync_location.php?admin_token='.urlencode($config['admin_token']),
                 [
                     'railsky_id' => $element->id,
-                    'route_id' => $trassenflixRouteId,
+                    'route_id' => $reservailRouteId,
                     'name' => $element->name,
                     'sort_order' => $sortOrder,
                 ]
@@ -711,17 +711,17 @@ class TrassenFlixSyncService
             if ($response->successful()) {
                 $locationId = $response->json('location_id');
                 if ($locationId) {
-                    $element->withoutEvents(fn () => $element->update(['trassenflix_location_id' => $locationId]));
+                    $element->withoutEvents(fn () => $element->update(['reservail_location_id' => $locationId]));
                 }
             }
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix syncElement failed', ['id' => $element->id, 'error' => $e->getMessage()]);
+            Log::error('Reservail syncElement failed', ['id' => $element->id, 'error' => $e->getMessage()]);
         }
     }
 
     public function syncStopTypes(Settings $tenant): array
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return ['synced' => 0, 'errors' => []];
         }
@@ -750,7 +750,7 @@ class TrassenFlixSyncService
                 }
             } catch (\Throwable $e) {
                 $errors[] = "StopType {$st->code}: ".$e->getMessage();
-                Log::error('TrassenFlix syncStopTypes failed', ['code' => $st->code, 'error' => $e->getMessage()]);
+                Log::error('Reservail syncStopTypes failed', ['code' => $st->code, 'error' => $e->getMessage()]);
             }
         });
 
@@ -763,28 +763,28 @@ class TrassenFlixSyncService
 
     private function syncOrderFiles(InfTrainPathOrder $order, array $files, Settings $tenant): void
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config || empty($files)) {
             return;
         }
 
         foreach ($files as $file) {
-            $trassenflixFilename = $file['filename'] ?? null;
-            if (! $trassenflixFilename) {
+            $reservailFilename = $file['filename'] ?? null;
+            if (! $reservailFilename) {
                 continue;
             }
 
             // Skip already imported files
             if (InfTrainPathOrderDocument::where('inf_train_path_order_id', $order->id)
-                ->where('trassenflix_filename', $trassenflixFilename)
+                ->where('reservail_filename', $reservailFilename)
                 ->exists()) {
                 continue;
             }
 
             try {
                 $downloadUrl = rtrim($config['url'], '/')
-                    .'/shop/download_order_files.php?id='.$order->trassenflix_order_id
-                    .'&file='.urlencode($trassenflixFilename)
+                    .'/shop/download_order_files.php?id='.$order->reservail_order_id
+                    .'&file='.urlencode($reservailFilename)
                     .'&token='.urlencode($config['api_token']);
 
                 $response = Http::timeout(30)->get($downloadUrl);
@@ -793,10 +793,10 @@ class TrassenFlixSyncService
                     continue;
                 }
 
-                $originalName = $file['original_name'] ?? $trassenflixFilename;
+                $originalName = $file['original_name'] ?? $reservailFilename;
                 $ext = pathinfo($originalName, PATHINFO_EXTENSION);
-                $storedName = sprintf('tf_%d_%s.%s', $order->trassenflix_order_id, uniqid(), $ext);
-                $storagePath = sprintf('trassenflix/%d/%d/%s', current_tenant()->id, $order->id, $storedName);
+                $storedName = sprintf('tf_%d_%s.%s', $order->reservail_order_id, uniqid(), $ext);
+                $storagePath = sprintf('reservail/%d/%d/%s', current_tenant()->id, $order->id, $storedName);
 
                 Storage::disk('local')->put($storagePath, $response->body());
 
@@ -806,12 +806,12 @@ class TrassenFlixSyncService
                     'original_name' => $originalName,
                     'disk' => 'local',
                     'path' => $storagePath,
-                    'trassenflix_filename' => $trassenflixFilename,
-                    'direction' => InfTrainPathOrderDocument::DIRECTION_FROM_TRASSENFLIX,
+                    'reservail_filename' => $reservailFilename,
+                    'direction' => InfTrainPathOrderDocument::DIRECTION_FROM_RESERVAIL,
                 ]);
             } catch (\Throwable $e) {
-                Log::warning('TrassenFlix file sync failed', [
-                    'file' => $trassenflixFilename,
+                Log::warning('Reservail file sync failed', [
+                    'file' => $reservailFilename,
                     'error' => $e->getMessage(),
                 ]);
             }
@@ -822,9 +822,9 @@ class TrassenFlixSyncService
     // Helpers
     // =========================================================================
 
-    private function fetchOrderDetail(int $trassenflixOrderId, Settings $tenant): ?array
+    private function fetchOrderDetail(int $reservailOrderId, Settings $tenant): ?array
     {
-        $config = $this->getTrassenFlixConfig($tenant);
+        $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return null;
         }
@@ -832,38 +832,38 @@ class TrassenFlixSyncService
         try {
             $response = Http::timeout(10)->get(
                 rtrim($config['url'], '/').'/api/get_order.php',
-                ['id' => $trassenflixOrderId, 'token' => $config['api_token']]
+                ['id' => $reservailOrderId, 'token' => $config['api_token']]
             );
 
             return $response->successful() ? $response->json() : null;
         } catch (\Throwable $e) {
-            Log::error('TrassenFlix fetchOrderDetail failed', ['id' => $trassenflixOrderId, 'error' => $e->getMessage()]);
+            Log::error('Reservail fetchOrderDetail failed', ['id' => $reservailOrderId, 'error' => $e->getMessage()]);
 
             return null;
         }
     }
 
-    private function findLine(?int $trassenflixRouteId, Settings $tenant): ?InfLine
+    private function findLine(?int $reservailRouteId, Settings $tenant): ?InfLine
     {
-        if (! $trassenflixRouteId) {
+        if (! $reservailRouteId) {
             return null;
         }
-        $line = InfLine::where('trassenflix_route_id', $trassenflixRouteId)->first();
+        $line = InfLine::where('reservail_route_id', $reservailRouteId)->first();
         if (! $line) {
-            Log::warning("TrassenFlix: no InfLine mapped for route_id={$trassenflixRouteId}. Run Stammdaten-Sync first.");
+            Log::warning("Reservail: no InfLine mapped for route_id={$reservailRouteId}. Run Stammdaten-Sync first.");
         }
 
         return $line;
     }
 
-    private function findRailwayOperator(?int $trassenflixCompanyId, Settings $tenant): ?InfRailwayOperator
+    private function findRailwayOperator(?int $reservailCompanyId, Settings $tenant): ?InfRailwayOperator
     {
-        if (! $trassenflixCompanyId) {
+        if (! $reservailCompanyId) {
             return null;
         }
-        $operator = InfRailwayOperator::where('trassenflix_company_id', $trassenflixCompanyId)->first();
+        $operator = InfRailwayOperator::where('reservail_company_id', $reservailCompanyId)->first();
         if (! $operator) {
-            Log::warning("TrassenFlix: no InfRailwayOperator mapped for company_id={$trassenflixCompanyId}. Run Stammdaten-Sync first.");
+            Log::warning("Reservail: no InfRailwayOperator mapped for company_id={$reservailCompanyId}. Run Stammdaten-Sync first.");
         }
 
         return $operator;
@@ -901,7 +901,7 @@ class TrassenFlixSyncService
                     'train_number' => (int) ($first['train_number'] ?? 0),
                     'train_type' => $first['train_type'] ?? InfTrainPath::TYPE_PASSENGER,
                     'status' => InfTrainPath::STATUS_DRAFT,
-                    'notes' => 'Importiert aus TrassenFlix.',
+                    'notes' => 'Importiert aus Reservail.',
                 ]);
 
                 foreach ($groupTrassen as $trasse) {
@@ -912,8 +912,8 @@ class TrassenFlixSyncService
                     $this->createStopsForTrainPath($trainPath, $trasseStops);
                 } else {
                     // Fallback: nur Start/Ziel aus Trasse
-                    $depEl = $this->findElementByTrassenflixId($first['departure_location_id'] ?? null);
-                    $arrEl = $this->findElementByTrassenflixId($first['arrival_location_id'] ?? null);
+                    $depEl = $this->findElementByReservailId($first['departure_location_id'] ?? null);
+                    $arrEl = $this->findElementByReservailId($first['arrival_location_id'] ?? null);
                     if ($depEl) {
                         $trainPath->stops()->create([
                             'element_id' => $depEl->id,
@@ -948,7 +948,7 @@ class TrassenFlixSyncService
             'train_number' => (int) ($detail['train_number'] ?? 0),
             'train_type' => $detail['train_type'] ?? InfTrainPath::TYPE_PASSENGER,
             'status' => InfTrainPath::STATUS_REQUESTED,
-            'notes' => 'Importiert aus TrassenFlix.',
+            'notes' => 'Importiert aus Reservail.',
         ]);
 
         foreach ($validDates as $date) {
@@ -958,8 +958,8 @@ class TrassenFlixSyncService
         if (! empty($orderStops)) {
             $this->createStopsForTrainPath($trainPath, $orderStops);
         } else {
-            $departureElement = $this->findElementByTrassenflixId($detail['departure_location_id'] ?? null);
-            $arrivalElement = $this->findElementByTrassenflixId($detail['arrival_location_id'] ?? null);
+            $departureElement = $this->findElementByReservailId($detail['departure_location_id'] ?? null);
+            $arrivalElement = $this->findElementByReservailId($detail['arrival_location_id'] ?? null);
 
             if ($departureElement) {
                 $trainPath->stops()->create([
@@ -981,7 +981,7 @@ class TrassenFlixSyncService
     private function createStopsForTrainPath(InfTrainPath $trainPath, array $stops): void
     {
         foreach ($stops as $stop) {
-            $element = InfElement::where('trassenflix_location_id', (int) $stop['route_location_id'])->first();
+            $element = InfElement::where('reservail_location_id', (int) $stop['route_location_id'])->first();
             if (! $element) {
                 continue;
             }
@@ -1002,13 +1002,13 @@ class TrassenFlixSyncService
         }
     }
 
-    private function findElementByTrassenflixId(?int $locationId): ?InfElement
+    private function findElementByReservailId(?int $locationId): ?InfElement
     {
         if (! $locationId) {
             return null;
         }
 
-        return InfElement::where('trassenflix_location_id', $locationId)->first();
+        return InfElement::where('reservail_location_id', $locationId)->first();
     }
 
     private function buildNotesFromDetail(array $detail): string
@@ -1055,12 +1055,12 @@ class TrassenFlixSyncService
         return implode(' | ', $parts);
     }
 
-    private function getTrassenFlixConfig(?Settings $tenant): ?array
+    private function getReservailConfig(?Settings $tenant): ?array
     {
         if (! $tenant) {
             $tenant = current_tenant();
         }
-        $settings = $tenant?->trassenflix_settings ?? [];
+        $settings = $tenant?->reservail_settings ?? [];
 
         if (empty($settings['url']) || empty($settings['api_token'])) {
             return null;

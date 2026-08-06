@@ -6,7 +6,7 @@ use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Concerns\InjectsActiveLine;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -24,7 +24,7 @@ class EditInfTrainPathOrder extends EditRecord
     {
         return [
             Actions\Action::make('push_buchfahrplan')
-                ->label(fn () => $this->getRecord()->trassenflix_no_offer
+                ->label(fn () => $this->getRecord()->reservail_no_offer
                     ? __('railsky.infrastructure.train_path_order.messages.action_label_delivery')
                     : __('railsky.infrastructure.train_path_order.messages.action_label_offer'))
                 ->icon('heroicon-o-paper-airplane')
@@ -36,8 +36,8 @@ class EditInfTrainPathOrder extends EditRecord
                         ->rows(3)
                         ->maxLength(500),
                 ])
-                ->visible(fn () => $this->getRecord()->trassenflix_source
-                    && $this->getRecord()->trassenflix_order_id
+                ->visible(fn () => $this->getRecord()->reservail_source
+                    && $this->getRecord()->reservail_order_id
                     && in_array($this->getRecord()->status, [
                         InfTrainPathOrder::STATUS_OPEN,
                         InfTrainPathOrder::STATUS_OFFERED,
@@ -49,14 +49,14 @@ class EditInfTrainPathOrder extends EditRecord
                     if (! empty($data['comment'])) {
                         $record->update(['notes' => $data['comment']]);
                     }
-                    $error = app(TrassenFlixSyncService::class)->pushBuchfahrplan($record);
+                    $error = app(ReservailSyncService::class)->pushBuchfahrplan($record);
                     if ($error) {
                         Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.push_failed'))->body($error)->send();
 
                         return;
                     }
-                    $service = app(TrassenFlixSyncService::class);
-                    if ($record->trassenflix_no_offer) {
+                    $service = app(ReservailSyncService::class);
+                    if ($record->reservail_no_offer) {
                         $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
                         $service->pushOrderStatus($record->fresh());
                         Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_delivered'))->send();
@@ -74,7 +74,7 @@ class EditInfTrainPathOrder extends EditRecord
                 ->color('success')
                 ->requiresConfirmation()
                 ->visible(fn () => $this->getRecord()->status === InfTrainPathOrder::STATUS_OPEN
-                    && ! $this->getRecord()->trassenflix_source)
+                    && ! $this->getRecord()->reservail_source)
                 ->action(function () {
                     $this->getRecord()->update([
                         'status' => InfTrainPathOrder::STATUS_CONFIRMED,
@@ -99,7 +99,7 @@ class EditInfTrainPathOrder extends EditRecord
                     $record = $this->getRecord();
                     $record->update(['notes' => $data['comment']]);
                     $record->trainPaths()->update(['status' => InfTrainPath::STATUS_REJECTED]);
-                    // Observer pusht 'abgelehnt' + notes zu TrassenFlix
+                    // Observer pusht 'abgelehnt' + notes zu Reservail
                     $record->update(['status' => InfTrainPathOrder::STATUS_REJECTED]);
                     Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_rejected'))->send();
                 }),
@@ -125,7 +125,7 @@ class EditInfTrainPathOrder extends EditRecord
                     if (! empty($data['comment'])) {
                         $record->update(['notes' => $data['comment']]);
                     }
-                    // Observer cascades STATUS_CANCELLED to trainPaths and pushes 'storniert' to TrassenFlix
+                    // Observer cascades STATUS_CANCELLED to trainPaths and pushes 'storniert' to Reservail
                     $record->update(['status' => InfTrainPathOrder::STATUS_CANCELLED]);
                     Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_cancelled'))->send();
                 }),
@@ -157,8 +157,8 @@ class EditInfTrainPathOrder extends EditRecord
                         ->where('status', InfTrainPath::STATUS_REJECTED)
                         ->update(['status' => InfTrainPath::STATUS_REQUESTED, 'is_processed' => false]);
                     $record->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
-                    if ($record->trassenflix_source && $record->trassenflix_order_id) {
-                        app(TrassenFlixSyncService::class)->reopenInTrassenFlix($record);
+                    if ($record->reservail_source && $record->reservail_order_id) {
+                        app(ReservailSyncService::class)->reopenInReservail($record);
                     }
                     Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_reopened'))->send();
                 }),

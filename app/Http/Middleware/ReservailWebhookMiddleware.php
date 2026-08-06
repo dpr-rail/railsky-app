@@ -8,22 +8,22 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Validates incoming TrassenFlix webhook requests.
+ * Validates incoming Reservail webhook requests.
  *
- * Loads this installation's TrassenFlix webhook secret and compares it
- * timing-safely against the Bearer token provided by TrassenFlix.
+ * Loads this installation's Reservail webhook secret and compares it
+ * timing-safely against the Bearer token provided by Reservail.
  */
-class TrassenFlixWebhookMiddleware
+class ReservailWebhookMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
         $settings = Settings::current();
 
-        $config = $settings->trassenflix_settings ?? [];
+        $config = $settings->reservail_settings ?? [];
         $expectedSecret = $config['webhook_secret'] ?? null;
 
         if (! $expectedSecret) {
-            return response()->json(['error' => 'TrassenFlix integration not configured'], 503);
+            return response()->json(['error' => 'Reservail integration not configured'], 503);
         }
 
         $providedSecret = $request->bearerToken();
@@ -32,7 +32,7 @@ class TrassenFlixWebhookMiddleware
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        $request->attributes->set('trassenflix_tenant', $settings);
+        $request->attributes->set('reservail_tenant', $settings);
 
         return $next($request);
     }

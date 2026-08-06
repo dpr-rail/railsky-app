@@ -110,7 +110,7 @@ php -r "echo bin2hex(random_bytes(32));"
 ```
 
 **App URL** — set `APP_URL` to the actual domain/URL this installation will be reached
-at (used for generated links in emails, the QR onboarding payload, and the TrassenFlix
+at (used for generated links in emails, the QR onboarding payload, and the Reservail
 webhook URL shown in Settings):
 ```
 APP_URL=https://railsky.example.com
@@ -129,7 +129,7 @@ password to the console unless you set `ADMIN_PASSWORD` in `.env` beforehand. Wi
 step there is no way to log in.
 
 For production, also run a queue worker and the scheduler (both required — background
-jobs like authority-report emails and scheduled commands like the TrassenFlix order pull
+jobs like authority-report emails and scheduled commands like the Reservail order pull
 and inspection reminders won't run otherwise):
 ```bash
 php artisan queue:work &

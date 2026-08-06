@@ -39,16 +39,16 @@ class InfTrainPathOrder extends Model
         'confirmed_at',
         'notes',
         'created_by_id',
-        'trassenflix_order_id',
-        'trassenflix_source',
-        'trassenflix_no_offer',
+        'reservail_order_id',
+        'reservail_source',
+        'reservail_no_offer',
     ];
 
     protected $casts = [
         'requested_at' => 'datetime',
         'confirmed_at' => 'datetime',
-        'trassenflix_source' => 'boolean',
-        'trassenflix_no_offer' => 'boolean',
+        'reservail_source' => 'boolean',
+        'reservail_no_offer' => 'boolean',
     ];
 
     // ========================================

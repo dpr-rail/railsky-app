@@ -24,7 +24,7 @@ Elements always belong to a line, so create the line first.
    elements to appear on the infrastructure map.
 3. **Railway operators.** Settings → Infrastructure → Streckennetz → Eisenbahnunternehmen
    — the EVU customers who run trains on your lines; referenced by train paths and (if
-   enabled) the TrassenFlix integration.
+   enabled) the Reservail integration.
 4. **Speed restrictions** attach to a line/section and are managed from the line's own
    page — used by the travel-time calculation feature and inspection reporting.
 
@@ -39,7 +39,7 @@ Elements always belong to a line, so create the line first.
   the imported data.
 - **`inf_level_crossing`** — see [BÜV Ne](buvne.md).
 - **`inf_timetable_management`** — train paths, timetable stops, Buchfahrplan/
-  Bildfahrplan PDF export, TrassenFlix integration. Configure stop types and default
+  Bildfahrplan PDF export, Reservail integration. Configure stop types and default
   timetable/travel-time settings under Settings → Infrastructure → Fahrplan & Trassen
   before creating your first train path.
 - **`inf_train_control`** — see [ZLB](zlb.md).
