@@ -176,7 +176,7 @@ class InfVehicleTypeResource extends Resource
                 ->description(t('railsky.vehicle_types.fields.traction_curve_hint'))
                 ->schema([
                     Forms\Components\Repeater::make('traction_curve_data')
-                        ->label('')
+                        ->hiddenLabel()
                         ->schema([
                             Forms\Components\TextInput::make('v_kmh')
                                 ->label('v (km/h)')

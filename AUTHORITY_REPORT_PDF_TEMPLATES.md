@@ -2,9 +2,23 @@
 
 ## Übersicht
 
-Das System verwendet Blade-Templates zur Generierung von offiziellen Behördenmeldungen gemäß Triebfahrzeugführerscheinverordnung (TfV). Alle Templates entsprechen den offiziellen Formularen des Eisenbahn-Bundesamts.
+Für Behördenmeldungen an das Eisenbahn-Bundesamt gemäß Triebfahrzeugführerscheinverordnung (TfV)
+werden PDFs primär durch Befüllen hochgeladener AcroForm-PDF-Vorlagen erzeugt (`pdftk`). Ist keine
+Vorlage hinterlegt oder `pdftk` nicht installiert, wird stattdessen ein Blade-Template über TCPDF
+gerendert.
 
-## Verfügbare Templates
+## Ablauf der PDF-Generierung (`AuthorityReportPdfService::generatePdf()`)
+
+1. `getTemplateInfo()` liest je nach `$report->report_type` das passende, über die Filament-Seite
+   `AuthorityReportSettingResource` hochgeladene PDF-Formular (`AuthorityReportSetting::employment_declaration_template`
+   / `competence_check_template` / `certificate_proof_template`) sowie die zugehörige Feld-Zuordnung
+   (`*_field_mapping`, konfigurierbar über die `PdfFieldMapper`-Livewire-Komponente).
+2. Ist ein Template hinterlegt und `pdftk` installiert, befüllt `fillWithPdftk()` das PDF-Formular
+   direkt. Die Platzhalter-Daten liefert `prepareDataContext()`.
+3. Ist kein Template hinterlegt oder fehlt `pdftk`, rendert `fallbackToHtmlGeneration()` eines der
+   unten dokumentierten Blade-Templates über TCPDF.
+
+## Verfügbare Blade-Templates (TCPDF-Fallback)
 
 ### 1. Erklärung zu Beschäftigungen (Template 2)
 **Datei**: `resources/views/pdf/employment-declaration.blade.php`
@@ -21,9 +35,9 @@ Das System verwendet Blade-Templates zur Generierung von offiziellen Behördenme
 $employee           // Employee Model
 $drivingLicense     // DrivingLicense Model (erste Lizenz des Mitarbeiters)
 $functionAssignment // EmployeeFunctionAssignment Model
-$tenant            // Tenant Model (aktueller Mandant)
-$contactPerson     // User Model (einreichende Person)
-$reportType        // 'employment_start' oder 'employment_end'
+$tenant             // Settings Model (aktuelle Installation)
+$contactPerson      // User Model (einreichende Person)
+$reportType         // 'employment_start' oder 'employment_end'
 ```
 
 #### Formular-Inhalt Seite 1:
@@ -58,7 +72,7 @@ $reportType        // 'employment_start' oder 'employment_end'
 $employee       // Employee Model
 $drivingLicense // DrivingLicense Model
 $execution      // EmployeeMonitoringEventExecution Model
-$tenant         // Tenant Model
+$tenant         // Settings Model
 $submitter      // User Model (einreichende Person)
 ```
 
@@ -78,118 +92,67 @@ $submitter      // User Model (einreichende Person)
 
 ---
 
-### 3. Nachweis der Zusatzbescheinigung (Template 4)
-**Datei**: `resources/views/pdf/certificate-proof.blade.php`
-**Verwendung**: Offizieller Nachweis einer erteilten Zusatzbescheinigung
-**Rechtsgrundlage**: EU-Richtlinie 2007/59/EG
-**Seitenanzahl**: 2
+## Template 4 (`certificate-proof.blade.php`) — nicht in Verwendung
 
-#### Benötigte Daten:
-```php
-$employee       // Employee Model
-$certificate    // AdditionalCertificate Model
-$drivingLicense // DrivingLicense Model
-$tenant         // Tenant Model
-$isEVU          // Boolean (true = Verkehrsunternehmen, false = Infrastrukturunternehmen)
-$vehicles       // Array of vehicles (Beschreibung, Hinweise)
-$infrastructure // Array of infrastructure (Beschreibung, Hinweise)
-```
+Das Template existiert im Code, wird aber nirgends aufgerufen:
 
-#### Certificate Model Requirements:
-```php
-// AdditionalCertificate muss folgende Felder haben:
-$certificate->class_a              // Boolean
-$certificate->class_b              // String: 'B', 'B1', 'B2' oder null
-$certificate->additional_info      // Text: Zusätzliche Angaben
-$certificate->restrictions         // Text: Einschränkungen
-$certificate->language_skills      // JSON: [{"language": "DE", "level": "C1"}, ...]
-$certificate->issue_date           // Date: Ausstellungsdatum
-```
+- `AuthorityReport` kennt keinen `TYPE_CERTIFICATE_PROOF`-Typ (nur `TYPE_EMPLOYMENT_START`,
+  `TYPE_EMPLOYMENT_END`, `TYPE_COMPETENCE_CHECK`, `TYPE_INFORMAL`), und das Auswahlformular in
+  `AuthorityReportResource` bietet `certificate_proof` nicht an. Der Pfad ist über die UI unerreichbar.
+- Die Feldreferenzen im Template stimmen nicht mit dem aktuellen Schema überein
+  (`$certificate->class_a`/`$certificate->class_b`/`$employee->photo_path`/`$employee->signature_path`
+  statt der tatsächlichen Felder `has_class_a`, `class_b_type` auf `AdditionalCertificate` bzw.
+  `passport_photo` auf `Employee`).
+- Der `'certificate_proof'`-Case in `getTemplateInfo()` sowie die
+  `certificate_proof_template`/`certificate_proof_field_mapping`-Felder in `AuthorityReportSetting`
+  existieren nur als Vorbereitung für den Fall, dass `AuthorityReport` künftig um
+  `TYPE_CERTIFICATE_PROOF` erweitert wird.
 
-#### Formular-Inhalt Seite 1:
-- Header mit EU-Flagge
-- Arbeitgeber/Auftraggeber:
-  - Checkbox: EVU oder EIU
-  - Unternehmensname, Adresse, Land
-- Inhaber:
-  - Passfoto (35mm x 45mm)
-  - Triebfahrzeugführerschein-Nummer (einzelne Boxen)
-  - Vorname, Name, Geburtsort, Geburtsdatum
-  - Staatsangehörigkeit
-  - Unterschrift
-- Klasse: A (mit Subklassen), B (B/B1/B2)
-- Zusätzliche Angaben (Freitext)
-- Einschränkungen (Freitext)
-- Sprachkenntnisse (formatierte Liste)
-
-#### Formular-Inhalt Seite 2:
-- Fahrzeuge-Tabelle (8 Zeilen):
-  - Beschreibung | Hinweise
-- Infrastruktur-Tabelle (12 Zeilen):
-  - Beschreibung | Hinweise
-- Datum ab dem keine Fahrzeuge mehr geführt werden
-- Ausstellende Organisationseinheit
-- Kontaktdaten (Adresse, Telefon, Fax, E-Mail)
-- Ausstellungsdatum
-- Unterschrift (Aussteller)
+**Die tatsächliche Zusatzbescheinigungs-Erzeugung läuft komplett getrennt** über
+`App\Services\AdditionalCertificateServiceNew` (Spatie Browsershot, HTML-Template
+`resources/pdf-templates/zb-vorderseite.html`, absolute Positionierung passend zum offiziellen
+EBA-Formular) und `App\Http\Controllers\AdditionalCertificateController`
+(`generate`/`generatePreview`/`print`-Routen), verknüpft mit den "Vorschau"/"Ausstellen"-Buttons in
+`AdditionalCertificateResource`. Diese Implementierung nutzt die korrekten Feldnamen — dort
+ansetzen, nicht bei `certificate-proof.blade.php` / `generateCertificateProofHtml()`.
 
 ---
 
-## Integration im AuthorityReportPdfService
+## Platzhalter-Kontext (`prepareDataContext()`)
 
-### Service-Methode: `generatePdf()`
+Die Methode baut ein verschachteltes Array, das sowohl von `fillWithPdftk()` (AcroForm-Feldnamen)
+als auch von den Blade-Fallback-Templates konsumiert wird. Kategorien:
 
-```php
-public function generatePdf(AuthorityReport $report, User $user): string
-{
-    $html = match ($report->report_type) {
-        AuthorityReport::TYPE_EMPLOYMENT_START,
-        AuthorityReport::TYPE_EMPLOYMENT_END
-            => $this->generateEmploymentDeclarationHtml($report, $user),
+- `employee` (Legacy, für Abwärtskompatibilität) sowie granular: `employee_basic`,
+  `employee_address`, `employee_employment`
+- `tenant` — Name, `company_type` (EVU/EIU, siehe unten), Adresse
+- `operating_unit` — aus der aktiven Funktionszuordnung des Mitarbeiters
+- `driving_license`, `additional_certificate`
+- `qualifications_vehicles` / `qualifications_infrastructure` — Qualifikationen des Mitarbeiters,
+  getrennt nach `competenceType->additional_certificate_section` ("Fahrzeuge"/"Infrastruktur"),
+  jeweils als einfache Liste, mit letzter Prüfung, mit nächster Prüfung und als Volltabelle
+- `report`, `function_assignment`, `execution`
+- `submitter`, `contact_person`
+- `conditional` — z. B. `employment_status` ("Beginn"/"Ende") abgeleitet aus `employee->exit_date`
 
-        AuthorityReport::TYPE_COMPETENCE_CHECK
-            => $this->generateCompetenceCheckDeclarationHtml($report, $user),
+### EVU/EIU-Bestimmung (`determineCompanyType()`)
 
-        default => throw new \Exception('PDF generation not supported'),
-    };
-
-    // TCPDF-Konfiguration
-    $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-    $pdf->setPrintHeader(false);
-    $pdf->setPrintFooter(false);
-    $pdf->SetMargins(20, 20, 20);
-    $pdf->SetAutoPageBreak(false); // Templates handhaben Seitenumbrüche selbst
-
-    $pdf->writeHTML($html, true, false, true, false, '');
-
-    // Speichern unter: storage/app/authority-reports/{tenant_id}/{filename}.pdf
-    return "authority-reports/{$tenantId}/{$filename}";
-}
-```
-
-### Private Helper-Methoden:
+Der `tenant.company_type`-Platzhalter wird aus den aktiven Modulen der Installation ermittelt:
 
 ```php
-private function generateEmploymentDeclarationHtml(AuthorityReport $report, User $user): string
-{
-    // Bereitet Daten vor und rendert employment-declaration.blade.php
-}
-
-private function generateCompetenceCheckDeclarationHtml(AuthorityReport $report, User $user): string
-{
-    // Bereitet Daten vor und rendert competence-check-declaration.blade.php
-}
-
-private function generateCertificateProofHtml(AuthorityReport $report, User $user): string
-{
-    // Bereitet Daten vor und rendert certificate-proof.blade.php
-    // HINWEIS: Noch nicht in generatePdf() integriert
-}
+$hasPersonnel && $hasInfrastructure => 'EVU/EIU',
+$hasInfrastructure => 'EIU',
+default => 'EVU',
 ```
+
+`personal_management` steht für den EVU-Anteil, `infrastructure_module` für den EIU-Anteil; sind
+beide aktiv, ergibt sich `'EVU/EIU'`.
 
 ---
 
-## CSS-Richtlinien für PDF-Templates
+## CSS-Richtlinien für den TCPDF-Fallback-Pfad
+
+Gelten nur für die per `writeHTML()` gerenderten Blade-Templates, nicht für das AcroForm-Befüllen.
 
 ### TCPDF-kompatibles CSS:
 
@@ -275,31 +238,8 @@ echo "PDF gespeichert unter: " . storage_path('app/' . $path);
 2. **"Trying to access property on null"**: Null-Safety fehlt → `?->` oder `??` verwenden
 3. **Leeres PDF**: `SetAutoPageBreak(false)` vergessen → Templates handhaben Umbrüche selbst
 4. **Falsches Layout**: TCPDF unterstützt kein Flexbox → Tabellen verwenden
-
----
-
-## Zukunft: Template 4 Integration
-
-Der `generateCertificateProofHtml()` ist bereits implementiert, aber noch nicht in `generatePdf()` integriert.
-
-### TODO für vollständige Integration:
-
-1. ✅ Template 4 erstellt (`certificate-proof.blade.php`)
-2. ✅ Service-Methode implementiert (`generateCertificateProofHtml()`)
-3. ❌ **Match-Statement erweitern** in `generatePdf()`:
-   ```php
-   AuthorityReport::TYPE_CERTIFICATE_PROOF
-       => $this->generateCertificateProofHtml($report, $user),
-   ```
-4. ❌ **Vehicles/Infrastructure-Daten** aus AdditionalCertificate laden:
-   - Fahrzeug-Kompetenzen auslesen
-   - Infrastruktur-Kompetenzen auslesen
-   - Als Array formatieren für Template
-
-5. ❌ **EVU/EIU-Bestimmung** aus Tenant-Einstellungen:
-   ```php
-   $isEVU = $tenant->type === 'railway_undertaking'; // oder ähnlich
-   ```
+5. **AcroForm bleibt leer**: `pdftk` nicht installiert oder Feld-Mapping unvollständig →
+   `PdftkFormFillerService::isPdftkInstalled()` prüfen, Mapping über `PdfFieldMapper` kontrollieren
 
 ---
 
@@ -307,7 +247,7 @@ Der `generateCertificateProofHtml()` ist bereits implementiert, aber noch nicht 
 
 - **Template 2 (Employment Declaration)**: Version 2024-11-06
 - **Template 3 (Competence Check)**: Version 2024-08-08
-- **Template 4 (Certificate Proof)**: Keine Versionsnummer (EU-Standard)
+- **Template 4 (Certificate Proof)**: Keine Versionsnummer (EU-Standard), aktuell ungenutzt
 
 Versionsnummern müssen bei Änderungen der offiziellen Formulare aktualisiert werden.
 
@@ -327,8 +267,3 @@ Versionsnummern müssen bei Änderungen der offiziellen Formulare aktualisiert w
 - **Eisenbahn-Bundesamt**:
   - Referat 34 / Triebfahrzeugführerscheinstelle
   - Heinemannstr. 6, 53175 Bonn
-
----
-
-**Stand**: 2025-01-04
-**Autor**: RailSky Development Team

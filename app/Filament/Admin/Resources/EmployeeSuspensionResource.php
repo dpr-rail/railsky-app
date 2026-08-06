@@ -285,7 +285,7 @@ class EmployeeSuspensionResource extends Resource
                                     ->description(t('railsky.help.action_plan_tasks'))
                                     ->schema([
                                         Forms\Components\Repeater::make('actionPlanTasks')
-                                            ->label('')
+                                            ->hiddenLabel()
                                             ->schema([
                                                 Forms\Components\TextInput::make('title')
                                                     ->label(t('railsky.labels.task'))

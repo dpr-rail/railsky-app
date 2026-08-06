@@ -65,7 +65,7 @@ class InfTrainPathOrderResource extends Resource
         return $schema->schema([
             // TrassenFlix import notice
             Forms\Components\Placeholder::make('trassenflix_notice')
-                ->label('')
+                ->hiddenLabel()
                 ->content(fn ($record) => $record?->trassenflix_source
                     ? new HtmlString(
                         '<div class="rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-800">'

@@ -93,7 +93,7 @@ class ViewEmployeeMonitoringEventExecution extends ViewRecord
                 Section::make(__('railsky.sections.evaluation_criteria'))
                     ->schema([
                         RepeatableEntry::make('criteriaResults')
-                            ->label('')
+                            ->hiddenLabel()
                             ->schema([
                                 Grid::make(3)
                                     ->schema([

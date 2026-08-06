@@ -51,7 +51,7 @@ class ViewAuditLog extends ViewRecord
             Section::make('Alte Werte')
                 ->schema([
                     Placeholder::make('old_values')
-                        ->label('')
+                        ->hiddenLabel()
                         ->content(fn ($record) => $record->old_values
                             ? new HtmlString('<pre class="text-xs overflow-auto">'.json_encode($record->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE).'</pre>')
                             : new HtmlString('<em>–</em>')),
@@ -62,7 +62,7 @@ class ViewAuditLog extends ViewRecord
             Section::make('Neue Werte')
                 ->schema([
                     Placeholder::make('new_values')
-                        ->label('')
+                        ->hiddenLabel()
                         ->content(fn ($record) => $record->new_values
                             ? new HtmlString('<pre class="text-xs overflow-auto">'.json_encode($record->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE).'</pre>')
                             : new HtmlString('<em>–</em>')),

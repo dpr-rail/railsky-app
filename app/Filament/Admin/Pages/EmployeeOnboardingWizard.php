@@ -202,7 +202,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->columns(2),
 
             Step::make('language_skills')
-                ->label(t('onboarding.sections.language_skills.title').' (Optional)')
+                ->label(t('onboarding.sections.language_skills.title').t('onboarding.common.optional_suffix'))
                 ->description(__('onboarding.sections.language_skills.description'))
                 ->schema($this->getLanguageSkillsSchema())
                 ->columns(2),
@@ -220,14 +220,14 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->columns(2),
 
             Step::make('driver_license')
-                ->label(t('onboarding.sections.driving_licenses.title').' (Optional)')
-                ->description(__('onboarding.sections.driving_licenses.description').' - Only required for driver functions.')
+                ->label(t('onboarding.sections.driving_licenses.title').t('onboarding.common.optional_suffix'))
+                ->description(__('onboarding.sections.driving_licenses.description'))
                 ->schema($this->getDriverLicenseSchema())
                 ->columns(2),
 
             Step::make('additional_certificates')
-                ->label(t('onboarding.sections.additional_certifications.title').' (Optional)')
-                ->description(__('onboarding.sections.additional_certifications.description').' - Only required for driver functions.')
+                ->label(t('onboarding.sections.additional_certifications.title').t('onboarding.common.optional_suffix'))
+                ->description(__('onboarding.sections.additional_certifications.description'))
                 ->schema($this->getAdditionalCertificatesSchema())
                 ->columns(2),
         ];
@@ -396,8 +396,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
             // Function-specific fields - shown as separate full-width section below
             // Using static field declaration with visibility conditions to preserve state during re-renders
-            Section::make('Funktionsspezifische Mitarbeiterfelder')
-                ->description('Zusätzliche Felder basierend auf der zugeordneten Funktion')
+            Section::make(t('onboarding.sections.function_specific_fields.title'))
+                ->description(t('onboarding.sections.function_specific_fields.description'))
                 ->schema(function () {
                     $fieldConfigService = app(\App\Services\EmployeeFieldConfigService::class);
 
@@ -408,8 +408,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     if (empty($fields)) {
                         return [
                             Forms\Components\Placeholder::make('no_function_fields')
-                                ->label('')
-                                ->content('Für diesen Tenant sind keine funktionsspezifischen Felder konfiguriert.')
+                                ->hiddenLabel()
+                                ->content(t('onboarding.placeholders.no_function_fields_configured'))
                                 ->columnSpanFull(),
                         ];
                     }
@@ -418,8 +418,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     return [
                         // Placeholder shown when no function selected
                         Forms\Components\Placeholder::make('function_fields_placeholder')
-                            ->label('')
-                            ->content('Bitte wählen Sie zuerst eine Funktion aus, um funktionsspezifische Felder anzuzeigen.')
+                            ->hiddenLabel()
+                            ->content(t('onboarding.placeholders.select_function_first'))
                             ->columnSpanFull()
                             ->visible(fn (callable $get) => ! $get('employee_function_id')),
 
@@ -472,7 +472,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->rules([
                                     fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
                                         if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
-                                            $fail('**Schritt 4: Qualifikationen** - Das Erwerbsdatum darf nicht in der Zukunft liegen.');
+                                            $fail(t('onboarding.validation.acquired_at_not_future'));
                                         }
                                     },
                                 ])
@@ -622,7 +622,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->rules([
                                     fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
                                         if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
-                                            $fail('**Schritt 6: Medizinische Untersuchungen** - Das Untersuchungsdatum darf nicht in der Zukunft liegen.');
+                                            $fail(t('onboarding.validation.examination_date_not_future'));
                                         }
                                     },
                                 ])
@@ -678,7 +678,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                             $examDateObj = \Carbon\Carbon::parse($examDate)->startOfDay();
 
                                             if ($valueDate->isBefore($examDateObj)) {
-                                                $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf nicht vor dem Untersuchungsdatum liegen.');
+                                                $fail(t('onboarding.validation.valid_until_before_examination_date'));
                                             }
                                         }
 
@@ -688,7 +688,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                             $maxDateObj = \Carbon\Carbon::parse($maxDate)->startOfDay();
 
                                             if ($valueDate->isAfter($maxDateObj)) {
-                                                $fail('**Schritt 6: Medizinische Untersuchungen** - Das Gültigkeitsdatum darf das berechnete Maximum nicht überschreiten.');
+                                                $fail(t('onboarding.validation.valid_until_exceeds_calculated_max'));
                                             }
                                         }
                                     },
@@ -816,8 +816,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     {
         return [
             Forms\Components\Placeholder::make('driver_info')
-                ->label('')
-                ->content('This section is only required if the employee has a driver function (e.g., "Tf"). You can skip this step if not applicable.')
+                ->hiddenLabel()
+                ->content(t('onboarding.help.driver_section_info'))
                 ->columnSpanFull(),
 
             Section::make(__('onboarding.sections.driving_licenses.title'))
@@ -838,7 +838,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->rules([
                             fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
                                 if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
-                                    $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Ausstellungsdatum darf nicht in der Zukunft liegen.');
+                                    $fail(t('onboarding.validation.issued_at_not_future'));
                                 }
                             },
                         ])
@@ -887,7 +887,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                     // Check if valid_until is before issued_at
                                     if ($validUntilDate->isBefore($issuedDate)) {
-                                        $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen.');
+                                        $fail(t('onboarding.validation.valid_until_before_issued_at'));
                                     }
 
                                     // Calculate maximum allowed date (issued_at + 10 years - 1 day)
@@ -895,7 +895,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                     // Check if valid_until exceeds maximum (allow equal dates)
                                     if ($validUntilDate->isAfter($maxAllowedDate)) {
-                                        $fail('**Schritt 8: Triebfahrzeugführerschein** - Das Gültigkeitsdatum darf maximal 10 Jahre minus 1 Tag nach Ausstellung liegen (max: '.$maxAllowedDate->format('d.m.Y').').');
+                                        $fail(t('onboarding.validation.valid_until_exceeds_10_years', ['date' => $maxAllowedDate->format('d.m.Y')]));
                                     }
                                 }
                             },
@@ -982,7 +982,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->rules([
                             fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
                                 if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
-                                    $fail('**Schritt 9: Zusatzbescheinigung** - Das Ausstellungsdatum darf nicht in der Zukunft liegen.');
+                                    $fail(t('onboarding.validation.issued_at_not_future'));
                                 }
                             },
                         ])
@@ -1022,7 +1022,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                     $validUntilDate = \Carbon\Carbon::parse($value)->startOfDay();
 
                                     if ($validUntilDate->isBefore($issuedDate)) {
-                                        $fail('**Schritt 9: Zusatzbescheinigung** - Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen.');
+                                        $fail(t('onboarding.validation.valid_until_before_issued_at'));
                                     }
                                 }
                             },
@@ -1062,14 +1062,14 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     {
         return [
             Action::make('saveAndExit')
-                ->label('Speichern & Beenden')
+                ->label(t('onboarding.actions.save_and_exit'))
                 ->action('saveAndExit')
                 ->color('gray')
                 ->icon('heroicon-o-check-circle')
                 ->requiresConfirmation()
-                ->modalHeading('Speichern & Beenden')
-                ->modalDescription('Möchten Sie den Eintritt mit den bisher erfassten Daten speichern? Sie können die fehlenden Informationen später ergänzen.')
-                ->modalSubmitActionLabel('Ja, speichern'),
+                ->modalHeading(t('onboarding.actions.save_and_exit'))
+                ->modalDescription(t('onboarding.actions.save_and_exit_modal_description'))
+                ->modalSubmitActionLabel(t('onboarding.actions.save_and_exit_confirm')),
         ];
     }
 
@@ -1170,34 +1170,34 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function getStepForField(string $field): string
     {
         if (str_starts_with($field, 'employee.')) {
-            return 'Schritt 1: Stammdaten';
+            return t('onboarding.validation_steps.basic_data');
         }
         if (in_array($field, ['operational_division_id', 'deployment_location_id', 'supervisor_id', 'fte', 'start_date', 'is_primary'])) {
-            return 'Schritt 2: Betriebsteil-Zuordnung';
+            return t('onboarding.validation_steps.division_assignment');
         }
         if (str_starts_with($field, 'function_') || $field === 'employee_function_id') {
-            return 'Schritt 3: Funktionszuordnung';
+            return t('onboarding.validation_steps.function_assignment');
         }
         if (str_starts_with($field, 'qualifications.')) {
-            return 'Schritt 4: Qualifikationen';
+            return t('onboarding.validation_steps.qualifications');
         }
         if (str_starts_with($field, 'language_skills.')) {
-            return 'Schritt 5: Sprachkenntnisse';
+            return t('onboarding.validation_steps.language_skills');
         }
         if (str_starts_with($field, 'medical_examinations.')) {
-            return 'Schritt 6: Medizinische Untersuchungen';
+            return t('onboarding.validation_steps.medical_examinations');
         }
         if (str_starts_with($field, 'monitoring_assignments.')) {
-            return 'Schritt 7: Überwachungszyklen';
+            return t('onboarding.validation_steps.monitoring_cycles');
         }
         if (str_starts_with($field, 'driver_license.')) {
-            return 'Schritt 8: Triebfahrzeugführerschein';
+            return t('onboarding.validation_steps.driving_license');
         }
         if (str_starts_with($field, 'additional_certificate.')) {
-            return 'Schritt 9: Zusatzbescheinigung';
+            return t('onboarding.validation_steps.additional_certificate');
         }
 
-        return 'Unbekannter Schritt';
+        return t('onboarding.validation_steps.unknown');
     }
 
     protected function validateSubmission(array $data): void
@@ -1206,18 +1206,18 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
         // Validate employee data
         if (empty($data['employee']['first_name'])) {
-            $errors['employee.first_name'] = 'Vorname ist erforderlich.';
+            $errors['employee.first_name'] = t('onboarding.validation.first_name_required');
         }
         if (empty($data['employee']['last_name'])) {
-            $errors['employee.last_name'] = 'Nachname ist erforderlich.';
+            $errors['employee.last_name'] = t('onboarding.validation.last_name_required');
         }
         if (empty($data['employee']['employee_number'])) {
-            $errors['employee.employee_number'] = 'Personalnummer ist erforderlich.';
+            $errors['employee.employee_number'] = t('onboarding.validation.employee_number_required');
         }
 
         // Validate division assignment if operational_division_id is provided
         if (! empty($data['operational_division_id']) && empty($data['start_date'])) {
-            $errors['start_date'] = 'Startdatum ist erforderlich wenn Betriebsteil zugeordnet wird.';
+            $errors['start_date'] = t('onboarding.validation.start_date_required_with_division');
         }
 
         if (! empty($errors)) {

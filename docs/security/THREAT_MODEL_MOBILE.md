@@ -866,5 +866,4 @@ trivy sbom sbom-flutter.json
 
 **Internal Documents:**
 - `THREAT_MODEL.md` - Backend Threat Model
-- `../archive/FLUTTER_APP_IMPLEMENTATION_PLAN.md` - Historical implementation plan (archived)
 - `BSI_TR_03185_COMPLIANCE_STATUS.md` - Overall Compliance

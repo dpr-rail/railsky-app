@@ -105,6 +105,10 @@ return [
             'title' => 'Language Skills',
             'description' => 'Record the language skills of the employee',
         ],
+        'function_specific_fields' => [
+            'title' => 'Function-Specific Employee Fields',
+            'description' => 'Additional fields based on the assigned function',
+        ],
     ],
 
     'fields' => [
@@ -193,6 +197,9 @@ return [
         'add_language' => 'Add Language',
         'add_monitoring_cycle' => 'Add Monitoring Cycle',
         'add_certificate' => 'Add Certificate',
+        'save_and_exit' => 'Save & Exit',
+        'save_and_exit_modal_description' => 'Do you want to save the onboarding with the data entered so far? You can add the missing information later.',
+        'save_and_exit_confirm' => 'Yes, save',
     ],
 
     'values' => [
@@ -242,9 +249,43 @@ return [
         'additional_info' => 'Additional information for the supplementary certificate',
         'restrictions' => 'Restrictions of the supplementary certificate',
         'valid_until_after_issued' => 'The validity date must not be before the issue date',
+        'driver_section_info' => 'This section is only required if the employee has a driver function (e.g., "Tf"). You can skip this step if not applicable.',
     ],
 
     'placeholders' => [
         'language' => 'e.g. German, English, French',
+        'no_function_fields_configured' => 'No function-specific fields are configured for this installation.',
+        'select_function_first' => 'Please select a function first to display function-specific fields.',
+    ],
+
+    'common' => [
+        'optional_suffix' => ' (Optional)',
+    ],
+
+    'validation_steps' => [
+        'basic_data' => 'Step 1: Basic Data',
+        'division_assignment' => 'Step 2: Division Assignment',
+        'function_assignment' => 'Step 3: Function Assignment',
+        'qualifications' => 'Step 4: Qualifications',
+        'language_skills' => 'Step 5: Language Skills',
+        'medical_examinations' => 'Step 6: Medical Examinations',
+        'monitoring_cycles' => 'Step 7: Monitoring Cycles',
+        'driving_license' => 'Step 8: Driving License',
+        'additional_certificate' => 'Step 9: Additional Certificate',
+        'unknown' => 'Unknown Step',
+    ],
+
+    'validation' => [
+        'acquired_at_not_future' => 'The acquisition date must not be in the future.',
+        'examination_date_not_future' => 'The examination date must not be in the future.',
+        'valid_until_before_examination_date' => 'The validity date must not be before the examination date.',
+        'valid_until_exceeds_calculated_max' => 'The validity date must not exceed the calculated maximum.',
+        'issued_at_not_future' => 'The issue date must not be in the future.',
+        'valid_until_before_issued_at' => 'The validity date must not be before the issue date.',
+        'valid_until_exceeds_10_years' => 'The validity date may be at most 10 years minus 1 day after issue (max: :date).',
+        'first_name_required' => 'First name is required.',
+        'last_name_required' => 'Last name is required.',
+        'employee_number_required' => 'Employee number is required.',
+        'start_date_required_with_division' => 'Start date is required when a division is assigned.',
     ],
 ];
