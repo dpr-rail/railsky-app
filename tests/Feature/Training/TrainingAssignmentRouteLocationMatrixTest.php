@@ -98,6 +98,11 @@ it('does not build a return row when the item does not require return trips', fu
 });
 
 it('does not show a Hin/Rück direction suffix for location rows, only for route rows', function () {
+    // The Hin/Rück suffix itself is only defined for the German locale - APP_LOCALE
+    // defaults to 'en' (see .env.example), so make the locale this test is actually
+    // about explicit rather than relying on whatever the app default happens to be.
+    app()->setLocale('de');
+
     $location = \App\Models\TrainingLocation::create(['name' => 'Bahnhof Mitte', 'code' => 'BHF-MITTE', 'is_active' => true]);
 
     TrainingAssignmentRouteLocationItem::create([

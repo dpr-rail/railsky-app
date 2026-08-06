@@ -55,34 +55,22 @@ beforeEach(function () {
     ]);
     $this->cycle = MonitoringCycle::find($cycleId);
 
-    // SQLite employee_monitorings has 'reason' and 'created_by' as NOT NULL (old schema)
-    // and does NOT have 'monitoring_cycle_id' (added by a skipped migration)
-    $monitoringId = DB::table('employee_monitorings')->insertGetId([
+    $this->employeeMonitoring = EmployeeMonitoring::create([
         'employee_id' => $this->employee->id,
+        'monitoring_cycle_id' => $this->cycle->id,
         'monitoring_type' => 'periodic',
-        'reason' => 'Annual performance monitoring',
-        'created_by' => $this->user->id,
         'start_date' => now()->format('Y-m-d'),
         'end_date' => now()->addYear()->format('Y-m-d'),
         'status' => 'active',
-        'created_at' => now(),
-        'updated_at' => now(),
     ]);
-    $this->employeeMonitoring = EmployeeMonitoring::find($monitoringId);
 
-    // SQLite monitoring_events has old columns: tenant_id, employee_monitoring_id, event_type,
-    // event_date, observer_employee_id. Does NOT have monitoring_cycle_id/monitoring_event_type_id/name.
-    $eventId = DB::table('monitoring_events')->insertGetId([
-        'employee_monitoring_id' => $monitoringId,
-        'event_type' => 'observation',
-        'event_date' => now()->addDays(30),
-        'observer_employee_id' => $this->executor->id,
-        'created_at' => now(),
-        'updated_at' => now(),
+    $this->monitoringEvent = MonitoringEvent::create([
+        'monitoring_cycle_id' => $this->cycle->id,
+        'monitoring_event_type_id' => $this->eventType->id,
+        'name' => 'Observation Event',
     ]);
-    $this->monitoringEvent = MonitoringEvent::find($eventId);
 
-    // Create execution manually (auto-generation via monitoring_cycle_id not available in SQLite)
+    // Create execution manually (auto-generation via monitoring_cycle_id is a separate command)
     $this->execution = EmployeeMonitoringEventExecution::create([
         'employee_monitoring_id' => $this->employeeMonitoring->id,
         'monitoring_event_id' => $this->monitoringEvent->id,
@@ -297,19 +285,15 @@ it('event execution window dates can be set', function () {
 });
 
 it('multiple event executions can exist for same monitoring', function () {
-    // Create a second monitoring event via DB (SQLite has old schema)
-    $event2Id = DB::table('monitoring_events')->insertGetId([
-        'employee_monitoring_id' => $this->employeeMonitoring->id,
-        'event_type' => 'assessment',
-        'event_date' => now()->addDays(180),
-        'observer_employee_id' => $this->executor->id,
-        'created_at' => now(),
-        'updated_at' => now(),
+    $event2 = MonitoringEvent::create([
+        'monitoring_cycle_id' => $this->cycle->id,
+        'monitoring_event_type_id' => $this->eventType->id,
+        'name' => 'Assessment Event',
     ]);
 
     EmployeeMonitoringEventExecution::create([
         'employee_monitoring_id' => $this->employeeMonitoring->id,
-        'monitoring_event_id' => $event2Id,
+        'monitoring_event_id' => $event2->id,
         'status' => 'scheduled',
         'planned_date' => now()->addDays(180),
         'occurrence_number' => 1,

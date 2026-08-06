@@ -16,8 +16,6 @@ class EmployeeMonitoring extends Model
     protected $fillable = [
         'employee_id',
         'monitoring_cycle_id',
-        'reason',
-        'created_by',
         'monitoring_type',
         'start_date',
         'end_date',

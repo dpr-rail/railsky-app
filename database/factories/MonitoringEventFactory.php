@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Employee;
-use App\Models\EmployeeMonitoring;
+use App\Models\MonitoringCycle;
 use App\Models\MonitoringEvent;
+use App\Models\MonitoringEventType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class MonitoringEventFactory extends Factory
@@ -13,13 +13,10 @@ class MonitoringEventFactory extends Factory
 
     public function definition(): array
     {
-        // SQLite test env retains original columns (monitoring_cycle_id / monitoring_event_type_id
-        // were added by a migration that skips SQLite)
         return [
-            'employee_monitoring_id' => EmployeeMonitoring::factory(),
-            'event_type' => 'observation',
-            'event_date' => now()->subDays(7),
-            'observer_employee_id' => Employee::factory(),
+            'monitoring_cycle_id' => MonitoringCycle::factory(),
+            'monitoring_event_type_id' => MonitoringEventType::factory(),
+            'name' => fake()->words(3, true),
         ];
     }
 }

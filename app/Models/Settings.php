@@ -49,7 +49,13 @@ class Settings extends Model
     public static function current(): self
     {
         return Cache::rememberForever('installation_settings', function () {
-            return static::query()->firstOrCreate(['id' => 1]);
+            // Not firstOrCreate(['id' => 1]): 'id' isn't mass-assignable (it's the
+            // primary key), so a create() would silently drop it and let the DB
+            // autoincrement instead - fine until a prior insert-then-rollback (e.g.
+            // RefreshDatabase in tests) advances the sequence past 1, after which
+            // every call here would find no id=1 row and create yet another one.
+            // Grabbing whichever single row exists avoids relying on its id at all.
+            return static::query()->first() ?? static::create([]);
         });
     }
 

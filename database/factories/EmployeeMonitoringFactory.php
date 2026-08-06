@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Employee;
 use App\Models\EmployeeMonitoring;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class EmployeeMonitoringFactory extends Factory
@@ -15,11 +14,10 @@ class EmployeeMonitoringFactory extends Factory
     {
         return [
             'employee_id' => Employee::factory(),
+            // monitoring_cycle_id is nullable - pass one explicitly where the test needs it linked.
             'monitoring_type' => 'periodic',
-            'reason' => 'Regular monitoring cycle',
             'start_date' => now()->subMonths(3)->format('Y-m-d'),
             'status' => 'active',
-            'created_by' => User::factory(),
         ];
     }
 }
