@@ -5,10 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Adds TrassenFlix synchronisation reference fields.
+ * Adds Reservail synchronisation reference fields.
  *
- * TrassenFlix is a PHP/MySQL webshop where EVU customers order train paths.
- * These fields link Railsky records to their TrassenFlix counterparts so the
+ * Reservail is a PHP/MySQL webshop where EVU customers order train paths.
+ * These fields link Railsky records to their Reservail counterparts so the
  * bidirectional sync service can resolve entities without manual mapping.
  */
 return new class extends Migration
@@ -16,21 +16,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('inf_railway_operators', function (Blueprint $table) {
-            $table->unsignedInteger('trassenflix_company_id')->nullable()->unique()->after('is_active');
+            $table->unsignedInteger('reservail_company_id')->nullable()->unique()->after('is_active');
         });
 
         Schema::table('inf_lines', function (Blueprint $table) {
-            $table->unsignedInteger('trassenflix_route_id')->nullable()->unique()->after('is_active');
+            $table->unsignedInteger('reservail_route_id')->nullable()->unique()->after('is_active');
         });
 
         Schema::table('inf_elements', function (Blueprint $table) {
-            $table->unsignedInteger('trassenflix_location_id')->nullable()->unique()->after('allows_overtaking');
+            $table->unsignedInteger('reservail_location_id')->nullable()->unique()->after('allows_overtaking');
         });
 
         Schema::table('inf_train_path_orders', function (Blueprint $table) {
-            $table->unsignedInteger('trassenflix_order_id')->nullable()->index()->after('notes');
-            $table->boolean('trassenflix_source')->default(false)->after('trassenflix_order_id');
-            $table->boolean('trassenflix_no_offer')->default(false)->after('trassenflix_source');
+            $table->unsignedInteger('reservail_order_id')->nullable()->index()->after('notes');
+            $table->boolean('reservail_source')->default(false)->after('reservail_order_id');
+            $table->boolean('reservail_no_offer')->default(false)->after('reservail_source');
         });
 
         Schema::create('inf_train_path_order_documents', function (Blueprint $table) {
@@ -42,8 +42,8 @@ return new class extends Migration
             $table->string('original_name');
             $table->string('disk')->default('local');
             $table->string('path');
-            $table->string('trassenflix_filename')->nullable();
-            $table->string('direction')->default('from_trassenflix'); // from_trassenflix | to_trassenflix
+            $table->string('reservail_filename')->nullable();
+            $table->string('direction')->default('from_reservail'); // from_reservail | to_reservail
             $table->timestamps();
         });
     }
@@ -53,19 +53,19 @@ return new class extends Migration
         Schema::dropIfExists('inf_train_path_order_documents');
 
         Schema::table('inf_train_path_orders', function (Blueprint $table) {
-            $table->dropColumn(['trassenflix_order_id', 'trassenflix_source', 'trassenflix_no_offer']);
+            $table->dropColumn(['reservail_order_id', 'reservail_source', 'reservail_no_offer']);
         });
 
         Schema::table('inf_elements', function (Blueprint $table) {
-            $table->dropColumn('trassenflix_location_id');
+            $table->dropColumn('reservail_location_id');
         });
 
         Schema::table('inf_lines', function (Blueprint $table) {
-            $table->dropColumn('trassenflix_route_id');
+            $table->dropColumn('reservail_route_id');
         });
 
         Schema::table('inf_railway_operators', function (Blueprint $table) {
-            $table->dropColumn('trassenflix_company_id');
+            $table->dropColumn('reservail_company_id');
         });
     }
 };

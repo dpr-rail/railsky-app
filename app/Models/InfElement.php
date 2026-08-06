@@ -40,7 +40,7 @@ class InfElement extends Model
         'external_owner_name',
         'allows_crossing',
         'allows_overtaking',
-        'trassenflix_location_id',
+        'reservail_location_id',
     ];
 
     protected $casts = [

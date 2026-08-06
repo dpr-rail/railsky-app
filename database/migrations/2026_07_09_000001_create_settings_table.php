@@ -32,7 +32,7 @@ return new class extends Migration
             $table->foreignId('design_theme_id')->nullable()->constrained('design_themes')->nullOnDelete();
             $table->json('timetable_recipients')->nullable();
             $table->json('zlb_sms_settings')->nullable();
-            $table->json('trassenflix_settings')->nullable();
+            $table->json('reservail_settings')->nullable();
             $table->boolean('setup_completed')->default(false);
             $table->timestamps();
         });

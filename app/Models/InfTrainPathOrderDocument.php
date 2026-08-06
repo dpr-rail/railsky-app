@@ -8,16 +8,16 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Documents attached to train path orders.
- * Synced bidirectionally with TrassenFlix order files.
+ * Synced bidirectionally with Reservail order files.
  * Module: Infrastructure — Feature: inf_timetable_management
  */
 class InfTrainPathOrderDocument extends Model
 {
     protected $table = 'inf_train_path_order_documents';
 
-    const DIRECTION_FROM_TRASSENFLIX = 'from_trassenflix';
+    const DIRECTION_FROM_RESERVAIL = 'from_reservail';
 
-    const DIRECTION_TO_TRASSENFLIX = 'to_trassenflix';
+    const DIRECTION_TO_RESERVAIL = 'to_reservail';
 
     protected $fillable = [
         'inf_train_path_order_id',
@@ -25,7 +25,7 @@ class InfTrainPathOrderDocument extends Model
         'original_name',
         'disk',
         'path',
-        'trassenflix_filename',
+        'reservail_filename',
         'direction',
     ];
 

@@ -5,7 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfRailwayOperator;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -108,30 +108,30 @@ class InfRailwayOperatorResource extends Resource
                 Tables\Columns\TextColumn::make('contact_person')->label(t('railsky.infrastructure.railway_operator.labels.contact_short'))->searchable(),
                 Tables\Columns\TextColumn::make('email')->label(t('railsky.labels.email'))->searchable(),
                 Tables\Columns\IconColumn::make('is_active')->label(t('railsky.labels.active'))->boolean(),
-                Tables\Columns\IconColumn::make('trassenflix_company_id')
-                    ->label(t('railsky.infrastructure.railway_operator.labels.trassenflix_sync_short'))
-                    ->state(fn ($record) => (bool) $record->trassenflix_company_id)
+                Tables\Columns\IconColumn::make('reservail_company_id')
+                    ->label(t('railsky.infrastructure.railway_operator.labels.reservail_sync_short'))
+                    ->state(fn ($record) => (bool) $record->reservail_company_id)
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
                     ->falseColor('gray')
-                    ->tooltip(fn ($record) => $record->trassenflix_company_id
-                        ? __('railsky.infrastructure.railway_operator.labels.trassenflix_id', ['id' => $record->trassenflix_company_id])
+                    ->tooltip(fn ($record) => $record->reservail_company_id
+                        ? __('railsky.infrastructure.railway_operator.labels.reservail_id', ['id' => $record->reservail_company_id])
                         : __('railsky.infrastructure.railway_operator.messages.not_yet_synced')),
             ])
             ->defaultSort('name')
             ->recordActions([
-                Actions\Action::make('sync_to_trassenflix')
-                    ->label(t('railsky.infrastructure.railway_operator.actions.send_to_trassenflix'))
+                Actions\Action::make('sync_to_reservail')
+                    ->label(t('railsky.infrastructure.railway_operator.actions.send_to_reservail'))
                     ->icon('heroicon-o-arrow-up-tray')
                     ->color('warning')
                     ->action(function (InfRailwayOperator $record) {
                         try {
-                            app(TrassenFlixSyncService::class)->syncRailwayOperator($record, current_tenant());
+                            app(ReservailSyncService::class)->syncRailwayOperator($record, current_tenant());
                             $record->refresh();
                             Notification::make()->success()
                                 ->title(__('railsky.infrastructure.railway_operator.messages.synced'))
-                                ->body(__('railsky.infrastructure.railway_operator.labels.trassenflix_id', ['id' => $record->trassenflix_company_id ?? '–']))
+                                ->body(__('railsky.infrastructure.railway_operator.labels.reservail_id', ['id' => $record->reservail_company_id ?? '–']))
                                 ->send();
                         } catch (\Throwable $e) {
                             Notification::make()->danger()->title(__('railsky.infrastructure.railway_operator.messages.sync_error'))->body($e->getMessage())->send();

@@ -30,7 +30,7 @@ class Settings extends Model
         'design_theme_id',
         'timetable_recipients',
         'zlb_sms_settings',
-        'trassenflix_settings',
+        'reservail_settings',
         'setup_completed',
         'imprint_text',
     ];
@@ -39,7 +39,7 @@ class Settings extends Model
         'theme_settings' => 'array',
         'timetable_recipients' => 'array',
         'zlb_sms_settings' => 'array',
-        'trassenflix_settings' => 'array',
+        'reservail_settings' => 'array',
         'setup_completed' => 'boolean',
     ];
 

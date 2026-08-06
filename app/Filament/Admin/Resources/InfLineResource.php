@@ -6,7 +6,7 @@ use App\Filament\Admin\Resources\InfLineResource\Pages;
 use App\Filament\Admin\Resources\InfLineResource\RelationManagers;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLine;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -169,16 +169,16 @@ class InfLineResource extends Resource
                     ->label(t('railsky.labels.active'))
                     ->boolean(),
 
-                Tables\Columns\IconColumn::make('trassenflix_route_id')
-                    ->label('TF-Sync')
-                    ->state(fn ($record) => (bool) $record->trassenflix_route_id)
+                Tables\Columns\IconColumn::make('reservail_route_id')
+                    ->label('RV-Sync')
+                    ->state(fn ($record) => (bool) $record->reservail_route_id)
                     ->trueIcon('heroicon-o-check-circle')
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
                     ->falseColor('gray')
-                    ->tooltip(fn ($record) => $record->trassenflix_route_id
-                        ? 'TrassenFlix-Route-ID: '.$record->trassenflix_route_id
-                        : 'Noch nicht nach TrassenFlix synchronisiert'),
+                    ->tooltip(fn ($record) => $record->reservail_route_id
+                        ? 'Reservail-Route-ID: '.$record->reservail_route_id
+                        : 'Noch nicht nach Reservail synchronisiert'),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label(t('railsky.labels.created_at'))
@@ -200,25 +200,25 @@ class InfLineResource extends Resource
                     ->label(t('railsky.labels.active')),
             ])
             ->recordActions([
-                Actions\Action::make('sync_to_trassenflix')
-                    ->label('An TrassenFlix senden')
+                Actions\Action::make('sync_to_reservail')
+                    ->label('An Reservail senden')
                     ->icon('heroicon-o-arrow-up-tray')
                     ->color('warning')
                     ->action(function (InfLine $record) {
                         try {
                             $tenant = current_tenant();
-                            $service = app(TrassenFlixSyncService::class);
+                            $service = app(ReservailSyncService::class);
                             $service->syncLine($record, $tenant);
                             $record->refresh();
-                            if ($record->trassenflix_route_id) {
+                            if ($record->reservail_route_id) {
                                 // Only sync Betriebsstellen (operational_point type)
                                 $service->getOperationalPointElements($record->id)->each(
-                                    fn ($el) => $service->syncElement($el, $record->trassenflix_route_id, $tenant)
+                                    fn ($el) => $service->syncElement($el, $record->reservail_route_id, $tenant)
                                 );
                             }
                             Notification::make()->success()
                                 ->title(__('railsky.infrastructure.line.messages.synced_title'))
-                                ->body(__('railsky.infrastructure.line.messages.synced_body', ['routeId' => $record->trassenflix_route_id ?? '–']))
+                                ->body(__('railsky.infrastructure.line.messages.synced_body', ['routeId' => $record->reservail_route_id ?? '–']))
                                 ->send();
                         } catch (\Throwable $e) {
                             Notification::make()->danger()->title(__('railsky.notifications.error'))->body($e->getMessage())->send();

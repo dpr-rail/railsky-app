@@ -12,8 +12,8 @@ Artisan::command('inspire', function () {
 Schedule::command('driver-functions:check-expiring --days=30')->dailyAt('08:00'); // 30 days warning
 Schedule::command('driver-functions:check-expiring --days=7')->dailyAt('08:00');  // 7 days warning
 
-// TrassenFlix: Bestellungen alle 5 Minuten abholen (Pull-Alternative zu Webhooks)
-Schedule::command('trassenflix:pull-orders')->everyFiveMinutes();
+// Reservail: Bestellungen alle 5 Minuten abholen (Pull-Alternative zu Webhooks)
+Schedule::command('reservail:pull-orders')->everyFiveMinutes();
 
 // Infrastructure inspection management
 Schedule::command('inspections:generate')->daily();
