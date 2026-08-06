@@ -100,6 +100,17 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      - name: Build Assets (Vite)
+        run: npm run build
+
       - name: Copy .env.testing
         run: cp .env.example .env.testing
 
