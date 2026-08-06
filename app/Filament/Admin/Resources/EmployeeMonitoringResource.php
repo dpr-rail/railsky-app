@@ -132,7 +132,7 @@ class EmployeeMonitoringResource extends Resource
                     ])->columns(2),
 
                 Forms\Components\Placeholder::make('cycle_events_preview')
-                    ->label('')
+                    ->hiddenLabel()
                     ->content(function (callable $get) {
                         $monitoringCycleId = $get('monitoring_cycle_id');
                         $startDate = $get('start_date');

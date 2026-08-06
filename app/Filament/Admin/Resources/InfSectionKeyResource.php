@@ -103,7 +103,7 @@ class InfSectionKeyResource extends Resource
                 ->description('Welche Streckenabschnitte werden durch diesen Schlüssel gesichert?')
                 ->schema([
                     Forms\Components\CheckboxList::make('lineSections')
-                        ->label('')
+                        ->hiddenLabel()
                         ->relationship('lineSections', 'id')
                         ->options($sectionOptions)
                         ->columnSpanFull(),

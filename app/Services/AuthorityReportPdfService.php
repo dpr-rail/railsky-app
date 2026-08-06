@@ -155,70 +155,71 @@ class AuthorityReportPdfService
 
         // Get qualifications - separated by category (Fahrzeuge vs Infrastruktur)
         $qualifications = $employee->qualifications()
-            ->with('competenceType')
+            ->with('competencyType')
             ->where('status', 'valid')
             ->get();
 
         // Filter qualifications by additional_certificate_section
         $vehicleQualifications = $qualifications->filter(function ($q) {
-            return $q->competenceType?->additional_certificate_section === 'Fahrzeuge';
+            return $q->competencyType?->additional_certificate_section === 'Fahrzeuge';
         });
 
         $infrastructureQualifications = $qualifications->filter(function ($q) {
-            return $q->competenceType?->additional_certificate_section === 'Infrastruktur';
+            return $q->competencyType?->additional_certificate_section === 'Infrastruktur';
         });
 
         // Format vehicle qualifications with line breaks
         $vehicleQualsList = $vehicleQualifications->map(function ($q) {
-            return $q->competenceType?->name;
+            return $q->competencyType?->name;
         })->filter()->implode("\n");
 
         $vehicleQualsWithLastCheck = $vehicleQualifications->map(function ($q) {
-            $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
+            $lastCheck = $q->last_refresher_date ? $q->last_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' (Letzte: '.$lastCheck.')';
+            return $q->competencyType?->name.' (Letzte: '.$lastCheck.')';
         })->filter()->implode("\n");
 
         $vehicleQualsWithNextCheck = $vehicleQualifications->map(function ($q) {
-            $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
+            $nextCheck = $q->next_refresher_date ? $q->next_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' (Nächste: '.$nextCheck.')';
+            return $q->competencyType?->name.' (Nächste: '.$nextCheck.')';
         })->filter()->implode("\n");
 
         $vehicleQualsFull = $vehicleQualifications->map(function ($q) {
-            $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
-            $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
+            $lastCheck = $q->last_refresher_date ? $q->last_refresher_date->format('d.m.Y') : 'N/A';
+            $nextCheck = $q->next_refresher_date ? $q->next_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' | '.$lastCheck.' | '.$nextCheck;
+            return $q->competencyType?->name.' | '.$lastCheck.' | '.$nextCheck;
         })->filter()->implode("\n");
 
         // Format infrastructure qualifications with line breaks
         $infraQualsList = $infrastructureQualifications->map(function ($q) {
-            return $q->competenceType?->name;
+            return $q->competencyType?->name;
         })->filter()->implode("\n");
 
         $infraQualsWithLastCheck = $infrastructureQualifications->map(function ($q) {
-            $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
+            $lastCheck = $q->last_refresher_date ? $q->last_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' (Letzte: '.$lastCheck.')';
+            return $q->competencyType?->name.' (Letzte: '.$lastCheck.')';
         })->filter()->implode("\n");
 
         $infraQualsWithNextCheck = $infrastructureQualifications->map(function ($q) {
-            $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
+            $nextCheck = $q->next_refresher_date ? $q->next_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' (Nächste: '.$nextCheck.')';
+            return $q->competencyType?->name.' (Nächste: '.$nextCheck.')';
         })->filter()->implode("\n");
 
         $infraQualsFull = $infrastructureQualifications->map(function ($q) {
-            $lastCheck = $q->last_check_date ? $q->last_check_date->format('d.m.Y') : 'N/A';
-            $nextCheck = $q->next_check_date ? $q->next_check_date->format('d.m.Y') : 'N/A';
+            $lastCheck = $q->last_refresher_date ? $q->last_refresher_date->format('d.m.Y') : 'N/A';
+            $nextCheck = $q->next_refresher_date ? $q->next_refresher_date->format('d.m.Y') : 'N/A';
 
-            return $q->competenceType?->name.' | '.$lastCheck.' | '.$nextCheck;
+            return $q->competencyType?->name.' | '.$lastCheck.' | '.$nextCheck;
         })->filter()->implode("\n");
 
-        // Determine company type (EVU/EIU)
-        $companyType = 'EVU/EIU'; // Default
-        // You can add logic here to determine from subscriptions or settings
+        // Determine company type (EVU/EIU) from the installation's active modules.
+        // personal_management covers Triebfahrzeugführer-Personal (EVU-side), infrastructure_module
+        // covers Strecken (EIU-side). Both can be active at once for a combined EVU+EIU installation.
+        $companyType = $this->determineCompanyType($tenant);
 
         $contactPerson = \App\Models\User::first() ?? $user;
 
@@ -328,6 +329,22 @@ class AuthorityReportPdfService
                 'has_exit_date' => $employee->exit_date ? 'Ja' : 'Nein',
             ],
         ];
+    }
+
+    /**
+     * Determine whether the installation acts as EVU (Eisenbahnverkehrsunternehmen),
+     * EIU (Eisenbahninfrastrukturunternehmen), or both, based on the active modules.
+     */
+    private function determineCompanyType(\App\Models\Settings $tenant): string
+    {
+        $hasPersonnel = $tenant->hasModule('personal_management');
+        $hasInfrastructure = $tenant->hasModule('infrastructure_module');
+
+        return match (true) {
+            $hasPersonnel && $hasInfrastructure => 'EVU/EIU',
+            $hasInfrastructure => 'EIU',
+            default => 'EVU',
+        };
     }
 
     /**

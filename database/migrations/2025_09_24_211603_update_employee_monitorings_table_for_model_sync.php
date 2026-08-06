@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,9 +12,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Skip for SQLite (testing environment)
+        // SQLite's native DROP COLUMN errors on indexes that still reference
+        // the column being dropped below (Postgres/MySQL cascade automatically).
+        // The original table has a ['tenant_id', 'status'] composite index.
         if (Schema::getConnection()->getDriverName() === 'sqlite') {
-            return;
+            foreach (DB::select('PRAGMA index_list("employee_monitorings")') as $index) {
+                $cols = collect(DB::select('PRAGMA index_info("'.$index->name.'")'))->pluck('name');
+                if ($cols->contains('status')) {
+                    DB::statement('DROP INDEX "'.$index->name.'"');
+                }
+            }
         }
 
         Schema::table('employee_monitorings', function (Blueprint $table) {

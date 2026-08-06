@@ -290,7 +290,7 @@ class InfElementResource extends Resource
         if ($attributes->isEmpty()) {
             return [
                 Forms\Components\Placeholder::make('no_attributes')
-                    ->label('')
+                    ->hiddenLabel()
                     ->content(__('railsky.infrastructure.messages.no_attributes_defined'))
                     ->columnSpanFull(),
             ];
@@ -304,7 +304,7 @@ class InfElementResource extends Resource
         foreach ($grouped as $groupName => $groupAttributes) {
             // Add group header with unique key
             $fields[] = Forms\Components\Placeholder::make("group_header_{$elementTypeId}_{$groupName}")
-                ->label('')
+                ->hiddenLabel()
                 ->content(fn () => "<strong class='text-primary-600 dark:text-primary-400'>{$groupName}</strong>")
                 ->extraAttributes(['class' => 'mt-4 border-b border-gray-200 dark:border-gray-700 pb-2'])
                 ->columnSpanFull();

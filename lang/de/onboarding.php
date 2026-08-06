@@ -105,6 +105,10 @@ return [
             'title' => 'Behördenmeldung',
             'description' => 'Meldung an die Behörde zur Aufnahme der Beschäftigung (nur für Triebfahrzeugführer)',
         ],
+        'function_specific_fields' => [
+            'title' => 'Funktionsspezifische Mitarbeiterfelder',
+            'description' => 'Zusätzliche Felder basierend auf der zugeordneten Funktion',
+        ],
     ],
 
     'fields' => [
@@ -197,6 +201,9 @@ return [
         'add_monitoring_assignment' => 'Überwachungszyklus hinzufügen',
         'add_certificate' => 'Zertifikat hinzufügen',
         'add_additional_certificate' => 'Zusatzbescheinigung hinzufügen',
+        'save_and_exit' => 'Speichern & Beenden',
+        'save_and_exit_modal_description' => 'Möchten Sie den Eintritt mit den bisher erfassten Daten speichern? Sie können die fehlenden Informationen später ergänzen.',
+        'save_and_exit_confirm' => 'Ja, speichern',
     ],
 
     'values' => [
@@ -246,9 +253,43 @@ return [
         'additional_info' => 'Zusätzliche Informationen zur Zusatzbescheinigung',
         'restrictions' => 'Einschränkungen der Zusatzbescheinigung',
         'valid_until_after_issued' => 'Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen',
+        'driver_section_info' => 'Dieser Abschnitt ist nur erforderlich, wenn der Mitarbeiter eine Triebfahrzeugführer-Funktion ausübt (z. B. "Tf"). Sie können diesen Schritt überspringen, falls nicht zutreffend.',
     ],
 
     'placeholders' => [
         'language' => 'z.B. Deutsch, Englisch, Französisch',
+        'no_function_fields_configured' => 'Für diese Installation sind keine funktionsspezifischen Felder konfiguriert.',
+        'select_function_first' => 'Bitte wählen Sie zuerst eine Funktion aus, um funktionsspezifische Felder anzuzeigen.',
+    ],
+
+    'common' => [
+        'optional_suffix' => ' (Optional)',
+    ],
+
+    'validation_steps' => [
+        'basic_data' => 'Schritt 1: Stammdaten',
+        'division_assignment' => 'Schritt 2: Betriebsteil-Zuordnung',
+        'function_assignment' => 'Schritt 3: Funktionszuordnung',
+        'qualifications' => 'Schritt 4: Qualifikationen',
+        'language_skills' => 'Schritt 5: Sprachkenntnisse',
+        'medical_examinations' => 'Schritt 6: Medizinische Untersuchungen',
+        'monitoring_cycles' => 'Schritt 7: Überwachungszyklen',
+        'driving_license' => 'Schritt 8: Triebfahrzeugführerschein',
+        'additional_certificate' => 'Schritt 9: Zusatzbescheinigung',
+        'unknown' => 'Unbekannter Schritt',
+    ],
+
+    'validation' => [
+        'acquired_at_not_future' => 'Das Erwerbsdatum darf nicht in der Zukunft liegen.',
+        'examination_date_not_future' => 'Das Untersuchungsdatum darf nicht in der Zukunft liegen.',
+        'valid_until_before_examination_date' => 'Das Gültigkeitsdatum darf nicht vor dem Untersuchungsdatum liegen.',
+        'valid_until_exceeds_calculated_max' => 'Das Gültigkeitsdatum darf das berechnete Maximum nicht überschreiten.',
+        'issued_at_not_future' => 'Das Ausstellungsdatum darf nicht in der Zukunft liegen.',
+        'valid_until_before_issued_at' => 'Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen.',
+        'valid_until_exceeds_10_years' => 'Das Gültigkeitsdatum darf maximal 10 Jahre minus 1 Tag nach Ausstellung liegen (max: :date).',
+        'first_name_required' => 'Vorname ist erforderlich.',
+        'last_name_required' => 'Nachname ist erforderlich.',
+        'employee_number_required' => 'Personalnummer ist erforderlich.',
+        'start_date_required_with_division' => 'Startdatum ist erforderlich, wenn ein Betriebsteil zugeordnet wird.',
     ],
 ];

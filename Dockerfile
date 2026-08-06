@@ -31,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       chromium \
       fonts-liberation \
       ca-certificates \
+      pdftk \
     && curl -sSLf \
       https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
       -o /usr/local/bin/install-php-extensions \

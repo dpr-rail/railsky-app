@@ -1,12 +1,14 @@
 #!/bin/bash
 
 # Pre-Commit Hook für Railsky
-# Installieren mit: cp src/pre-commit-hook.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Installieren mit: cp pre-commit-hook.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 
 echo "🔍 Running pre-commit checks..."
 
-# Change to src directory
-cd "$(dirname "$0")" || exit 1
+# Change to repo root (works whether this runs as a plain script or as the
+# installed .git/hooks/pre-commit, where $0's directory is .git/hooks, not
+# the repo root)
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
 # 1. Laravel Pint (Code Style)
 echo ""

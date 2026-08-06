@@ -24,8 +24,6 @@
   - [SBOM](legal/SBOM_README.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
-- [Archive](archive/) — historical planning documents from Railsky's earlier
-  multi-tenant SaaS development phase. Kept for reference, not current.
 
 For vulnerability reports see [`SECURITY.md`](../SECURITY.md) at the repo root
 (kept there so GitHub's Security tab picks it up automatically).

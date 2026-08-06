@@ -78,14 +78,12 @@ Die Railsky-Anwendung (Backend + Mobile App) wurde vollständig auf Konformität
 
 | Dokument | Zweck | BSI-Anforderungen |
 |----------|-------|-------------------|
-| **CI_CD_PIPELINE.md** | Automatisierte Build- und Test-Pipeline | PROD.DEV.I.3, I.4, PROD.TEST.A.1-17 |
-| **CI_CD_SETUP.md** | Setup-Anleitung für Entwickler | PROD.DEV.I.3 |
 | **.github/workflows/ci-cd.yml** | Main CI/CD Workflow (6 Stages) | PROD.DEV.I.3 |
 | **.github/workflows/security-nightly.yml** | Nächtlicher Security Scan | PROD.FIX.A.8 |
 | **.github/workflows/sbom-release.yml** | SBOM-Generierung bei Release | PROD.DEV.L.2 |
 | **pre-commit-hook.sh** | Pre-Commit Validierung | PROD.TEST.A.1 |
 
-**CI_CD_PIPELINE.md** enthält:
+**.github/workflows/ci-cd.yml** enthält:
 - ✅ 6-stufige Pipeline (Lint → Unit Tests → Feature Tests → Security Scan → Build → Deploy)
 - ✅ Test-Suite-Struktur (Unit + Feature Tests)
 - ✅ Test Coverage Requirement (≥70%)
@@ -377,8 +375,6 @@ Nightly Scan → SBOM generieren → Trivy Scan → Bei Vulnerabilities: GitHub 
 
 | Dokument | Pfad | Zweck |
 |----------|------|-------|
-| **CI/CD Pipeline** | `/CI_CD_PIPELINE.md` | Pipeline-Architektur, Test-Suite |
-| **CI/CD Setup** | `/CI_CD_SETUP.md` | Setup-Anleitung für Entwickler |
 | **GitHub Actions (Main)** | `/.github/workflows/ci-cd.yml` | Main Pipeline Workflow |
 | **GitHub Actions (Security)** | `/.github/workflows/security-nightly.yml` | Nightly Security Scan |
 | **GitHub Actions (SBOM)** | `/.github/workflows/sbom-release.yml` | SBOM bei Release |
@@ -760,8 +756,5 @@ Mobile → Store Token (KeyStore) + Encryption Key → Initial Sync
 - `/THREAT_MODEL_MOBILE.md` - Mobile App Threat Model (NEW)
 - `/SECURITY.md` - CVD Process & Incident Response
 - `/SBOM_README.md` - SBOM Generation & Management
-- `/CI_CD_PIPELINE.md` - CI/CD Pipeline Architecture
 - `/THIRD_PARTY_COMPONENTS.md` - Dependency Management
 - `/SECURE_CODING_GUIDELINES.md` - Secure Coding Standards
-- `/FLUTTER_APP_IMPLEMENTATION_PLAN.md` - Mobile App Implementation (NEW)
-- `/API_IMPLEMENTATION_PLAN.md` - API & Multi-Tenancy Architecture (UPDATED)

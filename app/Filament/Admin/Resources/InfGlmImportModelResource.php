@@ -173,7 +173,7 @@ class InfGlmImportModelResource extends Resource
                 ->columnSpanFull()
                 ->schema([
                     Forms\Components\Repeater::make('sensors')
-                        ->label('')
+                        ->hiddenLabel()
                         ->relationship('sensors')
                         ->schema([
                             Section::make(fn (\Filament\Schemas\Components\Utilities\Get $get): string => trim(($get('name') ?? '').($get('code') ? ' ('.$get('code').')' : ''))

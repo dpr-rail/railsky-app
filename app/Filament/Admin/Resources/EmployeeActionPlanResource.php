@@ -118,7 +118,7 @@ class EmployeeActionPlanResource extends Resource
                                 Section::make(__('railsky.sections.action_plan_tasks'))
                                     ->schema([
                                         Forms\Components\Repeater::make('tasks')
-                                            ->label('')
+                                            ->hiddenLabel()
                                             ->relationship('tasks')
                                             ->orderColumn('sort_order')
                                             ->schema([

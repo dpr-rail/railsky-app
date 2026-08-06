@@ -99,7 +99,7 @@ class EmployeeFunctionAssignmentResource extends Resource
                     ->description(t('railsky.help.division_visibility_description'))
                     ->schema([
                         Forms\Components\Repeater::make('divisionVisibilities')
-                            ->label('')
+                            ->hiddenLabel()
                             ->relationship('divisionVisibilities')
                             ->schema([
                                 Forms\Components\Select::make('operational_division_id')
