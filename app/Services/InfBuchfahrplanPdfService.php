@@ -284,7 +284,7 @@ class InfBuchfahrplanPdfService
             ->output();
     }
 
-    /** Raw PDF bytes for the order-summary sheet — used when pushing to TrassenFlix. */
+    /** Raw PDF bytes for the order-summary sheet — used when pushing to Reservail. */
     public function generateForOrderRaw(InfTrainPathOrder $order): string
     {
         $order->load([

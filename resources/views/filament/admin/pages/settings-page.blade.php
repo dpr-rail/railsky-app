@@ -63,7 +63,7 @@
             'fahrplan'       => ['label' => 'Fahrplan & Trassen',   'desc' => 'Fahrzeiten, Trassenpreise, Halttypen und Standortvorgaben'],
             'inspektion'     => ['label' => 'Inspektion & Mängel',  'desc' => 'Prüfungszyklen und Mängelschweregradtypen'],
             'zlb'            => ['label' => 'Zugleitbetrieb (ZLB)', 'desc' => 'Zuglaufmeldungstypen und ZLB-Streckenkonfigurationen'],
-            'schnittstellen' => ['label' => 'Trassenbestellungen',   'desc' => 'Fahrplan-Versand und TrassenFlix-Integration'],
+            'schnittstellen' => ['label' => 'Trassenbestellungen',   'desc' => 'Fahrplan-Versand und Reservail-Integration'],
         ];
     @endphp
 
@@ -385,7 +385,7 @@
                     @elseif($activeSection === 'schnittstellen')
                         <div class="space-y-6">
                             @livewire('settings.timetable-recipients-settings-form')
-                            @livewire('settings.trassenflix-settings-form')
+                            @livewire('settings.reservail-settings-form')
                         </div>
                     @endif
                 </div>

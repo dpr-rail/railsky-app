@@ -10,7 +10,7 @@ use App\Models\InfTrainPathOperatingDay;
 use App\Models\InfTrainPathOrder;
 use App\Services\InfBuchfahrplanPdfService;
 use App\Services\InfLineAccessService;
-use App\Services\TrassenFlixSyncService;
+use App\Services\ReservailSyncService;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Actions;
@@ -63,19 +63,19 @@ class InfTrainPathOrderResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->schema([
-            // TrassenFlix import notice
-            Forms\Components\Placeholder::make('trassenflix_notice')
+            // Reservail import notice
+            Forms\Components\Placeholder::make('reservail_notice')
                 ->hiddenLabel()
-                ->content(fn ($record) => $record?->trassenflix_source
+                ->content(fn ($record) => $record?->reservail_source
                     ? new HtmlString(
                         '<div class="rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-800">'
-                        .'<strong>'.__('railsky.infrastructure.train_path_order.labels.trassenflix_order_number', ['id' => $record->trassenflix_order_id]).'</strong> — '
-                        .__('railsky.infrastructure.train_path_order.help.trassenflix_import_notice')
+                        .'<strong>'.__('railsky.infrastructure.train_path_order.labels.reservail_order_number', ['id' => $record->reservail_order_id]).'</strong> — '
+                        .__('railsky.infrastructure.train_path_order.help.reservail_import_notice')
                         .'</div>'
                     )
                     : ''
                 )
-                ->visible(fn ($record) => (bool) $record?->trassenflix_source)
+                ->visible(fn ($record) => (bool) $record?->reservail_source)
                 ->columnSpanFull(),
 
             Section::make(__('railsky.infrastructure.train_path_order.sections.order'))->schema([
@@ -121,13 +121,13 @@ class InfTrainPathOrderResource extends Resource
                 Tables\Columns\TextColumn::make('train_paths_count')
                     ->label(t('railsky.infrastructure.resources.train_path.plural_label'))
                     ->counts('trainPaths'),
-                Tables\Columns\IconColumn::make('trassenflix_source')
-                    ->label(t('railsky.infrastructure.train_path_order.labels.trassenflix_short'))
+                Tables\Columns\IconColumn::make('reservail_source')
+                    ->label(t('railsky.infrastructure.train_path_order.labels.reservail_short'))
                     ->boolean()
                     ->trueIcon('heroicon-o-arrows-right-left')
                     ->falseIcon('')
                     ->trueColor('warning')
-                    ->tooltip(__('railsky.infrastructure.train_path_order.help.trassenflix_tooltip')),
+                    ->tooltip(__('railsky.infrastructure.train_path_order.help.reservail_tooltip')),
                 Tables\Columns\BadgeColumn::make('status')
                     ->label(t('railsky.labels.status'))
                     ->colors([
@@ -179,20 +179,20 @@ class InfTrainPathOrderResource extends Resource
                         'rejected' => __('railsky.timetable.path_order_status.rejected'),
                         'cancelled' => __('railsky.timetable.path_order_status.cancelled'),
                     ]),
-                Tables\Filters\TernaryFilter::make('trassenflix_source')
-                    ->label(t('railsky.infrastructure.train_path_order.labels.trassenflix_orders'))
-                    ->trueLabel(__('railsky.infrastructure.train_path_order.labels.trassenflix_only'))
+                Tables\Filters\TernaryFilter::make('reservail_source')
+                    ->label(t('railsky.infrastructure.train_path_order.labels.reservail_orders'))
+                    ->trueLabel(__('railsky.infrastructure.train_path_order.labels.reservail_only'))
                     ->falseLabel(__('railsky.infrastructure.train_path_order.labels.internal_only')),
             ])
             ->recordActions([
                 Actions\Action::make('push_buchfahrplan')
-                    ->label(fn (InfTrainPathOrder $record) => $record->trassenflix_no_offer
+                    ->label(fn (InfTrainPathOrder $record) => $record->reservail_no_offer
                         ? __('railsky.infrastructure.train_path_order.messages.action_label_delivery')
                         : __('railsky.infrastructure.train_path_order.messages.action_label_offer'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('info')
-                    ->visible(fn (InfTrainPathOrder $record) => $record->trassenflix_source
-                        && $record->trassenflix_order_id
+                    ->visible(fn (InfTrainPathOrder $record) => $record->reservail_source
+                        && $record->reservail_order_id
                         && in_array($record->status, [
                             InfTrainPathOrder::STATUS_OPEN,
                             InfTrainPathOrder::STATUS_OFFERED,
@@ -211,14 +211,14 @@ class InfTrainPathOrderResource extends Resource
                             $record->update(['notes' => $data['comment']]);
                         }
 
-                        $error = app(TrassenFlixSyncService::class)->pushBuchfahrplan($record);
+                        $error = app(ReservailSyncService::class)->pushBuchfahrplan($record);
                         if ($error) {
                             Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.push_failed'))->body($error)->send();
 
                             return;
                         }
 
-                        if ($record->trassenflix_no_offer) {
+                        if ($record->reservail_no_offer) {
                             $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
                             Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.buchfahrplan_delivered'))->send();
                         } else {
@@ -231,7 +231,7 @@ class InfTrainPathOrderResource extends Resource
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (InfTrainPathOrder $record) => $record->status === InfTrainPathOrder::STATUS_OPEN
-                        && ! $record->trassenflix_source)
+                        && ! $record->reservail_source)
                     ->requiresConfirmation()
                     ->action(function (InfTrainPathOrder $record) {
                         $record->update(['status' => InfTrainPathOrder::STATUS_CONFIRMED, 'confirmed_at' => now()]);
@@ -259,8 +259,8 @@ class InfTrainPathOrderResource extends Resource
                             $record->update(['notes' => $data['comment']]);
                         }
                         $record->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
-                        if ($record->trassenflix_source && $record->trassenflix_order_id) {
-                            app(TrassenFlixSyncService::class)->reopenInTrassenFlix($record);
+                        if ($record->reservail_source && $record->reservail_order_id) {
+                            app(ReservailSyncService::class)->reopenInReservail($record);
                         }
                         Notification::make()->success()->title(__('railsky.infrastructure.train_path_order.messages.order_reopened'))->send();
                     }),

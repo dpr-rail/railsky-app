@@ -22,7 +22,7 @@ for how to actually configure any given area, see the linked guide.
 - **Exams** — exam types, assessments, certificates (only visible if `exam_organization`
   is enabled). See [`../modules/training-exams.md`](../modules/training-exams.md).
 - **Infrastructure** — line network, timetable/train path data, inspection cycles, ZLB
-  configuration, TrassenFlix integration (only visible if `infrastructure_module` is
+  configuration, Reservail integration (only visible if `infrastructure_module` is
   enabled; sub-sections depend on which infrastructure features are on). See
   [`../modules/infrastructure.md`](../modules/infrastructure.md),
   [`../modules/zlb.md`](../modules/zlb.md), and [`../modules/buvne.md`](../modules/buvne.md).
