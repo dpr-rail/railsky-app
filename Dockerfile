@@ -18,6 +18,9 @@ ENV PUPPETEER_SKIP_DOWNLOAD=true
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Tailwind's theme CSS imports vendor/filament/filament/resources/css/theme.css
+# directly - needs to exist at build time, not just in the final runtime stage.
+COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
 
 # ---- Stage 3: application runtime ----
