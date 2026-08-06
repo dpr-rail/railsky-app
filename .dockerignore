@@ -19,6 +19,7 @@ tests
 docs
 public/build
 docker
+!docker/entrypoint.sh
 Dockerfile
 docker-compose.yml
 .phpunit.result.cache
