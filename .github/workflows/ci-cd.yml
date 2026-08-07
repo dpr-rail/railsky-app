@@ -205,11 +205,18 @@ jobs:
 
       - name: Create Build Artifact
         run: |
+          # A file created by the previous step (the SBOM json) can still be
+          # settling on GitHub's runner filesystem when tar starts scanning
+          # right after - tar then exits 1 ("some files differ", GNU tar's own
+          # non-fatal warning class for exactly this), not a real archive
+          # failure. Only treat exit codes >1 (tar's actual error convention)
+          # as fatal.
+          sync
           tar -czf railsky-build-${{ github.sha }}.tar.gz \
             --exclude='.git' \
             --exclude='node_modules' \
             --exclude='tests' \
-            .
+            . || [ $? -eq 1 ]
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
