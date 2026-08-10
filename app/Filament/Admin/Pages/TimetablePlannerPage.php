@@ -8,6 +8,8 @@ use App\Models\InfLine;
 use App\Models\InfLineSection;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
+use App\Models\InfVehicleType;
+use App\Services\InfFahrzeitberechnungService;
 use App\Services\InfLineAccessService;
 use Carbon\Carbon;
 use Filament\Actions;
@@ -282,8 +284,13 @@ class TimetablePlannerPage extends Page
         $trainPaths = InfTrainPath::where('line_id', $lineId)
             ->whereIn('status', [InfTrainPath::STATUS_DRAFT, InfTrainPath::STATUS_CONFIRMED])
             ->whereHas('operatingDays', fn ($q) => $q->where('operating_date', $date))
-            ->with(['stops' => fn ($q) => $q->orderBy('sort_order'), 'stops.stopType', 'railwayOperator', 'umlauf'])
+            ->with(['stops' => fn ($q) => $q->orderBy('sort_order'), 'stops.stopType', 'railwayOperator', 'umlauf', 'vehicleType'])
             ->get();
+
+        // In-request memoisation of physics traces, keyed by direction/vehicle/km-range/date —
+        // several trains often share vehicle + route (e.g. an Umlauf running there and back),
+        // so the simulation only needs to run once per unique combination per page load.
+        $physicsTraceCache = [];
 
         // Color palette: Umlauf colors are deliberately distinct (green, blue, purple, orange, teal, lime, pink, amber)
         $colors = ['#10B981', '#3B82F6', '#8B5CF6', '#F97316', '#06B6D4', '#84CC16', '#EC4899', '#F59E0B'];
@@ -358,7 +365,7 @@ class TimetablePlannerPage extends Page
                 $toMin = $to['arrival_min'] ?? $to['departure_min'];
 
                 if ($fromMin !== null && $toMin !== null) {
-                    $segments[] = [
+                    $segment = [
                         'x1_km' => $from['km'],
                         'x1_track_index' => $from['track_index'],
                         'x1_track_count' => $from['track_count'],
@@ -369,6 +376,22 @@ class TimetablePlannerPage extends Page
                         'y2_min' => $toMin,
                         'type' => 'travel',
                     ];
+
+                    if ($this->activeLine->usesPhysicsCalculation() && $path->vehicleType) {
+                        $points = $this->resolvePhysicsSegmentPoints(
+                            $path->vehicleType,
+                            $from['km'],
+                            $to['km'],
+                            $fromMin,
+                            $toMin,
+                            $physicsTraceCache,
+                        );
+                        if ($points) {
+                            $segment['points'] = $points;
+                        }
+                    }
+
+                    $segments[] = $segment;
                 }
 
                 // Dwell segment (arrival → departure at same stop) = vertical line
@@ -434,6 +457,75 @@ class TimetablePlannerPage extends Page
                 'day_start_minutes' => $dayStartMinutes,
             ],
         ];
+    }
+
+    /**
+     * Build a downsampled, time-rescaled point list for a 'travel' segment on a
+     * physics_calculation line, reflecting the vehicle's actual speed profile (Langsamfahr-
+     * stellen, Steigungen) instead of a straight line between departure and arrival.
+     *
+     * The physics trace's own net time rarely matches the scheduled (allowance-inflated,
+     * possibly hand-edited) elapsed time between $fromMin/$toMin, so the time axis is
+     * rescaled proportionally to keep both curve endpoints anchored to the real schedule
+     * while preserving the relative shape (where the train runs slower/faster).
+     *
+     * Returns null (→ caller falls back to a straight line) when the simulation yields no
+     * usable trace, e.g. missing km/infrastructure data.
+     *
+     * @param  array<string, array{trace: array, net_s: float}>  $cache  passed by reference,
+     *                                                                   keyed by "{direction}:{vehicleId}:{kmFrom}:{kmTo}:{date}" and shared across all
+     *                                                                   segments/trains within a single getDiagramData() call.
+     * @return array<int, array{0: float, 1: float}>|null list of [km, minutes-from-day-start] points
+     */
+    private function resolvePhysicsSegmentPoints(
+        InfVehicleType $vehicle,
+        float $kmFrom,
+        float $kmTo,
+        int $fromMin,
+        int $toMin,
+        array &$cache,
+    ): ?array {
+        if (abs($kmTo - $kmFrom) < 0.0001) {
+            return null;
+        }
+
+        $direction = $kmTo >= $kmFrom ? 'ascending' : 'descending';
+        $cacheKey = "{$direction}:{$vehicle->id}:{$kmFrom}:{$kmTo}:{$this->selectedDate}";
+
+        if (! isset($cache[$cacheKey])) {
+            $service = app(InfFahrzeitberechnungService::class);
+            // km_from/km_to are passed in actual travel order (not sorted) — matching how
+            // InfTravelTimeResolverService calls the same service — so the returned trace is
+            // already ordered from the segment's real start to its real end.
+            $result = $service->calculate(
+                $this->activeLine,
+                $direction,
+                $kmFrom,
+                $kmTo,
+                $vehicle,
+                (float) $this->activeLine->default_allowance_percent,
+                (int) $this->activeLine->default_engineering_allowance_s,
+                true,
+                Carbon::parse($this->selectedDate),
+            );
+            $trace = $result['trace'] ?? [];
+            $netS = empty($trace) ? 0.0 : (float) end($trace)['time_s'];
+            $cache[$cacheKey] = ['trace' => $service->downsample($trace, 25), 'net_s' => $netS];
+        }
+
+        $trace = $cache[$cacheKey]['trace'];
+        $netS = $cache[$cacheKey]['net_s'];
+
+        if (empty($trace) || $netS <= 0) {
+            return null;
+        }
+
+        $scale = (($toMin - $fromMin) * 60) / $netS;
+
+        return array_map(
+            fn ($point) => [$point['km'], $fromMin + ($point['time_s'] * $scale) / 60],
+            $trace,
+        );
     }
 
     /**

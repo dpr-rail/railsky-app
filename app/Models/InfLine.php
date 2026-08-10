@@ -22,6 +22,18 @@ class InfLine extends Model
 
     protected $table = 'inf_lines';
 
+    /**
+     * Travel times between operational points are looked up from the fixed
+     * InfTravelTime templates (Einstellungen → Fahrplan & Trassen).
+     */
+    const CALC_METHOD_FIXED_TEMPLATE = 'fixed_template';
+
+    /**
+     * Travel times are computed on the fly via the physics simulation
+     * (InfFahrzeitberechnungService), using each train path's vehicle type.
+     */
+    const CALC_METHOD_PHYSICS = 'physics_calculation';
+
     protected $fillable = [
         'code',
         'name',
@@ -34,11 +46,16 @@ class InfLine extends Model
         'ends_in_op_id',
         'is_active',
         'reservail_route_id',
+        'travel_time_calculation_method',
+        'default_allowance_percent',
+        'default_engineering_allowance_s',
     ];
 
     protected $casts = [
         'length_km' => 'decimal:3',
         'is_active' => 'boolean',
+        'default_allowance_percent' => 'decimal:2',
+        'default_engineering_allowance_s' => 'integer',
     ];
 
     // ========================================
@@ -232,5 +249,14 @@ class InfLine extends Model
             })
             ->orderByDesc('km_from')
             ->first();
+    }
+
+    /**
+     * Whether this line uses the physics-based travel time simulation
+     * (InfFahrzeitberechnungService) instead of the fixed InfTravelTime templates.
+     */
+    public function usesPhysicsCalculation(): bool
+    {
+        return $this->travel_time_calculation_method === self::CALC_METHOD_PHYSICS;
     }
 }

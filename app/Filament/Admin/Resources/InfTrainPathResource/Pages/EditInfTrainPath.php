@@ -10,6 +10,7 @@ use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathUmlauf;
 use App\Services\InfLineAccessService;
+use App\Services\InfTravelTimeValidationService;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -197,6 +198,8 @@ class EditInfTrainPath extends EditRecord
                 'sort_order' => $idx + 1,
             ]);
         }
+
+        app(InfTravelTimeValidationService::class)->validateAndFlag($record);
     }
 
     /**

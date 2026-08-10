@@ -11,6 +11,7 @@
 .st-gleis { width: 52px; border: 1px solid #d1d5db; border-radius: 4px; padding: 3px 6px; font-size: 13px; background: #fff; color: #111827; }
 .st-ro { padding: 3px 4px; font-size: 13px; color: #374151; white-space: nowrap; }
 .st-empty { text-align: center; padding: 14px; color: #9ca3af; font-size: 12px; }
+.st-warn-icon { display: inline-block; margin-left: 3px; font-size: 12px; cursor: pointer; }
 .dark .st-table th { background: #1f2937; border-color: #374151; color: #d1d5db; }
 .dark .st-table td { border-color: #374151; }
 .dark .st-table tr:hover td { background: #111827; }
@@ -24,6 +25,7 @@
     use App\Models\InfStopType;
     use App\Models\InfTravelTime;
     use App\Services\InfLineAccessService;
+    use App\Services\InfTravelTimeResolverService;
 
     $line = app(InfLineAccessService::class)->getActiveLine();
 
@@ -66,10 +68,38 @@
             $travelTimesMap["{$tt->from_element_id}:{$tt->to_element_id}"] = $tt->travel_time_minutes;
         }
     }
+
+    // Required travel times (resolver-based, physics-aware when the line is configured for it):
+    // "fromId:toId" => minutes. Computed only for the pairs present in the currently loaded
+    // stops, using the trasse's own vehicle (fixed_template lines / no vehicle → same
+    // InfTravelTime-based result as $travelTimesMap above). Used to flag deviations inline;
+    // refreshed after "Fahrzeiten berechnen" via the stopsCalculated event.
+    $requiredTravelTimesMap = [];
+    if ($line) {
+        $record = $getRecord();
+        $vehicle = $record?->vehicleType;
+        $initialStops = json_decode($getState() ?: '[]', true) ?: [];
+        $elementIds = array_column($initialStops, 'element_id');
+
+        if (count($elementIds) > 1) {
+            $orderedElements = InfElement::whereIn('id', $elementIds)->get(['id', 'km_from'])->keyBy('id');
+            $resolver = app(InfTravelTimeResolverService::class);
+
+            for ($i = 1; $i < count($elementIds); $i++) {
+                $from = $orderedElements->get($elementIds[$i - 1]);
+                $to = $orderedElements->get($elementIds[$i]);
+                if (! $from || ! $to) {
+                    continue;
+                }
+                $direction = ((float) $from->km_from) <= ((float) $to->km_from) ? 'ascending' : 'descending';
+                $requiredTravelTimesMap["{$from->id}:{$to->id}"] = $resolver->resolveSegmentMinutes($line, $from, $to, $direction, $vehicle);
+            }
+        }
+    }
 @endphp
 
 <div
-    x-data="stopsTablePicker(@js($getState() ?: '[]'), @js($stationOpts), @js($stopTypeOpts), @js($travelTimesMap), @js($trackOptsMap))"
+    x-data="stopsTablePicker(@js($getState() ?: '[]'), @js($stationOpts), @js($stopTypeOpts), @js($travelTimesMap), @js($trackOptsMap), @js($requiredTravelTimesMap))"
     x-init="init()"
 >
     <div class="st-wrap">
@@ -99,6 +129,12 @@
                             <input type="time" class="st-time"
                                 x-model="stop.arrival_time"
                                 @change="onArrivalChange(idx)" />
+                            <span x-show="segmentDeviation(idx) === 'underrun'"
+                                class="st-warn-icon" :title="segmentDeviationTitle(idx)"
+                                @click="resetToRequired(idx)">🛑</span>
+                            <span x-show="segmentDeviation(idx) === 'overrun'"
+                                class="st-warn-icon" :title="segmentDeviationTitle(idx)"
+                                @click="resetToRequired(idx)">⚠️</span>
                         </td>
                         {{-- Abfahrt --}}
                         <td>
@@ -181,13 +217,14 @@
 </div>
 
 <script>
-function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, trackOptsMap) {
+function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, trackOptsMap, requiredTravelTimes) {
     return {
         stops: [],
         stationOpts: stationOpts,
         stopTypeOpts: stopTypeOpts,
         travelTimes: travelTimes,
         trackOptsMap: trackOptsMap || {},
+        requiredTravelTimes: requiredTravelTimes || {},
         _syncTimer: null,
 
         init() {
@@ -226,8 +263,9 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
             // where the window listener is removed (during Alpine re-init after modal close)
             // exactly when the stopsCalculated event fires. $wire.on() is managed by Livewire
             // and is guaranteed to be active after every component re-render.
-            this.$wire.on('stopsCalculated', ({ json }) => {
+            this.$wire.on('stopsCalculated', ({ json, requiredTravelTimesMap }) => {
                 if (json) this._load(json);
+                if (requiredTravelTimesMap) this.requiredTravelTimes = requiredTravelTimesMap;
             });
             this.$wire.on('stopsClear', () => {
                 this.stops = [];
@@ -247,6 +285,65 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
             const key = `${fromId}:${toId}`;
             const rev  = `${toId}:${fromId}`;
             return this.travelTimes[key] ?? this.travelTimes[rev] ?? 5;
+        },
+
+        // Unlike getTravelMins() (autofill helper, always returns a number with a 5-min
+        // fallback), this returns null when no reference value is known — absence means
+        // "no comparison possible", not "assume 5 minutes".
+        getRequiredMins(fromId, toId) {
+            const key = `${fromId}:${toId}`;
+            const rev  = `${toId}:${fromId}`;
+            const v = this.requiredTravelTimes[key] ?? this.requiredTravelTimes[rev];
+            return v === undefined ? null : v;
+        },
+
+        // Elapsed minutes between two "HH:MM" times, wrapping past midnight (operating day).
+        minutesBetween(fromTime, toTime) {
+            const [fh, fm] = fromTime.split(':').map(Number);
+            const [th, tm] = toTime.split(':').map(Number);
+            let diff = (th * 60 + tm) - (fh * 60 + fm);
+            if (diff < 0) diff += 1440;
+            return diff;
+        },
+
+        // Deviation of row idx's arrival time from the resolved required travel time to the
+        // previous stop's departure (or arrival, if it's a pass-through). Returns 'underrun'
+        // (faster than required — critical), 'overrun' (slower — extra buffer, unkritisch),
+        // or null (matches exactly / no reference value known).
+        segmentDeviation(idx) {
+            if (idx === 0) return null;
+            const prev = this.stops[idx - 1];
+            const curr = this.stops[idx];
+            const baseTime = prev.departure_time || prev.arrival_time;
+            if (!baseTime || !curr.arrival_time) return null;
+            const required = this.getRequiredMins(prev.element_id, curr.element_id);
+            if (required === null) return null;
+            const actual = this.minutesBetween(baseTime, curr.arrival_time);
+            if (actual === required) return null;
+            return actual < required ? 'underrun' : 'overrun';
+        },
+
+        segmentDeviationTitle(idx) {
+            if (!this.segmentDeviation(idx)) return '';
+            const prev = this.stops[idx - 1];
+            const curr = this.stops[idx];
+            const baseTime = prev.departure_time || prev.arrival_time;
+            const actual = this.minutesBetween(baseTime, curr.arrival_time);
+            const required = this.getRequiredMins(prev.element_id, curr.element_id);
+            const diff = actual - required;
+            return `Eingetragen ${actual} Min, benötigt ${required} Min (${diff > 0 ? '+' : ''}${diff} Min) — Klicken zum Übernehmen`;
+        },
+
+        // Click handler on the warning icon: resets this stop's arrival (and cascades onward,
+        // same as any other manual arrival edit) to the streckenseitig ermittelte Fahrzeit.
+        resetToRequired(idx) {
+            const prev = this.stops[idx - 1];
+            const curr = this.stops[idx];
+            const baseTime = prev.departure_time || prev.arrival_time;
+            const required = this.getRequiredMins(prev.element_id, curr.element_id);
+            if (!baseTime || required === null) return;
+            curr.arrival_time = this.addMins(baseTime, required);
+            this.onArrivalChange(idx);
         },
 
         addMins(time, mins) {
@@ -292,7 +389,12 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
                 const baseTime = prev.departure_time || prev.arrival_time;
                 if (!baseTime) break;
 
-                const tMins = this.getTravelMins(prev.element_id, curr.element_id);
+                // Prefer the resolver-based required time (respects the line's configured
+                // calculation method — fixed template or physics) over the plain
+                // InfTravelTime-only travelTimes map; only fall back to the latter (with its
+                // 5-min default) when no resolver value is known for this pair.
+                const required = this.getRequiredMins(prev.element_id, curr.element_id);
+                const tMins = required !== null ? required : this.getTravelMins(prev.element_id, curr.element_id);
                 curr.arrival_time = this.addMins(baseTime, tMins);
 
                 if (i < this.stops.length - 1) {

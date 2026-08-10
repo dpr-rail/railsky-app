@@ -13,7 +13,7 @@
         "doctrine/annotations": "^2.0",
         "doctrine/dbal": "^4.3",
         "filament/filament": "^4.0",
-        "filament/infolists": "*",
+        "filament/infolists": "^4.0",
         "filament/spatie-laravel-media-library-plugin": "^4.0",
         "lab404/laravel-impersonate": "^1.7",
         "laravel/framework": "^12.0",

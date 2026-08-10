@@ -302,7 +302,7 @@ class InfFahrzeitberechnungService
     /**
      * Downsample an array to at most $maxPoints while keeping first and last.
      */
-    private function downsample(array $items, int $maxPoints): array
+    public function downsample(array $items, int $maxPoints): array
     {
         $count = count($items);
 

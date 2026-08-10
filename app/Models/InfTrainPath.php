@@ -48,6 +48,7 @@ class InfTrainPath extends Model
         'train_number',
         'train_type',
         'vehicle_type',
+        'vehicle_type_id',
         'train_length_m',
         'train_weight_t',
         'max_speed_kmh',
@@ -61,6 +62,8 @@ class InfTrainPath extends Model
         'total_price',
         'created_by_id',
         'is_processed',
+        'travel_time_warning',
+        'travel_time_warning_notes',
     ];
 
     protected $casts = [
@@ -99,6 +102,15 @@ class InfTrainPath extends Model
     public function railwayOperator(): BelongsTo
     {
         return $this->belongsTo(InfRailwayOperator::class, 'railway_operator_id');
+    }
+
+    /**
+     * Vehicle used for physics-based travel time calculation (InfFahrzeitberechnungService).
+     * Required when the line's travel_time_calculation_method is 'physics_calculation'.
+     */
+    public function vehicleType(): BelongsTo
+    {
+        return $this->belongsTo(InfVehicleType::class, 'vehicle_type_id');
     }
 
     public function order(): BelongsTo

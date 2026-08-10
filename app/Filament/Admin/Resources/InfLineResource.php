@@ -13,6 +13,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -100,6 +101,34 @@ class InfLineResource extends Resource
                             ->suffix('km')
                             ->helperText(t('railsky.infrastructure.help.length_auto_calculated')),
                     ])->columns(2),
+
+                Section::make(t('railsky.infrastructure.sections.travel_time_calculation'))
+                    ->schema([
+                        Forms\Components\Select::make('travel_time_calculation_method')
+                            ->label(t('railsky.infrastructure.labels.travel_time_calculation_method'))
+                            ->options([
+                                InfLine::CALC_METHOD_FIXED_TEMPLATE => __('railsky.infrastructure.options.travel_time_calculation_method.fixed_template'),
+                                InfLine::CALC_METHOD_PHYSICS => __('railsky.infrastructure.options.travel_time_calculation_method.physics_calculation'),
+                            ])
+                            ->default(InfLine::CALC_METHOD_FIXED_TEMPLATE)
+                            ->required()
+                            ->live(),
+
+                        Forms\Components\TextInput::make('default_allowance_percent')
+                            ->label(t('railsky.infrastructure.labels.default_allowance_percent'))
+                            ->numeric()
+                            ->step(0.1)
+                            ->suffix('%')
+                            ->default(3.0)
+                            ->visible(fn (Get $get) => $get('travel_time_calculation_method') === InfLine::CALC_METHOD_PHYSICS),
+
+                        Forms\Components\TextInput::make('default_engineering_allowance_s')
+                            ->label(t('railsky.infrastructure.labels.default_engineering_allowance_s'))
+                            ->numeric()
+                            ->suffix('s')
+                            ->default(0)
+                            ->visible(fn (Get $get) => $get('travel_time_calculation_method') === InfLine::CALC_METHOD_PHYSICS),
+                    ])->columns(3),
 
                 Section::make(__('railsky.infrastructure.sections.endpoints'))
                     ->schema([

@@ -636,7 +636,6 @@ class InfrastructureApiController extends Controller
      *             @OA\Property(
      *                 property="data",
      *                 type="object",
-     *
      *                 @OA\Property(property="execution_id", type="integer"),
      *                 @OA\Property(property="element", type="object"),
      *                 @OA\Property(property="sections", type="array", @OA\Items(type="object"))

@@ -54,8 +54,8 @@ class AppServiceProvider extends ServiceProvider
                     $config = parent::documentationConfig($documentation);
 
                     $config['scanOptions']['analyser'] = new \OpenApi\Analysers\ReflectionAnalyser([
-                        new \OpenApi\Analysers\AttributeAnnotationFactory(),
-                        new \OpenApi\Analysers\DocBlockAnnotationFactory(),
+                        new \OpenApi\Analysers\AttributeAnnotationFactory,
+                        new \OpenApi\Analysers\DocBlockAnnotationFactory,
                     ]);
 
                     return $config;

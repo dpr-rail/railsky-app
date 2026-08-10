@@ -1060,6 +1060,9 @@ return [
             'length_km' => 'Länge (km)',
             'begins_in' => 'Anfang in',
             'ends_in' => 'Ende in',
+            'travel_time_calculation_method' => 'Fahrzeitermittlung',
+            'default_allowance_percent' => 'Regelzeitbeigabe',
+            'default_engineering_allowance_s' => 'Betriebliche Zuschlagszeit',
             'is_external_reference' => 'Externe Referenz',
             'external_owner_name' => 'Fremder EIU',
             'general_attributes' => 'Allgemeine Attribute',
@@ -1098,6 +1101,7 @@ return [
             'status_validity' => 'Status & Gültigkeit',
             'line_details' => 'Streckendetails',
             'technical_data' => 'Technische Daten',
+            'travel_time_calculation' => 'Fahrzeitberechnung',
             'endpoints' => 'Streckenpunkte',
             'external_reference' => 'Externe Referenz',
             'type_attributes' => 'Typspezifische Attribute',
@@ -1166,6 +1170,10 @@ return [
                 'branch_line' => 'Nebenstrecke',
                 'connecting_line' => 'Verbindungsstrecke',
                 'industrial_line' => 'Anschlussbahn',
+            ],
+            'travel_time_calculation_method' => [
+                'fixed_template' => 'Feste Fahrzeit-Vorlagen',
+                'physics_calculation' => 'Physikalische Berechnung',
             ],
         ],
         'actions' => [
@@ -1721,6 +1729,8 @@ return [
             'labels' => [
                 'train_number' => 'Zugnummer',
                 'vehicle_type' => 'Fahrzeugtyp',
+                'vehicle_type_id' => 'Fahrzeugtyp (für Fahrzeitberechnung)',
+                'travel_time_warning' => 'Fahrzeit',
                 'length_m' => 'Länge (m)',
                 'weight_t' => 'Gewicht (t)',
                 'max_speed_kmh' => 'vmax (km/h)',
@@ -1763,6 +1773,7 @@ return [
             'messages' => [
                 'missing_route_input' => 'Bitte Von, Bis und Abfahrtszeit angeben',
                 'crossing_conflict_detected' => '⚠️ Kreuzungskonflikt erkannt',
+                'no_vehicle_for_physics_calculation' => 'Kein Fahrzeugtyp für diese Trasse gewählt — feste Fahrzeit-Vorlagen wurden als Fallback verwendet.',
                 'please_calculate_route_first' => 'Bitte zuerst "Laufweg berechnen" klicken.',
                 'confirmed' => 'Trasse bestätigt',
                 'rejected' => 'Trasse abgelehnt',

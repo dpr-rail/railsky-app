@@ -17,8 +17,9 @@ use App\Models\InfTimetablePrice;
 use App\Models\InfTimetableStopDefault;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
-use App\Models\InfTravelTime;
+use App\Models\InfVehicleType;
 use App\Services\InfLineAccessService;
+use App\Services\InfTravelTimeResolverService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -94,6 +95,12 @@ class InfTrainPathResource extends Resource
                     ->required()->live(),
                 Forms\Components\TextInput::make('vehicle_type')
                     ->label(t('railsky.infrastructure.train_path.labels.vehicle_type'))->maxLength(100)->placeholder('z.B. VT 642'),
+                Forms\Components\Select::make('vehicle_type_id')
+                    ->label(t('railsky.infrastructure.train_path.labels.vehicle_type_id'))
+                    ->options(fn () => InfVehicleType::active()->orderBy('name')->pluck('name', 'id'))
+                    ->searchable()
+                    ->visible(fn () => app(InfLineAccessService::class)->getActiveLine()?->usesPhysicsCalculation())
+                    ->required(fn () => app(InfLineAccessService::class)->getActiveLine()?->usesPhysicsCalculation()),
                 Forms\Components\TextInput::make('train_length_m')
                     ->label(t('railsky.infrastructure.train_path.labels.length_m'))->numeric()->step(0.1),
                 Forms\Components\TextInput::make('train_weight_t')
@@ -194,6 +201,12 @@ class InfTrainPathResource extends Resource
                                 }
 
                                 $direction = $fromIdx <= $toIdx ? 'ascending' : 'descending';
+
+                                // Vehicle for physics-based travel time calculation (per-trasse only, no line default)
+                                $vehicleTypeId = (int) $get('vehicle_type_id');
+                                $vehicle = $vehicleTypeId ? InfVehicleType::find($vehicleTypeId) : null;
+                                $travelTimeResolver = app(InfTravelTimeResolverService::class);
+                                $requiredTravelTimesMap = [];
 
                                 // Pre-load ZLM templates for all stations on this line
                                 $zlmMessages = InfTimetableLocationMessage::where('is_active', true)
@@ -370,9 +383,8 @@ class InfTrainPathResource extends Resource
                                         $departure = $currentTime;
                                     } else {
                                         $prev = $stationList[$idx - 1];
-                                        $tt = InfTravelTime::findBetween($prev->id, $station->id)
-                                            ?? InfTravelTime::findBetween($station->id, $prev->id);
-                                        $tMins = $tt ? $tt->travel_time_minutes : 5;
+                                        $tMins = $travelTimeResolver->resolveSegmentMinutes($line, $prev, $station, $direction, $vehicle);
+                                        $requiredTravelTimesMap["{$prev->id}:{$station->id}"] = $tMins;
                                         $arrival = $addMins($currentTime, $tMins);
 
                                         if ($idx === $count - 1) {
@@ -446,9 +458,16 @@ class InfTrainPathResource extends Resource
                                 }
                                 // ──────────────────────────────────────────────────────────────────
 
+                                if ($travelTimeResolver->usesFixedTemplateFallback($line, $vehicle)) {
+                                    Notification::make()
+                                        ->warning()
+                                        ->title(__('railsky.infrastructure.train_path.messages.no_vehicle_for_physics_calculation'))
+                                        ->send();
+                                }
+
                                 $json = json_encode($stops);
                                 $set('stops_json', $json);
-                                $livewire->dispatch('stopsCalculated', json: $json);
+                                $livewire->dispatch('stopsCalculated', json: $json, requiredTravelTimesMap: $requiredTravelTimesMap);
                             })
                     ),
             ]),
@@ -639,6 +658,19 @@ class InfTrainPathResource extends Resource
                     ->label(t('railsky.infrastructure.train_path.sections.fee'))
                     ->money('EUR')
                     ->placeholder('–'),
+                Tables\Columns\IconColumn::make('travel_time_warning')
+                    ->label(t('railsky.infrastructure.train_path.labels.travel_time_warning'))
+                    ->icon(fn (?string $state): ?string => match ($state) {
+                        'underrun' => 'heroicon-o-no-symbol',
+                        'overrun' => 'heroicon-o-exclamation-triangle',
+                        default => null,
+                    })
+                    ->color(fn (?string $state): ?string => match ($state) {
+                        'underrun' => 'danger',
+                        'overrun' => 'warning',
+                        default => null,
+                    })
+                    ->tooltip(fn ($record) => $record->travel_time_warning_notes),
             ])
             ->defaultSort('train_number')
             ->filters([

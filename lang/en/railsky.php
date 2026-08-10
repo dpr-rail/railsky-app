@@ -2888,6 +2888,9 @@ return [
             'length_km' => 'Length (km)',
             'begins_in' => 'Begins in',
             'ends_in' => 'Ends in',
+            'travel_time_calculation_method' => 'Travel Time Calculation',
+            'default_allowance_percent' => 'Standard Allowance',
+            'default_engineering_allowance_s' => 'Engineering Allowance',
             'is_external_reference' => 'External Reference',
             'external_owner_name' => 'External Owner',
             'general_attributes' => 'General Attributes',
@@ -2926,6 +2929,7 @@ return [
             'status_validity' => 'Status & Validity',
             'line_details' => 'Line Details',
             'technical_data' => 'Technical Data',
+            'travel_time_calculation' => 'Travel Time Calculation',
             'endpoints' => 'Endpoints',
             'external_reference' => 'External Reference',
             'type_attributes' => 'Type-specific Attributes',
@@ -2994,6 +2998,10 @@ return [
                 'branch_line' => 'Branch Line',
                 'connecting_line' => 'Connecting Line',
                 'industrial_line' => 'Industrial Line',
+            ],
+            'travel_time_calculation_method' => [
+                'fixed_template' => 'Fixed Travel Time Templates',
+                'physics_calculation' => 'Physics-based Calculation',
             ],
         ],
         'actions' => [
@@ -3549,6 +3557,8 @@ return [
             'labels' => [
                 'train_number' => 'Train Number',
                 'vehicle_type' => 'Vehicle Type',
+                'vehicle_type_id' => 'Vehicle Type (for travel time calculation)',
+                'travel_time_warning' => 'Travel Time',
                 'length_m' => 'Length (m)',
                 'weight_t' => 'Weight (t)',
                 'max_speed_kmh' => 'vmax (km/h)',
@@ -3591,6 +3601,7 @@ return [
             'messages' => [
                 'missing_route_input' => 'Please enter From, To and departure time',
                 'crossing_conflict_detected' => '⚠️ Crossing conflict detected',
+                'no_vehicle_for_physics_calculation' => 'No vehicle type selected for this train path — fixed travel time templates were used as a fallback.',
                 'please_calculate_route_first' => 'Please click "Calculate Route" first.',
                 'confirmed' => 'Train path confirmed',
                 'rejected' => 'Train path rejected',

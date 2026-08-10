@@ -6,6 +6,7 @@ use App\Models\InfLine;
 use Filament\Actions;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -51,6 +52,28 @@ class InfLinesTable extends BaseSettingsTable
                 'branch' => 'Nebenbahn',
                 'industrial' => 'Industriebahn',
             ]),
+            Select::make('travel_time_calculation_method')
+                ->label('Fahrzeitermittlung')
+                ->options([
+                    InfLine::CALC_METHOD_FIXED_TEMPLATE => 'Feste Fahrzeit-Vorlagen',
+                    InfLine::CALC_METHOD_PHYSICS => 'Physikalische Berechnung',
+                ])
+                ->default(InfLine::CALC_METHOD_FIXED_TEMPLATE)
+                ->required()
+                ->live(),
+            TextInput::make('default_allowance_percent')
+                ->label('Regelzeitbeigabe')
+                ->numeric()
+                ->step(0.1)
+                ->suffix('%')
+                ->default(3.0)
+                ->visible(fn (Get $get) => $get('travel_time_calculation_method') === InfLine::CALC_METHOD_PHYSICS),
+            TextInput::make('default_engineering_allowance_s')
+                ->label('Betriebliche Zuschlagszeit')
+                ->numeric()
+                ->suffix('s')
+                ->default(0)
+                ->visible(fn (Get $get) => $get('travel_time_calculation_method') === InfLine::CALC_METHOD_PHYSICS),
         ];
     }
 }

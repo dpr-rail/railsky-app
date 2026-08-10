@@ -351,7 +351,20 @@
                     for (const seg of train.segments) {
                         const sw   = seg.type === 'dwell' ? 3 : 2;
                         const dash = seg.type === 'dwell' ? '4,2' : 'none';
-                        s.push(`<line x1="${this.segX1(seg)}" y1="${this.timeToY(seg.y1_min)}" x2="${this.segX2(seg)}" y2="${this.timeToY(seg.y2_min)}" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`);
+                        // Physics-calculation lines carry a curve (points[[km,min],...]) reflecting the
+                        // vehicle's actual speed profile instead of a straight line — see
+                        // TimetablePlannerPage::resolvePhysicsSegmentPoints(). Endpoints reuse
+                        // segX1/segX2 (which apply the per-track offset); interior points don't need it.
+                        if (seg.points && seg.points.length > 1) {
+                            const n = seg.points.length;
+                            const pts = seg.points.map((p, i) => {
+                                const x = i === 0 ? this.segX1(seg) : (i === n - 1 ? this.segX2(seg) : this.kmToX(p[0]));
+                                return `${x},${this.timeToY(p[1])}`;
+                            }).join(' ');
+                            s.push(`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`);
+                        } else {
+                            s.push(`<line x1="${this.segX1(seg)}" y1="${this.timeToY(seg.y1_min)}" x2="${this.segX2(seg)}" y2="${this.timeToY(seg.y2_min)}" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`);
+                        }
                     }
                     if (train.segments.length > 0) {
                         const lx  = this.trainLabelX(train);

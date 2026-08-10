@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathUmlauf;
 use App\Services\InfLineAccessService;
+use App\Services\InfTravelTimeValidationService;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -384,6 +385,8 @@ class CreateInfTrainPath extends CreateRecord
                 'sort_order' => $idx + 1,
             ]);
         }
+
+        app(InfTravelTimeValidationService::class)->validateAndFlag($record);
 
         if ($this->saveAndCreateNextInUmlauf) {
             // Ensure the record has an Umlauf — create one if needed

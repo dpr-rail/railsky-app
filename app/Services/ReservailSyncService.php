@@ -929,6 +929,8 @@ class ReservailSyncService
                         ]);
                     }
                 }
+
+                app(InfTravelTimeValidationService::class)->validateAndFlag($trainPath);
             }
 
             return;
@@ -976,6 +978,8 @@ class ReservailSyncService
                 ]);
             }
         }
+
+        app(InfTravelTimeValidationService::class)->validateAndFlag($trainPath);
     }
 
     private function createStopsForTrainPath(InfTrainPath $trainPath, array $stops): void
