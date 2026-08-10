@@ -38,6 +38,31 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Restore legacy @OA\... docblock-style Swagger annotation scanning.
+        // L5Swagger 10.x hard-codes an AttributeAnnotationFactory-only analyser
+        // (PHP 8 attributes), silently dropping the classic PHPDoc-style @OA\...
+        // annotations used throughout our Api\V1 controllers — `l5-swagger:generate`
+        // would otherwise produce an empty document. Re-add DocBlockAnnotationFactory
+        // (swagger-php's own default pairing) by decorating L5Swagger's ConfigFactory
+        // rather than writing the analyser object into config() — the latter breaks
+        // `php artisan config:cache`, which eagerly var_export()s every config value.
+        $this->app->bind(\L5Swagger\ConfigFactory::class, function () {
+            return new class extends \L5Swagger\ConfigFactory
+            {
+                public function documentationConfig(?string $documentation = null): array
+                {
+                    $config = parent::documentationConfig($documentation);
+
+                    $config['scanOptions']['analyser'] = new \OpenApi\Analysers\ReflectionAnalyser([
+                        new \OpenApi\Analysers\AttributeAnnotationFactory(),
+                        new \OpenApi\Analysers\DocBlockAnnotationFactory(),
+                    ]);
+
+                    return $config;
+                }
+            };
+        });
+
         // Register infrastructure and personnel subdirectory migrations for auto-discovery
         $this->loadMigrationsFrom([
             database_path('migrations/infrastructure'),

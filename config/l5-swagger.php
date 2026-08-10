@@ -49,6 +49,27 @@ return [
                 ],
             ],
         ],
+        'infrastructure' => [
+            'api' => [
+                'title' => 'Infrastructure Management API',
+            ],
+            'routes' => [
+                'api' => 'docs/infrastructure/json',
+                'docs' => 'docs/infrastructure',
+                'oauth2_callback' => 'api/oauth2-callback/infrastructure',
+            ],
+            'paths' => [
+                'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
+                'swagger_ui_assets_path' => env('L5_SWAGGER_UI_ASSETS_PATH', 'vendor/swagger-api/swagger-ui/dist/'),
+                'docs_json' => 'infrastructure-docs.json',
+                'docs_yaml' => 'infrastructure-docs.yaml',
+                'format_to_use_for_docs' => env('L5_FORMAT_TO_USE_FOR_DOCS', 'json'),
+                'annotations' => [
+                    base_path('app/Http/Controllers/Controller.php'),
+                    base_path('app/Http/Controllers/Api/V1/InfrastructureApiController.php'),
+                ],
+            ],
+        ],
     ],
     'defaults' => [
         'routes' => [

@@ -20,6 +20,32 @@ class InfrastructureApiController extends Controller
     // Sync
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/sync/initial",
+     *     tags={"Infrastructure"},
+     *     summary="Initial full sync of infrastructure data",
+     *     description="Returns the complete set of lines, elements, inspections, and open defects for offline use by the mobile app.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="lines", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="elements", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="inspections", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="defects", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="sync_timestamp", type="string", format="date-time")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated")
+     * )
+     */
     public function syncInitial(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -33,6 +59,42 @@ class InfrastructureApiController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/sync/delta",
+     *     tags={"Infrastructure"},
+     *     summary="Delta sync of infrastructure data",
+     *     description="Returns lines, elements, inspections, and defects updated since the given timestamp.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="since",
+     *         in="query",
+     *         required=true,
+     *         description="Fetch records updated since this timestamp",
+     *
+     *         @OA\Schema(type="string", format="date-time")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="lines", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="elements", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="inspections", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="defects", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="sync_timestamp", type="string", format="date-time")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function syncDelta(Request $request): JsonResponse
     {
         $request->validate(['since' => 'required|date']);
@@ -52,6 +114,42 @@ class InfrastructureApiController extends Controller
     // Lines
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/lines",
+     *     tags={"Infrastructure"},
+     *     summary="Get a list of all infrastructure lines",
+     *     description="Returns all lines (Strecken) with their basic attributes.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *
+     *                 @OA\Items(
+     *                     type="object",
+     *
+     *                     @OA\Property(property="id", type="integer"),
+     *                     @OA\Property(property="code", type="string"),
+     *                     @OA\Property(property="name", type="string"),
+     *                     @OA\Property(property="description", type="string", nullable=true),
+     *                     @OA\Property(property="length_km", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="updated_at", type="string", format="date-time")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated")
+     * )
+     */
     public function lines(Request $request): JsonResponse
     {
         $lines = $this->getLinesForUser($request->user());
@@ -63,6 +161,59 @@ class InfrastructureApiController extends Controller
     // Elements
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/elements",
+     *     tags={"Infrastructure"},
+     *     summary="Get a list of infrastructure elements",
+     *     description="Returns infrastructure elements (Anlagen), optionally filtered by line.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="line_id",
+     *         in="query",
+     *         required=false,
+     *         description="Filter elements by line ID",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *
+     *                 @OA\Items(
+     *                     type="object",
+     *
+     *                     @OA\Property(property="id", type="integer"),
+     *                     @OA\Property(property="line_id", type="integer", nullable=true),
+     *                     @OA\Property(property="parent_id", type="integer", nullable=true),
+     *                     @OA\Property(property="element_type_id", type="integer", nullable=true),
+     *                     @OA\Property(property="element_type_code", type="string", nullable=true),
+     *                     @OA\Property(property="element_type_name", type="string", nullable=true),
+     *                     @OA\Property(property="code", type="string"),
+     *                     @OA\Property(property="name", type="string"),
+     *                     @OA\Property(property="km_from", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="km_to", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="latitude", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="longitude", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="state", type="string", nullable=true),
+     *                     @OA\Property(property="updated_at", type="string", format="date-time")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated")
+     * )
+     */
     public function elements(Request $request): JsonResponse
     {
         $query = InfElement::with(['elementType', 'line', 'parent'])
@@ -75,6 +226,38 @@ class InfrastructureApiController extends Controller
         return response()->json(['data' => $query->get()->map(fn ($e) => $this->formatElement($e))]);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/elements/{id}",
+     *     tags={"Infrastructure"},
+     *     summary="Get a specific infrastructure element by ID",
+     *     description="Returns a single element with its type, line, parent, children, and open defects.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the element",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Element not found")
+     * )
+     */
     public function elementDetail(int $id): JsonResponse
     {
         $element = InfElement::with([
@@ -92,6 +275,28 @@ class InfrastructureApiController extends Controller
     // Inspections
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/inspections",
+     *     tags={"Infrastructure"},
+     *     summary="Get scheduled and in-progress inspections",
+     *     description="Returns inspection executions that are still scheduled or in progress, ordered by planned date.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="data", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated")
+     * )
+     */
     public function inspections(Request $request): JsonResponse
     {
         $inspections = $this->getInspectionsForUser($request->user());
@@ -99,6 +304,65 @@ class InfrastructureApiController extends Controller
         return response()->json(['data' => $inspections->values()]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/v1/infrastructure/inspections/{id}/execute",
+     *     tags={"Infrastructure"},
+     *     summary="Record the execution of an inspection",
+     *     description="Updates an inspection execution with its status, result, and per-criteria results.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the inspection execution",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *             required={"status"},
+     *
+     *             @OA\Property(property="status", type="string", enum={"in_progress", "completed"}),
+     *             @OA\Property(property="result", type="string", enum={"passed", "failed", "conditional"}, nullable=true),
+     *             @OA\Property(property="observations", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="notes", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="signature_data", type="string", nullable=true),
+     *             @OA\Property(property="overall_score", type="number", format="float", minimum=0, maximum=100, nullable=true),
+     *             @OA\Property(
+     *                 property="criteria_results",
+     *                 type="array",
+     *                 nullable=true,
+     *
+     *                 @OA\Items(
+     *                     type="object",
+     *
+     *                     @OA\Property(property="criteria_id", type="integer"),
+     *                     @OA\Property(property="value", type="string"),
+     *                     @OA\Property(property="passed", type="boolean", nullable=true),
+     *                     @OA\Property(property="notes", type="string", maxLength=500, nullable=true)
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Execution updated",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="object"))
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Inspection execution not found"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function executeInspection(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
@@ -152,6 +416,42 @@ class InfrastructureApiController extends Controller
     // Defects
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/defects",
+     *     tags={"Infrastructure"},
+     *     summary="Get a list of defects",
+     *     description="Returns defects, optionally filtered by status and/or line, ordered by creation date descending.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         required=false,
+     *         description="Filter by defect status",
+     *
+     *         @OA\Schema(type="string", enum={"open", "in_progress", "resolved", "verified"})
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="line_id",
+     *         in="query",
+     *         required=false,
+     *         description="Filter defects by line ID",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="array", @OA\Items(type="object")))
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated")
+     * )
+     */
     public function defects(Request $request): JsonResponse
     {
         $query = InfDefect::with(['element', 'line', 'reportedBy'])
@@ -169,6 +469,46 @@ class InfrastructureApiController extends Controller
         return response()->json(['data' => $query->get()]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/v1/infrastructure/defects",
+     *     tags={"Infrastructure"},
+     *     summary="Report a new defect",
+     *     description="Creates a new defect (Mangel), optionally linked to an element, line, or inspection execution.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *             required={"title", "severity"},
+     *
+     *             @OA\Property(property="element_id", type="integer", nullable=true),
+     *             @OA\Property(property="line_id", type="integer", nullable=true),
+     *             @OA\Property(property="inspection_execution_id", type="integer", nullable=true),
+     *             @OA\Property(property="title", type="string", maxLength=255),
+     *             @OA\Property(property="description", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="severity", type="string", enum={"critical", "major", "minor"}),
+     *             @OA\Property(property="km_location", type="number", format="float", nullable=true),
+     *             @OA\Property(property="latitude", type="number", format="float", minimum=-90, maximum=90, nullable=true),
+     *             @OA\Property(property="longitude", type="number", format="float", minimum=-180, maximum=180, nullable=true),
+     *             @OA\Property(property="photos", type="array", nullable=true, @OA\Items(type="string")),
+     *             @OA\Property(property="due_date", type="string", format="date", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=201,
+     *         description="Defect created",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="object"))
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function createDefect(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -195,6 +535,51 @@ class InfrastructureApiController extends Controller
         return response()->json(['data' => $defect->load(['element', 'line'])], 201);
     }
 
+    /**
+     * @OA\Patch(
+     *     path="/api/v1/infrastructure/defects/{id}",
+     *     tags={"Infrastructure"},
+     *     summary="Update a defect",
+     *     description="Updates the status, notes, severity, due date, photos, or location of an existing defect.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the defect",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="status", type="string", enum={"open", "in_progress", "resolved", "verified"}, nullable=true),
+     *             @OA\Property(property="user_notes", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="severity", type="string", enum={"critical", "major", "minor"}, nullable=true),
+     *             @OA\Property(property="due_date", type="string", format="date", nullable=true),
+     *             @OA\Property(property="photos", type="array", nullable=true, @OA\Items(type="string")),
+     *             @OA\Property(property="latitude", type="number", format="float", minimum=-90, maximum=90, nullable=true),
+     *             @OA\Property(property="longitude", type="number", format="float", minimum=-180, maximum=180, nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Defect updated",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="object"))
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Defect not found"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function updateDefect(Request $request, int $id): JsonResponse
     {
         $defect = InfDefect::findOrFail($id);
@@ -224,6 +609,45 @@ class InfrastructureApiController extends Controller
     // Checklist
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/infrastructure/executions/{id}/checklist",
+     *     tags={"Infrastructure"},
+     *     summary="Get the checklist for an inspection execution",
+     *     description="Returns the parent and child checklist sections (grouped by element type) for the given inspection execution, including any existing results and measurement history.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the inspection execution",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="object",
+     *
+     *                 @OA\Property(property="execution_id", type="integer"),
+     *                 @OA\Property(property="element", type="object"),
+     *                 @OA\Property(property="sections", type="array", @OA\Items(type="object"))
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Inspection execution not found")
+     * )
+     */
     public function executionChecklist(int $id): JsonResponse
     {
         $execution = InfInspectionExecution::with([
@@ -295,6 +719,62 @@ class InfrastructureApiController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/v1/infrastructure/executions/{id}/checklist/results",
+     *     tags={"Infrastructure"},
+     *     summary="Save checklist results for an inspection execution",
+     *     description="Stores or updates the results for one or more checklist items on the given inspection execution.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the inspection execution",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *             required={"results"},
+     *
+     *             @OA\Property(
+     *                 property="results",
+     *                 type="array",
+     *
+     *                 @OA\Items(
+     *                     type="object",
+     *                     required={"checklist_item_id", "element_id"},
+     *
+     *                     @OA\Property(property="checklist_item_id", type="integer"),
+     *                     @OA\Property(property="element_id", type="integer"),
+     *                     @OA\Property(property="result", type="string", enum={"ok", "nok", "not_applicable"}, nullable=true),
+     *                     @OA\Property(property="measurement_value", type="number", format="float", nullable=true),
+     *                     @OA\Property(property="comment", type="string", maxLength=2000, nullable=true),
+     *                     @OA\Property(property="photos", type="array", nullable=true, @OA\Items(type="string")),
+     *                     @OA\Property(property="documents", type="array", nullable=true, @OA\Items(type="string"))
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Results saved",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="object"))
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Inspection execution not found"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
+     */
     public function saveChecklistResults(Request $request, int $id): JsonResponse
     {
         $execution = InfInspectionExecution::withoutTrashed()->findOrFail($id);
@@ -341,6 +821,76 @@ class InfrastructureApiController extends Controller
         return response()->json(['data' => $execution->fresh(['checklistResults'])]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/api/v1/infrastructure/executions/{id}/complete",
+     *     tags={"Infrastructure"},
+     *     summary="Complete an inspection execution",
+     *     description="Finalizes an inspection execution. If checklist findings require a defect decision and none was supplied, responds with HTTP 422 and the list of findings that need a decision instead of completing.",
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="The ID of the inspection execution",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=false,
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(
+     *                 property="defect_decisions",
+     *                 type="array",
+     *                 nullable=true,
+     *
+     *                 @OA\Items(
+     *                     type="object",
+     *                     required={"result_id", "create_defect"},
+     *
+     *                     @OA\Property(property="result_id", type="integer"),
+     *                     @OA\Property(property="create_defect", type="boolean"),
+     *                     @OA\Property(property="title", type="string", maxLength=255, nullable=true),
+     *                     @OA\Property(property="severity", type="string", enum={"critical", "major", "minor"}, nullable=true),
+     *                     @OA\Property(property="due_date", type="string", format="date", nullable=true),
+     *                     @OA\Property(property="reason", type="string", maxLength=2000, nullable=true)
+     *                 )
+     *             ),
+     *             @OA\Property(property="result", type="string", enum={"passed", "failed", "conditional"}, nullable=true),
+     *             @OA\Property(property="observations", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="notes", type="string", maxLength=2000, nullable=true),
+     *             @OA\Property(property="overall_score", type="number", format="float", minimum=0, maximum=100, nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Execution completed",
+     *
+     *         @OA\JsonContent(type="object", @OA\Property(property="data", type="object"))
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error, or defect decisions are required before the execution can be completed",
+     *
+     *         @OA\JsonContent(
+     *             type="object",
+     *
+     *             @OA\Property(property="requires_defect_decisions", type="boolean", example=true),
+     *             @OA\Property(property="findings", type="array", @OA\Items(type="object"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=404, description="Inspection execution not found")
+     * )
+     */
     public function completeExecution(Request $request, int $id): JsonResponse
     {
         $execution = InfInspectionExecution::with(['element', 'checklistResults.checklistItem'])->withoutTrashed()->findOrFail($id);

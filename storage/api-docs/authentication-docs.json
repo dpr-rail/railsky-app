@@ -75,10 +75,6 @@
                                                     "format": "email",
                                                     "example": "test@example.com"
                                                 },
-                                                "tenant_id": {
-                                                    "type": "string",
-                                                    "example": "tenant1"
-                                                },
                                                 "user_type": {
                                                     "type": "string",
                                                     "example": "employee"

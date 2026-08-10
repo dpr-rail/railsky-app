@@ -3,7 +3,7 @@
         $viewData = $this->getViewData();
     @endphp
 
-    <link rel="stylesheet" type="text/css" href="{{ asset('vendor/swagger-api/swagger-ui/dist/swagger-ui.css') }}" media="all">
+    <link rel="stylesheet" type="text/css" href="{{ l5_swagger_asset('authentication', 'swagger-ui.css') }}" media="all">
     <style id="swagger-scoped-styles">
         /* Container */
         .swagger-container {
@@ -202,11 +202,10 @@
                 </div>
                 <div class="flex-1">
                     <h3 class="text-sm font-medium text-blue-900 dark:text-blue-100">
-                        Interactive API Documentation
+                        {{ __('railsky.pages.api_documentation.intro_title') }}
                     </h3>
                     <p class="mt-1 text-sm text-blue-700 dark:text-blue-300">
-                        Explore the RailSky API with interactive documentation powered by Swagger/OpenAPI.
-                        Use the "Try it out" functionality to test endpoints directly from your browser.
+                        {{ __('railsky.pages.api_documentation.intro_description') }}
                     </p>
                 </div>
             </div>
@@ -223,10 +222,10 @@
                     </div>
                     <div class="flex-1">
                         <h3 class="text-sm font-medium text-yellow-900 dark:text-yellow-100">
-                            No API Key Found
+                            {{ __('railsky.pages.api_documentation.no_key_title') }}
                         </h3>
                         <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
-                            You don't have an active API key yet. Create one to start using the API with third-party integrations.
+                            {{ __('railsky.pages.api_documentation.no_key_description') }}
                         </p>
                         <div class="mt-3">
                             <a href="/api-keys"
@@ -234,7 +233,7 @@
                                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                                 </svg>
-                                Create API Key
+                                {{ __('railsky.pages.api_documentation.create_api_key') }}
                             </a>
                         </div>
                     </div>
@@ -253,8 +252,8 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">API Keys</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Manage API keys</p>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ __('railsky.pages.api_documentation.quick_links.api_keys_title') }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('railsky.pages.api_documentation.quick_links.api_keys_subtitle') }}</p>
             </div>
         </a>
 
@@ -266,8 +265,8 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">Module &amp; Features</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Manage enabled modules</p>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ __('railsky.pages.api_documentation.quick_links.modules_title') }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('railsky.pages.api_documentation.quick_links.modules_subtitle') }}</p>
             </div>
         </a>
 
@@ -278,8 +277,8 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">Rate Limit</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">1,000 requests/hour</p>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ __('railsky.pages.api_documentation.quick_links.rate_limit_title') }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('railsky.pages.api_documentation.quick_links.rate_limit_value') }}</p>
             </div>
         </div>
     </div>
@@ -290,7 +289,7 @@
             <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
             </svg>
-            Authentication API
+            {{ __('railsky.pages.api_documentation.auth_section_title') }}
         </h2>
 
         {{-- Authentication Methods Info --}}
@@ -301,16 +300,15 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
-                    Method 1: User Login (Mobile Apps)
+                    {{ __('railsky.pages.api_documentation.method_login.title') }}
                 </h3>
                 <p class="text-xs text-blue-700 dark:text-blue-300 mb-2">
-                    For mobile apps and user-specific access
+                    {{ __('railsky.pages.api_documentation.method_login.subtitle') }}
                 </p>
                 <ul class="text-xs text-blue-600 dark:text-blue-400 space-y-1 ml-4 list-disc">
-                    <li>User logs in with email/password</li>
-                    <li>Receives temporary Sanctum token</li>
-                    <li>Token tied to specific user</li>
-                    <li>Can logout and revoke token</li>
+                    @foreach (__('railsky.pages.api_documentation.method_login.points') as $point)
+                        <li>{{ $point }}</li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -320,16 +318,15 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                     </svg>
-                    Method 2: API Key (Integrations)
+                    {{ __('railsky.pages.api_documentation.method_key.title') }}
                 </h3>
                 <p class="text-xs text-green-700 dark:text-green-300 mb-2">
-                    For third-party systems and server-to-server
+                    {{ __('railsky.pages.api_documentation.method_key.subtitle') }}
                 </p>
                 <ul class="text-xs text-green-600 dark:text-green-400 space-y-1 ml-4 list-disc">
-                    <li>Admin creates persistent API key</li>
-                    <li>No login required</li>
-                    <li>Tenant-wide access (no user context)</li>
-                    <li>Never expires (until revoked)</li>
+                    @foreach (__('railsky.pages.api_documentation.method_key.points') as $point)
+                        <li>{{ $point }}</li>
+                    @endforeach
                 </ul>
             </div>
         </div>
@@ -341,11 +338,11 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
-                🎯 Your Credentials (Click to Copy)
+                {{ __('railsky.pages.api_documentation.credentials_title') }}
             </h3>
             <div class="grid grid-cols-1 gap-2">
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-purple-700 dark:text-purple-300 w-24">Email:</span>
+                    <span class="text-xs text-purple-700 dark:text-purple-300 w-24">{{ __('railsky.pages.api_documentation.credentials_email_label') }}</span>
                     <code class="flex-1 bg-white dark:bg-gray-700 px-3 py-1.5 rounded text-xs text-purple-900 dark:text-purple-100 font-mono cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-800 transition"
                           onclick="navigator.clipboard.writeText('{{ auth()->user()->email }}'); this.classList.add('ring-2', 'ring-purple-500'); setTimeout(() => this.classList.remove('ring-2', 'ring-purple-500'), 500);"
                           title="Click to copy">
@@ -353,16 +350,22 @@
                     </code>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-purple-700 dark:text-purple-300 w-24">Device Name:</span>
+                    <span class="text-xs text-purple-700 dark:text-purple-300 w-24">{{ __('railsky.pages.api_documentation.credentials_device_label') }}</span>
                     <code class="flex-1 bg-white dark:bg-gray-700 px-3 py-1.5 rounded text-xs text-purple-900 dark:text-purple-100 font-mono cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-800 transition"
                           onclick="navigator.clipboard.writeText('Swagger UI'); this.classList.add('ring-2', 'ring-purple-500'); setTimeout(() => this.classList.remove('ring-2', 'ring-purple-500'), 500);"
                           title="Click to copy">
                         Swagger UI
                     </code>
                 </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-purple-700 dark:text-purple-300 w-24">{{ __('railsky.pages.api_documentation.credentials_password_label') }}</span>
+                    <span class="flex-1 bg-white dark:bg-gray-700 px-3 py-1.5 rounded text-xs text-purple-500 dark:text-purple-400 font-mono italic">
+                        {{ __('railsky.pages.api_documentation.credentials_password_hint') }}
+                    </span>
+                </div>
             </div>
             <p class="text-xs text-purple-600 dark:text-purple-400 mt-2 italic">
-                💡 Click on any field to copy to clipboard, then paste into the login form below
+                {{ __('railsky.pages.api_documentation.credentials_hint') }}
             </p>
         </div>
         @endif
@@ -370,24 +373,24 @@
         {{-- Instructions --}}
         <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-4">
             <h3 class="text-sm font-medium text-yellow-900 dark:text-yellow-100 mb-2">
-                📝 Step-by-Step: Testing in Swagger UI
+                {{ __('railsky.pages.api_documentation.steps_title') }}
             </h3>
             <ol class="text-sm text-yellow-700 dark:text-yellow-300 space-y-2 ml-4 list-decimal">
-                <li><strong>Get Token:</strong> Expand <strong>POST /api/v1/auth/login</strong> below</li>
-                <li>Click "<strong>Try it out</strong>" and fill in your credentials @if(auth()->user())<span class="text-xs">(copy from box above ⬆️)</span>@endif</li>
-                <li>Click "<strong>Execute</strong>" → Response shows: <code class="bg-white dark:bg-gray-700 px-2 py-1 rounded">{"token": "1|aBc123..."}</code></li>
-                <li><strong>Copy the entire token</strong> (e.g., <code>1|aBc123XyZ...</code>)</li>
-                <li>Click the green "<strong>🔓 Authorize</strong>" button (top-right of Swagger UI)</li>
-                <li>In the popup, paste the token into "<strong>Value:</strong>" field<br>
-                    <span class="text-xs italic">⚠️ Do NOT add "Bearer" - just paste the token directly!</span>
+                <li>{!! __('railsky.pages.api_documentation.steps.step1') !!}</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step2') !!} @if(auth()->user())<span class="text-xs">{{ __('railsky.pages.api_documentation.steps.step2_hint') }}</span>@endif</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step3') !!}</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step4') !!}</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step5') !!}</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step6') !!}<br>
+                    <span class="text-xs italic">{{ __('railsky.pages.api_documentation.steps.step6_hint') }}</span>
                 </li>
-                <li>Click "<strong>Authorize</strong>", then "<strong>Close</strong>"</li>
-                <li>✅ Lock icon changes to 🔒 - You're authenticated!</li>
+                <li>{!! __('railsky.pages.api_documentation.steps.step7') !!}</li>
+                <li>{{ __('railsky.pages.api_documentation.steps.step8') }}</li>
             </ol>
             <div class="mt-3 p-3 bg-white dark:bg-gray-700 rounded border border-yellow-300 dark:border-yellow-700">
-                <p class="text-xs text-yellow-900 dark:text-yellow-100 font-semibold mb-1">💡 Alternative: Use API Key</p>
+                <p class="text-xs text-yellow-900 dark:text-yellow-100 font-semibold mb-1">{{ __('railsky.pages.api_documentation.alternative_title') }}</p>
                 <p class="text-xs text-yellow-700 dark:text-yellow-300">
-                    Instead of login, create an API Key via menu "API Keys" → Copy the key → Paste into "Value" field
+                    {{ __('railsky.pages.api_documentation.alternative_description') }}
                 </p>
             </div>
         </div>
@@ -404,7 +407,7 @@
                 <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>
-                Personnel Management API
+                {{ __('railsky.pages.api_documentation.personnel_section_title') }}
             </h2>
             <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden p-4 swagger-container">
                 <div id="swagger-ui-personnel"></div>
@@ -420,15 +423,15 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Personnel Management API - Module Not Enabled
+                        {{ __('railsky.pages.api_documentation.personnel_disabled_title') }}
                     </h3>
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        Enable the Personnel Management module to access the Personnel API documentation.
+                        {{ __('railsky.pages.api_documentation.personnel_disabled_description') }}
                     </p>
                     <div class="mt-3">
                         <a href="{{ route('filament.admin.pages.module-settings') }}"
                            class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-md transition">
-                            Manage Modules
+                            {{ __('railsky.pages.api_documentation.manage_modules') }}
                         </a>
                     </div>
                 </div>
@@ -436,19 +439,17 @@
         </div>
     @endif
 
-    {{-- Infrastructure Management API Documentation (future) --}}
+    {{-- Infrastructure Management API Documentation --}}
     @if($viewData['can_access_infrastructure'])
         <div class="mb-6">
             <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
                 <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
-                Infrastructure Management API
+                {{ __('railsky.pages.api_documentation.infrastructure_section_title') }}
             </h2>
-            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-                <p class="p-6 text-sm text-gray-500 dark:text-gray-400">
-                    Infrastructure API documentation will be available soon.
-                </p>
+            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden p-4 swagger-container">
+                <div id="swagger-ui-infrastructure"></div>
             </div>
         </div>
     @endif
@@ -456,14 +457,13 @@
     {{-- Footer Note --}}
     <div class="mt-6 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
         <p class="text-xs text-gray-500 dark:text-gray-400">
-            <strong>Note:</strong> The API uses Laravel Sanctum for authentication. Mobile apps should use the QR-Code token exchange endpoint.
-            Third-party integrations should create an API key. All API requests are rate-limited to 1,000 requests per hour per tenant.
+            {!! __('railsky.pages.api_documentation.footer_note') !!}
         </p>
     </div>
 
     {{-- Load Swagger UI JavaScript --}}
-    <script src="{{ asset('vendor/swagger-api/swagger-ui/dist/swagger-ui-bundle.js') }}"></script>
-    <script src="{{ asset('vendor/swagger-api/swagger-ui/dist/swagger-ui-standalone-preset.js') }}"></script>
+    <script src="{{ l5_swagger_asset('authentication', 'swagger-ui-bundle.js') }}"></script>
+    <script src="{{ l5_swagger_asset('authentication', 'swagger-ui-standalone-preset.js') }}"></script>
     <script>
         window.onload = function() {
             // Authentication API Swagger UI
@@ -482,7 +482,7 @@
                 servers: [
                     {
                         url: '{{ url('/') }}',
-                        description: 'Current Tenant ({{ request()->getHost() }})'
+                        description: '{{ __('railsky.pages.api_documentation.current_server_label') }} ({{ request()->getHost() }})'
                     }
                 ],
                 requestInterceptor: function(request) {
@@ -510,7 +510,7 @@
                 servers: [
                     {
                         url: '{{ url('/') }}',
-                        description: 'Current Tenant ({{ request()->getHost() }})'
+                        description: '{{ __('railsky.pages.api_documentation.current_server_label') }} ({{ request()->getHost() }})'
                     }
                 ],
                 requestInterceptor: function(request) {
@@ -520,6 +520,35 @@
             });
 
             window.personnelUi = personnelUi;
+            @endif
+
+            @if($viewData['can_access_infrastructure'])
+            // Infrastructure API Swagger UI
+            const infrastructureUi = SwaggerUIBundle({
+                dom_id: '#swagger-ui-infrastructure',
+                url: '{{ asset('api-docs/infrastructure-docs.json') }}',
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset
+                ],
+                layout: "BaseLayout",
+                deepLinking: true,
+                filter: true,
+                persistAuthorization: true,
+                // Override servers to use current tenant domain
+                servers: [
+                    {
+                        url: '{{ url('/') }}',
+                        description: '{{ __('railsky.pages.api_documentation.current_server_label') }} ({{ request()->getHost() }})'
+                    }
+                ],
+                requestInterceptor: function(request) {
+                    request.headers['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
+                    return request;
+                }
+            });
+
+            window.infrastructureUi = infrastructureUi;
             @endif
         }
     </script>

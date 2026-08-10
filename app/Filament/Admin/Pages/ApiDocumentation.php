@@ -26,7 +26,7 @@ class ApiDocumentation extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'API Documentation';
+        return __('railsky.pages.api_documentation.navigation_label');
     }
 
     public static function getNavigationGroup(): ?string
@@ -36,7 +36,7 @@ class ApiDocumentation extends Page
 
     public function getTitle(): string
     {
-        return 'API Documentation';
+        return __('railsky.pages.api_documentation.title');
     }
 
     public function getSwaggerPersonnelUrl(): string

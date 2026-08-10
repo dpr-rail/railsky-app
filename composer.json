@@ -10,6 +10,7 @@
         "barryvdh/laravel-dompdf": "^3.1",
         "codewithdennis/filament-select-tree": "^4.0",
         "darkaonline/l5-swagger": "^10.0",
+        "doctrine/annotations": "^2.0",
         "doctrine/dbal": "^4.3",
         "filament/filament": "^4.0",
         "filament/infolists": "*",
