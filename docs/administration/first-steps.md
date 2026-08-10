@@ -9,10 +9,10 @@ login page.
 
 ## 1. Log in and complete the setup wizard
 
-Log in with the admin account created by `AdminSeeder` (email `admin@railsky.app`;
-password is either what you set in `ADMIN_PASSWORD` in `.env`, or a generated one printed
-to the console during `php artisan db:seed` — check your terminal output/logs if you
-didn't capture it).
+Log in with the admin account created by `AdminSeeder` (email `admin@railsky.app` unless
+you set `ADMIN_EMAIL` in `.env`; password is either what you set in `ADMIN_PASSWORD`, or a
+generated one printed to the console during `php artisan db:seed` — check your terminal
+output/logs if you didn't capture it).
 
 Every user is redirected to **Module & Features** (`/module-settings`) until this step is
 completed once — you cannot skip it. Toggle on the module(s) you need:

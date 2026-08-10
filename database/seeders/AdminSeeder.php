@@ -18,13 +18,14 @@ class AdminSeeder extends Seeder
             ['name' => 'tenant_admin', 'guard_name' => 'web']
         );
 
-        // Use ADMIN_PASSWORD env var; generate a random password if not set
+        // Use ADMIN_EMAIL/ADMIN_PASSWORD env vars; generate a random password if not set
+        $email = env('ADMIN_EMAIL', 'admin@railsky.app');
         $envPassword = env('ADMIN_PASSWORD');
         $isGenerated = empty($envPassword);
         $password = $isGenerated ? \Illuminate\Support\Str::password(20) : $envPassword;
 
         $admin = User::firstOrCreate(
-            ['email' => 'admin@railsky.app'],
+            ['email' => $email],
             [
                 'name' => 'Administrator',
                 'password' => Hash::make($password),
@@ -46,7 +47,7 @@ class AdminSeeder extends Seeder
         }
 
         $this->command->info('Admin user created successfully');
-        $this->command->info('   Email: admin@railsky.app');
+        $this->command->info('   Email: '.$email);
         if ($isGenerated) {
             $this->command->warn('   Password (generated — save this now!): '.$password);
             $this->command->warn('   Set ADMIN_PASSWORD in .env to use a fixed password.');

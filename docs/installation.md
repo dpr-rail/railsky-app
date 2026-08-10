@@ -37,8 +37,8 @@ Log in at `APP_URL` with `admin@railsky.app` and that password. You'll immediate
 sent to the **Module & Features** setup wizard — see
 [`administration/first-steps.md`](administration/first-steps.md).
 
-To pin a specific admin password instead of using a generated one, set `ADMIN_PASSWORD`
-in `.env` before the first `docker compose up -d`.
+To pin a specific admin email/password instead of `admin@railsky.app` and a generated
+one, set `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env` before the first `docker compose up -d`.
 
 No git tags have been published yet, so until the first `v*` release, `RAILSKY_TAG=edge`
 (tracking `main`) is the only image available — set that in `.env` in the meantime.
@@ -124,9 +124,9 @@ php artisan db:seed
 php artisan serve
 ```
 
-`db:seed` creates the initial admin account (`admin@railsky.app`) — it prints a generated
-password to the console unless you set `ADMIN_PASSWORD` in `.env` beforehand. Without this
-step there is no way to log in.
+`db:seed` creates the initial admin account (`admin@railsky.app` unless overridden via
+`ADMIN_EMAIL`) — it prints a generated password to the console unless you set
+`ADMIN_PASSWORD` in `.env` beforehand. Without this step there is no way to log in.
 
 For production, also run a queue worker and the scheduler (both required — background
 jobs like authority-report emails and scheduled commands like the Reservail order pull
