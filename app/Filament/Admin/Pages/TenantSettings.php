@@ -35,7 +35,7 @@ class TenantSettings extends Page implements HasForms
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation_groups.administration');
+        return __('railsky.navigation.groups.administration');
     }
 
     public static function getNavigationLabel(): string

@@ -24,7 +24,7 @@ class ExamOrganizationManagerDashboard extends Page
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation_groups.exam_organization');
+        return __('railsky.navigation.groups.exam_organization');
     }
 
     public static function getNavigationLabel(): string

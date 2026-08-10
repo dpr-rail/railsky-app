@@ -43,7 +43,7 @@ class ApiKeyResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation_groups.system');
+        return __('railsky.navigation.groups.administration');
     }
 
     public static function getModelLabel(): string

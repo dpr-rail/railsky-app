@@ -35,7 +35,7 @@ class MobileAppSetup extends Page
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.administration');
+        return __('railsky.navigation.groups.administration');
     }
 
     public function getTitle(): string

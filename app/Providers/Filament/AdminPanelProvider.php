@@ -286,19 +286,27 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('exam_organization')
                     ->label(__('railsky.navigation.groups.exam_organization'))
                     ->icon('heroicon-o-clipboard-document-check'),
+                NavigationGroup::make('master_data')
+                    ->label(__('railsky.navigation.groups.master_data'))
+                    ->icon('heroicon-o-archive-box')
+                    ->collapsed(),
                 // ── Infrastructure module groups ────────────────────────────
                 NavigationGroup::make('infrastructure')
                     ->label(__('railsky.navigation.groups.infrastructure'))
                     ->icon('heroicon-o-building-office-2'),
                 NavigationGroup::make('inspections')
-                    ->label(__('railsky.navigation.groups.inspections'))
+                    ->label(__('railsky.infrastructure.navigation.inspection_management'))
                     ->icon('heroicon-o-magnifying-glass'),
                 NavigationGroup::make('level_crossings')
                     ->label(__('railsky.navigation.groups.level_crossings'))
                     ->icon('heroicon-o-x-mark'),
                 NavigationGroup::make('timetable')
-                    ->label(__('railsky.navigation.groups.timetable'))
+                    ->label(__('railsky.timetable.navigation.group'))
                     ->icon('heroicon-o-clock'),
+                NavigationGroup::make('timetable_settings')
+                    ->label(__('railsky.timetable.navigation.settings'))
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->collapsed(),
                 NavigationGroup::make('zlb')
                     ->label(__('railsky.navigation.groups.zlb'))
                     ->icon('heroicon-o-signal'),

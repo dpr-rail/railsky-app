@@ -38,7 +38,7 @@ class TraineeDashboard extends Page implements HasTable
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation_groups.training_management');
+        return __('railsky.navigation.groups.training');
     }
 
     public static function getNavigationLabel(): string

@@ -32,7 +32,7 @@ class AuthorityReportSettingResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('railsky.navigation.administration');
+        return __('railsky.navigation.groups.administration');
     }
 
     public static function getNavigationLabel(): string
