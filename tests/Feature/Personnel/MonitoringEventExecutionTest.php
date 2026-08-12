@@ -45,7 +45,6 @@ beforeEach(function () {
     ]);
 
     $cycleId = DB::table('monitoring_cycles')->insertGetId([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Annual Monitoring',
         'code' => 'ANNUAL',
         'frequency_months' => 12,

@@ -12,9 +12,6 @@ class MonitoringCycle extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        // TODO(Phase 4): tenant_id is a legacy NOT NULL column from the multi-tenant
-        // schema, not yet consolidated away (see tests/Pest.php createTenant()).
-        'tenant_id',
         'name',
         'name_de',
         'code',
