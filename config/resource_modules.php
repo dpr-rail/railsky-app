@@ -84,7 +84,6 @@ return [
         'InfStopTypeResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfRailwayOperatorResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfLineSectionResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
-        'InfSectionKeyResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTravelTimeResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetablePriceResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetableLocationMessageResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
@@ -92,10 +91,6 @@ return [
         'InfTrainPathResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTrainPathOrderResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfVehicleTypeResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
-
-        // Gleisgeometrie-Messung (feature: inf_track_geometry)
-        'InfGlmImportModelResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_track_geometry'],
-        'InfGlmMeasurementResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_track_geometry'],
 
         // Zugleitbetrieb (feature: inf_train_control)
         'ZlbConfigurationResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_train_control'],

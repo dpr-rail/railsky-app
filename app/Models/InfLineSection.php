@@ -4,12 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Line sections (Streckenabschnitte) with single/double track configuration.
- * Also serves as the basis for section key coverage definitions.
  * Module: Infrastructure — Feature: inf_timetable_management
  */
 class InfLineSection extends Model
@@ -48,16 +45,6 @@ class InfLineSection extends Model
     public function toElement(): BelongsTo
     {
         return $this->belongsTo(InfElement::class, 'to_element_id');
-    }
-
-    public function keyCoverages(): HasMany
-    {
-        return $this->hasMany(InfSectionKeyCoverage::class, 'line_section_id');
-    }
-
-    public function sectionKeys(): BelongsToMany
-    {
-        return $this->belongsToMany(InfSectionKey::class, 'inf_section_key_coverages', 'line_section_id', 'section_key_id');
     }
 
     // ========================================

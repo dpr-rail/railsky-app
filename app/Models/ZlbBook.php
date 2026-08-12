@@ -101,6 +101,7 @@ class ZlbBook extends Model
     /**
      * The commands() relation only exists if an optional extension registers it via
      * Model::resolveRelationUsing() — falls back to 1 when none is registered.
+     * See docs/extension-points.md.
      */
     public function getNextCommandSequenceNumber(): int
     {

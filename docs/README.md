@@ -14,6 +14,8 @@
   - [ZLB (Zugleitbetrieb)](modules/zlb.md)
   - [BÜV Ne (level crossings)](modules/buvne.md)
   - [RailML import](modules/railml-import.md)
+- [Extension points](extension-points.md)
+- [Optional extension packages](optional-packages.md)
 - Security
   - [Threat model](security/THREAT_MODEL.md)
   - [Threat model (mobile)](security/THREAT_MODEL_MOBILE.md)

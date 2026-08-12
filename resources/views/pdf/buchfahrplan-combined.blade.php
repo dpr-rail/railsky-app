@@ -384,7 +384,9 @@
                 <th class="col-cross">&#220;berholt<br>Zug</th>
                 <th class="col-cross">&#220;berholt v.<br>Zug</th>
                 <th class="col-zlm">ZLM<br>durch</th>
-                <th class="col-key">Schl&#252;ssel-<br>umlauf</th>
+                @if($hasStopColumn ?? false)
+                    <th class="col-key">{!! $stopColumnHeader ?? '' !!}</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -466,7 +468,9 @@
                     <td class="col-cross">{{ $row['ueberholt'] }}</td>
                     <td class="col-cross">{{ $row['wird_ueberholt'] }}</td>
                     <td class="col-zlm">{{ $row['zlm_durch'] }}</td>
-                    <td class="col-key">{{ $row['schlusselumlauf'] }}</td>
+                    @if($hasStopColumn ?? false)
+                        <td class="col-key">{{ $row['stop_extra'] }}</td>
+                    @endif
                 </tr>
             @endforeach
         </tbody>

@@ -85,7 +85,6 @@ class EditInfTrainPath extends EditRecord
                 'departure_time' => $s->departure_time ? substr((string) $s->departure_time, 0, 5) : '',
                 'stop_type_id' => $s->stop_type_id ? (string) $s->stop_type_id : '',
                 'zlm_text' => $s->zlm_text ?? $s->zuglaufmeldungType?->code ?? '',
-                'schluessel_umlauf' => $s->schluessel_umlauf ?? '',
                 'platform' => $s->platform ?? '',
                 'track_element_id' => $s->track_element_id ? (string) $s->track_element_id : '',
                 'vor_trapeztafel' => (bool) $s->vor_trapeztafel,
@@ -190,7 +189,6 @@ class EditInfTrainPath extends EditRecord
                 'departure_time' => $stop['departure_time'] ?: null,
                 'stop_type_id' => isset($stop['stop_type_id']) && $stop['stop_type_id'] !== '' ? (int) $stop['stop_type_id'] : null,
                 'zlm_text' => $stop['zlm_text'] ?: null,
-                'schluessel_umlauf' => $stop['schluessel_umlauf'] ?: null,
                 'platform' => $stop['platform'] ?: null,
                 'track_element_id' => isset($stop['track_element_id']) && $stop['track_element_id'] !== '' ? (int) $stop['track_element_id'] : null,
                 'vor_trapeztafel' => (bool) ($stop['vor_trapeztafel'] ?? false),
@@ -806,7 +804,7 @@ class EditInfTrainPath extends EditRecord
                 foreach ($record->stops()->orderBy('sort_order')->get() as $stop) {
                     $copy->stops()->create($stop->only([
                         'element_id', 'arrival_time', 'departure_time', 'stop_type_id',
-                        'zlm_text', 'schluessel_umlauf', 'platform', 'track_element_id',
+                        'zlm_text', 'platform', 'track_element_id',
                         'vor_trapeztafel', 'bemerkung', 'sort_order',
                     ]));
                 }

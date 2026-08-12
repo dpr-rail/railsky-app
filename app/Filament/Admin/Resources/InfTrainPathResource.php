@@ -11,7 +11,6 @@ use App\Models\EmailLog;
 use App\Models\InfElement;
 use App\Models\InfLineSection;
 use App\Models\InfRailwayOperator;
-use App\Models\InfSectionKey;
 use App\Models\InfTimetableLocationMessage;
 use App\Models\InfTimetablePrice;
 use App\Models\InfTimetableStopDefault;
@@ -52,6 +51,18 @@ class InfTrainPathResource extends Resource
     protected static ?int $navigationSort = 30;
 
     protected static bool $shouldRegisterNavigation = false;
+
+    /**
+     * Optional read-only preview column for the stops table, computed live
+     * (not persisted) whenever stops are (re-)calculated. Set together by
+     * an optional, separately-licensed add-on package's service provider —
+     * never set in core; the column is omitted entirely from the form
+     * unless both are set. See docs/extension-points.md.
+     */
+    public static ?\Closure $stopsPreviewResolver = null;
+
+    /** Header label for $stopsPreviewResolver's column. */
+    public static ?string $stopsPreviewHeader = null;
 
     public static function getNavigationLabel(): string
     {
@@ -232,48 +243,6 @@ class InfTrainPathResource extends Resource
                                     ->groupBy('parent_id')
                                     ->map(fn ($tracks) => $tracks->keyBy('code'));
 
-                                // Schlüsselumlauf: one best key per segment, selected by km-range overlap.
-                                // Each key covers one or more consecutive line sections; we compute its
-                                // overall km range. For each operational-point segment we pick the ONE
-                                // key whose range contains the segment midpoint (= the dominant key).
-                                // If multiple keys qualify we prefer the one whose home station is
-                                // closest to the segment start (in travel direction).
-                                $allLineKeys = InfSectionKey::where('line_id', $line->id)
-                                    ->active()
-                                    ->with([
-                                        'homeStation:id,km_from',
-                                        'lineSections.fromElement:id,km_from',
-                                        'lineSections.toElement:id,km_from',
-                                    ])
-                                    ->get();
-
-                                // Build km-range index: code → ['min_km', 'max_km', 'home_km']
-                                $keyRanges = [];
-                                foreach ($allLineKeys as $key) {
-                                    $kms = [];
-                                    foreach ($key->lineSections as $ls) {
-                                        if ($ls->fromElement?->km_from !== null) {
-                                            $kms[] = (float) $ls->fromElement->km_from;
-                                        }
-                                        if ($ls->toElement?->km_from !== null) {
-                                            $kms[] = (float) $ls->toElement->km_from;
-                                        }
-                                    }
-                                    if (empty($kms)) {
-                                        continue;
-                                    }
-                                    $keyRanges[$key->code] = [
-                                        'min_km' => min($kms),
-                                        'max_km' => max($kms),
-                                        'home_km' => $key->homeStation?->km_from !== null
-                                            ? (float) $key->homeStation->km_from : null,
-                                    ];
-                                }
-
-                                // $segmentBestKeys[i] = chosen key for stationList[i]→stationList[i+1]
-                                // Filled by greedy algorithm below (after $stationList is available).
-                                $segmentBestKeys = [];
-
                                 // Build station list in travel direction:
                                 // For ascending (Von km < Bis km): slice ascending
                                 // For descending (Von km > Bis km): slice then sort descending by km
@@ -297,85 +266,6 @@ class InfTrainPathResource extends Resource
                                 $currentTime = substr($depTime, 0, 5);
                                 $count = $stations->count();
                                 $stationList = $stations->values(); // sequential 0…n-1 for index access
-
-                                // ── Greedy Schlüsselumlauf ────────────────────────────────────────
-                                // For each segment compute the km midpoint, then determine which keys
-                                // cover it. Greedily keep the active key as long as possible; only
-                                // switch when the current key no longer reaches the next segment.
-                                // Among candidates for a forced switch, prefer the one with the
-                                // furthest reach (maximises key hold = minimises total exchanges).
-                                $numSegs = $count - 1;
-
-                                // km midpoint per segment
-                                $segMid = [];
-                                for ($i = 0; $i < $numSegs; $i++) {
-                                    $segMid[$i] = ((float) ($stationList[$i]->km_from ?? 0)
-                                                 + (float) ($stationList[$i + 1]->km_from ?? 0)) / 2.0;
-                                }
-
-                                // For each key: first and last segment index it covers (consecutive)
-                                $keySegRange = [];
-                                foreach ($keyRanges as $code => $r) {
-                                    $first = $last = null;
-                                    for ($i = 0; $i < $numSegs; $i++) {
-                                        if ($r['min_km'] <= $segMid[$i] && $r['max_km'] >= $segMid[$i]) {
-                                            if ($first === null) {
-                                                $first = $i;
-                                            }
-                                            $last = $i;
-                                        }
-                                    }
-                                    if ($first !== null) {
-                                        $keySegRange[$code] = ['first' => $first, 'last' => $last];
-                                    }
-                                }
-
-                                // Greedy assignment
-                                $activeKey = null;
-                                for ($i = 0; $i < $numSegs; $i++) {
-                                    // Keep current key if it still covers this segment
-                                    if ($activeKey !== null
-                                        && isset($keySegRange[$activeKey])
-                                        && $keySegRange[$activeKey]['last'] >= $i) {
-                                        $segmentBestKeys[$i] = $activeKey;
-
-                                        continue;
-                                    }
-                                    // Must switch: find candidates covering segment $i
-                                    $candidates = array_filter(
-                                        $keySegRange,
-                                        fn ($r) => $r['first'] <= $i && $r['last'] >= $i
-                                    );
-                                    if (empty($candidates)) {
-                                        $segmentBestKeys[$i] = null;
-                                        $activeKey = null;
-
-                                        continue;
-                                    }
-                                    // Primary: most total sections covered (last−first+1 desc)
-                                    // Secondary: furthest reach (last desc)
-                                    // Tertiary: home station closest to segment start
-                                    $startKm = (float) ($stationList[$i]->km_from ?? 0);
-                                    uksort($candidates, function ($a, $b) use ($candidates, $keyRanges, $startKm) {
-                                        $covA = $candidates[$a]['last'] - $candidates[$a]['first'] + 1;
-                                        $covB = $candidates[$b]['last'] - $candidates[$b]['first'] + 1;
-                                        if ($covB !== $covA) {
-                                            return $covB <=> $covA;
-                                        }
-                                        $reachDiff = $candidates[$b]['last'] <=> $candidates[$a]['last'];
-                                        if ($reachDiff !== 0) {
-                                            return $reachDiff;
-                                        }
-                                        $da = isset($keyRanges[$a]['home_km']) && $keyRanges[$a]['home_km'] !== null
-                                            ? abs($keyRanges[$a]['home_km'] - $startKm) : PHP_FLOAT_MAX;
-                                        $db = isset($keyRanges[$b]['home_km']) && $keyRanges[$b]['home_km'] !== null
-                                            ? abs($keyRanges[$b]['home_km'] - $startKm) : PHP_FLOAT_MAX;
-
-                                        return $da <=> $db ?: strcmp($a, $b);
-                                    });
-                                    $activeKey = array_key_first($candidates);
-                                    $segmentBestKeys[$i] = $activeKey;
-                                }
 
                                 foreach ($stationList as $idx => $station) {
                                     if ($idx === 0) {
@@ -406,21 +296,6 @@ class InfTrainPathResource extends Resource
                                         $defaultTrackId = (string) ($tracksByStation->get($station->id)?->get($defaultPlatform)?->id ?? '');
                                     }
 
-                                    // Schlüsselumlauf: one key per segment, show only transition
-                                    $prevKey = $idx > 0 ? ($segmentBestKeys[$idx - 1] ?? null) : null;
-                                    $nextKey = $idx < $count - 1 ? ($segmentBestKeys[$idx] ?? null) : null;
-
-                                    $skParts = [];
-                                    if ($nextKey !== null && $nextKey !== $prevKey) {
-                                        $skParts[] = "$nextKey nehmen";
-                                    }
-                                    if ($prevKey !== null && $prevKey !== $nextKey) {
-                                        $skParts[] = "$prevKey abgeben";
-                                    }
-                                    if ($prevKey !== null && $prevKey === $nextKey) {
-                                        $skParts[] = "$prevKey behalten";
-                                    }
-
                                     $stops[] = [
                                         'element_id' => $station->id,
                                         'arrival_time' => $arrival,
@@ -429,13 +304,18 @@ class InfTrainPathResource extends Resource
                                             ? ($existingByStation->get((string) $station->id)['stop_type_id'] ?? null)
                                             : ($default?->stop_type_id ? (string) $default->stop_type_id : null),
                                         'zlm_text' => $zlmText,
-                                        'schluessel_umlauf' => $skParts ? implode(', ', $skParts) : null,
                                         'platform' => $default?->default_platform,
                                         'track_element_id' => $defaultTrackId ?: null,
                                         'vor_trapeztafel' => false,
                                         'bemerkung' => $existingByStation->get((string) $station->id)['bemerkung'] ?? null,
                                         'sort_order' => $idx + 1,
                                     ];
+                                }
+
+                                // Optional add-on packages may add a read-only preview column here
+                                // (not persisted — recalculated every time). See docs/extension-points.md.
+                                if (static::$stopsPreviewResolver) {
+                                    $stops = (static::$stopsPreviewResolver)($stops, $line, $stationList, $direction);
                                 }
 
                                 // ── Single-track conflict check (delegates to static helper) ──────

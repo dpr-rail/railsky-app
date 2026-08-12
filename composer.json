@@ -3,7 +3,11 @@
     "name": "railsky/railsky-app",
     "type": "project",
     "description": "Railsky — self-hosted railway infrastructure and personnel management (Laravel + Filament).",
-    "keywords": ["laravel", "filament", "railway"],
+    "keywords": [
+        "laravel",
+        "filament",
+        "railway"
+    ],
     "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.2",
@@ -98,7 +102,7 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": {}
+            "ignore": []
         }
     },
     "minimum-stability": "stable",

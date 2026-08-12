@@ -377,7 +377,6 @@ class CreateInfTrainPath extends CreateRecord
                 'departure_time' => $stop['departure_time'] ?: null,
                 'stop_type_id' => isset($stop['stop_type_id']) && $stop['stop_type_id'] !== '' ? (int) $stop['stop_type_id'] : null,
                 'zlm_text' => $stop['zlm_text'] ?: null,
-                'schluessel_umlauf' => $stop['schluessel_umlauf'] ?: null,
                 'platform' => $stop['platform'] ?: null,
                 'track_element_id' => isset($stop['track_element_id']) && $stop['track_element_id'] !== '' ? (int) $stop['track_element_id'] : null,
                 'vor_trapeztafel' => (bool) ($stop['vor_trapeztafel'] ?? false),

@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Settings;
 
-use App\Filament\Admin\Resources\InfSectionKeyResource;
 use App\Filament\Admin\Resources\ZlbConfigurationResource;
 use App\Models\InfLine;
 use App\Models\ZlbConfiguration;
@@ -14,6 +13,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Route;
 
 class ZlbConfigurationsTable extends BaseSettingsTable
 {
@@ -46,17 +46,20 @@ class ZlbConfigurationsTable extends BaseSettingsTable
                     ->icon('heroicon-o-map-pin')
                     ->color('info')
                     ->url(fn (ZlbConfiguration $record) => ZlbConfigurationResource\Pages\EditZlbConfiguration::getUrl(['record' => $record])),
-                Actions\Action::make('section_keys')
-                    ->label('Streckenabschnittschlüssel')
-                    ->icon('heroicon-o-key')
+                // Only shown when an optional add-on package registering the
+                // 'infra-ext2' resource is installed. See docs/extension-points.md.
+                Actions\Action::make('infra_ext2')
+                    ->label('Erweiterung')
+                    ->icon('heroicon-o-puzzle-piece')
                     ->color('gray')
+                    ->visible(fn () => Route::has('filament.admin.resources.infra-ext2.index'))
                     ->disabled(fn (ZlbConfiguration $record) => blank($record->inf_line_id))
                     ->action(function (ZlbConfiguration $record) {
                         if ($record->infLine) {
                             app(InfLineAccessService::class)->setActiveLine($record->infLine);
                         }
 
-                        return redirect(InfSectionKeyResource::getUrl('index'));
+                        return redirect(route('filament.admin.resources.infra-ext2.index'));
                     }),
                 Actions\EditAction::make()->form($this->getFormSchema()),
                 Actions\DeleteAction::make(),

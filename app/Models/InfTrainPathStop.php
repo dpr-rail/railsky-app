@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Stops for a train path (ordered).
@@ -27,7 +26,6 @@ class InfTrainPathStop extends Model
         'vor_trapeztafel',
         'zuglaufmeldung_type_id',
         'zlm_text',
-        'schluessel_umlauf',
         'bemerkung',
         'notes',
         'runtime_from_prev_minutes',
@@ -67,11 +65,6 @@ class InfTrainPathStop extends Model
     public function zuglaufmeldungType(): BelongsTo
     {
         return $this->belongsTo(InfZuglaufmeldungType::class, 'zuglaufmeldung_type_id');
-    }
-
-    public function stopKeys(): HasMany
-    {
-        return $this->hasMany(InfTrainPathStopKey::class, 'train_path_stop_id');
     }
 
     // ========================================

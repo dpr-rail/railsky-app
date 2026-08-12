@@ -65,14 +65,6 @@ class InstalledModuleSeeder extends Seeder
                 'sort_order' => 21,
             ],
             [
-                'code' => 'inf_track_geometry',
-                'name' => 'Gleisgeometrie-Messung (GLM)',
-                'description' => 'Import und Visualisierung von Gleismessdaten.',
-                'item_type' => InstalledModule::TYPE_FEATURE,
-                'parent_module_code' => 'infrastructure_module',
-                'sort_order' => 22,
-            ],
-            [
                 'code' => 'inf_level_crossing',
                 'name' => 'Bahnübergangs-Verwaltung (BÜV Ne)',
                 'description' => 'Sichtfeldberechnung, Verzeichnis und Pässe für Bahnübergänge.',

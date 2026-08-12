@@ -41,12 +41,15 @@ class InfDefect extends Model
         'element_id',
         'line_id',
         'inspection_execution_id',
-        'glm_measurement_id',
         'code',
         'title',
         'description',
         'user_notes',
         'km_location',
+        // km_from/km_to/section_length_m/sensor_code/value_min/value_max: reserved for
+        // optional add-on packages that can generate defects covering a km-range
+        // (e.g. from a sensor threshold violation) rather than a single point.
+        // Always null without such a package installed. See docs/extension-points.md.
         'km_from',
         'km_to',
         'section_length_m',
@@ -96,11 +99,6 @@ class InfDefect extends Model
     public function inspectionExecution(): BelongsTo
     {
         return $this->belongsTo(InfInspectionExecution::class, 'inspection_execution_id');
-    }
-
-    public function glmMeasurement(): BelongsTo
-    {
-        return $this->belongsTo(InfGlmMeasurement::class, 'glm_measurement_id');
     }
 
     public function reportedBy(): BelongsTo

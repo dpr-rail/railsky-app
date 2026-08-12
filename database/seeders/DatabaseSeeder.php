@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             InstalledModuleSeeder::class,
             AdminSeeder::class,
             InfVehicleTypeSeeder::class,
+            ReferenceDataSeeder::class,
         ]);
     }
 }

@@ -17,12 +17,25 @@ use Illuminate\Support\Collection;
  * Column structure (VzG base + Buchfahrplan additions):
  * km | Betriebsstelle | VzG-Geschwindigkeit | Gleis | Vor Trapeztafel |
  * Ankunft | Abfahrt | Halt | Kreuzung mit Zug | Überholt Zug |
- * Wird überholt von Zug | ZLM durch | Schlüsselumlauf | Bemerkung
+ * Wird überholt von Zug | ZLM durch | Bemerkung
+ * — plus one optional trailing column, present only when an add-on package
+ * sets $stopColumnResolver/$stopColumnHeader (see docs/extension-points.md).
  *
  * Module: Infrastructure — Feature: inf_timetable_management
  */
 class InfBuchfahrplanPdfService
 {
+    /**
+     * Optional per-stop text column, set by an optional, separately-licensed
+     * add-on package's service provider — never set in core. Column is
+     * omitted entirely from the PDF unless both are set. See
+     * docs/extension-points.md.
+     */
+    public static ?\Closure $stopColumnResolver = null;
+
+    /** Header label (may contain HTML, e.g. <br>) for $stopColumnResolver's column. */
+    public static ?string $stopColumnHeader = null;
+
     public function __construct(private SpeedChartPdfService $speedChartService) {}
 
     /**
@@ -35,7 +48,6 @@ class InfBuchfahrplanPdfService
             'stops.element',
             'stops.stopType',
             'stops.zuglaufmeldungType',
-            'stops.stopKeys.sectionKey',
             'line',
             'railwayOperator',
             'operatingDays',
@@ -48,6 +60,8 @@ class InfBuchfahrplanPdfService
             'trainPath' => $trainPath,
             'rows' => $rows,
             'operatingDates' => $operatingDates,
+            'hasStopColumn' => static::$stopColumnResolver !== null,
+            'stopColumnHeader' => static::$stopColumnHeader,
         ])
             ->setPaper('a3', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false]);
@@ -79,7 +93,6 @@ class InfBuchfahrplanPdfService
                 'stops.element',
                 'stops.stopType',
                 'stops.zuglaufmeldungType',
-                'stops.stopKeys.sectionKey',
                 'line',
                 'railwayOperator',
                 'operatingDays',
@@ -154,6 +167,8 @@ class InfBuchfahrplanPdfService
             'overviewByDate' => $overviewByDate,
             'order' => $order,
             'diagramData' => $diagramData,
+            'hasStopColumn' => static::$stopColumnResolver !== null,
+            'stopColumnHeader' => static::$stopColumnHeader,
         ])
             ->setPaper('a3', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false]);
@@ -179,7 +194,6 @@ class InfBuchfahrplanPdfService
                 'stops.element',
                 'stops.stopType',
                 'stops.zuglaufmeldungType',
-                'stops.stopKeys.sectionKey',
                 'line',
                 'railwayOperator',
                 'operatingDays',
@@ -252,6 +266,8 @@ class InfBuchfahrplanPdfService
             'overviewByDate' => $overviewByDate,
             'order' => $order,
             'diagramData' => $diagramData,
+            'hasStopColumn' => static::$stopColumnResolver !== null,
+            'stopColumnHeader' => static::$stopColumnHeader,
         ])
             ->setPaper('a3', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false])
@@ -268,7 +284,6 @@ class InfBuchfahrplanPdfService
             'stops.element',
             'stops.stopType',
             'stops.zuglaufmeldungType',
-            'stops.stopKeys.sectionKey',
             'line',
             'railwayOperator',
             'operatingDays',
@@ -278,6 +293,8 @@ class InfBuchfahrplanPdfService
             'trainPath' => $trainPath,
             'rows' => $this->buildRows($trainPath),
             'operatingDates' => $this->filterOperatingDates($trainPath->operatingDays, null),
+            'hasStopColumn' => static::$stopColumnResolver !== null,
+            'stopColumnHeader' => static::$stopColumnHeader,
         ])
             ->setPaper('a3', 'portrait')
             ->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => false])
@@ -715,13 +732,12 @@ class InfBuchfahrplanPdfService
             $isStop = $stop !== null;
             $cx = $isStop ? ($crossingInfo[$stop->id] ?? []) : [];
 
-            $keyActions = '';
+            // Only populated when an optional add-on package is installed and
+            // registers static::$stopColumnResolver — see docs/extension-points.md.
+            // Blank in core.
+            $extraColumn = ($isStop && static::$stopColumnResolver) ? (static::$stopColumnResolver)($stop) : '';
             $zlmDurch = '';
             if ($isStop) {
-                $keyActions = $stop->stopKeys
-                    ->sortBy('sectionKey.code')
-                    ->map(fn ($sk) => "{$sk->sectionKey->code}: ".ucfirst($sk->action))
-                    ->implode(' | ');
                 $zlmDurch = $stop->zlm_text ?: ($stop->zuglaufmeldungType?->code ?? '');
             }
 
@@ -758,7 +774,7 @@ class InfBuchfahrplanPdfService
                 'ueberholt' => $cx['overtaking'] ?? '',
                 'wird_ueberholt' => $cx['overtaken_by'] ?? '',
                 'zlm_durch' => $zlmDurch,
-                'schlusselumlauf' => $keyActions,
+                'stop_extra' => $extraColumn,
                 // ── La flags ──────────────────────────────────────────────
                 'is_la' => false,
                 'la_type' => null,
@@ -888,7 +904,7 @@ class InfBuchfahrplanPdfService
             'ueberholt' => '',
             'wird_ueberholt' => '',
             'zlm_durch' => '',
-            'schlusselumlauf' => '',
+            'stop_extra' => '',
             'is_la' => false,
             'la_type' => null,
             'la_is_end' => false,

@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use App\Jobs\AssignZuglaufmeldungen;
-use App\Jobs\CalculateKeyRotation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -84,9 +82,10 @@ class InfTrainPath extends Model
     protected static function booted(): void
     {
         static::saved(function (InfTrainPath $path) {
-            // Dispatch jobs to recalculate ZLM and key rotation for all operating days
+            // Dispatch job to recalculate ZLM for all operating days.
+            // Optional add-on packages may register their own additional
+            // static::saved() listeners here (see docs/extension-points.md).
             AssignZuglaufmeldungen::dispatch($path);
-            CalculateKeyRotation::dispatch($path);
         });
     }
 
@@ -146,11 +145,6 @@ class InfTrainPath extends Model
     public function dayVariations(): HasMany
     {
         return $this->hasMany(InfTrainPathDayVariation::class, 'train_path_id')->orderBy('operating_date');
-    }
-
-    public function stopKeys(): HasManyThrough
-    {
-        return $this->hasManyThrough(InfTrainPathStopKey::class, InfTrainPathStop::class, 'train_path_id', 'train_path_stop_id');
     }
 
     // ========================================

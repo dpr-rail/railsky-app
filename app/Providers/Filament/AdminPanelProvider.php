@@ -38,8 +38,6 @@ use App\Filament\Admin\Resources\InfDefectResource;
 use App\Filament\Admin\Resources\InfDefectSeverityTypeResource;
 use App\Filament\Admin\Resources\InfElementResource;
 use App\Filament\Admin\Resources\InfElementTypeResource;
-use App\Filament\Admin\Resources\InfGlmImportModelResource;
-use App\Filament\Admin\Resources\InfGlmMeasurementResource;
 use App\Filament\Admin\Resources\InfInspectionChecklistResource;
 use App\Filament\Admin\Resources\InfInspectionCycleResource;
 use App\Filament\Admin\Resources\InfInspectionExecutionResource;
@@ -47,7 +45,6 @@ use App\Filament\Admin\Resources\InfLineResource;
 // Training Management Resources
 use App\Filament\Admin\Resources\InfLineSectionResource;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource;
-use App\Filament\Admin\Resources\InfSectionKeyResource;
 use App\Filament\Admin\Resources\InfSpeedChartVersionResource;
 use App\Filament\Admin\Resources\InfSpeedRestrictionResource;
 use App\Filament\Admin\Resources\InfStopTypeResource;
@@ -212,21 +209,18 @@ class AdminPanelProvider extends PanelProvider
                 InfStopTypeResource::class,
                 InfRailwayOperatorResource::class,
                 InfLineSectionResource::class,
-                InfSectionKeyResource::class,
                 InfTravelTimeResource::class,
                 InfTimetablePriceResource::class,
                 InfTimetableLocationMessageResource::class,
                 InfTimetableStopDefaultResource::class,
                 InfVehicleTypeResource::class,
-                // Track Geometry Measurement (GLM)
-                InfGlmImportModelResource::class,
-                InfGlmMeasurementResource::class,
                 // E-Mail Protokoll
                 EmailLogResource::class,
                 // Zugleitbetrieb (Train Control)
                 \App\Filament\Admin\Resources\ZlbConfigurationResource::class,
                 // BÜV NE – Bahnübergangs-Verwaltung
                 \App\Filament\Admin\Resources\InfLevelCrossingResource::class,
+                ...$this->getOptionalAddonResources(),
             ])
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
             ->pages([
@@ -310,9 +304,6 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('zlb')
                     ->label(__('railsky.navigation.groups.zlb'))
                     ->icon('heroicon-o-signal'),
-                NavigationGroup::make('track_geometry')
-                    ->label(__('railsky.navigation.groups.track_geometry'))
-                    ->icon('heroicon-o-chart-bar'),
                 NavigationGroup::make('infrastructure_settings')
                     ->label(__('railsky.navigation.groups.settings_infrastructure'))
                     ->icon('heroicon-o-cog-6-tooth')
@@ -442,6 +433,32 @@ class AdminPanelProvider extends PanelProvider
                     ? view('filament.components.inline-translation-editor')
                     : null
             );
+    }
+
+    /**
+     * Optional, separately-licensed add-on packages register a Filament Resource
+     * class here if (and only if) installed. Filament builds each panel's resource
+     * routes once, at panel-construction time — a package cannot add a routable
+     * Resource to an already-built panel later on (e.g. via Filament::serving()),
+     * so this class_exists() guard is the one place core has to know the FQCN of
+     * an otherwise entirely optional, not-installed-by-default package. See
+     * docs/extension-points.md.
+     *
+     * @return array<class-string>
+     */
+    protected function getOptionalAddonResources(): array
+    {
+        return array_values(array_filter([
+            class_exists(\Railsky\InfraExt2\Filament\InfraExt2Resource::class)
+                ? \Railsky\InfraExt2\Filament\InfraExt2Resource::class
+                : null,
+            class_exists(\Railsky\InfraExt3\Filament\InfraExt3Resource::class)
+                ? \Railsky\InfraExt3\Filament\InfraExt3Resource::class
+                : null,
+            class_exists(\Railsky\InfraExt3\Filament\InfraExt3ImportResource::class)
+                ? \Railsky\InfraExt3\Filament\InfraExt3ImportResource::class
+                : null,
+        ]));
     }
 
     protected function getThemeColors(): array

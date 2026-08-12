@@ -111,7 +111,9 @@
                     <th>{{ __('railsky.infrastructure.train_path.stops_table.col_departure_short') }}</th>
                     <th style="min-width:110px;">{{ __('railsky.infrastructure.train_path.stops_table.col_stop_type') }}</th>
                     <th style="min-width:90px;">{{ __('railsky.infrastructure.train_path.stops_table.col_zlm') }}</th>
-                    <th style="min-width:80px;">{{ __('railsky.infrastructure.train_path.stops_table.col_key_circulation_short') }}</th>
+                    @if(\App\Filament\Admin\Resources\InfTrainPathResource::$stopsPreviewHeader !== null)
+                        <th style="min-width:80px;">{!! \App\Filament\Admin\Resources\InfTrainPathResource::$stopsPreviewHeader !!}</th>
+                    @endif
                     <th style="min-width:90px;">{{ __('railsky.infrastructure.train_path.stops_table.col_track') }}</th>
                     <th style="min-width:46px; text-align:center;">{{ __('railsky.infrastructure.train_path.stops_table.col_trapezoid_sign_short') }}</th>
                     <th>{{ __('railsky.infrastructure.train_path.stops_table.col_remark') }}</th>
@@ -159,14 +161,12 @@
                                 maxlength="200"
                                 style="min-width:90px;" />
                         </td>
-                        {{-- Schlüsselumlauf --}}
-                        <td>
-                            <input type="text" class="st-txt"
-                                x-model="stop.schluessel_umlauf"
-                                @blur="sync()"
-                                maxlength="100"
-                                style="min-width:80px;" />
-                        </td>
+                        @if(\App\Filament\Admin\Resources\InfTrainPathResource::$stopsPreviewHeader !== null)
+                            {{-- Read-only preview, recalculated by an optional add-on package; not persisted. --}}
+                            <td>
+                                <span class="st-ro" x-text="stop.stops_preview"></span>
+                            </td>
+                        @endif
                         {{-- Gleis (track dropdown — only tracks whose parent_id = stop.element_id) --}}
                         <td>
                             <select class="st-sel"
@@ -415,7 +415,7 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
                     departure_time:         s.departure_time         ? String(s.departure_time).substring(0, 5) : '',
                     stop_type_id:           s.stop_type_id != null ? String(s.stop_type_id) : '',
                     zlm_text:               s.zlm_text           || '',
-                    schluessel_umlauf:      s.schluessel_umlauf  || '',
+                    stops_preview:          s.stops_preview      || '',
                     platform:               s.platform           || '',
                     track_element_id:       s.track_element_id   != null ? String(s.track_element_id) : '',
                     vor_trapeztafel:        !!s.vor_trapeztafel,
