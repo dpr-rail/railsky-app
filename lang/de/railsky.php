@@ -5142,18 +5142,4 @@ return [
         'assign_training_managers_to_functions' => 'Ausbildungsmanager Funktionen zuordnen',
     ],
 
-    'inline_translate' => [
-        'toggle_button' => 'Übersetzungsmodus',
-        'popover' => [
-            'label_de' => 'Deutsch',
-            'label_en' => 'Englisch',
-            'save' => 'Speichern',
-            'saving' => 'Speichert…',
-            'cancel' => 'Abbrechen',
-        ],
-        'errors' => [
-            'system_protected' => 'Diese Übersetzung ist geschützt und kann nur über Einstellungen → Übersetzungen bearbeitet werden.',
-        ],
-    ],
-
 ];

@@ -11,7 +11,6 @@
     $hasBoth      = $hasPersonnel && $hasInfra;
 
     $canAccessSettings = $user->hasRole('tenant_admin');
-    $inlineTranslateActive = session('inline_translate_mode', false);
 
     $update = $canAccessSettings ? app(\App\Services\UpdateCheckerService::class)->getCachedUpdate() : null;
     $showUpdateBadge = $update && session('dismissed_update_version') !== $update['version'];
@@ -68,24 +67,6 @@
                 </button>
             </form>
         </div>
-    @endif
-
-    {{-- Inline translation edit mode toggle --}}
-    @if($canAccessSettings)
-        <form method="POST" action="{{ route('admin.toggle-inline-translate') }}" class="inline">
-            @csrf
-            <input type="hidden" name="redirect" value="{{ url()->current() }}">
-            <button type="submit"
-                class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors border
-                    {{ $inlineTranslateActive
-                        ? 'bg-primary-500 text-white border-primary-500 dark:bg-primary-600 dark:border-primary-600'
-                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700' }}"
-                title="{{ __('railsky.inline_translate.toggle_button') }}"
-            >
-                <x-heroicon-o-language class="w-4 h-4" />
-                <span class="hidden sm:inline text-xs">{{ __('railsky.inline_translate.toggle_button') }}</span>
-            </button>
-        </form>
     @endif
 
     {{-- Update available badge --}}

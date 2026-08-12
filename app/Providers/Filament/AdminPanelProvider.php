@@ -426,12 +426,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::styles.before',
                 fn (): string => $this->getThemeStyles()
-            )
-            ->renderHook(
-                'panels::body.end',
-                fn (): ?\Illuminate\Contracts\View\View => \App\Support\InlineEditMode::isActive()
-                    ? view('filament.components.inline-translation-editor')
-                    : null
             );
     }
 

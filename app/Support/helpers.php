@@ -1,25 +1,13 @@
 <?php
 
-use App\Support\InlineEditMode;
-use Illuminate\Support\HtmlString;
-
 if (! function_exists('t')) {
     /**
-     * Drop-in replacement for __() that additionally makes railsky.* labels
-     * clickable when the tenant admin's inline translation mode is active.
+     * Drop-in replacement for __(). Kept as a distinct function (rather than
+     * inlining __() at every call site) purely so existing call sites don't
+     * need touching if a similar need ever comes up again.
      */
-    function t(string $key, array $replace = [], ?string $locale = null): string|HtmlString
+    function t(string $key, array $replace = [], ?string $locale = null): string
     {
-        if (! str_starts_with($key, 'railsky.') || ! InlineEditMode::isActive()) {
-            return __($key, $replace, $locale);
-        }
-
-        $displayValue = __($key, $replace, $locale);
-        [$de, $en] = InlineEditMode::resolvePair($key);
-
-        return new HtmlString(
-            '<span class="railsky-i18n-editable" data-i18n-key="'.e($key).'" '
-            .'data-i18n-de="'.e($de).'" data-i18n-en="'.e($en).'">'.e($displayValue).'</span>'
-        );
+        return __($key, $replace, $locale);
     }
 }

@@ -20,14 +20,11 @@ use App\Observers\InfTrainPathOrderObserver;
 use App\Observers\TranslationObserver;
 use App\Services\AuditLogService;
 use App\Services\InfLineAccessService;
-use App\Translation\DatabaseTranslationLoader;
 use Filament\Actions\Action;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Translation\FileLoader;
-use Illuminate\Translation\Translator;
 use Lab404\Impersonate\Events\LeaveImpersonation;
 use Lab404\Impersonate\Events\TakeImpersonation;
 
@@ -122,44 +119,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(LeaveImpersonation::class, fn ($e) => app(AuditLogService::class)
             ->logImpersonation('impersonation.end', $e->impersonator, $e->impersonated));
 
-        // Override translator to use database-first loader
-        $this->overrideTranslator();
-
         // Default: row actions as icon-only buttons before the data columns, on every table
         Table::configureUsing(function (Table $table): void {
             $table
                 ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
                 ->modifyUngroupedRecordActionsUsing(fn (Action $action) => $action->iconButton());
         });
-    }
-
-    /**
-     * Override the translator to use database-first translation loader.
-     */
-    protected function overrideTranslator(): void
-    {
-        // Get the existing translator to copy namespaces
-        $existingTranslator = $this->app['translator'];
-        $existingLoader = $existingTranslator->getLoader();
-
-        // Create our database-aware file loader
-        $fileLoader = new FileLoader(
-            $this->app['files'],
-            $this->app['path.lang']
-        );
-
-        // Copy all registered namespaces from existing loader
-        if (method_exists($existingLoader, 'namespaces')) {
-            foreach ($existingLoader->namespaces() as $namespace => $hints) {
-                $fileLoader->addNamespace($namespace, $hints);
-            }
-        }
-
-        $dbLoader = new DatabaseTranslationLoader($fileLoader);
-
-        $translator = new Translator($dbLoader, $this->app['config']['app.locale']);
-        $translator->setFallback($this->app['config']['app.fallback_locale']);
-
-        $this->app->instance('translator', $translator);
     }
 }

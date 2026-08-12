@@ -205,24 +205,9 @@ Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request)
     return redirect()->intended($request->input('redirect', '/'));
 })->middleware(['web', 'auth'])->name('admin.switch-module');
 
-// Inline translation edit mode toggle (session-based, tenant_admin only)
-Route::post('/admin/toggle-inline-translate', function (\Illuminate\Http\Request $request) {
-    $user = auth()->user();
-    abort_unless($user && ($user->hasRole('tenant_admin') || $user->user_type === 'tenant_admin'), 403);
-
-    session(['inline_translate_mode' => ! session('inline_translate_mode', false)]);
-
-    return redirect()->intended($request->input('redirect', '/'));
-})->middleware(['web', 'auth'])->name('admin.toggle-inline-translate');
-
 // Dismiss the "update available" topbar badge for this version (session-based)
 Route::post('/admin/dismiss-update-notice', function (\Illuminate\Http\Request $request) {
     session(['dismissed_update_version' => $request->input('version')]);
 
     return redirect()->intended($request->input('redirect', '/'));
 })->middleware(['web', 'auth'])->name('admin.dismiss-update-notice');
-
-// Inline translation save endpoint (used by the click-to-translate popover)
-Route::post('/admin/inline-translations', [\App\Http\Controllers\InlineTranslationController::class, 'update'])
-    ->middleware(['web', 'auth'])
-    ->name('admin.inline-translations.update');

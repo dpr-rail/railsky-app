@@ -5143,18 +5143,4 @@ return [
         'configure_training_management_settings' => 'Configure training management settings',
         'assign_training_managers_to_functions' => 'Assign training managers to functions',
     ],
-
-    'inline_translate' => [
-        'toggle_button' => 'Translate mode',
-        'popover' => [
-            'label_de' => 'German',
-            'label_en' => 'English',
-            'save' => 'Save',
-            'saving' => 'Saving…',
-            'cancel' => 'Cancel',
-        ],
-        'errors' => [
-            'system_protected' => 'This translation is protected and can only be edited via Settings → Translations.',
-        ],
-    ],
 ];
