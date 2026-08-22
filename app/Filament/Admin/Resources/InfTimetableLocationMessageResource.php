@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\InfTimetableLocationMessageResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfElement;
+use App\Models\InfLine;
 use App\Models\InfTimetableLocationMessage;
 use App\Models\InfZuglaufmeldungType;
 use App\Services\InfLineAccessService;
@@ -14,6 +15,8 @@ use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -56,22 +59,63 @@ class InfTimetableLocationMessageResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->schema(self::fields(lockLineToActiveLine: true));
+    }
+
+    /**
+     * Used by the global "Fahrplan-Standortmeldungen" settings-page table.
+     * inf_timetable_location_messages has no line_id column of its own (only
+     * element_id) — the line is only used here to narrow the Betriebsstelle
+     * dropdown, so unlike the sibling *ScopedLineField resources this filter
+     * is never persisted and, unlocked, defaults to showing every line's
+     * elements instead of requiring a choice first.
+     */
+    public static function settingsForm(Schema $schema): Schema
+    {
+        return $schema->schema(self::fields(lockLineToActiveLine: false));
+    }
+
+    /**
+     * @return array<int, \Filament\Schemas\Components\Component>
+     */
+    protected static function fields(bool $lockLineToActiveLine): array
+    {
+        $elementOptions = function (Get $get) {
+            $query = InfElement::whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'));
+
+            if ($lineId = $get('line_filter')) {
+                $query->where('line_id', (int) $lineId);
+            }
+
+            return $query->orderBy('line_id')->orderBy('km_from')->get()
+                ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"]);
+        };
+
+        $lineFilter = Forms\Components\Select::make('line_filter')
+            ->label(t('railsky.infrastructure.labels.line'))
+            ->helperText('Nur zur Eingrenzung der Betriebsstellen-Auswahl, wird nicht gespeichert.')
+            ->options(InfLine::active()->pluck('name', 'id'))
+            ->searchable()
+            ->live()
+            ->dehydrated(false)
+            ->default(fn () => app(InfLineAccessService::class)->getActiveLine()?->id)
+            ->afterStateHydrated(function (Forms\Components\Select $component, $record) {
+                if ($record?->element?->line_id) {
+                    $component->state($record->element->line_id);
+                }
+            })
+            ->afterStateUpdated(fn (Set $set) => $set('element_id', null));
+
+        if ($lockLineToActiveLine) {
+            $lineFilter->disabled();
+        }
+
+        return [
             Section::make('ZLM-Vorlage pro Betriebsstelle')->schema([
+                $lineFilter,
                 Forms\Components\Select::make('element_id')
                     ->label('Betriebsstelle')
-                    ->options(function () {
-                        $line = app(InfLineAccessService::class)->getActiveLine();
-                        if (! $line) {
-                            return [];
-                        }
-
-                        return InfElement::where('line_id', $line->id)
-                            ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
-                            ->orderBy('km_from')
-                            ->get()
-                            ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"]);
-                    })
+                    ->options($elementOptions)
                     ->required()
                     ->searchable(),
                 Grid::make(2)->schema([
@@ -99,7 +143,7 @@ class InfTimetableLocationMessageResource extends Resource
                         ->default(true),
                 ]),
             ]),
-        ]);
+        ];
     }
 
     public static function table(Table $table): Table

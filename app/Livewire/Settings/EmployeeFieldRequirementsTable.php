@@ -2,11 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\EmployeeFieldRequirementResource;
 use App\Models\EmployeeFieldRequirement;
-use App\Models\EmployeeFunction;
 use Filament\Actions;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -37,34 +35,12 @@ class EmployeeFieldRequirementsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(EmployeeFieldRequirement::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(EmployeeFieldRequirementResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(EmployeeFieldRequirementResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('display_order');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Select::make('employee_function_id')
-                ->label('Funktion')
-                ->options(EmployeeFunction::pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-            TextInput::make('field_name')->label('Feldname')->required()->maxLength(100),
-            Select::make('requirement_level')
-                ->label('Pflichtgrad')
-                ->options([
-                    'required' => 'Pflichtfeld',
-                    'optional' => 'Optional',
-                    'hidden' => 'Ausgeblendet',
-                ])
-                ->required(),
-            TextInput::make('display_order')->label('Anzeigereihenfolge')->numeric()->default(0),
-            TextInput::make('description')->label('Beschreibung')->maxLength(255),
-        ];
     }
 }

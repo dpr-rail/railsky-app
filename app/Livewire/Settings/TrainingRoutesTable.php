@@ -4,8 +4,6 @@ namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\TrainingRouteResource;
 use Filament\Actions;
-use Filament\Forms\Components\KeyValue;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -38,7 +36,7 @@ class TrainingRoutesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model($modelClass)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(TrainingRouteResource::class)),
             ])
             ->recordActions([
                 Actions\Action::make('manage_sections')
@@ -54,23 +52,9 @@ class TrainingRoutesTable extends BaseSettingsTable
                     ->modalContent(fn ($record) => view('filament.modals.training-route-defaults', ['record' => $record]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Schließen'),
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(TrainingRouteResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('code');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            KeyValue::make('metadata')
-                ->label('Zusatzinfos / Lernmaterial')
-                ->keyLabel('Attribut')
-                ->valueLabel('Wert')
-                ->helperText('Z.B. "lernvideo_link" → URL, "lernvideo_dauer_min" → 12')
-                ->columnSpanFull(),
-        ];
     }
 }

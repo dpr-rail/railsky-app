@@ -3538,6 +3538,8 @@ return [
         'root' => 'Root',
         'no_hierarchy_data' => 'Keine Hierarchiedaten',
         'error_loading' => 'Fehler beim Laden des Organigramms. Bitte versuchen Sie es erneut.',
+        'unassigned' => 'Ohne Betriebsteil',
+        'no_employees' => 'Keine Mitarbeiter zugeordnet',
     ],
     'pages' => [
         'employee_overview' => 'Mitarbeiterübersicht',

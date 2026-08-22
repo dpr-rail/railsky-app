@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\ExamTypeResource\Schemas\ExamCertificateLayoutForm;
 use App\Models\ExamCertificateLayout;
+use App\Models\ExamType;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -44,10 +45,12 @@ class ExamCertificatesTable extends BaseSettingsTable
     protected function getFormSchema(): array
     {
         return [
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('description')->label('Beschreibung')->maxLength(500),
-            Toggle::make('is_default')->label('Standard-Layout'),
-            Toggle::make('is_active')->label('Aktiv')->default(true),
+            Select::make('exam_type_id')
+                ->label('Prüfungstyp')
+                ->options(ExamType::pluck('name', 'id'))
+                ->searchable()
+                ->required(),
+            ...ExamCertificateLayoutForm::fields(),
         ];
     }
 }

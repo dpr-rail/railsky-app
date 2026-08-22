@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\TrainingFeedbackFormResource;
 use App\Models\TrainingFeedbackForm;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -30,20 +30,12 @@ class TrainingFeedbackFormsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(TrainingFeedbackForm::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(TrainingFeedbackFormResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(TrainingFeedbackFormResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('name');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('form_type')->label('Typ')->maxLength(50),
-        ];
     }
 }

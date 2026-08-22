@@ -219,7 +219,8 @@
             organization: "{{ __('railsky.hierarchy.organization') }}",
             root: "{{ __('railsky.hierarchy.root') }}",
             noHierarchyData: "{{ __('railsky.hierarchy.no_hierarchy_data') }}",
-            errorLoading: "{{ __('railsky.hierarchy.error_loading') }}"
+            errorLoading: "{{ __('railsky.hierarchy.error_loading') }}",
+            noEmployees: "{{ __('railsky.hierarchy.no_employees') }}"
         };
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -308,6 +309,8 @@
                     `<div class="deployment-location">📍 ${node.deployment_location}</div>` : '';
                 const subordinates = node.subordinates_count > 0 ?
                     `<div class="subordinates">👥 ${node.subordinates_count} ${node.subordinates_count === 1 ? translations.subordinate : translations.subordinates}</div>` : '';
+                const emptyDivisionNotice = node.is_empty ?
+                    `<div class="subordinates">${translations.noEmployees}</div>` : '';
 
                 // Add view icon if node has an id (actual employee)
                 const viewIcon = node.id ?
@@ -331,6 +334,7 @@
                         ${operationalDivision}
                         ${deploymentLocation}
                         ${subordinates}
+                        ${emptyDivisionNotice}
                     </div>
                 `;
             }

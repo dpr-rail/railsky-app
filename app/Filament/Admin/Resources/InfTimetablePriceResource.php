@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTimetablePriceResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Filament\Concerns\HasScopedLineField;
 use App\Models\InfTimetablePrice;
 use App\Models\InfTrainPath;
 use App\Services\InfLineAccessService;
@@ -20,6 +21,7 @@ use Filament\Tables\Table;
 class InfTimetablePriceResource extends Resource
 {
     use HasModuleAccess;
+    use HasScopedLineField;
 
     protected static ?string $requiredModule = 'infrastructure_module';
 
@@ -55,9 +57,29 @@ class InfTimetablePriceResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->schema([
+        return $schema->schema(self::fields(lockLineToActiveLine: true));
+    }
+
+    /**
+     * Used by the global "Fahrplan-Trassenpreise" settings-page table, which
+     * manages prices across all lines at once and therefore needs an unlocked
+     * line_id field instead of the active-line lock used on this resource's
+     * own pages.
+     */
+    public static function settingsForm(Schema $schema): Schema
+    {
+        return $schema->schema(self::fields(lockLineToActiveLine: false));
+    }
+
+    /**
+     * @return array<int, \Filament\Schemas\Components\Component>
+     */
+    protected static function fields(bool $lockLineToActiveLine): array
+    {
+        return [
             Section::make(__('railsky.infrastructure.timetable_price.sections.configuration'))->schema([
                 Grid::make(2)->schema([
+                    self::lineIdField($lockLineToActiveLine),
                     Forms\Components\Select::make('train_type')
                         ->label(t('railsky.infrastructure.timetable_price.labels.train_type_optional'))
                         ->options(InfTrainPath::getTrainTypeOptions())
@@ -78,7 +100,7 @@ class InfTimetablePriceResource extends Resource
                         ->label(t('railsky.infrastructure.timetable_price.labels.valid_to')),
                 ]),
             ]),
-        ]);
+        ];
     }
 
     public static function table(Table $table): Table

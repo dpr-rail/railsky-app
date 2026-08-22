@@ -2,13 +2,9 @@
 
 namespace App\Livewire\Settings;
 
-use App\Models\InfElement;
+use App\Filament\Admin\Resources\InfTimetableLocationMessageResource;
 use App\Models\InfTimetableLocationMessage;
-use App\Models\InfZuglaufmeldungType;
 use Filament\Actions;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -36,33 +32,12 @@ class InfTimetableLocationMessagesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(InfTimetableLocationMessage::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfTimetableLocationMessageResource::class, 'settingsForm')),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfTimetableLocationMessageResource::class, 'settingsForm')),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('sort_order');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Select::make('element_id')
-                ->label('Betriebsstelle')
-                ->options(InfElement::whereNotNull('name')->where('name', '<>', '')->pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-            Select::make('zuglaufmeldung_type_id')
-                ->label('Zugmeldungstyp')
-                ->options(InfZuglaufmeldungType::pluck('label', 'id'))
-                ->searchable()
-                ->required(),
-            Select::make('direction')
-                ->label('Richtung')
-                ->options(['ascending' => 'Aufsteigend', 'descending' => 'Absteigend', 'both' => 'Beide']),
-            Toggle::make('is_active')->label('Aktiv')->default(true),
-            TextInput::make('sort_order')->label('Sortierung')->numeric()->default(0),
-        ];
     }
 }

@@ -2,12 +2,9 @@
 
 namespace App\Livewire\Settings;
 
-use App\Models\InfLine;
+use App\Filament\Admin\Resources\InfTimetablePriceResource;
 use App\Models\InfTimetablePrice;
 use Filament\Actions;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -34,27 +31,12 @@ class InfTimetablePricesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(InfTimetablePrice::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfTimetablePriceResource::class, 'settingsForm')),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfTimetablePriceResource::class, 'settingsForm')),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('valid_from', 'desc');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Select::make('line_id')
-                ->label('Strecke')
-                ->options(InfLine::pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-            TextInput::make('train_type')->label('Zugtyp')->required()->maxLength(50),
-            TextInput::make('price_per_km')->label('Preis pro km (€)')->numeric()->required(),
-            DatePicker::make('valid_from')->label('Gültig ab')->displayFormat('d.m.Y'),
-            DatePicker::make('valid_to')->label('Gültig bis')->displayFormat('d.m.Y'),
-        ];
     }
 }

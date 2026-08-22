@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\InfDefectSeverityTypeResource;
 use App\Models\InfDefectSeverityType;
 use Filament\Actions;
-use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -31,21 +30,12 @@ class InfDefectSeverityTypesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(InfDefectSeverityType::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfDefectSeverityTypeResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfDefectSeverityTypeResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('sort_order');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('label')->label('Bezeichnung')->required()->maxLength(255),
-            ColorPicker::make('color')->label('Farbe'),
-        ];
     }
 }

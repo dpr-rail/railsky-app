@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\InfRailwayOperatorResource;
 use App\Models\InfRailwayOperator;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -30,23 +30,12 @@ class InfRailwayOperatorsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(InfRailwayOperator::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfRailwayOperatorResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfRailwayOperatorResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('name');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('short_code')->label('Kürzel')->required()->maxLength(20),
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('contact_person')->label('Ansprechpartner')->maxLength(255),
-            TextInput::make('email')->label('E-Mail')->email()->maxLength(255),
-            TextInput::make('phone')->label('Telefon')->maxLength(50),
-        ];
     }
 }

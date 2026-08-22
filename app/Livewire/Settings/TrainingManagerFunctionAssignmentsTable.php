@@ -2,11 +2,9 @@
 
 namespace App\Livewire\Settings;
 
-use App\Models\EmployeeFunction;
+use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource;
 use App\Models\TrainingManagerFunctionAssignment;
-use App\Models\User;
 use Filament\Actions;
-use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -30,28 +28,12 @@ class TrainingManagerFunctionAssignmentsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(TrainingManagerFunctionAssignment::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(TrainingManagerFunctionAssignmentResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(TrainingManagerFunctionAssignmentResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('id');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Select::make('user_id')
-                ->label('Ausbildungsmanager (Benutzer)')
-                ->options(User::whereIn('user_type', ['tenant_admin', 'user'])->pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-            Select::make('employee_function_id')
-                ->label('Mitarbeiterfunktion')
-                ->options(EmployeeFunction::pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-        ];
     }
 }

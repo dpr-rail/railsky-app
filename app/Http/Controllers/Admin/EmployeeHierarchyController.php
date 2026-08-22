@@ -36,10 +36,13 @@ class EmployeeHierarchyController extends Controller
                 'children' => [],
             ];
 
-            // Get all operational divisions (no tenant_id needed - separate DB per tenant)
+            // Get all operational divisions (no tenant_id needed - separate DB per tenant).
+            // Every division is shown, including ones without any employee yet — the admin
+            // needs to see the full Betriebsteil structure, not just the staffed part of it.
             $operationalDivisions = \App\Models\OperationalDivision::with(['employees' => function ($query) {
                 $query->with(['subordinates', 'operationalDivision', 'deploymentLocation']);
             }])
+                ->orderBy('name')
                 ->get();
 
             // Build operational division nodes
@@ -53,6 +56,7 @@ class EmployeeHierarchyController extends Controller
                     'deployment_location' => null,
                     'subordinates_count' => $division->employees->count(),
                     'passport_photo' => null,
+                    'is_empty' => $division->employees->isEmpty(),
                     'children' => [],
                 ];
 
@@ -66,14 +70,46 @@ class EmployeeHierarchyController extends Controller
                     $divisionNode['children'][] = $this->buildEmployeeNode($employee);
                 }
 
-                // Add division node to root if it has employees
-                if (! empty($divisionNode['children'])) {
-                    $root['children'][] = $divisionNode;
-                    $root['subordinates_count'] += $divisionNode['subordinates_count'];
-                }
+                // Always add the division node, even when it has no employees yet.
+                $root['children'][] = $divisionNode;
+                $root['subordinates_count'] += $divisionNode['subordinates_count'];
             }
 
-            // If no divisions with employees, show root employees directly
+            // Employees not assigned to any operational division at all would otherwise never
+            // appear in the chart — surface them under a synthetic "unassigned" group instead
+            // of silently dropping them.
+            $unassignedEmployees = Employee::whereNull('operational_division_id')
+                ->whereNull('supervisor_id')
+                ->with([
+                    'subordinates' => function ($query) {
+                        $query->with(['subordinates', 'operationalDivision', 'deploymentLocation']);
+                    },
+                    'operationalDivision',
+                    'deploymentLocation',
+                ])
+                ->get();
+
+            if ($unassignedEmployees->isNotEmpty()) {
+                $unassignedNode = [
+                    'name' => __('railsky.hierarchy.unassigned'),
+                    'employee_number' => null,
+                    'position' => null,
+                    'department' => null,
+                    'operational_division' => null,
+                    'deployment_location' => null,
+                    'subordinates_count' => $unassignedEmployees->count(),
+                    'passport_photo' => null,
+                    'is_empty' => false,
+                    'children' => $unassignedEmployees->map(fn ($employee) => $this->buildEmployeeNode($employee))->toArray(),
+                ];
+
+                $root['children'][] = $unassignedNode;
+                $root['subordinates_count'] += $unassignedNode['subordinates_count'];
+            }
+
+            // No divisions and no unassigned root employees at all yet — nothing to group by,
+            // so fall back to whatever root-level employees exist (covers the very first setup
+            // before any Betriebsteil has been created).
             if (empty($root['children'])) {
                 $rootEmployees = Employee::whereNull('supervisor_id')
                     ->with([

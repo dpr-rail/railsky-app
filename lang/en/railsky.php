@@ -2292,6 +2292,8 @@ return [
         'root' => 'Root',
         'no_hierarchy_data' => 'No hierarchy data',
         'error_loading' => 'Error loading organization chart. Please try again.',
+        'unassigned' => 'Unassigned',
+        'no_employees' => 'No employees assigned',
     ],
     'pages' => [
         'employee_overview' => 'Employee Overview',

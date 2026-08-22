@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\InfStopTypeResource;
 use App\Models\InfStopType;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -29,21 +29,12 @@ class InfStopTypesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(InfStopType::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfStopTypeResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfStopTypeResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('sort_order');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('label_de')->label('Bezeichnung (DE)')->required()->maxLength(255),
-            TextInput::make('label_en')->label('Bezeichnung (EN)')->maxLength(255),
-        ];
     }
 }

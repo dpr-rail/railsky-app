@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTimetableStopDefaultResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Filament\Concerns\HasScopedLineField;
 use App\Models\InfElement;
 use App\Models\InfStopType;
 use App\Models\InfTimetableStopDefault;
@@ -23,6 +24,7 @@ use Filament\Tables\Table;
 class InfTimetableStopDefaultResource extends Resource
 {
     use HasModuleAccess;
+    use HasScopedLineField;
 
     protected static ?string $requiredModule = 'infrastructure_module';
 
@@ -58,27 +60,42 @@ class InfTimetableStopDefaultResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $elementOptions = function () {
-            $line = app(InfLineAccessService::class)->getActiveLine();
-            if (! $line) {
-                return [];
-            }
+        return $schema->schema(self::fields(lockLineToActiveLine: true));
+    }
 
-            return InfElement::where('line_id', $line->id)
-                ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
-                ->orderBy('km_from')
-                ->get()
-                ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"]);
-        };
+    /**
+     * Used by the global "Fahrplan-Halte-Standardwerte" settings-page table,
+     * which manages defaults across all lines at once and therefore needs an
+     * unlocked line_id field instead of the active-line lock used on this
+     * resource's own pages.
+     */
+    public static function settingsForm(Schema $schema): Schema
+    {
+        return $schema->schema(self::fields(lockLineToActiveLine: false));
+    }
 
-        return $schema->schema([
+    /**
+     * @return array<int, \Filament\Schemas\Components\Component>
+     */
+    protected static function fields(bool $lockLineToActiveLine): array
+    {
+        $elementOptions = fn (Get $get) => InfElement::where('line_id', (int) $get('line_id'))
+            ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
+            ->orderBy('km_from')
+            ->get()
+            ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"]);
+
+        return [
             Section::make(__('railsky.infrastructure.timetable_stop_default.sections.stop_config'))->schema([
+                self::lineIdField($lockLineToActiveLine, fn (Set $set) => $set('element_id', null)),
+
                 Forms\Components\Select::make('element_id')
                     ->label(t('railsky.infrastructure.speed_restrictions.labels.operational_point'))
                     ->options($elementOptions)
                     ->required()
                     ->searchable()
                     ->live()
+                    ->disabled(fn (Get $get) => blank($get('line_id')))
                     ->afterStateUpdated(fn (Set $set) => $set('default_platform', null)),
 
                 Grid::make(3)->schema([
@@ -125,7 +142,7 @@ class InfTimetableStopDefaultResource extends Resource
                         ->default(0),
                 ]),
             ]),
-        ]);
+        ];
     }
 
     public static function table(Table $table): Table

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\InfTimetableStopDefaultResource;
 use App\Models\InfElement;
 use App\Models\InfLine;
 use App\Models\InfStopType;
@@ -11,7 +12,6 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
@@ -142,10 +142,10 @@ class InfTimetableStopDefaultsTable extends BaseSettingsTable
 
                 Actions\CreateAction::make()
                     ->model(InfTimetableStopDefault::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(InfTimetableStopDefaultResource::class, 'settingsForm')),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(InfTimetableStopDefaultResource::class, 'settingsForm')),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('sort_order');
@@ -203,38 +203,5 @@ class InfTimetableStopDefaultsTable extends BaseSettingsTable
         }
 
         return $rows;
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Select::make('line_id')
-                ->label('Strecke')
-                ->options(InfLine::where('is_active', true)->pluck('name', 'id'))
-                ->searchable()
-                ->required()
-                ->live()
-                ->afterStateUpdated(fn (Set $set) => $set('element_id', null)),
-            Select::make('element_id')
-                ->label('Betriebsstelle')
-                ->options(fn (Get $get) => InfElement::where('line_id', (int) $get('line_id'))
-                    ->whereHas('elementType', fn ($query) => $query->where('code', 'operational_point'))
-                    ->orderBy('km_from')
-                    ->pluck('name', 'id'))
-                ->searchable()
-                ->required()
-                ->disabled(fn (Get $get) => blank($get('line_id')))
-                ->helperText('Zuerst eine Strecke auswählen.'),
-            Select::make('stop_type_id')
-                ->label('Halttyp')
-                ->options(InfStopType::whereNotNull('label_de')->pluck('label_de', 'id'))
-                ->searchable(),
-            Select::make('direction')
-                ->label('Richtung')
-                ->options(['ascending' => 'Aufsteigend', 'descending' => 'Absteigend', 'both' => 'Beide']),
-            TextInput::make('default_platform')->label('Standardgleis')->maxLength(10),
-            Toggle::make('is_active')->label('Aktiv')->default(true),
-            TextInput::make('sort_order')->label('Sortierung')->numeric()->default(0),
-        ];
     }
 }

@@ -2,11 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\OperationalDivisionResource;
 use App\Models\OperationalDivision;
 use Filament\Actions;
-use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -38,23 +36,12 @@ class OperationalDivisionsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(OperationalDivision::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(OperationalDivisionResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(OperationalDivisionResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('name');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            Hidden::make('type')->default('evu'),
-            TextInput::make('code')->label('Code')->required()->maxLength(20),
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('city')->label('Ort')->maxLength(100),
-            Toggle::make('is_primary')->label('Primärer Betriebsteil'),
-        ];
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\AuthorityReportSettingResource;
 use App\Models\AuthorityReportSetting;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -31,25 +31,12 @@ class AuthorityReportSettingsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(AuthorityReportSetting::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(AuthorityReportSettingResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(AuthorityReportSettingResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('authority_email');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('authority_email')->label('Behörden-E-Mail')->email()->required()->maxLength(255),
-            TextInput::make('contact_person_first_name')->label('Vorname Ansprechpartner')->maxLength(100),
-            TextInput::make('contact_person_last_name')->label('Nachname Ansprechpartner')->maxLength(100),
-            TextInput::make('contact_person_phone')->label('Telefon')->maxLength(50),
-            TextInput::make('contact_person_email')->label('E-Mail Ansprechpartner')->email()->maxLength(255),
-            TextInput::make('competence_check_interval_months')->label('Kompetenzprüfintervall (Monate)')->numeric()->default(12),
-            TextInput::make('retention_period_years')->label('Aufbewahrungsdauer (Jahre)')->numeric()->default(10),
-        ];
     }
 }

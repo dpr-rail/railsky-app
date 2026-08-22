@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfLineSectionResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Filament\Concerns\HasScopedLineField;
 use App\Models\InfElement;
 use App\Models\InfLineSection;
 use App\Services\InfLineAccessService;
@@ -13,6 +14,8 @@ use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -20,6 +23,7 @@ use Filament\Tables\Table;
 class InfLineSectionResource extends Resource
 {
     use HasModuleAccess;
+    use HasScopedLineField;
 
     protected static ?string $requiredModule = 'infrastructure_module';
 
@@ -55,26 +59,48 @@ class InfLineSectionResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $elementOptions = fn () => ($line = app(InfLineAccessService::class)->getActiveLine())
-            ? InfElement::where('line_id', $line->id)
-                ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
-                ->orderBy('km_from')->get()
-                ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"])
-            : [];
+        return $schema->schema(self::fields(lockLineToActiveLine: true));
+    }
 
-        return $schema->schema([
+    /**
+     * Used by the global "Streckenabschnitte" settings-page table, which manages
+     * sections across all lines at once and therefore needs an unlocked line_id
+     * field instead of the active-line lock used on this resource's own pages.
+     */
+    public static function settingsForm(Schema $schema): Schema
+    {
+        return $schema->schema(self::fields(lockLineToActiveLine: false));
+    }
+
+    /**
+     * @return array<int, \Filament\Schemas\Components\Component>
+     */
+    protected static function fields(bool $lockLineToActiveLine): array
+    {
+        $elementOptions = fn (Get $get) => InfElement::where('line_id', (int) $get('line_id'))
+            ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
+            ->orderBy('km_from')->get()
+            ->mapWithKeys(fn ($e) => [$e->id => "{$e->code} – {$e->name}"]);
+
+        return [
             Section::make('Streckenabschnitt')->schema([
+                self::lineIdField($lockLineToActiveLine, function (Set $set) {
+                    $set('from_element_id', null);
+                    $set('to_element_id', null);
+                }),
                 Grid::make(2)->schema([
                     Forms\Components\Select::make('from_element_id')
                         ->label('Von Betriebsstelle')
                         ->options($elementOptions)
                         ->required()
-                        ->searchable(),
+                        ->searchable()
+                        ->disabled(fn (Get $get) => blank($get('line_id'))),
                     Forms\Components\Select::make('to_element_id')
                         ->label('Bis Betriebsstelle')
                         ->options($elementOptions)
                         ->required()
-                        ->searchable(),
+                        ->searchable()
+                        ->disabled(fn (Get $get) => blank($get('line_id'))),
                 ]),
                 Grid::make(2)->schema([
                     Forms\Components\Toggle::make('is_single_track')
@@ -90,7 +116,7 @@ class InfLineSectionResource extends Resource
                     ->content('Wird automatisch aus den km-Positionen der Betriebsstellen berechnet.')
                     ->columnSpanFull(),
             ]),
-        ]);
+        ];
     }
 
     public static function table(Table $table): Table

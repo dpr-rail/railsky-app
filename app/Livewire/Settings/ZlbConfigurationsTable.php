@@ -3,13 +3,9 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\ZlbConfigurationResource;
-use App\Models\InfLine;
 use App\Models\ZlbConfiguration;
 use App\Services\InfLineAccessService;
 use Filament\Actions;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -37,7 +33,7 @@ class ZlbConfigurationsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(ZlbConfiguration::class)
-                    ->form($this->getFormSchema())
+                    ->form($this->resourceForm(ZlbConfigurationResource::class))
                     ->visible(fn () => ZlbConfigurationResource\Pages\ListZlbConfigurations::lineWithoutConfigurationExists()),
             ])
             ->recordActions([
@@ -61,23 +57,9 @@ class ZlbConfigurationsTable extends BaseSettingsTable
 
                         return redirect(route('filament.admin.resources.infra-ext2.index'));
                     }),
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(ZlbConfigurationResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('name');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            Select::make('inf_line_id')
-                ->label('Strecke')
-                ->options(InfLine::pluck('name', 'id'))
-                ->searchable()
-                ->required(),
-            TextInput::make('zugleiter_standort')->label('Zugführerstandort')->maxLength(255),
-            Toggle::make('is_active')->label('Aktiv')->default(true),
-        ];
     }
 }

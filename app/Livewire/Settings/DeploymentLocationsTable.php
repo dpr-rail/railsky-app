@@ -4,7 +4,6 @@ namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\DeploymentLocationResource;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -36,7 +35,7 @@ class DeploymentLocationsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model($modelClass)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(DeploymentLocationResource::class)),
             ])
             ->recordActions([
                 Actions\Action::make('manage_requirements')
@@ -44,18 +43,9 @@ class DeploymentLocationsTable extends BaseSettingsTable
                     ->icon('heroicon-o-academic-cap')
                     ->color('gray')
                     ->url(fn ($record) => DeploymentLocationResource::getUrl('view', ['record' => $record])),
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(DeploymentLocationResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('code');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(20),
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('description')->label('Beschreibung')->maxLength(500),
-        ];
     }
 }

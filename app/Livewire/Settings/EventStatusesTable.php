@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\EventStatusResource;
 use App\Models\EventStatus;
 use Filament\Actions;
-use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -30,21 +29,12 @@ class EventStatusesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(EventStatus::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(EventStatusResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(EventStatusResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('code');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            ColorPicker::make('color')->label('Farbe'),
-        ];
     }
 }

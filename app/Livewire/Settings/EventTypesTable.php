@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\EventTypeResource;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -29,21 +29,12 @@ class EventTypesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model($modelClass)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(EventTypeResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(EventTypeResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('code');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('name')->label('Name (EN)')->required()->maxLength(255),
-            TextInput::make('name_de')->label('Name (DE)')->maxLength(255),
-        ];
     }
 }

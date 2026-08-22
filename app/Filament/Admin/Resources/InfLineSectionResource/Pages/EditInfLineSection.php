@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources\InfLineSectionResource\Pages;
 
 use App\Filament\Admin\Resources\InfLineSectionResource;
 use App\Models\InfElement;
-use App\Services\InfLineAccessService;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -19,11 +18,7 @@ class EditInfLineSection extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        // Inject active line_id
-        $activeLine = app(InfLineAccessService::class)->getActiveLine();
-        if ($activeLine) {
-            $data['line_id'] = $activeLine->id;
-        }
+        // line_id itself is submitted by the form's own (locked, defaulted) field.
 
         if (! empty($data['from_element_id']) && ! empty($data['to_element_id'])) {
             $from = InfElement::find($data['from_element_id']);

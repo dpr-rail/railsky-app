@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Models\ActionPlanTaskType;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -29,22 +29,12 @@ class ActionPlanTaskTypesTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(ActionPlanTaskType::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(ActionPlanTaskTypeResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(ActionPlanTaskTypeResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('code');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('code')->label('Code')->required()->maxLength(50),
-            TextInput::make('name')->label('Name (DE)')->required()->maxLength(255),
-            TextInput::make('name_de')->label('Name DE')->maxLength(255),
-            TextInput::make('category')->label('Kategorie')->maxLength(100),
-        ];
     }
 }

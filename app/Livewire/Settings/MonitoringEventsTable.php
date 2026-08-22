@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Settings;
 
+use App\Filament\Admin\Resources\MonitoringEventResource;
 use App\Models\MonitoringEvent;
 use Filament\Actions;
-use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -30,20 +30,12 @@ class MonitoringEventsTable extends BaseSettingsTable
             ->headerActions([
                 Actions\CreateAction::make()
                     ->model(MonitoringEvent::class)
-                    ->form($this->getFormSchema()),
+                    ->form($this->resourceForm(MonitoringEventResource::class)),
             ])
             ->recordActions([
-                Actions\EditAction::make()->form($this->getFormSchema()),
+                Actions\EditAction::make()->form($this->resourceForm(MonitoringEventResource::class)),
                 Actions\DeleteAction::make(),
             ])
             ->defaultSort('name');
-    }
-
-    protected function getFormSchema(): array
-    {
-        return [
-            TextInput::make('name')->label('Name')->required()->maxLength(255),
-            TextInput::make('description')->label('Beschreibung')->maxLength(500),
-        ];
     }
 }
