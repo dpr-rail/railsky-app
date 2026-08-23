@@ -149,6 +149,8 @@ return [
         'assigned_at' => 'Zugewiesen am',
         'valid_until' => 'Gültig bis',
         'is_primary' => 'Primäre Funktion',
+        'is_primary_division' => 'Erste Arbeitsstätte',
+        'authority_should_notify' => 'Beschäftigungsbeginn bei der Behörde melden',
         'function_notes' => 'Bemerkungen zur Funktionszuweisung',
         'medical_examinations' => 'Medizinische Untersuchungen',
         'examination_type' => 'Untersuchungsart',
@@ -254,6 +256,26 @@ return [
         'restrictions' => 'Einschränkungen der Zusatzbescheinigung',
         'valid_until_after_issued' => 'Das Gültigkeitsdatum darf nicht vor dem Ausstellungsdatum liegen',
         'driver_section_info' => 'Dieser Abschnitt ist nur erforderlich, wenn der Mitarbeiter eine Triebfahrzeugführer-Funktion ausübt (z. B. "Tf"). Sie können diesen Schritt überspringen, falls nicht zutreffend.',
+        'authority_notification_info' => 'Es wird beim Abschluss automatisch ein Entwurf der Behördenmeldung (Meldungsart: Beschäftigungsbeginn) angelegt. Sie können den Entwurf direkt im Anschluss als PDF prüfen und versenden, oder das später unter "Behördenmeldungen" nachholen.',
+        'authority_notification_requires_certificate' => 'Für die Behördenmeldung wird eine gültige Zusatzbescheinigung (Schritt 9, Klasse A oder B) benötigt.',
+    ],
+
+    'hints' => [
+        'selected_function' => 'Ausgewählte Funktion: :function',
+        'no_function_selected' => 'Es wurde noch keine Funktion ausgewählt (Schritt 3).',
+    ],
+
+    'confirmation' => [
+        'title' => 'Mitarbeiter angelegt',
+        'employee_created_body' => 'Der Mitarbeiter :name wurde erfolgreich angelegt.',
+        'authority_report_created' => 'Ein Entwurf der Behördenmeldung (Beschäftigungsbeginn) wurde erstellt. Sie können ihn jetzt als PDF prüfen und versenden, oder das später unter "Behördenmeldungen" erledigen.',
+        'authority_report_error' => 'Die Behördenmeldung konnte nicht automatisch erstellt werden: :error. Sie können sie später manuell unter "Behördenmeldungen" anlegen.',
+        'generate_pdf' => 'PDF generieren',
+        'download_pdf' => 'PDF herunterladen',
+        'send_now' => 'Jetzt absenden',
+        'send_now_heading' => 'Meldung absenden',
+        'send_now_description' => 'Möchten Sie die Behördenmeldung jetzt an :email senden?',
+        'finish' => 'Fertig',
     ],
 
     'placeholders' => [

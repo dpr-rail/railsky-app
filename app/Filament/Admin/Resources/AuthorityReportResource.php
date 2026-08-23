@@ -34,7 +34,7 @@ class AuthorityReportResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
-    protected static ?int $navigationSort = 98;
+    protected static ?int $navigationSort = 11;
 
     public static function getNavigationLabel(): string
     {
@@ -68,6 +68,28 @@ class AuthorityReportResource extends Resource
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->full_name)
                             ->searchable(['first_name', 'last_name'])
                             ->required()
+                            ->live()
+                            ->disabled(fn (?AuthorityReport $record) => $record !== null)
+                            ->afterStateUpdated(function (callable $get, callable $set, ?AuthorityReport $record) {
+                                if ($record !== null) {
+                                    return; // employee/report_type are locked once a report exists, see disabled() above
+                                }
+
+                                static::updateComposedSubject($get, $set);
+                            }),
+
+                        Forms\Components\Select::make('employee_function_assignment_id')
+                            ->label(t('railsky.labels.affected_function'))
+                            ->helperText(t('railsky.help.affected_function'))
+                            ->options(fn (callable $get) => $get('employee_id')
+                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                    ->active()
+                                    ->with('employeeFunction')
+                                    ->get()
+                                    ->pluck('employeeFunction.display_name', 'id')
+                                    ->all()
+                                : [])
+                            ->nullable()
                             ->disabled(fn (?AuthorityReport $record) => $record !== null),
 
                         Forms\Components\Select::make('report_type')
@@ -79,7 +101,15 @@ class AuthorityReportResource extends Resource
                                 AuthorityReport::TYPE_INFORMAL => __('railsky.options.report_type.informal'),
                             ])
                             ->required()
-                            ->disabled(fn (?AuthorityReport $record) => $record !== null),
+                            ->live()
+                            ->disabled(fn (?AuthorityReport $record) => $record !== null)
+                            ->afterStateUpdated(function (callable $get, callable $set, ?AuthorityReport $record) {
+                                if ($record !== null) {
+                                    return;
+                                }
+
+                                static::updateComposedSubject($get, $set);
+                            }),
 
                         Forms\Components\TextInput::make('subject')
                             ->label(t('railsky.labels.subject'))
@@ -125,6 +155,30 @@ class AuthorityReportResource extends Resource
                     ->columns(2)
                     ->visible(fn (?AuthorityReport $record) => $record !== null),
             ]);
+    }
+
+    /**
+     * Recomposes the "subject" field from Meldungsart + Mitarbeitername + Führerscheinnummer
+     * whenever employee_id or report_type changes while creating a new report — see
+     * AuthorityReportService::generateSubject(). Only wired up for new reports: both fields are
+     * disabled() once a record exists, so this never runs against an existing report.
+     */
+    private static function updateComposedSubject(callable $get, callable $set): void
+    {
+        $employeeId = $get('employee_id');
+        $reportType = $get('report_type');
+
+        if (! $employeeId || ! $reportType) {
+            return;
+        }
+
+        $employee = \App\Models\Employee::find($employeeId);
+
+        if (! $employee) {
+            return;
+        }
+
+        $set('subject', app(AuthorityReportService::class)->generateSubject($reportType, $employee));
     }
 
     public static function table(Table $table): Table

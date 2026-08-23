@@ -35,6 +35,8 @@ class MonitoringCycleResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 6;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.monitoring_cycle.navigation_label');
@@ -114,6 +116,17 @@ class MonitoringCycleResource extends Resource
                             ->label(t('railsky.labels.template_file'))
                             ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
                     ])->columns(2),
+
+                Section::make(__('railsky.sections.function_assignment'))
+                    ->description(t('railsky.help.functions_requiring_monitoring'))
+                    ->schema([
+                        Forms\Components\Select::make('required_for_functions')
+                            ->label(t('railsky.labels.required_for_functions'))
+                            ->multiple()
+                            ->options(\App\Models\EmployeeFunction::pluck('name', 'id'))
+                            ->searchable()
+                            ->helperText(t('railsky.help.select_required_functions_monitoring')),
+                    ]),
             ]);
     }
 

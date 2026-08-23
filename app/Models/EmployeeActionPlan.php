@@ -14,6 +14,7 @@ class EmployeeActionPlan extends Model
 
     protected $fillable = [
         'employee_id',
+        'employee_function_assignment_id',
         'employee_suspension_id',
         'title',
         'description',
@@ -48,6 +49,11 @@ class EmployeeActionPlan extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function functionAssignment(): BelongsTo
+    {
+        return $this->belongsTo(EmployeeFunctionAssignment::class, 'employee_function_assignment_id');
     }
 
     public function suspension(): BelongsTo

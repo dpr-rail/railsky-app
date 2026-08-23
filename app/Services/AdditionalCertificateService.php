@@ -164,7 +164,7 @@ class AdditionalCertificateService
 
             <div class="field-row">
                 <div class="field-label">4. Staatsangehörigkeit / Nationality:</div>
-                <div class="field-value">'.htmlspecialchars($employee->nationality ?: 'DE').'</div>
+                <div class="field-value">'.htmlspecialchars($employee->nationality?->code ?: 'DE').'</div>
             </div>
 
             <div class="field-row">

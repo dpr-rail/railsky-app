@@ -37,6 +37,8 @@ class SecurityEventResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 13;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.security_event.navigation_label');
@@ -190,7 +192,20 @@ class SecurityEventResource extends Resource
                                                     ->relationship('employee', 'last_name')
                                                     ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                                     ->searchable(['first_name', 'last_name', 'employee_number'])
+                                                    ->live()
                                                     ->required(),
+                                                Forms\Components\Select::make('employee_function_assignment_id')
+                                                    ->label(t('railsky.labels.affected_function'))
+                                                    ->helperText(t('railsky.help.affected_function'))
+                                                    ->options(fn (callable $get) => $get('employee_id')
+                                                        ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                            ->active()
+                                                            ->with('employeeFunction')
+                                                            ->get()
+                                                            ->pluck('employeeFunction.display_name', 'id')
+                                                            ->all()
+                                                        : [])
+                                                    ->nullable(),
                                                 Forms\Components\Select::make('involvement_type')
                                                     ->label(t('railsky.labels.involvement_type'))
                                                     ->options([

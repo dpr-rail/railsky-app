@@ -37,6 +37,8 @@ class QualificationTypeResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 4;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.qualification_type.navigation_label');
@@ -117,6 +119,17 @@ class QualificationTypeResource extends Resource
                             ->label(t('railsky.fields.active'))
                             ->default(true),
                     ])->columns(2),
+
+                Section::make(__('railsky.sections.function_assignment'))
+                    ->description(t('railsky.help.functions_requiring_qualification'))
+                    ->schema([
+                        Forms\Components\Select::make('required_for_functions')
+                            ->label(t('railsky.labels.required_for_functions'))
+                            ->multiple()
+                            ->options(\App\Models\EmployeeFunction::pluck('name', 'id'))
+                            ->searchable()
+                            ->helperText(t('railsky.help.select_required_functions_qualification')),
+                    ]),
             ]);
     }
 

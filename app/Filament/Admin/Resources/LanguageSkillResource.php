@@ -36,6 +36,8 @@ class LanguageSkillResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 5;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.language_skill.navigation_label');

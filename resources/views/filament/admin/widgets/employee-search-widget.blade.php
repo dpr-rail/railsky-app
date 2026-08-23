@@ -1,7 +1,33 @@
 <x-filament-widgets::widget>
     <x-filament::section>
         <x-slot name="heading">
-            {{ __('railsky.widgets.employee_search.title') }}
+            <div class="flex items-center justify-between gap-4">
+                <span>{{ __('railsky.widgets.employee_search.title') }}</span>
+
+                <div class="flex items-center gap-1">
+                    @if (\App\Filament\Admin\Pages\EmployeeOnboardingWizard::canAccess())
+                        <a
+                            href="{{ \App\Filament\Admin\Pages\EmployeeOnboardingWizard::getUrl() }}"
+                            title="{{ __('onboarding.wizard.title') }}"
+                            class="fi-icon-btn flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 dark:hover:text-primary-400 dark:hover:bg-gray-800 transition-colors"
+                        >
+                            <x-heroicon-o-user-plus class="w-5 h-5" />
+                            <span class="sr-only">{{ __('onboarding.wizard.title') }}</span>
+                        </a>
+                    @endif
+
+                    @if (\App\Filament\Admin\Resources\EmployeeHierarchyResource::canAccess())
+                        <a
+                            href="{{ \App\Filament\Admin\Resources\EmployeeHierarchyResource::getUrl() }}"
+                            title="{{ __('railsky.resources.employee_hierarchy.label') }}"
+                            class="fi-icon-btn flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-gray-100 dark:hover:text-primary-400 dark:hover:bg-gray-800 transition-colors"
+                        >
+                            <x-heroicon-o-user-group class="w-5 h-5" />
+                            <span class="sr-only">{{ __('railsky.resources.employee_hierarchy.label') }}</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
         </x-slot>
 
         <x-slot name="description">
@@ -23,11 +49,8 @@
                                 <th style="padding: 0.75rem 1rem !important;" class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
                                     {{ __('railsky.labels.deployment_location') }}
                                 </th>
-                                <th style="padding: 0.75rem 1rem !important;" class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                                    {{ __('railsky.labels.employee_function') }}
-                                </th>
                                 <th style="padding: 0.75rem 1rem !important;" class="text-left text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    {{ \App\Models\Translation::getTranslation('railsky.labels.status', app()->getLocale(), 'Status') }}
+                                    {{ __('railsky.labels.employee_function') }}
                                 </th>
                             </tr>
                         </thead>
@@ -66,7 +89,7 @@
                                         @endforeach
                                     </select>
                                 </td>
-                                <td style="padding: 1rem 1rem !important;" class="border-r border-gray-200 dark:border-gray-700">
+                                <td style="padding: 1rem 1rem !important;">
                                     <select
                                         wire:model="employee_function_id"
                                         style="padding: 0.5rem 0.75rem !important;"
@@ -76,19 +99,6 @@
                                         @foreach($employeeFunctions as $id => $name)
                                             <option value="{{ $id }}" class="text-gray-900 dark:text-white">{{ $name }}</option>
                                         @endforeach
-                                    </select>
-                                </td>
-                                <td style="padding: 1rem 1rem !important;">
-                                    <select
-                                        wire:model="status"
-                                        style="padding: 0.5rem 0.75rem !important;"
-                                        class="block w-full border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                                    >
-                                        <option value="">{{ \App\Models\Translation::getTranslation('railsky.placeholders.select_status', app()->getLocale(), 'Status auswählen...') }}</option>
-                                        <option value="active" @if($status === 'active') selected @endif>{{ \App\Models\Translation::getTranslation('railsky.options.status.active', app()->getLocale(), 'Aktiv') }}</option>
-                                        <option value="inactive" @if($status === 'inactive') selected @endif>{{ \App\Models\Translation::getTranslation('railsky.options.status.inactive', app()->getLocale(), 'Inaktiv') }}</option>
-                                        <option value="suspended" @if($status === 'suspended') selected @endif>{{ \App\Models\Translation::getTranslation('railsky.options.status.suspended', app()->getLocale(), 'Gesperrt') }}</option>
-                                        <option value="terminated" @if($status === 'terminated') selected @endif>{{ \App\Models\Translation::getTranslation('railsky.options.status.terminated', app()->getLocale(), 'Beendet') }}</option>
                                     </select>
                                 </td>
                             </tr>

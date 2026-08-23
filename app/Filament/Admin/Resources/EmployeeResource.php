@@ -43,6 +43,8 @@ class EmployeeResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 1;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.employee.navigation_label');
@@ -405,11 +407,6 @@ class EmployeeResource extends Resource
                         ->where('is_active', true);
                 });
                 \Log::info('Applied employee_function_id filter: '.$filters['employee_function_id']);
-            }
-
-            if (! empty($filters['status'])) {
-                $query->where('status', $filters['status']);
-                \Log::info('Applied status filter: '.$filters['status']);
             }
         } else {
             \Log::info('No employee search filters found in session');

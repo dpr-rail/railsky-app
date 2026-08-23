@@ -886,7 +886,7 @@ CREATE TABLE IF NOT EXISTS "employee_qualifications"(
   "created_at" datetime,
   "updated_at" datetime,
   foreign key("employee_id") references employees("id") on delete cascade on update no action,
-  foreign key("competency_type_id") references "competency_types"("id") on delete cascade
+  foreign key("competency_type_id") references "qualification_types"("id") on delete cascade
 );
 CREATE UNIQUE INDEX "employee_qualifications_employee_id_qualification_type_id_certificate_number_unique" on "employee_qualifications"(
   "employee_id",
@@ -1302,7 +1302,6 @@ CREATE UNIQUE INDEX "suspension_reasons_code_unique" on "suspension_reasons"(
 );
 CREATE TABLE IF NOT EXISTS "employee_suspensions"(
   "id" integer primary key autoincrement not null,
-  "tenant_id" integer not null,
   "employee_id" integer not null,
   "start_date" date not null,
   "end_date" date,
@@ -1339,14 +1338,6 @@ CREATE TABLE IF NOT EXISTS "employee_suspensions"(
   foreign key("employee_id") references employees("id") on delete cascade on update no action,
   foreign key("created_by") references users("id") on delete restrict on update no action,
   foreign key("approved_by") references users("id") on delete restrict on update no action
-);
-CREATE INDEX "employee_suspensions_tenant_id_employee_id_index" on "employee_suspensions"(
-  "tenant_id",
-  "employee_id"
-);
-CREATE INDEX "employee_suspensions_tenant_id_status_index" on "employee_suspensions"(
-  "tenant_id",
-  "status"
 );
 CREATE INDEX "employee_suspensions_incident_type_incident_id_index" on "employee_suspensions"(
   "incident_type",
@@ -1440,7 +1431,7 @@ CREATE TABLE IF NOT EXISTS "additional_certificates"(
   "language_skills" text,
   "additional_information" text,
   "restrictions" text,
-  "status" varchar check("status" in('valid', 'expiring', 'expired', 'suspended', 'revoked')) not null default 'valid',
+  "status" varchar check("status" in('in_progress', 'valid', 'expiring', 'expired', 'suspended', 'revoked')) not null default 'valid',
   "notes" text,
   "created_at" datetime,
   "updated_at" datetime,

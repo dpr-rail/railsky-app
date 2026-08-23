@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFunctionRequirement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MonitoringCycle extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasFunctionRequirement, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -24,6 +25,7 @@ class MonitoringCycle extends Model
         'requires_external_assessor',
         'min_score_threshold',
         'max_score_threshold',
+        'required_for_functions',
     ];
 
     protected $casts = [
@@ -33,6 +35,7 @@ class MonitoringCycle extends Model
         'notification_days_before' => 'integer',
         'min_score_threshold' => 'decimal:2',
         'max_score_threshold' => 'decimal:2',
+        'required_for_functions' => 'array',
     ];
 
     public function getDisplayNameAttribute(): string

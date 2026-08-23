@@ -16,6 +16,7 @@ class EmployeeSuspension extends Model
 
     protected $fillable = [
         'employee_id',
+        'employee_function_assignment_id',
         'suspension_reason_id',
         'suspended_by_employee_id',
         'created_by',
@@ -61,16 +62,35 @@ class EmployeeSuspension extends Model
 
     // Status options
     const STATUSES = [
-        'pending' => 'Ausstehend',
+        'pending' => 'Vorläufig',
         'active' => 'Aktiv',
         'lifted' => 'Aufgehoben',
         'expired' => 'Abgelaufen',
         'appealed' => 'Angefochten',
     ];
 
+    /**
+     * is_active is fully derived from status — kept as a real column (not an accessor) only
+     * because scopeActive()/isCurrentlyActive() and the list table's icon column query/display it
+     * directly. There is no longer a form field for it (see EmployeeSuspensionResource::form());
+     * this is the single place that keeps it in sync so every write path (standalone Resource,
+     * EmployeeOverview's generic modal actions, factories, tinker) gets the same value.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $suspension) {
+            $suspension->is_active = $suspension->status === 'active';
+        });
+    }
+
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function functionAssignment(): BelongsTo
+    {
+        return $this->belongsTo(EmployeeFunctionAssignment::class, 'employee_function_assignment_id');
     }
 
     public function suspensionReason(): BelongsTo

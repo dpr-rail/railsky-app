@@ -36,6 +36,8 @@ class EmployeeMonitoringResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 7;
+
     public static function canAccess(array $parameters = []): bool
     {
         // Allow access for users with HR, monitoring, or tenant admin permissions

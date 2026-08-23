@@ -11,7 +11,9 @@ class CreateEmployeeSuspension extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['tenant_id'] = current_tenant_id();
+        // 'tenant_id' used to be set here too, but employee_suspensions has no such column
+        // anymore (dropped in the open-source single-tenant pivot) — was already a silent no-op
+        // since the model never had it in $fillable either.
         $data['created_by'] = auth()->user()->id;
 
         return $data;

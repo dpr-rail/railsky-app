@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFunctionRequirement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class QualificationType extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasFunctionRequirement, SoftDeletes;
 
     protected $fillable = [
         'code',
@@ -22,6 +23,7 @@ class QualificationType extends Model
         'requires_medical',
         'requires_exam',
         'requirements',
+        'required_for_functions',
         'is_active',
     ];
 
@@ -29,6 +31,7 @@ class QualificationType extends Model
         'requires_medical' => 'boolean',
         'requires_exam' => 'boolean',
         'requirements' => 'array',
+        'required_for_functions' => 'array',
         'is_active' => 'boolean',
         'validity_months' => 'integer',
     ];

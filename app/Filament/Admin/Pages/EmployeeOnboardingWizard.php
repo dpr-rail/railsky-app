@@ -2,15 +2,20 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasAuthorityReportQuickActions;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\AdditionalCertificate;
+use App\Models\AuthorityReport;
 use App\Models\DrivingLicense;
 use App\Models\Employee;
 use App\Models\EmployeeDivisionAssignment;
 use App\Models\EmployeeFunctionAssignment;
+use App\Services\AuthorityReportService;
 use App\Services\EmployeeFieldConfigService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -22,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 
 class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 {
-    use Forms\Concerns\InteractsWithForms, HasModuleAccess;
+    use Forms\Concerns\InteractsWithForms, HasAuthorityReportQuickActions, HasModuleAccess;
 
     protected static ?string $requiredModule = null;
 
@@ -65,6 +70,14 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     public $employee = null;
 
+    public ?AuthorityReport $authorityReport = null;
+
+    public ?string $authorityReportError = null;
+
+    public bool $showAuthorityReportConfirmation = false;
+
+    public ?string $pendingRedirectUrl = null;
+
     // Division assignment properties
     public $division_start_date;
 
@@ -77,12 +90,18 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         // Set initial defaults for non-employee fields (division/function assignment fields)
         // Employee fields get their defaults from EmployeeFieldConfigService
         $defaults = [
+            'employee' => [
+                'entry_date' => now()->format('Y-m-d'),
+            ],
             'start_date' => now()->format('Y-m-d'),
             'is_primary' => true,
             'fte' => null,
             'function_assigned_at' => now()->format('Y-m-d'),
             'function_is_primary' => true,
             'function_is_active' => true,
+            'authority_notification' => [
+                'should_notify' => true,
+            ],
         ];
 
         $this->form->fill($defaults);
@@ -199,37 +218,50 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->label(t('onboarding.sections.qualifications.title'))
                 ->description(__('onboarding.sections.qualifications.description'))
                 ->schema($this->getQualificationSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionRequires($get, 'requires_qualifications')),
 
             Step::make('language_skills')
                 ->label(t('onboarding.sections.language_skills.title').t('onboarding.common.optional_suffix'))
                 ->description(__('onboarding.sections.language_skills.description'))
                 ->schema($this->getLanguageSkillsSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionRequires($get, 'requires_language_skills')),
 
             Step::make('medical_examinations')
                 ->label(t('onboarding.sections.medical_examinations.title'))
                 ->description(__('onboarding.sections.medical_examinations.description'))
                 ->schema($this->getMedicalExaminationSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionRequires($get, 'requires_medical_exam')),
 
             Step::make('monitoring')
                 ->label(t('onboarding.sections.monitoring_cycles.title'))
                 ->description(__('onboarding.sections.monitoring_cycles.description'))
                 ->schema($this->getMonitoringSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionRequires($get, 'requires_monitoring')),
 
             Step::make('driver_license')
-                ->label(t('onboarding.sections.driving_licenses.title').t('onboarding.common.optional_suffix'))
+                ->label(t('onboarding.sections.driving_licenses.title'))
                 ->description(__('onboarding.sections.driving_licenses.description'))
                 ->schema($this->getDriverLicenseSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionIsDriverFunction($get)),
 
             Step::make('additional_certificates')
-                ->label(t('onboarding.sections.additional_certifications.title').t('onboarding.common.optional_suffix'))
+                ->label(t('onboarding.sections.additional_certifications.title'))
                 ->description(__('onboarding.sections.additional_certifications.description'))
                 ->schema($this->getAdditionalCertificatesSchema())
-                ->columns(2),
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionIsDriverFunction($get)),
+
+            Step::make('authority_notification')
+                ->label(t('onboarding.sections.authority_notification.title'))
+                ->description(__('onboarding.sections.authority_notification.description'))
+                ->schema($this->getAuthorityNotificationSchema())
+                ->columns(2)
+                ->visible(fn (callable $get) => $this->selectedFunctionIsDriverFunction($get)),
         ];
 
         return [
@@ -240,9 +272,67 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->previousAction(
                     fn (Action $action) => $action->label(t('onboarding.wizard.navigation.previous'))
                 )
-                ->submitAction(__('onboarding.wizard.navigation.complete'))
+                ->submitAction(
+                    new \Illuminate\Support\HtmlString(
+                        \Illuminate\Support\Facades\Blade::render(
+                            '<x-filament::button type="submit" icon="heroicon-o-check-circle">'
+                                .e(t('onboarding.wizard.navigation.complete')).'</x-filament::button>'
+                        )
+                    )
+                )
+                ->alpineSubmitHandler('$wire.submit()')
                 ->skippable(),
         ];
+    }
+
+    /**
+     * Whether the currently selected function (step 3, employee_function_id) is a
+     * Triebfahrzeugführer (driver) function. Used to gate steps 8-10 (driving license,
+     * additional certificates, authority notification), which are only relevant for Tf staff.
+     */
+    protected function selectedFunctionIsDriverFunction(callable $get): bool
+    {
+        $functionId = $get('employee_function_id');
+
+        return $functionId
+            ? (\App\Models\EmployeeFunction::find($functionId)?->is_driver_function ?? false)
+            : false;
+    }
+
+    /**
+     * Whether the currently selected function requires the given wizard step, based on a
+     * boolean column on EmployeeFunction (e.g. requires_qualifications, requires_medical_exam).
+     * Used to gate steps 4-7. Defaults to true when no function has been selected yet (step 3
+     * not filled in), so the steps stay visible until the admin's per-function setting applies.
+     */
+    protected function selectedFunctionRequires(callable $get, string $column): bool
+    {
+        $functionId = $get('employee_function_id');
+
+        return $functionId
+            ? (bool) (\App\Models\EmployeeFunction::find($functionId)?->{$column} ?? true)
+            : true;
+    }
+
+    /**
+     * Options for a type-select nested inside a step-4/6/7 Repeater item (qualification type,
+     * medical examination type, monitoring cycle), filtered by the function selected in step 3.
+     * Each of those models has a `required_for_functions` json column (array of EmployeeFunction
+     * IDs, or empty/null): an entry restricted to specific functions only shows up once one of
+     * them is selected; an entry with no restriction is selectable regardless of function.
+     * `$get` is relative to the Repeater item, so `../../employee_function_id` is needed to reach
+     * the top-level field two containers up (Repeater item -> Repeater -> schema root).
+     */
+    protected function optionsForSelectedFunction(string $modelClass, callable $get): array
+    {
+        $functionId = $get('../../employee_function_id');
+        $functionId = $functionId ? (int) $functionId : null;
+
+        return $modelClass::query()
+            ->get()
+            ->filter(fn ($model) => $model->appliesToFunction($functionId))
+            ->pluck('display_name', 'id')
+            ->all();
     }
 
     protected function getEmployeeCreationSchema(): array
@@ -263,7 +353,11 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ];
 
         // Get tenant-wide configured fields
-        $configurableFields = $fieldConfigService->getTenantWideFields('employee.');
+        // Exit date is intentionally excluded here — this is the onboarding (entry) wizard,
+        // the exit date remains configurable on the regular employee edit form.
+        $configurableFields = collect($fieldConfigService->getTenantWideFields('employee.'))
+            ->reject(fn ($component) => $component->getName() === 'employee.exit_date')
+            ->all();
 
         // Merge base fields + configurable fields
         $allFields = array_merge($baseFields, $configurableFields);
@@ -329,7 +423,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->required(),
 
                     Forms\Components\Toggle::make('is_primary')
-                        ->label(t('onboarding.fields.is_primary'))
+                        ->label(t('onboarding.fields.is_primary_division'))
                         ->default(true)
                         ->afterStateHydrated(function (Forms\Components\Toggle $component, $state) {
                             if ($state === null) {
@@ -433,19 +527,42 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ];
     }
 
+    /**
+     * Small reminder of the function selected in step 3, shown on steps that depend on it
+     * (qualifications, language skills, medical examinations, monitoring) since the function
+     * itself is no longer visible once the user has moved past step 3.
+     */
+    protected function getSelectedFunctionHintComponent(): Forms\Components\Placeholder
+    {
+        return Forms\Components\Placeholder::make('selected_function_hint')
+            ->hiddenLabel()
+            ->content(function (callable $get) {
+                $functionId = $get('employee_function_id');
+                $function = $functionId ? \App\Models\EmployeeFunction::find($functionId) : null;
+
+                return $function
+                    ? t('onboarding.hints.selected_function', ['function' => $function->name])
+                    : t('onboarding.hints.no_function_selected');
+            })
+            ->columnSpanFull();
+    }
+
     protected function getQualificationSchema(): array
     {
         return [
             Section::make(__('onboarding.sections.qualifications.title'))
                 ->description(__('onboarding.sections.qualifications.description'))
+                ->columnSpanFull()
                 ->schema([
+                    $this->getSelectedFunctionHintComponent(),
+
                     Forms\Components\Repeater::make('qualifications')
                         ->label(t('onboarding.sections.qualifications.title'))
                         ->addActionLabel(__('onboarding.actions.add_qualification'))
                         ->schema([
                             Forms\Components\Select::make('qualification_type_id')
                                 ->label(t('onboarding.fields.qualification_type'))
-                                ->options(\App\Models\QualificationType::pluck('name', 'id'))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\QualificationType::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
@@ -536,7 +653,10 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         return [
             Section::make(__('onboarding.sections.language_skills.title'))
                 ->description(__('onboarding.sections.language_skills.description'))
+                ->columnSpanFull()
                 ->schema([
+                    $this->getSelectedFunctionHintComponent(),
+
                     Forms\Components\Repeater::make('language_skills')
                         ->label(t('onboarding.sections.language_skills.title'))
                         ->addActionLabel(__('onboarding.actions.add_language'))
@@ -586,14 +706,17 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         return [
             Section::make(__('onboarding.sections.medical_examinations.title'))
                 ->description(__('onboarding.sections.medical_examinations.description'))
+                ->columnSpanFull()
                 ->schema([
+                    $this->getSelectedFunctionHintComponent(),
+
                     Forms\Components\Repeater::make('medical_examinations')
                         ->label(t('onboarding.sections.medical_examinations.title'))
                         ->addActionLabel(__('onboarding.actions.add_medical_examination'))
                         ->schema([
                             Forms\Components\Select::make('medical_examination_type_id')
                                 ->label(t('onboarding.fields.examination_type'))
-                                ->options(\App\Models\MedicalExaminationType::pluck('name', 'id'))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\MedicalExaminationType::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
@@ -727,14 +850,17 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         return [
             Section::make(__('onboarding.sections.monitoring_cycles.title'))
                 ->description(__('onboarding.sections.monitoring_cycles.description'))
+                ->columnSpanFull()
                 ->schema([
+                    $this->getSelectedFunctionHintComponent(),
+
                     Forms\Components\Repeater::make('monitoring_assignments')
                         ->label(t('onboarding.sections.monitoring_cycles.title'))
                         ->addActionLabel(__('onboarding.actions.add_monitoring_cycle'))
                         ->schema([
                             Forms\Components\Select::make('monitoring_cycle_id')
                                 ->label(t('onboarding.fields.monitoring_cycle'))
-                                ->options(\App\Models\MonitoringCycle::pluck('name', 'id'))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\MonitoringCycle::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
@@ -822,6 +948,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
             Section::make(__('onboarding.sections.driving_licenses.title'))
                 ->description(__('onboarding.sections.driving_licenses.description'))
+                ->columnSpanFull()
                 ->schema([
                     Forms\Components\TextInput::make('driver_license.license_number')
                         ->label(t('onboarding.fields.license_number'))
@@ -918,36 +1045,6 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->rows(2),
                 ])
                 ->columns(2),
-
-            Section::make(__('onboarding.sections.authority_notification.title'))
-                ->description(__('onboarding.sections.authority_notification.description'))
-                ->schema([
-                    Forms\Components\Toggle::make('driver_license.reported_to_authority')
-                        ->label(t('onboarding.fields.reported_to_authority'))
-                        ->default(false)
-                        ->live(),
-
-                    Forms\Components\DatePicker::make('driver_license.reported_at')
-                        ->label(t('onboarding.fields.reported_at'))
-                        ->native(false)
-                        ->displayFormat('d.m.Y')
-                        ->visible(fn (callable $get) => $get('driver_license.reported_to_authority')),
-
-                    Forms\Components\TextInput::make('driver_license.authority_reference')
-                        ->label(t('onboarding.fields.authority_reference'))
-                        ->maxLength(255)
-                        ->visible(fn (callable $get) => $get('driver_license.reported_to_authority')),
-
-                    Forms\Components\Textarea::make('driver_license.reporting_notes')
-                        ->label(t('onboarding.fields.reporting_notes'))
-                        ->maxLength(500)
-                        ->rows(2)
-                        ->columnSpanFull()
-                        ->visible(fn (callable $get) => $get('driver_license.reported_to_authority')),
-                ])
-                ->columns(2)
-                ->collapsible()
-                ->collapsed(),
         ];
     }
 
@@ -956,14 +1053,17 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         return [
             Section::make(__('onboarding.sections.additional_certifications.title'))
                 ->description(__('onboarding.sections.additional_certifications.description'))
+                ->columnSpanFull()
                 ->schema([
                     Forms\Components\Toggle::make('additional_certificate.class_a')
                         ->label(t('onboarding.fields.class_a'))
                         ->default(false)
+                        ->live()
                         ->inline(false),
 
                     Forms\Components\Select::make('additional_certificate.class_b')
                         ->label(t('onboarding.fields.class_b'))
+                        ->live()
                         ->options([
                             'B' => 'B',
                             'B1' => 'B1',
@@ -1053,6 +1153,29 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ];
     }
 
+    protected function getAuthorityNotificationSchema(): array
+    {
+        return [
+            Forms\Components\Placeholder::make('authority_notification_info')
+                ->hiddenLabel()
+                ->content(t('onboarding.help.authority_notification_info'))
+                ->columnSpanFull(),
+
+            Forms\Components\Placeholder::make('authority_notification_requires_certificate')
+                ->hiddenLabel()
+                ->content(t('onboarding.help.authority_notification_requires_certificate'))
+                ->columnSpanFull()
+                ->visible(fn (callable $get) => ! $get('additional_certificate.class_a') && ! $get('additional_certificate.class_b')),
+
+            Forms\Components\Toggle::make('authority_notification.should_notify')
+                ->label(t('onboarding.fields.authority_should_notify'))
+                ->default(true)
+                ->live()
+                ->disabled(fn (callable $get) => ! $get('additional_certificate.class_a') && ! $get('additional_certificate.class_b'))
+                ->columnSpanFull(),
+        ];
+    }
+
     public function hasSkippableSteps(): bool
     {
         return true;
@@ -1060,6 +1183,10 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     protected function getHeaderActions(): array
     {
+        if ($this->showAuthorityReportConfirmation) {
+            return $this->getAuthorityReportConfirmationActions();
+        }
+
         return [
             Action::make('saveAndExit')
                 ->label(t('onboarding.actions.save_and_exit'))
@@ -1071,6 +1198,49 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->modalDescription(t('onboarding.actions.save_and_exit_modal_description'))
                 ->modalSubmitActionLabel(t('onboarding.actions.save_and_exit_confirm')),
         ];
+    }
+
+    /**
+     * Header actions shown on the post-submit confirmation screen when an AuthorityReport
+     * draft was created (step 10). Mirrors the existing, battle-tested actions from
+     * AuthorityReportResource/Pages/ViewAuthorityReport.php so PDF generation/sending behaves
+     * identically here and in the normal "Behördenmeldungen" resource.
+     */
+    protected function getAuthorityReportConfirmationActions(): array
+    {
+        if (! $this->authorityReport) {
+            return [
+                Action::make('finish')
+                    ->label(t('onboarding.confirmation.finish'))
+                    ->action('finishOnboarding'),
+            ];
+        }
+
+        return [
+            $this->generatePdfAction(),
+            $this->downloadPdfAction(),
+            $this->sendNowAction(),
+
+            Action::make('finish')
+                ->label(t('onboarding.confirmation.finish'))
+                ->color('gray')
+                ->action('finishOnboarding'),
+        ];
+    }
+
+    /**
+     * The wizard's confirmation screen only ever concerns the single report just drafted for
+     * this onboarding — HasAuthorityReportQuickActions is also shared with EmployeeOverview,
+     * where multiple reports exist and $arguments['recordId'] picks the relevant one instead.
+     */
+    protected function getAuthorityReportForQuickAction(array $arguments): ?AuthorityReport
+    {
+        return $this->authorityReport;
+    }
+
+    public function finishOnboarding(): void
+    {
+        $this->redirect($this->pendingRedirectUrl ?? \App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
     }
 
     public function saveAndExit(): void
@@ -1101,7 +1271,15 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->success()
                 ->send();
 
-            $this->redirect(route('filament.admin.resources.employees.view', $this->employee));
+            $this->pendingRedirectUrl = route('filament.admin.resources.employees.view', $this->employee);
+
+            if ($this->authorityReport || $this->authorityReportError) {
+                $this->showAuthorityReportConfirmation = true;
+
+                return;
+            }
+
+            $this->redirect($this->pendingRedirectUrl);
 
         } catch (\Exception $exception) {
             \Filament\Notifications\Notification::make()
@@ -1133,7 +1311,15 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->success()
                 ->send();
 
-            $this->redirect(\App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
+            $this->pendingRedirectUrl = \App\Filament\Admin\Resources\EmployeeResource::getUrl('index');
+
+            if ($this->authorityReport || $this->authorityReportError) {
+                $this->showAuthorityReportConfirmation = true;
+
+                return;
+            }
+
+            $this->redirect($this->pendingRedirectUrl);
 
         } catch (Halt $exception) {
             return;
@@ -1316,9 +1502,18 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
 
         // Create additional certificate (only one per employee)
+        $createdCertificate = null;
         if (! empty($additionalCertificate) && ($additionalCertificate['class_a'] || $additionalCertificate['class_b'])) {
             \Log::info('Creating additional certificate');
-            $this->createAdditionalCertificate($additionalCertificate);
+            $createdCertificate = $this->createAdditionalCertificate($additionalCertificate);
+        }
+
+        // Create authority notification draft (step 10), only if the employee opted in and
+        // a valid additional certificate was created above.
+        $authorityNotification = $this->data['authority_notification'] ?? [];
+        if (! empty($authorityNotification['should_notify']) && $createdCertificate) {
+            \Log::info('Creating authority notification draft');
+            $this->createAuthorityNotification($createdCertificate);
         }
     }
 
@@ -1472,9 +1667,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         ]);
     }
 
-    protected function createAdditionalCertificate(array $certificate): void
+    protected function createAdditionalCertificate(array $certificate): AdditionalCertificate
     {
-        \App\Models\AdditionalCertificate::create([
+        return AdditionalCertificate::create([
             'employee_id' => $this->employee->id,
             'issue_date' => $certificate['issued_at'] ?? now(),
             'expiry_date' => $certificate['valid_until'] ?? null,
@@ -1485,6 +1680,27 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             'status' => 'in_progress',
             'notes' => $certificate['notes'] ?? null,
         ]);
+    }
+
+    /**
+     * Creates an AuthorityReport draft (report type "employment_start") via the existing
+     * AuthorityReportService, using the freshly created employee + additional certificate.
+     * A failure here (e.g. AuthorityReportSetting not configured yet) must not roll back the
+     * whole employee onboarding, so it's caught locally and surfaced via $authorityReportError
+     * on the confirmation screen instead of re-thrown into the outer DB transaction.
+     */
+    protected function createAuthorityNotification(AdditionalCertificate $certificate): void
+    {
+        try {
+            $this->authorityReport = app(AuthorityReportService::class)
+                ->createEmploymentStartDraft($this->employee, $certificate);
+        } catch (\Exception $e) {
+            \Log::warning('Authority report draft creation failed during onboarding', [
+                'employee_id' => $this->employee->id,
+                'message' => $e->getMessage(),
+            ]);
+            $this->authorityReportError = $e->getMessage();
+        }
     }
 
     protected function processAllSteps(): void

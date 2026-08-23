@@ -35,6 +35,8 @@ class OperationalDivisionResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 1;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.operational_division.navigation_label');

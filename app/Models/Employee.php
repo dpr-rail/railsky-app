@@ -267,6 +267,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeSuspension::class);
     }
 
+    public function authorityReports(): HasMany
+    {
+        return $this->hasMany(AuthorityReport::class);
+    }
+
     public function actionPlans(): HasMany
     {
         return $this->hasMany(EmployeeActionPlan::class);
@@ -287,7 +292,7 @@ class Employee extends Model
     public function securityEvents()
     {
         return $this->belongsToMany(SecurityEvent::class, 'security_event_involved_persons')
-            ->withPivot(['involvement_type', 'responsibility_level', 'role_description', 'actions_taken', 'statement'])
+            ->withPivot(['employee_function_assignment_id', 'involvement_type', 'responsibility_level', 'role_description', 'actions_taken', 'statement'])
             ->withTimestamps();
     }
 

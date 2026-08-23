@@ -286,18 +286,29 @@ class AuthorityReportService
     }
 
     /**
-     * Generate email subject
+     * Compose the report subject from Meldungsart + Mitarbeitername + Führerscheinnummer (the
+     * employee's current Triebfahrzeugführerschein number, if one exists) — public so the
+     * AuthorityReportResource form can recompute it live as the admin picks employee/report type,
+     * not just the three service methods above that already call it on auto-generated drafts.
      */
-    private function generateSubject(string $reportType, Employee $employee): string
+    public function generateSubject(string $reportType, Employee $employee): string
     {
         $typeName = match ($reportType) {
             AuthorityReport::TYPE_EMPLOYMENT_START => 'Aufnahme einer Beschäftigung',
             AuthorityReport::TYPE_EMPLOYMENT_END => 'Beendigung einer Beschäftigung',
             AuthorityReport::TYPE_COMPETENCE_CHECK => 'Überprüfung der Fachkenntnisse',
+            AuthorityReport::TYPE_INFORMAL => 'Informelle Korrespondenz',
             default => 'Behördenmeldung',
         };
 
-        return "Behördenmeldung - {$typeName} - {$employee->full_name}";
+        $licenseNumber = $employee->drivingLicenses()->where('status', 'valid')->latest('issue_date')->value('license_number')
+            ?? $employee->drivingLicenses()->latest('issue_date')->value('license_number');
+
+        return implode(' - ', array_filter([
+            $typeName,
+            $employee->full_name,
+            $licenseNumber,
+        ]));
     }
 
     /**

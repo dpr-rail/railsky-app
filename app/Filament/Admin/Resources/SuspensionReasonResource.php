@@ -36,6 +36,8 @@ class SuspensionReasonResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 13;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.suspension_reason.navigation_label');

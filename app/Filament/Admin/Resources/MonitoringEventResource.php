@@ -33,6 +33,8 @@ class MonitoringEventResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 8;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.monitoring_event.navigation_label');

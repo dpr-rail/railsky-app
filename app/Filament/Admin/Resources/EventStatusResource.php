@@ -35,6 +35,8 @@ class EventStatusResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 11;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.event_status.navigation_label');

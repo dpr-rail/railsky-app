@@ -40,6 +40,8 @@ class MedicalExaminationResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 6;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.medical_examination.navigation_label');

@@ -31,12 +31,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?int $navigationSort = 1;
-
-    public static function getNavigationSort(): ?int
-    {
-        return 1;
-    }
+    protected static ?int $navigationSort = 8;
 
     public static function getNavigationGroup(): ?string
     {

@@ -15,4 +15,12 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    server: {
+        // Vite/chokidar has no reason to watch PHP vendor packages — nothing there triggers a
+        // rebuild, and on this project vendor/ alone is enough files to blow past the OS's
+        // inotify watch limit (ENOSPC) on Linux.
+        watch: {
+            ignored: ['**/vendor/**'],
+        },
+    },
 });

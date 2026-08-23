@@ -44,7 +44,7 @@
                     @if($employee->nationality)
                     <div style="display: flex;">
                         <dt style="width: 33.333%; font-size: 14px; font-weight: 500; color: rgb(107 114 128);">{{ __('railsky.labels.nationality') }}:</dt>
-                        <dd style="width: 66.667%; font-size: 14px; color: rgb(17 24 39);">{{ $employee->nationality }}</dd>
+                        <dd style="width: 66.667%; font-size: 14px; color: rgb(17 24 39);">{{ $employee->nationality->name }}</dd>
                     </div>
                     @endif
                     @if($employee->gender)

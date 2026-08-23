@@ -32,6 +32,8 @@ class ActionPlanTaskTypeResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 14;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.action_plan_task_type.navigation_label');

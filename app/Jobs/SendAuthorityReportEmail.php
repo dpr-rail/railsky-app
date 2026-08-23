@@ -135,7 +135,7 @@ class SendAuthorityReportEmail implements ShouldQueue
                     'error' => $exception->getMessage(),
                 ]))
                 ->actions([
-                    \Filament\Notifications\Actions\Action::make('view')
+                    \Filament\Actions\Action::make('view')
                         ->label('Meldung ansehen')
                         ->url(route('filament.admin.resources.authority-reports.view', ['record' => $this->report->id])),
                 ])

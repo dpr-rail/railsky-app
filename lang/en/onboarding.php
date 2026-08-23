@@ -131,6 +131,8 @@ return [
         'assigned_at' => 'Assigned At',
         'valid_until' => 'Valid Until',
         'is_primary' => 'Primary Function',
+        'is_primary_division' => 'Primary Workplace',
+        'authority_should_notify' => 'Notify authority of employment start',
         'is_active' => 'Active',
         'function_notes' => 'Function Assignment Notes',
         'medical_examinations' => 'Medical Examinations',
@@ -250,6 +252,26 @@ return [
         'restrictions' => 'Restrictions of the supplementary certificate',
         'valid_until_after_issued' => 'The validity date must not be before the issue date',
         'driver_section_info' => 'This section is only required if the employee has a driver function (e.g., "Tf"). You can skip this step if not applicable.',
+        'authority_notification_info' => 'A draft authority notification (type: employment start) is created automatically on completion. You can review it as a PDF and send it right away, or do it later under "Authority Reports".',
+        'authority_notification_requires_certificate' => 'The authority notification requires a valid additional certificate (step 9, class A or B).',
+    ],
+
+    'hints' => [
+        'selected_function' => 'Selected function: :function',
+        'no_function_selected' => 'No function has been selected yet (step 3).',
+    ],
+
+    'confirmation' => [
+        'title' => 'Employee Created',
+        'employee_created_body' => 'The employee :name was created successfully.',
+        'authority_report_created' => 'A draft authority notification (employment start) was created. You can review it as a PDF and send it now, or do it later under "Authority Reports".',
+        'authority_report_error' => 'The authority notification could not be created automatically: :error. You can create it manually later under "Authority Reports".',
+        'generate_pdf' => 'Generate PDF',
+        'download_pdf' => 'Download PDF',
+        'send_now' => 'Send Now',
+        'send_now_heading' => 'Send Notification',
+        'send_now_description' => 'Do you want to send the authority notification to :email now?',
+        'finish' => 'Finish',
     ],
 
     'placeholders' => [

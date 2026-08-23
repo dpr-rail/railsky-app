@@ -36,6 +36,8 @@ class SeverityLevelResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 12;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.severity_level.navigation_label');

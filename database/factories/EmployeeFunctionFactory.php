@@ -18,6 +18,9 @@ class EmployeeFunctionFactory extends Factory
             'is_driver_function' => false,
             'is_safety_critical' => false,
             'requires_medical_exam' => false,
+            'requires_qualifications' => true,
+            'requires_language_skills' => true,
+            'requires_monitoring' => true,
             'is_active' => true,
             'sort_order' => fake()->numberBetween(1, 100),
         ];

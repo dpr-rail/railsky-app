@@ -34,6 +34,8 @@ class EmployeeActionPlanResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 14;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.employee_action_plan.navigation_label');
@@ -70,7 +72,21 @@ class EmployeeActionPlanResource extends Resource
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}"
                                             )
                                             ->searchable(['employee_number', 'first_name', 'last_name'])
+                                            ->live()
                                             ->required(),
+
+                                        Forms\Components\Select::make('employee_function_assignment_id')
+                                            ->label(t('railsky.labels.affected_function'))
+                                            ->helperText(t('railsky.help.affected_function'))
+                                            ->options(fn (callable $get) => $get('employee_id')
+                                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                    ->active()
+                                                    ->with('employeeFunction')
+                                                    ->get()
+                                                    ->pluck('employeeFunction.display_name', 'id')
+                                                    ->all()
+                                                : [])
+                                            ->nullable(),
 
                                         Forms\Components\Select::make('employee_suspension_id')
                                             ->label(t('railsky.labels.related_suspension'))

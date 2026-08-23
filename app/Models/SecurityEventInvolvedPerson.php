@@ -15,6 +15,7 @@ class SecurityEventInvolvedPerson extends Model
     protected $fillable = [
         'security_event_id',
         'employee_id',
+        'employee_function_assignment_id',
         'involvement_type',
         'responsibility_level',
         'role_description',
@@ -56,6 +57,11 @@ class SecurityEventInvolvedPerson extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function functionAssignment(): BelongsTo
+    {
+        return $this->belongsTo(EmployeeFunctionAssignment::class, 'employee_function_assignment_id');
     }
 
     public function getInvolvementTypeLabel(): string

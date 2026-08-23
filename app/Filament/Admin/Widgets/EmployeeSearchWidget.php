@@ -24,8 +24,6 @@ class EmployeeSearchWidget extends Widget
 
     public ?int $employee_function_id = null;
 
-    public string $status = 'active';
-
     public function render(): \Illuminate\Contracts\View\View
     {
         return view('filament.admin.widgets.employee-search-widget', [
@@ -42,7 +40,6 @@ class EmployeeSearchWidget extends Widget
             'operational_division_id' => $this->operational_division_id,
             'deployment_location_id' => $this->deployment_location_id,
             'employee_function_id' => $this->employee_function_id,
-            'status' => $this->status,
         ];
 
         // Debug: Log what we're searching for
@@ -66,7 +63,6 @@ class EmployeeSearchWidget extends Widget
         $this->operational_division_id = null;
         $this->deployment_location_id = null;
         $this->employee_function_id = null;
-        $this->status = 'active'; // Status bleibt auf "aktiv"
 
         // Clear any existing session filters
         session()->forget('employee_search_filters');

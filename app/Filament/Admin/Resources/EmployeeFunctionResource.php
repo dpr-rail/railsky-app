@@ -31,6 +31,8 @@ class EmployeeFunctionResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 3;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.employee_function.navigation_label');
@@ -75,6 +77,18 @@ class EmployeeFunctionResource extends Resource
                         Forms\Components\Toggle::make('requires_medical_exam')
                             ->label(t('railsky.labels.requires_medical_exam'))
                             ->default(true),
+                        Forms\Components\Toggle::make('requires_qualifications')
+                            ->label(t('railsky.labels.requires_qualifications'))
+                            ->helperText(t('railsky.help.requires_qualifications'))
+                            ->default(true),
+                        Forms\Components\Toggle::make('requires_language_skills')
+                            ->label(t('railsky.labels.requires_language_skills'))
+                            ->helperText(t('railsky.help.requires_language_skills'))
+                            ->default(true),
+                        Forms\Components\Toggle::make('requires_monitoring')
+                            ->label(t('railsky.labels.requires_monitoring'))
+                            ->helperText(t('railsky.help.requires_monitoring'))
+                            ->default(true),
                         Forms\Components\Toggle::make('is_safety_critical')
                             ->label(t('railsky.labels.safety_critical'))
                             ->default(false),
@@ -107,6 +121,18 @@ class EmployeeFunctionResource extends Resource
                 Tables\Columns\IconColumn::make('requires_medical_exam')
                     ->label(t('railsky.labels.medical_exam_short'))
                     ->boolean(),
+                Tables\Columns\IconColumn::make('requires_qualifications')
+                    ->label(t('railsky.labels.requires_qualifications'))
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\IconColumn::make('requires_language_skills')
+                    ->label(t('railsky.labels.requires_language_skills'))
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\IconColumn::make('requires_monitoring')
+                    ->label(t('railsky.labels.requires_monitoring'))
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\IconColumn::make('is_safety_critical')
                     ->label(t('railsky.labels.safety_critical'))
                     ->boolean(),

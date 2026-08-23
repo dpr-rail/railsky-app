@@ -13,92 +13,87 @@ class AuthorityEmailService
      */
     public function sendReport(AuthorityReport $report): void
     {
-        $email = Mail::to($report->email_to)
-            ->from($report->email_from);
-
-        // Set email subject with threading reference
+        // Was previously Mail::to($x)->from($y)->send(function (Message $m) {...}) — a fatal
+        // TypeError on every single send attempt, twice over: PendingMail (what Mail::to()
+        // returns) has no from() method at all, and even past that, PendingMail::send() only
+        // accepts a Mailable, not a raw Closure (that closure-callback form only exists on
+        // Mailer::send()/html(), reached via the Mail facade directly — used below). Since the
+        // job's own try/catch only catches \Exception and this was a raw \Error, it silently
+        // retried for up to ~65 minutes (3 attempts, 5/15/45 min backoff) before finally flipping
+        // to STATUS_FAILED — which is why a "sent" report could sit at "in Bearbeitung" for a
+        // long time with no visible error in the UI.
         $subject = $this->buildSubject($report);
+        $body = $report->is_formal
+            ? $this->buildFormalEmailBody($report)
+            : $this->buildInformalEmailBody($report);
 
-        // Build email content
-        if ($report->is_formal) {
-            // Formal PDF-based report
-            $this->sendFormalReport($email, $report, $subject);
-        } else {
-            // Informal correspondence
-            $this->sendInformalCorrespondence($email, $report, $subject);
+        Mail::html($body, function (Message $message) use ($report, $subject) {
+            $message->to($report->email_to)->subject($subject);
+
+            if ($report->email_from) {
+                $message->from($report->email_from);
+            }
+
+            $this->addThreadingHeaders($message, $report);
+
+            if ($report->is_formal) {
+                $this->attachFormalPdf($message, $report);
+            } else {
+                $this->attachInformalFiles($message, $report);
+            }
+        });
+    }
+
+    private function addThreadingHeaders(Message $message, AuthorityReport $report): void
+    {
+        // Symfony Mime requires "Message-ID" specifically to be an IdentificationHeader — passing
+        // it through addTextHeader() (a plain UnstructuredHeader) throws a LogicException at send
+        // time. addIdHeader() also expects the bare id, no surrounding <angle brackets> — it adds
+        // those itself. "In-Reply-To"/"References" are more lenient and accept either header type,
+        // so addTextHeader() (with the brackets included) stays fine for those.
+        if ($report->thread_id) {
+            $message->getHeaders()->addIdHeader('Message-ID', "{$report->thread_id}@railsky.app");
+        }
+
+        if ($report->parent_id) {
+            $parent = $report->parent;
+            $message->getHeaders()->addTextHeader('In-Reply-To', "<{$parent->thread_id}@railsky.app>");
+            $message->getHeaders()->addTextHeader('References', "<{$parent->thread_id}@railsky.app>");
         }
     }
 
-    /**
-     * Send formal PDF-based report
-     */
-    private function sendFormalReport($email, AuthorityReport $report, string $subject): void
+    private function attachFormalPdf(Message $message, AuthorityReport $report): void
     {
-        $email->send(function (Message $message) use ($report, $subject) {
-            $message->subject($subject);
+        if (! $report->pdf_path) {
+            return;
+        }
 
-            // Set Message-ID for threading
-            $message->getHeaders()->addTextHeader('Message-ID', "<{$report->thread_id}@railsky.app>");
+        $pdfPath = storage_path('app/'.$report->pdf_path);
 
-            // If this is a reply, set In-Reply-To
-            if ($report->parent_id) {
-                $parent = $report->parent;
-                $message->getHeaders()->addTextHeader('In-Reply-To', "<{$parent->thread_id}@railsky.app>");
-                $message->getHeaders()->addTextHeader('References', "<{$parent->thread_id}@railsky.app>");
-            }
-
-            // Email body
-            $body = $this->buildFormalEmailBody($report);
-            $message->html($body);
-
-            // Attach PDF
-            if ($report->pdf_path) {
-                $pdfPath = storage_path('app/'.$report->pdf_path);
-                if (file_exists($pdfPath)) {
-                    $message->attach($pdfPath, [
-                        'as' => basename($report->pdf_path),
-                        'mime' => 'application/pdf',
-                    ]);
-                }
-            }
-        });
+        if (file_exists($pdfPath)) {
+            $message->attach($pdfPath, [
+                'as' => basename($report->pdf_path),
+                'mime' => 'application/pdf',
+            ]);
+        }
     }
 
-    /**
-     * Send informal correspondence
-     */
-    private function sendInformalCorrespondence($email, AuthorityReport $report, string $subject): void
+    private function attachInformalFiles(Message $message, AuthorityReport $report): void
     {
-        $email->send(function (Message $message) use ($report, $subject) {
-            $message->subject($subject);
+        if (! $report->attachments) {
+            return;
+        }
 
-            // Set Message-ID for threading
-            $message->getHeaders()->addTextHeader('Message-ID', "<{$report->thread_id}@railsky.app>");
+        foreach ($report->attachments as $attachment) {
+            $filePath = storage_path('app/'.$attachment['path']);
 
-            // If this is a reply, set In-Reply-To
-            if ($report->parent_id) {
-                $parent = $report->parent;
-                $message->getHeaders()->addTextHeader('In-Reply-To', "<{$parent->thread_id}@railsky.app>");
-                $message->getHeaders()->addTextHeader('References', "<{$parent->thread_id}@railsky.app>");
+            if (file_exists($filePath)) {
+                $message->attach($filePath, [
+                    'as' => $attachment['filename'],
+                    'mime' => $attachment['mime_type'] ?? 'application/octet-stream',
+                ]);
             }
-
-            // Email body with timeline if present
-            $body = $this->buildInformalEmailBody($report);
-            $message->html($body);
-
-            // Attach files if present
-            if ($report->attachments) {
-                foreach ($report->attachments as $attachment) {
-                    $filePath = storage_path('app/'.$attachment['path']);
-                    if (file_exists($filePath)) {
-                        $message->attach($filePath, [
-                            'as' => $attachment['filename'],
-                            'mime' => $attachment['mime_type'] ?? 'application/octet-stream',
-                        ]);
-                    }
-                }
-            }
-        });
+        }
     }
 
     /**

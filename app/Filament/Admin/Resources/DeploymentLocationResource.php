@@ -39,6 +39,8 @@ class DeploymentLocationResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 2;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.deployment_location.navigation_label');

@@ -40,6 +40,8 @@ class EmployeeSuspensionResource extends Resource
 
     protected static ?string $navigationLabel = null;
 
+    protected static ?int $navigationSort = 12;
+
     public static function getNavigationLabel(): string
     {
         return __('railsky.resources.employee_suspension.navigation_label');
@@ -75,7 +77,20 @@ class EmployeeSuspensionResource extends Resource
                                             ->relationship('employee', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number'])
+                                            ->live()
                                             ->required(),
+                                        Forms\Components\Select::make('employee_function_assignment_id')
+                                            ->label(t('railsky.labels.affected_function'))
+                                            ->helperText(t('railsky.help.affected_function'))
+                                            ->options(fn (callable $get) => $get('employee_id')
+                                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                    ->active()
+                                                    ->with('employeeFunction')
+                                                    ->get()
+                                                    ->pluck('employeeFunction.display_name', 'id')
+                                                    ->all()
+                                                : [])
+                                            ->nullable(),
                                         Forms\Components\Select::make('suspension_reason_id')
                                             ->label(t('railsky.labels.suspension_reason'))
                                             ->relationship('suspensionReason', 'name')
@@ -105,6 +120,7 @@ class EmployeeSuspensionResource extends Resource
                                             ->relationship('suspendedBy', 'last_name')
                                             ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->employee_number} - {$record->first_name} {$record->last_name}")
                                             ->searchable(['first_name', 'last_name', 'employee_number'])
+                                            ->default(fn () => auth()->user()?->employee_id)
                                             ->required(),
                                         Forms\Components\Select::make('status')
                                             ->label(t('railsky.fields.status'))
@@ -115,9 +131,11 @@ class EmployeeSuspensionResource extends Resource
                                             ->label(t('railsky.labels.severity_level'))
                                             ->options(EmployeeSuspension::SEVERITY_LEVELS)
                                             ->required(),
-                                        Forms\Components\Toggle::make('is_active')
-                                            ->label(t('railsky.fields.active'))
-                                            ->default(true),
+                                        // No separate "active" toggle: is_active is fully derived
+                                        // from status ("Aktiv" ⇒ true, everything else ⇒ false) —
+                                        // see EmployeeSuspension::booted(). A second manual control
+                                        // that always agreed with status anyway just asked "what's
+                                        // the difference?" without ever having one.
                                     ])->columns(2),
 
                                 Section::make(__('railsky.sections.time_period'))
