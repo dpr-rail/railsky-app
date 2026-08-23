@@ -147,7 +147,7 @@ it('reports a warning/expired status for an overdue medical examination in the s
         'medical_examination_type_id' => $examType->id,
         'examination_date' => now()->subYear(),
         'next_examination_date' => now()->subDay(), // already expired
-        'result' => 'passed',
+        'result' => 'fit',
     ]);
 
     $page = overviewPage($employee);
