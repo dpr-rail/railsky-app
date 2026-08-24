@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeFunctionAssignmentResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeFunctionAssignment;
 use BackedEnum;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EmployeeFunctionAssignmentResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -130,6 +131,7 @@ class EmployeeFunctionAssignmentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label(t('railsky.labels.employee'))

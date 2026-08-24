@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AdditionalCertificate;
 use BackedEnum;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AdditionalCertificateResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -146,6 +147,7 @@ class AdditionalCertificateResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')
                     ->label(t('railsky.labels.employee_number'))

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuthorityReport;
 use App\Services\AuthorityReportService;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthorityReportResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -184,6 +185,7 @@ class AuthorityReportResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label(t('railsky.labels.employee'))
@@ -356,8 +358,8 @@ class AuthorityReportResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        // Multi-database tenancy - no tenant_id needed
-        $draftCount = AuthorityReport::whereIn('status', [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])
+        $draftCount = static::scopeToActiveDivision(static::getEloquentQuery())
+            ->whereIn('status', [AuthorityReport::STATUS_DRAFT, AuthorityReport::STATUS_PENDING_REVIEW])
             ->count();
 
         return $draftCount > 0 ? (string) $draftCount : null;

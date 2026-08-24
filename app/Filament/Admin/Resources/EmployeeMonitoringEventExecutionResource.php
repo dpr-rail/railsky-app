@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SignaturePad;
 use App\Models\EmployeeMonitoringEventExecution;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
 
 class EmployeeMonitoringEventExecutionResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -56,6 +57,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\IconColumn::make('executed_at')
                     ->label(t('railsky.fields.status'))

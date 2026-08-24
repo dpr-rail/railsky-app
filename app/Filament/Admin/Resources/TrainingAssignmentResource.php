@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\TrainingAssignmentResource\Pages;
 use App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManagers;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\TrainingAssignment;
 use App\Services\TrainingAssignmentService;
@@ -17,10 +18,11 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TrainingAssignmentResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -170,6 +172,7 @@ class TrainingAssignmentResource extends Resource
         $progressService = app(TrainingProgressService::class);
 
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee.full_name')
                     ->label(t('railsky.training.labels.trainee'))
@@ -375,6 +378,8 @@ class TrainingAssignmentResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::where('status', 'active')->count();
+        return (string) static::scopeToActiveDivision(static::getEloquentQuery())
+            ->where('status', 'active')
+            ->count();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeHierarchyResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\Employee;
 use BackedEnum;
@@ -22,7 +23,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeHierarchyResource extends Resource
 {
-    use HasModuleAccess;
+    use HasActiveDivisionScope, HasModuleAccess;
+
+    // Employee itself holds the column directly (not via an 'employee' relation).
+    protected static function getActiveDivisionScopeColumn(): string
+    {
+        return 'operational_division_id';
+    }
 
     protected static ?string $requiredModule = 'personal_management';
 
@@ -98,6 +105,7 @@ class EmployeeHierarchyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
                     ->label(t('railsky.labels.employee_number_short'))

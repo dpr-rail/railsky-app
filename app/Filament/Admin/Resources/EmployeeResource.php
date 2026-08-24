@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\EmployeeResource\Pages;
+use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasEmployeeAccessControl;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\Employee;
@@ -25,10 +26,17 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeResource extends Resource
 {
-    use HasEmployeeAccessControl, HasModuleAccess {
+    use HasActiveDivisionScope, HasEmployeeAccessControl, HasModuleAccess {
         HasEmployeeAccessControl::canView insteadof HasModuleAccess;
         HasEmployeeAccessControl::canEdit insteadof HasModuleAccess;
         HasEmployeeAccessControl::canDelete insteadof HasModuleAccess;
+        HasEmployeeAccessControl::getEloquentQuery as getAccessControlledQuery;
+    }
+
+    // Employee itself holds the column directly (not via an 'employee' relation).
+    protected static function getActiveDivisionScopeColumn(): string
+    {
+        return 'operational_division_id';
     }
 
     protected static ?string $requiredModule = 'personal_management';
@@ -245,6 +253,7 @@ class EmployeeResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => static::scopeToActiveDivision($query))
             ->columns([
                 Tables\Columns\TextColumn::make('employee_number')
                     ->label(t('railsky.labels.employee_number'))
@@ -377,7 +386,7 @@ class EmployeeResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
+        $query = static::getAccessControlledQuery();
 
         // Apply session filters from the search widget (don't clear them immediately)
         if (session()->has('employee_search_filters')) {
