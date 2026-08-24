@@ -858,6 +858,7 @@ return [
             'personnel' => 'Personnel',
             'infrastructure' => 'Infrastructure',
         ],
+        'all_divisions' => 'All Divisions',
         'groups' => [
             'user_management' => 'User Management',
             'tenant_management' => 'Tenant Management',

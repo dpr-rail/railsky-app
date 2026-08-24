@@ -120,3 +120,43 @@ it('scopes the AuthorityReportResource navigation badge to the active division',
 
     expect(\App\Filament\Admin\Resources\AuthorityReportResource::getNavigationBadge())->toBe('1');
 });
+
+it('lets a user with access to more than one division lift the active-division scope via "Alle Betriebsteile"', function () {
+    $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA4', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
+    $divB = OperationalDivision::create(['name' => 'Div B', 'code' => 'DVB4', 'type' => 'eiu', 'status' => 'active']);
+
+    $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
+    $empB = Employee::factory()->create(['operational_division_id' => $divB->id]);
+
+    $this->actingAs($this->user);
+    $service = app(OperationalDivisionAccessService::class);
+
+    // First visit auto-selects the first accessible division (existing behavior).
+    expect($service->getActiveDivision()->id)->toBe($divA->id);
+    expect($service->isAllDivisionsSelected())->toBeFalse();
+
+    $component = Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful();
+    expect($component->instance()->getTable()->getRecords()->pluck('id')->all())->toBe([$empA->id]);
+
+    // Explicitly lifting the scope shows everyone and persists as "all", not
+    // just reverting to the auto-selected first division on next read.
+    $service->selectAllDivisions();
+
+    expect($service->isAllDivisionsSelected())->toBeTrue();
+    expect($service->getActiveDivision())->toBeNull();
+
+    $component = Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful();
+    expect($component->instance()->getTable()->getRecords()->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$empA->id, $empB->id])->sort()->values()->all());
+});
+
+it('hides the "Alle Betriebsteile" switch when the user only has access to a single division', function () {
+    $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA5', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
+
+    $this->actingAs($this->user);
+
+    $response = $this->get(\App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
+
+    $response->assertSuccessful();
+    $response->assertDontSee(__('railsky.navigation.all_divisions'));
+});

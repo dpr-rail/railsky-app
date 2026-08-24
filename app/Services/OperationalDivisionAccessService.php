@@ -12,6 +12,14 @@ class OperationalDivisionAccessService
 {
     const SESSION_KEY_ACTIVE_DIVISION = 'active_operational_division_id';
 
+    /**
+     * Session value marking an explicit "Alle Betriebsteile" choice — distinct
+     * from the session key being entirely absent, which instead auto-selects
+     * the user's first accessible division (see getActiveDivision()). Not a
+     * valid OperationalDivision id, so it can share the same session key.
+     */
+    const ALL_DIVISIONS_SENTINEL = 'all';
+
     const CACHE_TTL = 300;
 
     public function getActiveDivision(?User $user = null): ?OperationalDivision
@@ -22,6 +30,11 @@ class OperationalDivisionAccessService
         }
 
         $activeId = Session::get(self::SESSION_KEY_ACTIVE_DIVISION);
+
+        if ($activeId === self::ALL_DIVISIONS_SENTINEL) {
+            return null;
+        }
+
         if ($activeId) {
             $division = OperationalDivision::find($activeId);
             if ($division && $this->hasAccessToDivision($user, $division)) {
@@ -48,6 +61,28 @@ class OperationalDivisionAccessService
         Session::put(self::SESSION_KEY_ACTIVE_DIVISION, $division->id);
 
         return true;
+    }
+
+    /**
+     * Explicitly lift the division scope ("Alle Betriebsteile"), showing
+     * every division the user has access to. Persists that choice, unlike
+     * clearActiveDivision() below, which forgets it entirely and so falls
+     * back to auto-selecting the first accessible division on next read.
+     */
+    public function selectAllDivisions(?User $user = null): bool
+    {
+        $user = $user ?? auth()->user();
+        if (! $user) {
+            return false;
+        }
+        Session::put(self::SESSION_KEY_ACTIVE_DIVISION, self::ALL_DIVISIONS_SENTINEL);
+
+        return true;
+    }
+
+    public function isAllDivisionsSelected(): bool
+    {
+        return Session::get(self::SESSION_KEY_ACTIVE_DIVISION) === self::ALL_DIVISIONS_SENTINEL;
     }
 
     public function clearActiveDivision(): void

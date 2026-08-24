@@ -195,6 +195,13 @@ Route::get('/admin/select-active-division/{division}', function (\App\Models\Ope
     return back();
 })->middleware(['web', 'auth'])->name('admin.select-active-division');
 
+// Topbar badge: lift the division scope, showing all accessible divisions
+Route::get('/admin/select-all-divisions', function () {
+    app(\App\Services\OperationalDivisionAccessService::class)->selectAllDivisions();
+
+    return back();
+})->middleware(['web', 'auth'])->name('admin.select-all-divisions');
+
 // Module context switcher (stores 'personnel' or 'infrastructure' in session)
 Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
     $module = $request->input('module');
