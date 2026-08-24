@@ -2325,6 +2325,12 @@ return [
         'error_loading' => 'Error loading organization chart. Please try again.',
         'unassigned' => 'Unassigned',
         'no_employees' => 'No employees assigned',
+        'deployment_location' => 'Deployment Location',
+        'node_type_company' => 'Company',
+        'node_type_division' => 'Division',
+        'node_type_employee' => 'Person',
+        'node_type_group' => 'Group',
+        'supervisor' => 'Supervisor',
     ],
     'pages' => [
         'employee_overview' => 'Employee Overview',

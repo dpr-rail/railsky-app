@@ -29,21 +29,33 @@
             min-height: 800px;
             border: 1px solid #e5e7eb;
             border-radius: 0.5rem;
-            overflow: auto;
+            overflow: hidden;
             background: #f9fafb;
             position: relative;
+            cursor: grab;
+        }
+
+        .orgchart-container.is-panning {
+            cursor: grabbing;
+        }
+
+        /* Treant renders the actual chart into this wrapper — pan/zoom is applied
+           here, while .orgchart-container itself stays a fixed-size viewport. */
+        .orgchart-container .Treant {
+            position: relative;
+            transform-origin: top left;
         }
 
         /* Treant.js Node Styling */
         .Treant .node {
             background-color: white;
-            border: 2px solid #3b82f6;
-            border-radius: 0.5rem;
+            border: 1px solid #3b82f6;
+            border-radius: 0.375rem;
             padding: 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             transition: all 0.3s ease;
-            min-width: 220px;
-            max-width: 280px;
+            min-width: 130px;
+            max-width: 165px;
         }
 
         .Treant .node:hover {
@@ -55,22 +67,48 @@
         .Treant .node .node-title {
             background-color: #3b82f6;
             color: white;
-            padding: 0.75rem;
-            border-radius: 0.375rem 0.375rem 0 0;
+            padding: 0.3rem 0.4rem;
+            border-radius: 0.3rem 0.3rem 0 0;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.7rem;
             word-wrap: break-word;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.25rem;
         }
+
+        .Treant .node .node-title .node-title-text {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .Treant .node .node-type-icon {
+            flex-shrink: 0;
+            line-height: 1;
+            font-size: 0.8rem;
+        }
+
+        /* Node type accents — tint the title bar per type (Unternehmen/Betriebsteil/
+           Einsatzstelle/Person/Gruppe) so the icon isn't the only cue. */
+        .Treant .node .node-title[data-node-type="company"] { background-color: #1d4ed8; }
+        .Treant .node .node-title[data-node-type="division"] { background-color: #059669; }
+        .Treant .node .node-title[data-node-type="location"] { background-color: #7c3aed; }
+        .Treant .node .node-title[data-node-type="group"] { background-color: #6b7280; }
+
+        .dark .Treant .node .node-title[data-node-type="company"] { background-color: #2563eb; }
+        .dark .Treant .node .node-title[data-node-type="division"] { background-color: #10b981; }
+        .dark .Treant .node .node-title[data-node-type="location"] { background-color: #8b5cf6; }
+        .dark .Treant .node .node-title[data-node-type="group"] { background-color: #4b5563; }
 
         .Treant .node .view-employee-link {
             color: white;
             opacity: 0.8;
             transition: opacity 0.2s;
             display: inline-flex;
-            padding: 0.25rem;
+            padding: 0.1rem;
         }
 
         .Treant .node .view-employee-link:hover {
@@ -82,64 +120,71 @@
         .Treant .node .employee-photo-container {
             display: flex;
             justify-content: center;
-            padding: 0.75rem;
+            padding: 0.35rem;
             background: #f9fafb;
         }
 
         .Treant .node .employee-photo {
-            width: 80px;
-            height: 80px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid #3b82f6;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 2px solid #3b82f6;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
 
         .Treant .node .node-content {
-            padding: 0.75rem;
-            font-size: 0.85rem;
+            padding: 0.4rem;
+            font-size: 0.65rem;
             color: #374151;
         }
 
         .Treant .node .employee-number {
-            font-size: 0.75rem;
+            font-size: 0.6rem;
             color: #6b7280;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.2rem;
             font-weight: 500;
         }
 
         .Treant .node .position {
             font-weight: 500;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.15rem;
             color: #1f2937;
         }
 
         .Treant .node .department {
             color: #6b7280;
-            font-size: 0.75rem;
-            margin-bottom: 0.25rem;
+            font-size: 0.6rem;
+            margin-bottom: 0.15rem;
         }
 
         .Treant .node .operational-division {
             color: #059669;
-            font-size: 0.75rem;
-            margin-bottom: 0.25rem;
+            font-size: 0.6rem;
+            margin-bottom: 0.15rem;
             font-weight: 500;
         }
 
         .Treant .node .deployment-location {
             color: #7c3aed;
-            font-size: 0.75rem;
-            margin-bottom: 0.5rem;
+            font-size: 0.6rem;
+            margin-bottom: 0.2rem;
+            font-weight: 500;
+        }
+
+        .Treant .node .supervisor {
+            color: #b45309;
+            font-size: 0.6rem;
+            margin-bottom: 0.2rem;
             font-weight: 500;
         }
 
         .Treant .node .subordinates {
-            margin-top: 0.5rem;
-            padding-top: 0.5rem;
+            margin-top: 0.25rem;
+            padding-top: 0.25rem;
             border-top: 1px solid #e5e7eb;
             color: #6b7280;
-            font-size: 0.75rem;
+            font-size: 0.6rem;
         }
 
         /* Connection lines */
@@ -197,6 +242,10 @@
             color: #a78bfa;
         }
 
+        .dark .Treant .node .supervisor {
+            color: #fbbf24;
+        }
+
         .dark .Treant path {
             stroke: #60a5fa;
         }
@@ -220,13 +269,28 @@
             root: "{{ __('railsky.hierarchy.root') }}",
             noHierarchyData: "{{ __('railsky.hierarchy.no_hierarchy_data') }}",
             errorLoading: "{{ __('railsky.hierarchy.error_loading') }}",
-            noEmployees: "{{ __('railsky.hierarchy.no_employees') }}"
+            noEmployees: "{{ __('railsky.hierarchy.no_employees') }}",
+            supervisor: "{{ __('railsky.hierarchy.supervisor') }}",
+            nodeTypeCompany: "{{ __('railsky.hierarchy.node_type_company') }}",
+            nodeTypeDivision: "{{ __('railsky.hierarchy.node_type_division') }}",
+            nodeTypeLocation: "{{ __('railsky.hierarchy.deployment_location') }}",
+            nodeTypeEmployee: "{{ __('railsky.hierarchy.node_type_employee') }}",
+            nodeTypeGroup: "{{ __('railsky.hierarchy.node_type_group') }}"
         };
 
         document.addEventListener('DOMContentLoaded', function() {
             let treant;
             let currentScale = 1;
+            let panX = 0;
+            let panY = 0;
             let currentOrientation = 'NORTH'; // NORTH (vertical) or WEST (horizontal)
+
+            const chartContainer = document.getElementById('orgchart');
+
+            // Zoom/reset/orientation buttons and drag-to-pan only ever need to be wired
+            // up once — they don't depend on the chart data itself.
+            setupControls();
+            setupPanning();
 
             // Fetch hierarchy data
             fetch('/admin/api/employee-hierarchy')
@@ -236,13 +300,13 @@
                 })
                 .catch(error => {
                     console.error('Error loading hierarchy data:', error);
-                    document.getElementById('orgchart').innerHTML =
+                    chartContainer.innerHTML =
                         `<div class="p-8 text-center text-gray-500">${translations.errorLoading}</div>`;
                 });
 
             function initTreant(data) {
                 // Clear container
-                document.getElementById('orgchart').innerHTML = '';
+                chartContainer.innerHTML = '';
 
                 // Transform data for Treant.js format
                 const treantData = transformDataForTreant(data);
@@ -267,15 +331,17 @@
                             connectorsSpeed: 700
                         },
                         rootOrientation: currentOrientation,
-                        levelSeparation: 60,
-                        siblingSeparation: 40,
-                        subTeeSeparation: 60
+                        levelSeparation: 40,
+                        siblingSeparation: 20,
+                        subTeeSeparation: 30
                     },
                     nodeStructure: treantData
                 };
 
                 treant = new Treant(config);
-                setupControls();
+                // Re-apply the current pan/zoom to the freshly rendered chart — a new
+                // .Treant element is created from scratch on every (re)load.
+                applyTransform();
             }
 
             function transformDataForTreant(node) {
@@ -293,7 +359,18 @@
                 return result;
             }
 
+            // Icon, accent color and label per node type — lets the box shape (Unternehmen /
+            // Betriebsteil / Einsatzstelle / Person) be told apart at a glance.
+            const nodeTypeMeta = {
+                company: { icon: '🏢', label: translations.nodeTypeCompany },
+                division: { icon: '🏭', label: translations.nodeTypeDivision },
+                location: { icon: '📍', label: translations.nodeTypeLocation },
+                employee: { icon: '👤', label: translations.nodeTypeEmployee },
+                group: { icon: '👥', label: translations.nodeTypeGroup }
+            };
+
             function buildNodeHTML(node) {
+                const typeMeta = nodeTypeMeta[node.node_type] || nodeTypeMeta.employee;
                 const photo = node.passport_photo ?
                     `<div class="employee-photo-container"><img src="${node.passport_photo}" alt="${node.name}" class="employee-photo" onerror="this.parentElement.style.display='none'"></div>` : '';
                 const employeeNumber = node.employee_number ?
@@ -307,6 +384,8 @@
                     `<div class="operational-division">🏢 ${node.operational_division}</div>` : '';
                 const deploymentLocation = node.deployment_location ?
                     `<div class="deployment-location">📍 ${node.deployment_location}</div>` : '';
+                const supervisor = node.supervisor_name ?
+                    `<div class="supervisor">👔 ${translations.supervisor}: ${node.supervisor_name}</div>` : '';
                 const subordinates = node.subordinates_count > 0 ?
                     `<div class="subordinates">👥 ${node.subordinates_count} ${node.subordinates_count === 1 ? translations.subordinate : translations.subordinates}</div>` : '';
                 const emptyDivisionNotice = node.is_empty ?
@@ -315,15 +394,18 @@
                 // Add view icon if node has an id (actual employee)
                 const viewIcon = node.id ?
                     `<a href="/employees/${node.id}" class="view-employee-link" title="View Employee Details">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                         </svg>
                     </a>` : '';
 
                 return `
-                    <div class="node-title">
-                        <span>${node.name || translations.organization}</span>
+                    <div class="node-title" data-node-type="${node.node_type || 'employee'}">
+                        <span class="node-title-text">
+                            <span class="node-type-icon" title="${typeMeta.label}">${typeMeta.icon}</span>
+                            <span>${node.name || translations.organization}</span>
+                        </span>
                         ${viewIcon}
                     </div>
                     ${photo}
@@ -333,6 +415,7 @@
                         ${department}
                         ${operationalDivision}
                         ${deploymentLocation}
+                        ${supervisor}
                         ${subordinates}
                         ${emptyDivisionNotice}
                     </div>
@@ -343,17 +426,19 @@
                 // Zoom controls
                 document.getElementById('zoom-in').addEventListener('click', function() {
                     currentScale *= 1.2;
-                    applyZoom();
+                    applyTransform();
                 });
 
                 document.getElementById('zoom-out').addEventListener('click', function() {
                     currentScale *= 0.8;
-                    applyZoom();
+                    applyTransform();
                 });
 
                 document.getElementById('reset-zoom').addEventListener('click', function() {
                     currentScale = 1;
-                    applyZoom();
+                    panX = 0;
+                    panY = 0;
+                    applyTransform();
                 });
 
                 document.getElementById('toggle-orientation').addEventListener('click', function() {
@@ -367,11 +452,64 @@
                 });
             }
 
-            function applyZoom() {
-                const container = document.querySelector('#orgchart');
-                if (container) {
-                    container.style.transform = `scale(${currentScale})`;
-                    container.style.transformOrigin = 'top left';
+            // Click-and-drag panning, since the chart is now visually clipped
+            // (overflow: hidden) instead of relying on browser scrollbars.
+            function setupPanning() {
+                let isPanning = false;
+                let startX = 0;
+                let startY = 0;
+
+                chartContainer.addEventListener('mousedown', function(e) {
+                    if (e.button !== 0) return;
+                    // Don't hijack clicks on the "view employee" link or Treant's own
+                    // collapse/expand toggles.
+                    if (e.target.closest('a, .collapse-switch')) return;
+
+                    isPanning = true;
+                    startX = e.clientX - panX;
+                    startY = e.clientY - panY;
+                    chartContainer.classList.add('is-panning');
+                });
+
+                document.addEventListener('mousemove', function(e) {
+                    if (!isPanning) return;
+                    panX = e.clientX - startX;
+                    panY = e.clientY - startY;
+                    applyTransform();
+                });
+
+                document.addEventListener('mouseup', function() {
+                    if (!isPanning) return;
+                    isPanning = false;
+                    chartContainer.classList.remove('is-panning');
+                });
+
+                // Basic touch support so the chart can be panned on tablets/phones too.
+                chartContainer.addEventListener('touchstart', function(e) {
+                    if (e.target.closest('a, .collapse-switch')) return;
+                    if (e.touches.length !== 1) return;
+
+                    isPanning = true;
+                    startX = e.touches[0].clientX - panX;
+                    startY = e.touches[0].clientY - panY;
+                }, { passive: true });
+
+                chartContainer.addEventListener('touchmove', function(e) {
+                    if (!isPanning || e.touches.length !== 1) return;
+                    panX = e.touches[0].clientX - startX;
+                    panY = e.touches[0].clientY - startY;
+                    applyTransform();
+                }, { passive: true });
+
+                chartContainer.addEventListener('touchend', function() {
+                    isPanning = false;
+                });
+            }
+
+            function applyTransform() {
+                const chartRoot = chartContainer.querySelector('.Treant');
+                if (chartRoot) {
+                    chartRoot.style.transform = `translate(${panX}px, ${panY}px) scale(${currentScale})`;
                 }
             }
         });

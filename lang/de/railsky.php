@@ -3571,6 +3571,12 @@ return [
         'error_loading' => 'Fehler beim Laden des Organigramms. Bitte versuchen Sie es erneut.',
         'unassigned' => 'Ohne Betriebsteil',
         'no_employees' => 'Keine Mitarbeiter zugeordnet',
+        'deployment_location' => 'Einsatzstelle',
+        'node_type_company' => 'Unternehmen',
+        'node_type_division' => 'Betriebsteil',
+        'node_type_employee' => 'Person',
+        'node_type_group' => 'Gruppe',
+        'supervisor' => 'Vorgesetzte(r)',
     ],
     'pages' => [
         'employee_overview' => 'Mitarbeiterübersicht',
