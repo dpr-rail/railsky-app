@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Widgets;
 use App\Models\Employee;
 use App\Models\EmployeeQualification;
 use App\Models\MedicalExamination;
+use App\Services\OperationalDivisionAccessService;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -19,16 +20,21 @@ class PersonnelStatsWidget extends BaseWidget
 
     protected function getStats(): array
     {
-        // In multi-tenant system with separate databases, no tenant_id needed
-        $totalEmployees = Employee::count();
-        $activeEmployees = Employee::where('status', 'active')->count();
+        // Same data basis as the lists: the divisions the user may access (or the one they picked).
+        $scope = app(OperationalDivisionAccessService::class);
 
-        $expiringQualifications = EmployeeQualification::whereNotNull('expiry_date')
-            ->whereBetween('expiry_date', [now(), now()->addDays(30)])
-            ->count();
+        $totalEmployees = $scope->scopeQuery(Employee::query(), 'operational_division_id')->count();
+        $activeEmployees = $scope->scopeQuery(Employee::where('status', 'active'), 'operational_division_id')->count();
 
-        $overdueMedicals = MedicalExamination::where('next_examination_date', '<', now())
-            ->count();
+        $expiringQualifications = $scope->scopeQuery(
+            EmployeeQualification::whereNotNull('expiry_date')->whereBetween('expiry_date', [now(), now()->addDays(30)]),
+            'employee.operational_division_id'
+        )->count();
+
+        $overdueMedicals = $scope->scopeQuery(
+            MedicalExamination::where('next_examination_date', '<', now()),
+            'employee.operational_division_id'
+        )->count();
 
         return [
             Stat::make(__('railsky.widgets.stats.total_employees'), $totalEmployees)

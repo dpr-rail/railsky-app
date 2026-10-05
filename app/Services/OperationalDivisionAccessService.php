@@ -13,15 +13,21 @@ class OperationalDivisionAccessService
     const SESSION_KEY_ACTIVE_DIVISION = 'active_operational_division_id';
 
     /**
-     * Session value marking an explicit "Alle Betriebsteile" choice — distinct
-     * from the session key being entirely absent, which instead auto-selects
-     * the user's first accessible division (see getActiveDivision()). Not a
-     * valid OperationalDivision id, so it can share the same session key.
+     * Session value marking an explicit "Alle Betriebsteile" choice. Since "all
+     * divisions the user may access" is also the default, this is equivalent to
+     * the session key being absent; it only keeps the top-bar highlight explicit.
+     * Not a valid OperationalDivision id, so it can share the same session key.
      */
     const ALL_DIVISIONS_SENTINEL = 'all';
 
     const CACHE_TTL = 300;
 
+    /**
+     * The division the user explicitly narrowed their view to, or null — which
+     * means "all divisions the user may access" (the default; see scopeDivisionIds()).
+     * Nothing is selected automatically, so a hidden selection can never make
+     * lists look empty.
+     */
     public function getActiveDivision(?User $user = null): ?OperationalDivision
     {
         $user = $user ?? auth()->user();
@@ -31,25 +37,64 @@ class OperationalDivisionAccessService
 
         $activeId = Session::get(self::SESSION_KEY_ACTIVE_DIVISION);
 
-        if ($activeId === self::ALL_DIVISIONS_SENTINEL) {
+        if (! $activeId || $activeId === self::ALL_DIVISIONS_SENTINEL) {
             return null;
         }
 
-        if ($activeId) {
-            $division = OperationalDivision::find($activeId);
-            if ($division && $this->hasAccessToDivision($user, $division)) {
-                return $division;
-            }
+        $division = OperationalDivision::find($activeId);
+
+        return $division && $this->hasAccessToDivision($user, $division) ? $division : null;
+    }
+
+    /**
+     * Division ids the user's data is limited to; null = unrestricted (personnel
+     * admins see every division, including inactive ones).
+     *
+     * @return list<int>|null
+     */
+    public function accessibleDivisionIds(?User $user = null): ?array
+    {
+        $user = $user ?? auth()->user();
+        if (! $user) {
+            return [];
         }
 
-        $first = $this->getAccessibleDivisions($user)->first();
-        if ($first) {
-            $this->setActiveDivision($first);
+        return $this->isPersonnelAdmin($user) ? null : $this->getAccessibleDivisions($user)->pluck('id')->all();
+    }
 
-            return $first;
+    /**
+     * The divisions all personnel data (lists, dashboards, reports) is read from:
+     * the one the user explicitly picked, otherwise every division they may access.
+     * null = no restriction.
+     *
+     * @return list<int>|null
+     */
+    public function scopeDivisionIds(?User $user = null): ?array
+    {
+        $active = $this->getActiveDivision($user);
+
+        return $active ? [$active->id] : $this->accessibleDivisionIds($user);
+    }
+
+    /**
+     * Restrict a query to the divisions in scope. $column is a direct column
+     * ("operational_division_id") or "relation.column" to scope through a relation.
+     */
+    public function scopeQuery(\Illuminate\Database\Eloquent\Builder $query, string $column, ?User $user = null): \Illuminate\Database\Eloquent\Builder
+    {
+        $ids = $this->scopeDivisionIds($user);
+
+        if ($ids === null) {
+            return $query;
         }
 
-        return null;
+        if (str_contains($column, '.')) {
+            [$relation, $relatedColumn] = explode('.', $column, 2);
+
+            return $query->whereHas($relation, fn ($q) => $q->whereIn($relatedColumn, $ids));
+        }
+
+        return $query->whereIn($column, $ids);
     }
 
     public function setActiveDivision(OperationalDivision $division, ?User $user = null): bool
@@ -64,10 +109,8 @@ class OperationalDivisionAccessService
     }
 
     /**
-     * Explicitly lift the division scope ("Alle Betriebsteile"), showing
-     * every division the user has access to. Persists that choice, unlike
-     * clearActiveDivision() below, which forgets it entirely and so falls
-     * back to auto-selecting the first accessible division on next read.
+     * Explicitly go back to "Alle Betriebsteile": every division the user has
+     * access to (also what you get after clearActiveDivision()).
      */
     public function selectAllDivisions(?User $user = null): bool
     {

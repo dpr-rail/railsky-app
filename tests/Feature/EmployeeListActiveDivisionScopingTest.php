@@ -121,33 +121,86 @@ it('scopes the AuthorityReportResource navigation badge to the active division',
     expect(\App\Filament\Admin\Resources\AuthorityReportResource::getNavigationBadge())->toBe('1');
 });
 
-it('lets a user with access to more than one division lift the active-division scope via "Alle Betriebsteile"', function () {
+it('shows all accessible divisions by default and only narrows after an explicit choice', function () {
     $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA4', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
     $divB = OperationalDivision::create(['name' => 'Div B', 'code' => 'DVB4', 'type' => 'eiu', 'status' => 'active']);
 
     $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
     $empB = Employee::factory()->create(['operational_division_id' => $divB->id]);
+    $both = collect([$empA->id, $empB->id])->sort()->values()->all();
+    $ids = fn () => Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful()
+        ->instance()->getTable()->getRecords()->pluck('id')->sort()->values()->all();
 
     $this->actingAs($this->user);
     $service = app(OperationalDivisionAccessService::class);
 
-    // First visit auto-selects the first accessible division (existing behavior).
-    expect($service->getActiveDivision()->id)->toBe($divA->id);
-    expect($service->isAllDivisionsSelected())->toBeFalse();
+    // Default: nothing is selected automatically, so no hidden selection can empty the list.
+    expect($service->getActiveDivision())->toBeNull()
+        ->and($service->isAllDivisionsSelected())->toBeFalse()
+        ->and($ids())->toBe($both);
 
-    $component = Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful();
-    expect($component->instance()->getTable()->getRecords()->pluck('id')->all())->toBe([$empA->id]);
+    // An explicit choice narrows the view ...
+    $service->setActiveDivision($divA);
+    expect($service->getActiveDivision()->id)->toBe($divA->id)
+        ->and($ids())->toBe([$empA->id]);
 
-    // Explicitly lifting the scope shows everyone and persists as "all", not
-    // just reverting to the auto-selected first division on next read.
+    // ... and "Alle Betriebsteile" goes back to everything accessible.
     $service->selectAllDivisions();
+    expect($service->isAllDivisionsSelected())->toBeTrue()
+        ->and($service->getActiveDivision())->toBeNull()
+        ->and($ids())->toBe($both);
+});
 
-    expect($service->isAllDivisionsSelected())->toBeTrue();
-    expect($service->getActiveDivision())->toBeNull();
+it('limits a user without admin rights to their own divisions, also in the "all" view', function () {
+    $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA6', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
+    $divB = OperationalDivision::create(['name' => 'Div B', 'code' => 'DVB6', 'type' => 'eiu', 'status' => 'active']);
+    $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
+    Employee::factory()->create(['operational_division_id' => $divB->id]);
 
-    $component = Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful();
-    expect($component->instance()->getTable()->getRecords()->pluck('id')->sort()->values()->all())
-        ->toBe(collect([$empA->id, $empB->id])->sort()->values()->all());
+    $limited = User::factory()->create(['is_active' => true]);
+    $divA->users()->attach($limited->id);
+
+    $this->actingAs($limited);
+    $service = app(OperationalDivisionAccessService::class);
+    $service->selectAllDivisions(); // "all" must mean all *accessible* divisions, never every division
+
+    expect($service->scopeDivisionIds())->toBe([$divA->id])
+        ->and($service->scopeQuery(Employee::query(), 'operational_division_id')->pluck('id')->all())->toBe([$empA->id]);
+
+    // A division the user has no access to cannot be selected explicitly either.
+    expect($service->setActiveDivision($divB))->toBeFalse()
+        ->and($service->scopeDivisionIds())->toBe([$divA->id]);
+
+    // Admins stay unrestricted.
+    $this->actingAs($this->user);
+    expect($service->scopeDivisionIds())->toBeNull();
+});
+
+it('counts the dashboard figures over the same divisions as the list', function () {
+    $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA7', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
+    $divB = OperationalDivision::create(['name' => 'Div B', 'code' => 'DVB7', 'type' => 'eiu', 'status' => 'active']);
+    Employee::factory()->count(2)->create(['operational_division_id' => $divA->id, 'status' => 'active']);
+    Employee::factory()->count(3)->create(['operational_division_id' => $divB->id, 'status' => 'active']);
+
+    $stat = function () {
+        $widget = new \App\Filament\Admin\Widgets\PersonnelStatsWidget;
+        $method = new ReflectionMethod($widget, 'getStats');
+
+        return (int) $method->invoke($widget)[0]->getValue();
+    };
+
+    $this->actingAs($this->user);
+    expect($stat())->toBe(5);                                                        // admin, default: everything
+
+    app(OperationalDivisionAccessService::class)->setActiveDivision($divB);
+    expect($stat())->toBe(3);                                                        // explicit narrowing applies to the figures too
+
+    $limited = User::factory()->create(['is_active' => true]);
+    $divA->users()->attach($limited->id);
+    $this->actingAs($limited);
+    app(OperationalDivisionAccessService::class)->clearActiveDivision();
+    app(OperationalDivisionAccessService::class)->clearUserCache($limited);
+    expect($stat())->toBe(2);                                                        // limited user: only their division
 });
 
 it('hides the "Alle Betriebsteile" switch when the user only has access to a single division', function () {

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\EmployeeQualification;
+use App\Services\OperationalDivisionAccessService;
 use Filament\Actions\Action;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -30,10 +31,13 @@ class ExpiringQualificationsWidget extends BaseWidget
     {
         return $table
             ->query(
-                EmployeeQualification::query()
-                    ->whereNotNull('expiry_date')
-                    ->whereBetween('expiry_date', [now(), now()->addDays(60)])
-                    ->orderBy('expiry_date', 'asc')
+                app(OperationalDivisionAccessService::class)->scopeQuery(
+                    EmployeeQualification::query()
+                        ->whereNotNull('expiry_date')
+                        ->whereBetween('expiry_date', [now(), now()->addDays(60)])
+                        ->orderBy('expiry_date', 'asc'),
+                    'employee.operational_division_id'
+                )
             )
             ->columns([
                 Tables\Columns\TextColumn::make('employee.employee_number')

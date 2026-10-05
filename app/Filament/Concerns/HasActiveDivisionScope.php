@@ -35,23 +35,19 @@ trait HasActiveDivisionScope
         return 'employee.operational_division_id';
     }
 
+    /**
+     * Public entry point for non-table consumers (e.g. the report builder)
+     * that must honour the same active-division scope as the resource list.
+     */
+    public static function applyActiveDivisionScope(Builder $query): Builder
+    {
+        return static::scopeToActiveDivision($query);
+    }
+
     protected static function scopeToActiveDivision(Builder $query): Builder
     {
-        $activeDivision = app(OperationalDivisionAccessService::class)->getActiveDivision();
-
-        if (! $activeDivision) {
-            return $query;
-        }
-
-        $column = static::getActiveDivisionScopeColumn();
-
-        if (str_contains($column, '.')) {
-            [$relation, $relatedColumn] = explode('.', $column, 2);
-            $query->whereHas($relation, fn (Builder $q) => $q->where($relatedColumn, $activeDivision->id));
-        } else {
-            $query->where($column, $activeDivision->id);
-        }
-
-        return $query;
+        // Explicitly chosen division, otherwise all divisions the user may access
+        // (never "no filter" for users with restricted access).
+        return app(OperationalDivisionAccessService::class)->scopeQuery($query, static::getActiveDivisionScopeColumn());
     }
 }
