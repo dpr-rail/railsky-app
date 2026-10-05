@@ -315,6 +315,11 @@ class ListInfTrainPathOrders extends ListRecords
                         ->label(t('railsky.infrastructure.train_path_order.labels.include_overview'))
                         ->default(true),
 
+                    Forms\Components\Toggle::make('include_fdl_table')
+                        ->label(t('railsky.infrastructure.train_path_order.labels.include_fdl_table'))
+                        ->helperText(t('railsky.infrastructure.train_path_order.help.include_fdl_table'))
+                        ->default(false),
+
                     Forms\Components\Radio::make('bildfahrplan_mode')
                         ->label(t('railsky.infrastructure.train_path_order.labels.bildfahrplan_mode'))
                         ->options([
@@ -382,6 +387,7 @@ class ListInfTrainPathOrders extends ListRecords
 
                 $date = $data['operating_date'];
                 $includeOverview = (bool) ($data['include_overview'] ?? true);
+                $includeFdlTable = (bool) ($data['include_fdl_table'] ?? false);
                 $bildMode = $data['bildfahrplan_mode'] ?? 'none';
                 $actionType = $data['action_type'] ?? 'download';
                 $ids = $this->getTrainPathIds($date);
@@ -401,6 +407,7 @@ class ListInfTrainPathOrders extends ListRecords
                         'trains' => implode(',', $ids),
                         'date' => $date,
                         'overview' => $includeOverview ? '1' : null,
+                        'fdl_table' => $includeFdlTable ? '1' : null,
                         // 'combined' embeds Bildfahrplan inline as first page
                         'bildfahrplan' => $bildMode === 'combined' ? '1' : null,
                         'line_id' => $bildMode === 'combined' ? $line->id : null,
@@ -468,6 +475,7 @@ class ListInfTrainPathOrders extends ListRecords
                             includeOverview: $includeOverview,
                             lineId: $line->id,
                             bildfahrplanMode: $bildMode,
+                            includeFdlTable: $includeFdlTable,
                         ));
 
                         $attachmentNames = ["Buchfahrplan_{$dateSlug}.pdf"];

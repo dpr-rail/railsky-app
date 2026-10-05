@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\InfLine;
 use App\Models\InfLineSection;
 use App\Models\InfSpeedRestriction;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathStop;
+use App\Models\ZlbStationConfig;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -84,8 +86,11 @@ class InfBuchfahrplanPdfService
      * @param  array|null  $diagramData  When set, a Bildfahrplan is prepended as
      *                                   the first page. Pass the result of
      *                                   InfBildfahrplanPdfService::getDiagramData().
+     * @param  bool  $includeFdlTable  Insert a chronological, cross-train
+     *                                 Fahrdienstleiter (dispatcher) page — see
+     *                                 buildFahrdienstleiterEvents().
      */
-    public function generateCombined(array $trainPathIds, ?string $dateFilter = null, bool $includeOverview = false, ?array $diagramData = null): Response
+    public function generateCombined(array $trainPathIds, ?string $dateFilter = null, bool $includeOverview = false, ?array $diagramData = null, bool $includeFdlTable = false): Response
     {
         $paths = InfTrainPath::whereIn('id', $trainPathIds)
             ->with([
@@ -162,9 +167,13 @@ class InfBuchfahrplanPdfService
             unset($trains);
         }
 
+        $fdlEvents = $includeFdlTable ? $this->buildFahrdienstleiterEvents($pages, $paths->first()?->line) : [];
+
         $pdf = Pdf::loadView('pdf.buchfahrplan-combined', [
             'pages' => $pages,
             'overviewByDate' => $overviewByDate,
+            'fdlEvents' => $fdlEvents,
+            'showFdlTable' => $includeFdlTable,
             'order' => $order,
             'diagramData' => $diagramData,
             'hasStopColumn' => static::$stopColumnResolver !== null,
@@ -185,8 +194,11 @@ class InfBuchfahrplanPdfService
      *
      * @param  int[]|string[]  $trainPathIds
      * @param  array|null  $diagramData  Optional Bildfahrplan data (prepends as first page).
+     * @param  bool  $includeFdlTable  Insert a chronological, cross-train
+     *                                 Fahrdienstleiter (dispatcher) page — see
+     *                                 buildFahrdienstleiterEvents().
      */
-    public function generateCombinedRaw(array $trainPathIds, ?string $dateFilter = null, bool $includeOverview = false, ?array $diagramData = null): string
+    public function generateCombinedRaw(array $trainPathIds, ?string $dateFilter = null, bool $includeOverview = false, ?array $diagramData = null, bool $includeFdlTable = false): string
     {
         $paths = InfTrainPath::whereIn('id', $trainPathIds)
             ->with([
@@ -261,9 +273,13 @@ class InfBuchfahrplanPdfService
             unset($trains);
         }
 
+        $fdlEvents = $includeFdlTable ? $this->buildFahrdienstleiterEvents($pages, $paths->first()?->line) : [];
+
         return Pdf::loadView('pdf.buchfahrplan-combined', [
             'pages' => $pages,
             'overviewByDate' => $overviewByDate,
+            'fdlEvents' => $fdlEvents,
+            'showFdlTable' => $includeFdlTable,
             'order' => $order,
             'diagramData' => $diagramData,
             'hasStopColumn' => static::$stopColumnResolver !== null,
@@ -773,6 +789,7 @@ class InfBuchfahrplanPdfService
                 'zigzag_count' => $entry['zigzag_count'] ?? 0,
                 // ── Buchfahrplan columns (stops only) ─────────────────────
                 'is_stop' => $isStop,
+                'element_id' => $isStop ? $stop->element_id : null,
                 'gleis' => $isStop ? ($stop->platform ?? '') : '',
                 'vor_trapeztafel' => $isStop && $stop->vor_trapeztafel ? '▼' : '',
                 'stop_type_code' => $isStop ? ($stop->stopType?->code ?? '') : '',
@@ -785,6 +802,8 @@ class InfBuchfahrplanPdfService
                 'wird_ueberholt' => $cx['overtaken_by'] ?? '',
                 'zlm_durch' => $zlmDurch,
                 'stop_extra' => $extraColumn,
+                'bemerkung' => $isStop ? ($stop->bemerkung ?? '') : '',
+                'notes' => $isStop ? ($stop->notes ?? '') : '',
                 // ── La flags ──────────────────────────────────────────────
                 'is_la' => false,
                 'la_type' => null,
@@ -884,6 +903,129 @@ class InfBuchfahrplanPdfService
     }
 
     /**
+     * Build the chronological, cross-train Fahrdienstleiter (dispatcher) event list for
+     * the day-export's optional Fdl page: one row per stop that actually requires an
+     * action or report from the dispatcher, across ALL trains in $pages, sorted by time.
+     *
+     * A stop only becomes a row when at least one of these is non-empty: Zuglaufmeldung
+     * (zlm_durch), Schlüsselumlauf-Handlung (stop_extra — populated only when the optional
+     * railsky/schluessel-umlauf add-on is installed and the line has section keys defined,
+     * see $stopColumnResolver above), a crossing/overtaking (kreuzung/ueberholt/
+     * wird_ueberholt), or the stop's Betriebsstelle is a Ril408-interface boundary to a
+     * neighbouring dispatcher (ZlbStationConfig.has_ril408_interface). Routine stops with
+     * none of these are omitted — this is a task list, not a shortened copy of the full
+     * Buchfahrplan.
+     *
+     * @param  array  $pages  The per-train array already built by generateCombined()/
+     *                        generateCombinedRaw() (each entry: trainPath, rows, operatingDates).
+     */
+    private function buildFahrdienstleiterEvents(array $pages, ?InfLine $line): array
+    {
+        $ril408ElementIds = [];
+        if ($line) {
+            $ril408ElementIds = ZlbStationConfig::where('has_ril408_interface', true)
+                ->whereHas('configuration', fn ($q) => $q->where('inf_line_id', $line->id))
+                ->pluck('inf_element_id')
+                ->filter()
+                ->all();
+        }
+
+        $events = [];
+
+        foreach ($pages as $page) {
+            $trainNumber = $page['trainPath']->train_number ?? '';
+
+            // buildRows() merges VzG entries with stop data by km/element — when two
+            // different VzG-visible elements share the exact same km as one stop (e.g. a
+            // switch right at a station's operational point), that ONE stop ends up
+            // matched to two separate rows. All Buchfahrplan columns (times, ZLM,
+            // crossing, etc.) are identical across them since they come from the same
+            // InfTrainPathStop — only the Betriebsstelle name differs (one copy is often
+            // blank). Collapse to one row per element_id first, so a single stop can't
+            // produce duplicate Fdl events.
+            $stopRowsByElement = [];
+            foreach ($page['rows'] as $row) {
+                if (! ($row['is_stop'] ?? false)) {
+                    continue;
+                }
+                $key = $row['element_id'] ?? uniqid('', true);
+                if (! isset($stopRowsByElement[$key])
+                    || (empty($stopRowsByElement[$key]['betriebsstelle']) && ! empty($row['betriebsstelle']))) {
+                    $stopRowsByElement[$key] = $row;
+                }
+            }
+
+            foreach ($stopRowsByElement as $row) {
+                $zlm = $row['zlm_durch'] ?? '';
+                $schluesselumlauf = $row['stop_extra'] ?? '';
+
+                $kreuzungTeile = [];
+                if (! empty($row['kreuzung'])) {
+                    $kreuzungTeile[] = "Kreuzung mit Zug {$row['kreuzung']}";
+                }
+                if (! empty($row['ueberholt'])) {
+                    $kreuzungTeile[] = "Überholt Zug {$row['ueberholt']}";
+                }
+                if (! empty($row['wird_ueberholt'])) {
+                    $kreuzungTeile[] = "Wird überholt von Zug {$row['wird_ueberholt']}";
+                }
+                $kreuzung = implode(' / ', $kreuzungTeile);
+
+                $elementId = $row['element_id'] ?? null;
+                $isRil408Boundary = $elementId !== null && in_array($elementId, $ril408ElementIds, true);
+                $zugmeldungNachbar = $isRil408Boundary ? '→ Nachbar-Fdl' : '';
+
+                // Only handlungsrelevante Halte — see method docblock.
+                if ($zlm === '' && $schluesselumlauf === '' && $kreuzung === '' && $zugmeldungNachbar === '') {
+                    continue;
+                }
+
+                $ankunft = $row['ankunft'] ?? '';
+                $abfahrt = $row['abfahrt'] ?? '';
+                $sortTime = $ankunft !== '' ? $ankunft : $abfahrt;
+
+                $events[] = [
+                    'ankunft' => $ankunft,
+                    'abfahrt' => $abfahrt,
+                    'sort_minutes' => $sortTime !== '' ? $this->toDaySortMinutes($sortTime) : PHP_INT_MAX,
+                    'train_number' => $trainNumber,
+                    'betriebsstelle' => ($row['betriebsstelle'] ?? '') ?: ($row['code'] ?? ''),
+                    'gleis' => $row['gleis'] ?? '',
+                    'zlm' => $zlm,
+                    'schluesselumlauf' => $schluesselumlauf,
+                    'kreuzung' => $kreuzung,
+                    'zugmeldung_nachbar' => $zugmeldungNachbar,
+                    'bemerkung' => $row['bemerkung'] ?? '',
+                ];
+            }
+        }
+
+        usort($events, function ($a, $b) {
+            return $a['sort_minutes'] <=> $b['sort_minutes']
+                ?: strcmp($a['train_number'], $b['train_number']);
+        });
+
+        return $events;
+    }
+
+    /**
+     * Cross-midnight-safe sort key for an "HH:MM" time, matching the operating-day
+     * convention used elsewhere (day starts at 04:00 — see
+     * InfTrainPathStop::getArrivalMinutesSince0400() and detectExportConflicts()'s
+     * local $toMins helper).
+     */
+    private function toDaySortMinutes(string $hhmm): int
+    {
+        [$h, $m] = array_map('intval', explode(':', substr($hhmm, 0, 5)));
+        $total = $h * 60 + $m;
+        if ($total < 4 * 60) {
+            $total += 24 * 60;
+        }
+
+        return $total;
+    }
+
+    /**
      * Return a base row array with all fields empty/false, for La marker rows.
      * The caller overrides specific keys with array union (+).
      */
@@ -905,6 +1047,7 @@ class InfBuchfahrplanPdfService
             'tunnel_display' => null,
             'zigzag_count' => 0,
             'is_stop' => false,
+            'element_id' => null,
             'gleis' => '',
             'vor_trapeztafel' => '',
             'stop_type_code' => '',
@@ -915,6 +1058,8 @@ class InfBuchfahrplanPdfService
             'wird_ueberholt' => '',
             'zlm_durch' => '',
             'stop_extra' => '',
+            'bemerkung' => '',
+            'notes' => '',
             'is_la' => false,
             'la_type' => null,
             'la_is_end' => false,

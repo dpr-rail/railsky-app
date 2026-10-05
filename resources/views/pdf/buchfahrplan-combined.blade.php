@@ -82,6 +82,15 @@
         .ov-table td.ov-time { font-family: DejaVu Sans Mono, monospace; text-align: center; width: 8%; }
         .ov-link    { color: #1a56db; text-decoration: underline; }
 
+        /* ── Fahrdienstleiter (Fdl) page ──────────────────────── */
+        .fdl-table    { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 6pt; }
+        .fdl-table th { border: 1px solid #000; padding: 2px 4px; background: #f5f5f5; font-size: 9pt; text-align: left; }
+        .fdl-table td { border: 1px solid #000; padding: 2px 4px; vertical-align: middle; }
+        .fdl-table tbody tr:nth-child(even) td { background-color: #f5f6f8; }
+        .fdl-time     { font-family: DejaVu Sans Mono, monospace; text-align: center; width: 6%; }
+        .fdl-num      { font-weight: bold; text-align: center; width: 6%; }
+        .fdl-gleis    { text-align: center; width: 5%; }
+
         /* ── Bildfahrplan (inline SVG page) ──────────────────── */
         .bf-page { page-break-after: always; }
         .bf-page h2 { font-size: 13pt; font-weight: bold; margin: 0 0 3pt; }
@@ -327,6 +336,56 @@
 
     <div class="footer" style="margin-top:auto;">
         Buchfahrplan &nbsp;&#183;&nbsp; &#220;bersicht &nbsp;&#183;&nbsp; RailSky &nbsp;&#183;&nbsp; {{ now()->format('d.m.Y') }}
+    </div>
+
+</div>
+@endif
+
+@if($showFdlTable ?? false)
+<div class="page" id="fdl_table">
+
+    <div class="ov-heading">Fahrdienstleiter-&#220;bersicht</div>
+
+    @if(empty($fdlEvents))
+        <p style="color:#555;">Keine handlungsrelevanten Ereignisse (Zuglaufmeldung, Schl&#252;sselumlauf,
+        Kreuzung/&#220;berholung oder Zugmeldung an einen Nachbar-Fdl) f&#252;r diesen Tag gefunden.</p>
+    @else
+    <table class="fdl-table">
+        <thead>
+            <tr>
+                <th class="fdl-time">Ank.</th>
+                <th class="fdl-time">Abf.</th>
+                <th class="fdl-num">Zug</th>
+                <th>Betriebsstelle</th>
+                <th class="fdl-gleis">Gleis</th>
+                <th>Zuglaufmeldung</th>
+                <th>Schl&#252;sselumlauf</th>
+                <th>Kreuzung/&#220;berholung</th>
+                <th>Zugmeldung Nachbar-Fdl</th>
+                <th>Bemerkung</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($fdlEvents as $ev)
+            <tr>
+                <td class="fdl-time">{{ $ev['ankunft'] }}</td>
+                <td class="fdl-time">{{ $ev['abfahrt'] }}</td>
+                <td class="fdl-num">{{ $ev['train_number'] }}</td>
+                <td>{{ $ev['betriebsstelle'] }}</td>
+                <td class="fdl-gleis">{{ $ev['gleis'] }}</td>
+                <td>{{ $ev['zlm'] }}</td>
+                <td>{{ $ev['schluesselumlauf'] }}</td>
+                <td>{{ $ev['kreuzung'] }}</td>
+                <td>{{ $ev['zugmeldung_nachbar'] }}</td>
+                <td>{{ $ev['bemerkung'] }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+
+    <div class="footer" style="margin-top:auto;">
+        Buchfahrplan &nbsp;&#183;&nbsp; Fahrdienstleiter-&#220;bersicht &nbsp;&#183;&nbsp; RailSky &nbsp;&#183;&nbsp; {{ now()->format('d.m.Y') }}
     </div>
 
 </div>

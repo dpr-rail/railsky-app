@@ -30,6 +30,8 @@ class BuchfahrplanCombinedMail extends Mailable
      * @param  string  $bildfahrplanMode  'none' | 'combined' | 'separate'
      *                                    combined → Bildfahrplan as first page of Buchfahrplan PDF
      *                                    separate → Bildfahrplan as second PDF attachment
+     * @param  bool  $includeFdlTable  Insert the chronological Fahrdienstleiter page
+     *                                 (see InfBuchfahrplanPdfService::buildFahrdienstleiterEvents()).
      */
     public function __construct(
         public readonly array $trainPathIds,
@@ -39,6 +41,7 @@ class BuchfahrplanCombinedMail extends Mailable
         public readonly bool $includeOverview = false,
         public readonly ?int $lineId = null,
         public readonly string $bildfahrplanMode = 'none',
+        public readonly bool $includeFdlTable = false,
     ) {}
 
     public function envelope(): Envelope
@@ -93,7 +96,8 @@ class BuchfahrplanCombinedMail extends Mailable
                     $this->trainPathIds,
                     $this->dateFilter,
                     $this->includeOverview,
-                    $diagramData
+                    $diagramData,
+                    $this->includeFdlTable
                 ),
                 "Buchfahrplan_{$dateSlug}.pdf"
             )->withMime('application/pdf'),

@@ -3882,6 +3882,7 @@ return [
                 'reservail_order_number' => 'Reservail Order #:id',
                 'operating_date' => 'Operating Day',
                 'include_overview' => 'Prepend overview page',
+                'include_fdl_table' => 'Append dispatcher table',
                 'bildfahrplan_mode' => 'Bildfahrplan',
                 'action_type' => 'Action',
                 'fixed_recipients' => 'Fixed Recipients',
@@ -3908,6 +3909,7 @@ return [
                 'reopen_confirm_description' => 'The order will be reset to "In Progress".',
                 'export_description' => 'All exports generate a Buchfahrplan in VzG format.',
                 'no_active_line_or_paths' => '⚠ No active line or no train paths found.',
+                'include_fdl_table' => 'Chronological overview of all key-cycle actions, train-run reports, and neighbouring-dispatcher notifications across all trains for the day.',
             ],
             'modal' => [
                 'send_buchfahrplan_offer' => 'Send Buchfahrplan to Reservail',

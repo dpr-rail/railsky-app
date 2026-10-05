@@ -128,6 +128,7 @@ Route::middleware(['auth'])->group(function () {
         $ids = array_filter(array_map('intval', explode(',', $request->query('trains', ''))));
         $date = $request->query('date');
         $overview = (bool) $request->query('overview', false);
+        $fdlTable = (bool) $request->query('fdl_table', false);
 
         $diagramData = null;
         if ($request->boolean('bildfahrplan') && $request->query('line_id') && $date) {
@@ -138,7 +139,7 @@ Route::middleware(['auth'])->group(function () {
             }
         }
 
-        return app(\App\Services\InfBuchfahrplanPdfService::class)->generateCombined($ids, $date, $overview, $diagramData);
+        return app(\App\Services\InfBuchfahrplanPdfService::class)->generateCombined($ids, $date, $overview, $diagramData, $fdlTable);
     })->name('timetable.buchfahrplan.trains.pdf');
 
     // Bildfahrplan (graphic timetable / space-time diagram) PDF for a line and date

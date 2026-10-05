@@ -1881,6 +1881,7 @@ return [
                 'reservail_order_number' => 'Reservail-Bestellung #:id',
                 'operating_date' => 'Verkehrstag',
                 'include_overview' => 'Übersichtsseite voranstellen',
+                'include_fdl_table' => 'Fahrdienstleiter-Tabelle anhängen',
                 'bildfahrplan_mode' => 'Bildfahrplan',
                 'action_type' => 'Aktion',
                 'fixed_recipients' => 'Feste Empfänger',
@@ -1907,6 +1908,7 @@ return [
                 'reopen_confirm_description' => 'Die Bestellung wird auf "In Bearbeitung" zurückgesetzt.',
                 'export_description' => 'Alle Exporte erzeugen einen Buchfahrplan im VzG-Format.',
                 'no_active_line_or_paths' => '⚠ Keine aktive Linie oder keine Trassen gefunden.',
+                'include_fdl_table' => 'Chronologische Übersicht aller Schlüsselumlauf-Handlungen, Zuglaufmeldungen und Zugmeldungen an Nachbar-Fdl über alle Züge des Tages.',
             ],
             'modal' => [
                 'send_buchfahrplan_offer' => 'Buchfahrplan an Reservail senden',
