@@ -260,6 +260,7 @@ class ListInfTrainPathOrders extends ListRecords
             fn ($q) => $q->where('line_id', $lineId)
                 ->whereIn('status', [InfTrainPath::STATUS_REQUESTED, InfTrainPath::STATUS_CONFIRMED])
         )
+            ->where('operating_date', '>=', today())
             ->pluck('operating_date')
             ->map(fn ($d) => is_string($d) ? $d : $d->format('Y-m-d'))
             ->unique()

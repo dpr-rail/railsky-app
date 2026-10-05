@@ -44,7 +44,17 @@
         </button>
     </div>
 
+    {{--
+        wire:key on each branch below: without it, Livewire's DOM diffing tries to morph
+        the previous branch's markup into the new one in place when $listViewMode changes.
+        The two branches are structurally unrelated (hand-rolled tables vs. $this->content,
+        which carries its own Alpine-driven table/action state) — a plain @if/@else swap with
+        no key lets morphdom "reuse" nodes across that mismatch, corrupting the Alpine/Livewire
+        wiring for the rest of the page (all wire:click stops responding after the first
+        switch). A distinct wire:key per branch forces a clean teardown + remount instead.
+    --}}
     @if($listViewMode === 'grouped')
+        <div wire:key="list-orders-view-grouped">
         @php
             $grouped = $this->getGroupedOrders();
 
@@ -303,9 +313,12 @@
             </div>
         </div>
         @endforeach
+        </div>
 
     @else
-        {{ $this->content }}
+        <div wire:key="list-orders-view-table">
+            {{ $this->content }}
+        </div>
     @endif
 
 {{-- Inline-Modal für Buchfahrplan / Ablehnen --}}
