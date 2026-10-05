@@ -48,6 +48,7 @@
 .od-btn.od-weekend { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; font-weight: 600; }
 .od-btn.od-weekend:hover { background: #dbeafe; }
 .od-btn.od-past { opacity: 0.35; }
+.od-btn:disabled { cursor: default; pointer-events: none; }
 .od-td-day { width: 18px; min-width: 18px; padding: 1px; border: none; }
 
 .od-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px;
@@ -70,10 +71,10 @@
 .dark .od-toolbar-btn { background: #374151; border-color: #4b5563; color: #d1d5db; }
 </style>
 
-<div x-data="operatingDaysPicker(@js($getState() ?: '[]'), @js(array_values($conflictDates)), @js(__('railsky.infrastructure.train_path.calendar.weekday_short')), @js(__('railsky.infrastructure.train_path.calendar.month_short')), @js(__('railsky.infrastructure.train_path.calendar.days_selected')), @js(__('railsky.infrastructure.train_path.calendar.conflict_tooltip')))" x-init="init()">
+<div x-data="operatingDaysPicker(@js($getState() ?: '[]'), @js(array_values($conflictDates)), @js(__('railsky.infrastructure.train_path.calendar.weekday_short')), @js(__('railsky.infrastructure.train_path.calendar.month_short')), @js(__('railsky.infrastructure.train_path.calendar.days_selected')), @js(__('railsky.infrastructure.train_path.calendar.conflict_tooltip')), @js($isDisabled()))" x-init="init()">
 
-    {{-- Quick-select toolbar --}}
-    <div class="od-toolbar">
+    {{-- Quick-select toolbar (hidden read-only: nothing to bulk-edit on a locked train path) --}}
+    <div class="od-toolbar" x-show="!readOnly">
         <span style="font-size:11px;font-weight:600;color:#6b7280;margin-right:4px;">{{ __('railsky.infrastructure.train_path.calendar.quick_select_label') }}</span>
         <button type="button" class="od-toolbar-btn" @click="selectWeekdays()">{{ __('railsky.infrastructure.train_path.calendar.weekdays') }}</button>
         <button type="button" class="od-toolbar-btn" @click="selectSaturdays()">{{ __('railsky.infrastructure.train_path.calendar.saturdays') }}</button>
@@ -82,6 +83,7 @@
         <button type="button" class="od-toolbar-btn od-clear" @click="clearAll()">{{ __('railsky.infrastructure.train_path.calendar.clear_all') }}</button>
         <span class="od-count" x-text="selectedDates.size + ' ' + daysSelectedLabel"></span>
     </div>
+    <div class="od-count" style="margin-bottom:6px;" x-show="readOnly" x-text="selectedDates.size + ' ' + daysSelectedLabel"></div>
 
     {{-- Scrollable calendar table: one row per month --}}
     <div style="overflow-x:auto; border:1px solid #d1d5db; border-radius:6px;">
@@ -112,7 +114,8 @@
                             <td class="od-td-day">
                                 <button
                                     type="button"
-                                    @click="toggleDay(day.iso)"
+                                    @click="!readOnly && toggleDay(day.iso)"
+                                    :disabled="readOnly"
                                     :title="conflictDates.has(day.iso) ? conflictTooltip.replace(':date', day.iso) : day.iso"
                                     :class="dayClass(day)"
                                     class="od-btn"
@@ -142,7 +145,7 @@
 </div>
 
 <script>
-function operatingDaysPicker(initialJson, conflictDatesArray, weekdayShort, monthShort, daysSelectedLabel, conflictTooltip) {
+function operatingDaysPicker(initialJson, conflictDatesArray, weekdayShort, monthShort, daysSelectedLabel, conflictTooltip, readOnly) {
     return {
         selectedDates: new Set(),
         conflictDates: new Set(conflictDatesArray || []),
@@ -150,6 +153,7 @@ function operatingDaysPicker(initialJson, conflictDatesArray, weekdayShort, mont
         monthShort,
         daysSelectedLabel,
         conflictTooltip,
+        readOnly,
         months: [],
 
         init() {
@@ -161,18 +165,63 @@ function operatingDaysPicker(initialJson, conflictDatesArray, weekdayShort, mont
             }
 
             const now = new Date();
-            const months = [];
-            for (let m = 0; m < 18; m++) {
-                const year = now.getFullYear() + Math.floor((now.getMonth() + m) / 12);
-                const month = (now.getMonth() + m) % 12;
-                months.push(this.buildMonth(year, month));
+            now.setHours(0, 0, 0, 0);
+
+            if (this.readOnly) {
+                // Read-only view of an existing train path: no bulk-editing, no future
+                // planning range — just the months actually covering its own operating
+                // days (which may well lie in the past for a confirmed/historical order).
+                this.months = this.buildReadOnlyMonths(now);
+            } else {
+                // Edit/Create: a rolling 18-month window starting at the current month —
+                // only current/future months are ever relevant to plan.
+                const months = [];
+                for (let m = 0; m < 18; m++) {
+                    const year = now.getFullYear() + Math.floor((now.getMonth() + m) / 12);
+                    const month = (now.getMonth() + m) % 12;
+                    months.push(this.buildMonth(year, month));
+                }
+                this.months = months;
             }
-            this.months = months;
 
             this.$watch('selectedDates', () => {
                 const json = JSON.stringify([...this.selectedDates].sort());
                 this.$wire.set('data.operating_dates', json);
             });
+        },
+
+        // Builds just the month(s) spanning this train path's own operating days (min to
+        // max), falling back to the current month if it has none at all.
+        buildReadOnlyMonths(now) {
+            let startYear = now.getFullYear();
+            let startMonth = now.getMonth();
+            let endYear = startYear;
+            let endMonth = startMonth;
+            let first = true;
+
+            this.selectedDates.forEach((iso) => {
+                const [y, mo] = iso.split('-').map(Number);
+                const m = mo - 1;
+                if (first || y < startYear || (y === startYear && m < startMonth)) {
+                    startYear = y;
+                    startMonth = m;
+                }
+                if (first || y > endYear || (y === endYear && m > endMonth)) {
+                    endYear = y;
+                    endMonth = m;
+                }
+                first = false;
+            });
+
+            const totalMonths = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
+            const months = [];
+            for (let m = 0; m < totalMonths; m++) {
+                const year = startYear + Math.floor((startMonth + m) / 12);
+                const month = (startMonth + m) % 12;
+                months.push(this.buildMonth(year, month));
+            }
+
+            return months;
         },
 
         buildMonth(year, month) {

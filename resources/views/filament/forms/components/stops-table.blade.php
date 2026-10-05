@@ -99,7 +99,7 @@
 @endphp
 
 <div
-    x-data="stopsTablePicker(@js($getState() ?: '[]'), @js($stationOpts), @js($stopTypeOpts), @js($travelTimesMap), @js($trackOptsMap), @js($requiredTravelTimesMap))"
+    x-data="stopsTablePicker(@js($getState() ?: '[]'), @js($stationOpts), @js($stopTypeOpts), @js($travelTimesMap), @js($trackOptsMap), @js($requiredTravelTimesMap), @js($isDisabled()))"
     x-init="init()"
 >
     <div class="st-wrap">
@@ -130,11 +130,12 @@
                         <td>
                             <input type="time" class="st-time"
                                 x-model="stop.arrival_time"
+                                :disabled="readOnly"
                                 @change="onArrivalChange(idx)" />
-                            <span x-show="segmentDeviation(idx) === 'underrun'"
+                            <span x-show="!readOnly && segmentDeviation(idx) === 'underrun'"
                                 class="st-warn-icon" :title="segmentDeviationTitle(idx)"
                                 @click="resetToRequired(idx)">🛑</span>
-                            <span x-show="segmentDeviation(idx) === 'overrun'"
+                            <span x-show="!readOnly && segmentDeviation(idx) === 'overrun'"
                                 class="st-warn-icon" :title="segmentDeviationTitle(idx)"
                                 @click="resetToRequired(idx)">⚠️</span>
                         </td>
@@ -142,11 +143,12 @@
                         <td>
                             <input type="time" class="st-time"
                                 x-model="stop.departure_time"
+                                :disabled="readOnly"
                                 @change="onDepartureChange(idx)" />
                         </td>
                         {{-- Haltart --}}
                         <td>
-                            <select class="st-sel" x-model="stop.stop_type_id" @change="sync()">
+                            <select class="st-sel" x-model="stop.stop_type_id" :disabled="readOnly" @change="sync()">
                                 <option value="">—</option>
                                 @foreach($stopTypeOpts as $opt)
                                     <option value="{{ $opt['v'] }}">{{ $opt['l'] }}</option>
@@ -157,6 +159,7 @@
                         <td>
                             <input type="text" class="st-txt"
                                 x-model="stop.zlm_text"
+                                :disabled="readOnly"
                                 @blur="sync()"
                                 maxlength="200"
                                 style="min-width:90px;" />
@@ -170,6 +173,7 @@
                         {{-- Gleis (track dropdown — only tracks whose parent_id = stop.element_id) --}}
                         <td>
                             <select class="st-sel"
+                                :disabled="readOnly"
                                 @change="setTrack(idx, $event.target.value)"
                                 style="min-width:90px;">
                                 <option value="">—</option>
@@ -184,6 +188,7 @@
                         <td style="text-align:center;">
                             <input type="checkbox"
                                 x-model="stop.vor_trapeztafel"
+                                :disabled="readOnly"
                                 @change="sync()"
                                 style="width:16px; height:16px; cursor:pointer;" />
                         </td>
@@ -191,6 +196,7 @@
                         <td>
                             <input type="text" class="st-txt"
                                 x-model="stop.bemerkung"
+                                :disabled="readOnly"
                                 @blur="sync()" />
                         </td>
                     </tr>
@@ -217,7 +223,7 @@
 </div>
 
 <script>
-function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, trackOptsMap, requiredTravelTimes) {
+function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, trackOptsMap, requiredTravelTimes, readOnly) {
     return {
         stops: [],
         stationOpts: stationOpts,
@@ -225,6 +231,7 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
         travelTimes: travelTimes,
         trackOptsMap: trackOptsMap || {},
         requiredTravelTimes: requiredTravelTimes || {},
+        readOnly: !!readOnly,
         _syncTimer: null,
 
         init() {
@@ -433,6 +440,7 @@ function stopsTablePicker(initialJson, stationOpts, stopTypeOpts, travelTimes, t
         },
 
         sync() {
+            if (this.readOnly) return;
             clearTimeout(this._syncTimer);
             this._syncTimer = setTimeout(() => this._wireSetNow(), 100);
         },

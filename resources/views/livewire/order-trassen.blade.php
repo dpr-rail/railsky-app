@@ -48,6 +48,7 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 dark:bg-gray-800 text-xs text-gray-500 dark:text-gray-400 uppercase">
                     <tr>
+                        <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_actions') }}</th>
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_train_number') }}</th>
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_type') }}</th>
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_start') }}</th>
@@ -57,7 +58,6 @@
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_operating_days') }}</th>
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_status') }}</th>
                         <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_processed') }}</th>
-                        <th class="px-3 py-2">{{ __('railsky.infrastructure.train_path_order.order_trassen.col_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -76,6 +76,23 @@
                         $label     = $isProcessedDisplay ? __('railsky.infrastructure.train_path_order.order_trassen.processed_label') : \App\Livewire\OrderTrassen::statusLabel($path->status);
                     @endphp
                     <tr class="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <td class="px-3 py-2 whitespace-nowrap">
+                            @if(!in_array($order->status, [\App\Models\InfTrainPathOrder::STATUS_CONFIRMED, \App\Models\InfTrainPathOrder::STATUS_REJECTED, \App\Models\InfTrainPathOrder::STATUS_CANCELLED]))
+                                <a href="{{ \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('edit', ['record' => $path->id]) }}"
+                                   title="{{ __('railsky.common.edit') }}"
+                                   class="inline-flex items-center justify-center text-primary-600 hover:text-primary-500">
+                                    <x-heroicon-o-pencil-square class="w-4 h-4" />
+                                    <span class="sr-only">{{ __('railsky.common.edit') }}</span>
+                                </a>
+                            @else
+                                <a href="{{ \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('view', ['record' => $path->id]) }}"
+                                   title="{{ __('railsky.infrastructure.train_path_order.order_trassen.view_locked') }}"
+                                   class="inline-flex items-center justify-center text-primary-600 hover:text-primary-500">
+                                    <x-heroicon-o-eye class="w-4 h-4" />
+                                    <span class="sr-only">{{ __('railsky.infrastructure.train_path_order.order_trassen.view_locked') }}</span>
+                                </a>
+                            @endif
+                        </td>
                         <td class="px-3 py-2 font-medium">{{ $path->train_number }}</td>
                         <td class="px-3 py-2 text-gray-500">{{ \App\Models\InfTrainPath::getTrainTypeOptions()[$path->train_type] ?? $path->train_type }}</td>
                         <td class="px-3 py-2">{{ $firstStop?->element?->name ?? '—' }}</td>
@@ -102,14 +119,6 @@
                                 <span class="text-success-600 dark:text-success-400 font-bold text-sm">✓</span>
                             @else
                                 <span class="text-gray-300 dark:text-gray-600 text-sm">—</span>
-                            @endif
-                        </td>
-                        <td class="px-3 py-2">
-                            @if(!in_array($order->status, [\App\Models\InfTrainPathOrder::STATUS_CONFIRMED, \App\Models\InfTrainPathOrder::STATUS_REJECTED, \App\Models\InfTrainPathOrder::STATUS_CANCELLED]))
-                                <a href="{{ \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('edit', ['record' => $path->id]) }}"
-                                   class="text-primary-600 hover:underline text-xs">{{ __('railsky.common.edit') }}</a>
-                            @else
-                                <span class="text-gray-400 text-xs">{{ __('railsky.infrastructure.train_path_order.order_trassen.locked') }}</span>
                             @endif
                         </td>
                     </tr>
@@ -165,14 +174,27 @@
                             <div class="flex items-center gap-2">
                                 @if(!in_array($order->status, [\App\Models\InfTrainPathOrder::STATUS_CONFIRMED, \App\Models\InfTrainPathOrder::STATUS_REJECTED, \App\Models\InfTrainPathOrder::STATUS_CANCELLED]))
                                     <a href="{{ \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('edit', ['record' => $path->id]) }}"
-                                       class="text-primary-600 hover:underline text-xs">{{ __('railsky.common.edit') }}</a>
+                                       title="{{ __('railsky.common.edit') }}"
+                                       class="inline-flex items-center justify-center text-primary-600 hover:text-primary-500">
+                                        <x-heroicon-o-pencil-square class="w-4 h-4" />
+                                        <span class="sr-only">{{ __('railsky.common.edit') }}</span>
+                                    </a>
                                     @if(!in_array($path->status, ['cancelled', 'rejected']))
                                         <button wire:click="cancelOperatingDay({{ $day->id }})"
                                                 wire:confirm="{{ __('railsky.infrastructure.train_path_order.order_trassen.cancel_day_confirm') }}"
-                                                class="text-danger-600 dark:text-danger-400 hover:underline text-xs">{{ __('railsky.infrastructure.train_path_order.order_trassen.cancel_day') }}</button>
+                                                title="{{ __('railsky.infrastructure.train_path_order.order_trassen.cancel_day') }}"
+                                                class="inline-flex items-center justify-center text-danger-600 dark:text-danger-400 hover:text-danger-500">
+                                            <x-heroicon-o-x-circle class="w-4 h-4" />
+                                            <span class="sr-only">{{ __('railsky.infrastructure.train_path_order.order_trassen.cancel_day') }}</span>
+                                        </button>
                                     @endif
                                 @else
-                                    <span class="text-gray-400 text-xs">{{ __('railsky.infrastructure.train_path_order.order_trassen.locked') }}</span>
+                                    <a href="{{ \App\Filament\Admin\Resources\InfTrainPathResource::getUrl('view', ['record' => $path->id]) }}"
+                                       title="{{ __('railsky.infrastructure.train_path_order.order_trassen.view_locked') }}"
+                                       class="inline-flex items-center justify-center text-primary-600 hover:text-primary-500">
+                                        <x-heroicon-o-eye class="w-4 h-4" />
+                                        <span class="sr-only">{{ __('railsky.infrastructure.train_path_order.order_trassen.view_locked') }}</span>
+                                    </a>
                                 @endif
                             </div>
                         </td>

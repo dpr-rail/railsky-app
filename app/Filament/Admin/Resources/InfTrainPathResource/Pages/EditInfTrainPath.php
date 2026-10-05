@@ -56,55 +56,14 @@ class EditInfTrainPath extends EditRecord
                     ->title(__('railsky.infrastructure.train_path.messages.editing_locked'))
                     ->body(__('railsky.infrastructure.train_path.messages.editing_locked_body'))
                     ->send();
-                $this->redirect(InfTrainPathOrderResource::getUrl('edit', ['record' => $orderId]));
+                $this->redirect(InfTrainPathResource::getUrl('view', ['record' => $this->getRecord()->id]));
             }
         }
     }
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        // Load existing operating days as JSON for the calendar field
-        $dates = $this->getRecord()
-            ->operatingDays()
-            ->orderBy('operating_date')
-            ->pluck('operating_date')
-            ->map(fn ($d) => is_string($d) ? $d : $d->format('Y-m-d'))
-            ->values()
-            ->toArray();
-        $data['operating_dates'] = json_encode($dates);
-
-        // Load existing stops as JSON for the StopsTable field
-        $stops = $this->getRecord()
-            ->stops()
-            ->orderBy('sort_order')
-            ->with('zuglaufmeldungType')
-            ->get()
-            ->map(fn ($s) => [
-                'element_id' => $s->element_id ? (string) $s->element_id : '',
-                'arrival_time' => $s->arrival_time ? substr((string) $s->arrival_time, 0, 5) : '',
-                'departure_time' => $s->departure_time ? substr((string) $s->departure_time, 0, 5) : '',
-                'stop_type_id' => $s->stop_type_id ? (string) $s->stop_type_id : '',
-                'zlm_text' => $s->zlm_text ?? $s->zuglaufmeldungType?->code ?? '',
-                'platform' => $s->platform ?? '',
-                'track_element_id' => $s->track_element_id ? (string) $s->track_element_id : '',
-                'vor_trapeztafel' => (bool) $s->vor_trapeztafel,
-                'bemerkung' => $s->bemerkung ?? '',
-                'sort_order' => $s->sort_order,
-            ])
-            ->values()
-            ->toArray();
-        $data['stops_json'] = json_encode($stops);
-
-        // Pre-fill Von/Bis/Abfahrt from existing stops so "Laufweg berechnen" works on edit
-        if (! empty($stops)) {
-            $first = $stops[0];
-            $last = $stops[count($stops) - 1];
-            $data['from_station_id'] = $first['element_id'] ?: null;
-            $data['to_station_id'] = $last['element_id'] ?: null;
-            $data['initial_departure_time'] = $first['departure_time'] ?: null;
-        }
-
-        return $data;
+        return InfTrainPathResource::hydrateFormDataFromRecord($this->getRecord(), $data);
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
