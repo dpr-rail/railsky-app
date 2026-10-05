@@ -120,6 +120,11 @@ class TenantDataDeletionService
                 'operational_divisions', // Will need tenant_id check
             ],
 
+            'report_builder' => [
+                'saved_report_pins',
+                'saved_reports',
+            ],
+
             'infrastructure_module' => [
                 // RailML Infrastructure Tables
                 'railml_infrastructure_networks',

@@ -6,9 +6,12 @@
     $context = current_module_context();
 
     $moduleAccess = app(\App\Services\ModuleAccessService::class);
-    $hasPersonnel = $tenant->hasModule('personal_management') && $moduleAccess->userCanAccessResourceGroup('personal_management');
-    $hasInfra     = $tenant->hasModule('infrastructure_module') && $moduleAccess->userCanAccessResourceGroup('infrastructure_module');
-    $hasBoth      = $hasPersonnel && $hasInfra;
+
+    // Module switcher entries, in display order; only modules the user can actually use.
+    $icons = ['personnel' => 'heroicon-o-users', 'infrastructure' => 'heroicon-o-building-office-2', 'reports' => 'heroicon-o-chart-bar-square'];
+    $switcher = collect(\App\Reporting\DashboardTargets::available($user))
+        ->map(fn ($key) => ['key' => $key, 'icon' => $icons[$key]])
+        ->values();
 
     $canAccessSettings = $user->hasRole('tenant_admin');
 
@@ -30,42 +33,30 @@
         </div>
     @endif
 
-    {{-- Module Switcher — only shown when both modules are subscribed --}}
-    @if($hasBoth)
+    {{-- Module Switcher — shown when at least two modules are available to the user --}}
+    @if($switcher->count() > 1)
         <div class="flex items-center rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 text-xs font-medium">
-            <form method="POST" action="{{ route('admin.switch-module') }}" class="inline">
-                @csrf
-                <input type="hidden" name="module" value="personnel">
-                <input type="hidden" name="redirect" value="{{ url()->current() }}">
-                <button type="submit"
-                    class="flex items-center gap-1.5 px-3 py-1.5 transition-colors
-                        {{ $context === 'personnel'
-                            ? 'bg-primary-500 text-white dark:bg-primary-600'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700' }}"
-                    title="{{ __('railsky.navigation.modules.personnel') }}"
-                >
-                    <x-heroicon-o-users class="w-3.5 h-3.5" />
-                    <span class="hidden lg:inline">{{ __('railsky.navigation.modules.personnel') }}</span>
-                </button>
-            </form>
-
-            <div class="w-px h-5 bg-gray-200 dark:bg-gray-700"></div>
-
-            <form method="POST" action="{{ route('admin.switch-module') }}" class="inline">
-                @csrf
-                <input type="hidden" name="module" value="infrastructure">
-                <input type="hidden" name="redirect" value="{{ url()->current() }}">
-                <button type="submit"
-                    class="flex items-center gap-1.5 px-3 py-1.5 transition-colors
-                        {{ $context === 'infrastructure'
-                            ? 'bg-primary-500 text-white dark:bg-primary-600'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700' }}"
-                    title="{{ __('railsky.navigation.modules.infrastructure') }}"
-                >
-                    <x-heroicon-o-building-office-2 class="w-3.5 h-3.5" />
-                    <span class="hidden lg:inline">{{ __('railsky.navigation.modules.infrastructure') }}</span>
-                </button>
-            </form>
+            @foreach($switcher as $entry)
+                @unless($loop->first)
+                    <div class="w-px h-5 bg-gray-200 dark:bg-gray-700"></div>
+                @endunless
+                <form method="POST" action="{{ route('admin.switch-module') }}" class="inline">
+                    @csrf
+                    <input type="hidden" name="module" value="{{ $entry['key'] }}">
+                    <input type="hidden" name="redirect" value="{{ url()->current() }}">
+                    <button type="submit"
+                        class="flex items-center gap-1.5 px-3 py-1.5 transition-colors
+                            {{ $context === $entry['key']
+                                ? 'bg-primary-500 text-white dark:bg-primary-600'
+                                : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700' }}"
+                        title="{{ __('railsky.navigation.modules.'.$entry['key']) }}"
+                        @if($context === $entry['key']) aria-current="true" @endif
+                    >
+                        @svg($entry['icon'], 'w-3.5 h-3.5')
+                        <span class="hidden lg:inline">{{ __('railsky.navigation.modules.'.$entry['key']) }}</span>
+                    </button>
+                </form>
+            @endforeach
         </div>
     @endif
 

@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.2.1",
+        "echarts": "^6.1.0",
         "frappe-gantt": "^1.0.3",
         "orgchart.js": "^0.0.4",
         "puppeteer": "^24.22.3",

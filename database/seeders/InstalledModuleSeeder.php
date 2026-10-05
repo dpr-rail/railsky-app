@@ -104,6 +104,14 @@ class InstalledModuleSeeder extends Seeder
                 'parent_module_code' => null,
                 'sort_order' => 91,
             ],
+            [
+                'code' => 'report_builder',
+                'name' => 'Reports',
+                'description' => 'Eigene Grafiken und Pivot-Tabellen per Drag & Drop erstellen, speichern, teilen, exportieren und als Dashboard-Widget oder geplanten Report nutzen.',
+                'item_type' => InstalledModule::TYPE_MODULE,
+                'parent_module_code' => null,
+                'sort_order' => 30,
+            ],
         ];
 
         foreach ($entries as $entry) {

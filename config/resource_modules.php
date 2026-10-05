@@ -100,6 +100,7 @@ return [
 
         // Global feature, no module requirement
         'ApiKeyResource' => ['module' => null, 'feature' => 'api_access'],
+        'ReportScheduleResource' => ['module' => 'report_builder', 'feature' => null],
     ],
 
     /*
@@ -140,5 +141,6 @@ return [
 
         // Global feature, no module requirement
         'ApiDocumentation' => ['module' => null, 'feature' => 'api_access'],
+        'ReportBuilder' => ['module' => 'report_builder', 'feature' => null],
     ],
 ];

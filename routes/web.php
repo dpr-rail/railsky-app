@@ -4,6 +4,7 @@ use App\Http\Controllers\AdditionalCertificateController;
 use App\Http\Controllers\Admin\EmployeeHierarchyController;
 use App\Http\Controllers\AuthorityReportController;
 use App\Http\Controllers\PhotoCropController;
+use App\Http\Controllers\ReportExportController;
 use Illuminate\Support\Facades\Route;
 
 // User impersonation (lab404/laravel-impersonate)
@@ -202,10 +203,10 @@ Route::get('/admin/select-all-divisions', function () {
     return back();
 })->middleware(['web', 'auth'])->name('admin.select-all-divisions');
 
-// Module context switcher (stores 'personnel' or 'infrastructure' in session)
+// Module context switcher (stores 'personnel', 'infrastructure' or 'reports' in session)
 Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
     $module = $request->input('module');
-    if (in_array($module, ['personnel', 'infrastructure'])) {
+    if (in_array($module, ['personnel', 'infrastructure', 'reports'])) {
         session(['module_context' => $module]);
     }
 
@@ -218,3 +219,11 @@ Route::post('/admin/dismiss-update-notice', function (\Illuminate\Http\Request $
 
     return redirect()->intended($request->input('redirect', '/'));
 })->middleware(['web', 'auth'])->name('admin.dismiss-update-notice');
+
+// Report builder: file exports (CSV, XLSX, PDF). Access is checked again in the controller
+// (module + permission), and every report runs with the requesting user's own rights.
+Route::middleware(['web', 'auth', 'throttle:30,1'])->prefix('report-builder')->group(function () {
+    Route::post('/export', [ReportExportController::class, 'download'])->name('report-builder.export');
+    Route::get('/reports/{report}/export/{format}', [ReportExportController::class, 'downloadSaved'])
+        ->whereNumber('report')->whereIn('format', ['csv', 'xlsx', 'pdf'])->name('report-builder.export-saved');
+});

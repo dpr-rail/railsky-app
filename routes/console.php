@@ -22,3 +22,6 @@ Schedule::command('inspections:notify-upcoming --days=1')->dailyAt('08:00');
 
 // Check GitHub Releases for a newer Railsky version
 Schedule::command('railsky:check-updates')->daily();
+
+// Report builder: send scheduled reports by e-mail (each run is claimed atomically, see ScheduledReportService)
+Schedule::command('reports:send-scheduled')->everyMinute()->withoutOverlapping(10);

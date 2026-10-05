@@ -253,4 +253,8 @@
         </div>
     </div>
 
+
+    @if (\App\Filament\Admin\Widgets\SavedReportsWidget::canView())
+        @livewire(\App\Filament\Admin\Widgets\SavedReportsWidget::class)
+    @endif
 </x-filament-panels::page>

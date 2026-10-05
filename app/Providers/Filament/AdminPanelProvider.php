@@ -125,6 +125,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.ico').'?v='.filemtime(public_path('favicon.ico')))
             ->resources([
+                \App\Filament\Admin\Resources\ReportScheduleResource::class,
                 // Personnel Management
                 EmployeeResource::class,
                 EmployeeMonitoringEventExecutionResource::class,
@@ -235,8 +236,18 @@ class AdminPanelProvider extends PanelProvider
                 EmployeeSearchWidget::class,
                 PersonnelStatsWidget::class,
                 ExpiringQualificationsWidget::class,
+                \App\Filament\Admin\Widgets\SavedReportsWidget::class,
                 // PendingApprovalsWidget::class, // Temporarily disabled due to complexity
             ])
+            // Chart bundle for the pinned-reports dashboard widget. Widgets are lazy-loaded, and scripts
+            // inside lazily morphed HTML do not run, so the bundle is loaded with the dashboard page itself.
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::BODY_END,
+                fn (): string => request()->routeIs('filament.admin.pages.dashboard', 'filament.admin.pages.infrastructure-dashboard')
+                    && app(\App\Services\ModuleAccessService::class)->isModuleEnabled('report_builder')
+                        ? (string) app(\Illuminate\Foundation\Vite::class)('resources/js/reporting/chart.js')
+                        : ''
+            )
             ->middleware([
                 // Standard middleware stack
                 EncryptCookies::class,

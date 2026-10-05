@@ -35,7 +35,7 @@ if (! function_exists('current_module_context')) {
     {
         try {
             $stored = session('module_context');
-            if ($stored && in_array($stored, ['personnel', 'infrastructure'])) {
+            if ($stored && in_array($stored, ['personnel', 'infrastructure', 'reports'])) {
                 return $stored;
             }
 
@@ -46,6 +46,11 @@ if (! function_exists('current_module_context')) {
             // Default to infrastructure if only that is subscribed
             if ($hasInfra && ! $hasPersonnel) {
                 return 'infrastructure';
+            }
+
+            // Reports-only installations land in the Reports module
+            if (! $hasPersonnel && ! $hasInfra && $tenant->hasModule('report_builder')) {
+                return 'reports';
             }
 
             return 'personnel';

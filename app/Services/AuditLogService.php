@@ -101,6 +101,36 @@ class AuditLogService
         }
     }
 
+    /**
+     * Record that report data left the system as a file (export or scheduled mail). Reports can contain
+     * personal data, so who exported what — not the data itself — is kept in the immutable audit log.
+     */
+    public function logReportExport(string $format, string $dataset, string $name, int $rows, ?int $reportId = null, ?string $channel = 'download', ?\App\Models\User $user = null): void
+    {
+        try {
+            $user ??= Auth::user();
+
+            AuditLog::create([
+                'tenant_id' => $this->resolveTenantId($user),
+                'user_id' => $user?->id,
+                'user_email' => $user?->email,
+                'user_name' => $user?->name,
+                'ip_address' => Request::ip(),
+                'user_agent' => Request::userAgent(),
+                'event' => 'report_export',
+                'auditable_type' => 'Report',
+                'auditable_id' => $reportId,
+                'auditable_label' => $name,
+                'new_values' => ['format' => $format, 'dataset' => $dataset, 'rows' => $rows, 'channel' => $channel],
+                'tags' => 'export',
+                'url' => Request::fullUrl(),
+                'http_method' => Request::method(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('AuditLogService: failed to write report export audit log', ['error' => $e->getMessage()]);
+        }
+    }
+
     private function resolveTenantId($user): ?int
     {
         return current_tenant_id() ?? $user?->tenant_id ?? null;

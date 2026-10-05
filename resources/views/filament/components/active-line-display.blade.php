@@ -17,7 +17,7 @@
                 $lineService = app(InfLineAccessService::class);
                 $lines       = $lineService->getAccessibleLines();
                 $activeLine  = $lineService->getActiveLine();
-            } elseif ($context === 'personnel') {
+            } elseif (in_array($context, ['personnel', 'reports'], true)) {
                 $divService     = app(OperationalDivisionAccessService::class);
                 $divisions      = $divService->getAccessibleDivisions();
                 $activeDivision = $divService->getActiveDivision();
@@ -47,7 +47,7 @@
         @endforeach
     </div>
 
-@elseif($context === 'personnel' && $divisions->isNotEmpty())
+@elseif(in_array($context, ['personnel', 'reports'], true) && $divisions->isNotEmpty())
     <div class="flex items-center gap-1.5 flex-wrap">
         @if($divisions->count() > 1)
             <a href="{{ route('admin.select-all-divisions') }}"
