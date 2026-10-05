@@ -130,7 +130,7 @@ php artisan serve
 
 For production, also run a queue worker and the scheduler (both required — background
 jobs like authority-report emails and scheduled commands like the Reservail order pull
-and inspection reminders won't run otherwise):
+inspection reminders and scheduled report e-mails won't run otherwise):
 ```bash
 php artisan queue:work &
 php artisan schedule:work &

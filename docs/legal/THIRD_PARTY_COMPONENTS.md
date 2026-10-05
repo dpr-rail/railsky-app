@@ -2,8 +2,8 @@
 ## BSI-TR-03185 Compliance Dokument
 
 **Produkt:** Railsky - Railway Infrastructure & Personnel Management System
-**Version:** 1.1
-**Datum:** 2026-07-14
+**Version:** 1.2
+**Datum:** 2026-10-05
 **Status:** Active
 **Verantwortlich:** Security Team + DevOps
 
@@ -243,8 +243,9 @@ Lizenzen bei Dependencies sind kein Problem mehr, da Railsky selbst bereits Copy
 | Lizenz | Status | Bedingungen | Verwendung |
 |--------|--------|-------------|------------|
 | **MIT** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Laravel, Filament, Livewire |
-| **Apache-2.0** | ✅ Erlaubt | Copyright + Lizenztext erforderlich | — |
-| **BSD-3-Clause** | ✅ Erlaubt | Copyright-Hinweis erforderlich | — |
+| **Apache-2.0** | ✅ Erlaubt | Copyright + Lizenztext + NOTICE-Inhalt erforderlich | Apache ECharts (Report-Builder) |
+| **BSD-3-Clause** | ✅ Erlaubt | Copyright-Hinweis erforderlich | ZRender (Abhängigkeit von ECharts) |
+| **0BSD** | ✅ Erlaubt | keine Bedingungen | tslib (Abhängigkeit von ECharts/ZRender) |
 | **ISC** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Viele NPM-Packages |
 | **LGPL-3.0** | ✅ Erlaubt | Kompatibel mit AGPL-3.0 | tecnickcom/tcpdf |
 | **GPL / AGPL** | ✅ Erlaubt | Kompatibel, da Railsky selbst AGPL-3.0 ist | — |
@@ -318,6 +319,37 @@ This product includes the following open-source software:
 php artisan licenses:generate > THIRD_PARTY_LICENSES.md
 ```
 
+### 5.5 Im Frontend-Bundle ausgelieferte Bibliotheken (Report-Builder)
+
+Der Report-Builder bindet **Apache ECharts** für Diagramme ein. Die Bibliothek wird per
+`npm` installiert und von Vite in das eigene Bundle (`public/build/`) eingebaut — es wird
+kein CDN verwendet, die Auslieferung erfolgt ausschließlich vom eigenen Server.
+
+| Komponente | Version | Lizenz | Quelle | Aufnahmeprüfung |
+|------------|---------|--------|--------|-----------------|
+| `echarts` | 6.1.0 | Apache-2.0 | NPM / Apache Software Foundation | ✅ Apache-Top-Level-Projekt, aktiv gepflegt |
+| `zrender` | 6.1.0 | BSD-3-Clause | NPM / Apache ECharts-Projekt | ✅ Rendering-Engine von ECharts |
+| `tslib` | 2.8.1 | 0BSD | NPM / Microsoft | ✅ Laufzeit-Helfer, keine Bedingungen |
+
+**Lizenzkompatibilität:** Apache-2.0 ist einseitig mit GPLv3/AGPLv3 kompatibel (Apache-2.0-
+Code darf in ein AGPL-3.0-Werk aufgenommen werden); BSD-3-Clause und 0BSD sind ebenfalls
+kompatibel. Railsky selbst bleibt unverändert unter AGPL-3.0.
+
+**Pflichten und deren Erfüllung (Apache-2.0 §4):**
+- Lizenztext liegt bei: `docs/legal/licenses/echarts-LICENSE-Apache-2.0.txt`
+- NOTICE-Inhalt wird weitergegeben: `NOTICE` im Repository-Root und
+  `docs/legal/licenses/echarts-NOTICE.txt`
+- Lizenztexte von ZRender und tslib: `docs/legal/licenses/`
+- Änderungen an ECharts: keine (unverändert eingebunden; es werden nur die benötigten
+  Module importiert, `resources/js/reporting/chart.js`)
+
+**Nicht verwendet:** Bibliotheken mit AGPL-inkompatiblen oder kommerziellen Lizenzen für
+Diagramme/Pivot-Tabellen (z. B. Highcharts, AG Grid Enterprise, WebDataRocks, FusionCharts).
+Die Pivot-Berechnung erfolgt serverseitig in PostgreSQL, nicht in einer Pivot-Bibliothek.
+
+**Bei Aktualisierung von `echarts`:** Prüfen, ob sich `LICENSE`/`NOTICE` geändert haben, und
+die Dateien unter `docs/legal/licenses/` sowie `NOTICE` entsprechend aktualisieren.
+
 ---
 
 ## 6. Dependency-Kategorisierung
@@ -349,6 +381,9 @@ php artisan licenses:generate > THIRD_PARTY_LICENSES.md
 - `barryvdh/laravel-dompdf` - ✅ Barry vd. Heuvel (bekannter Maintainer)
 - `tecnickcom/tcpdf` - ✅ Tecnick.com, sehr aktiv
 - `setasign/fpdi` - ✅ Setasign, aktiv gewartet
+
+**Frontend (Bundle):**
+- `echarts` (+ `zrender`, `tslib`) - ✅ Apache Software Foundation (Diagramme im Report-Builder, siehe 5.5)
 
 **Utilities:**
 - `spatie/browsershot` - ✅ Spatie
