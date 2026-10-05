@@ -126,6 +126,16 @@ class InfElementTypeResource extends Resource
                         Forms\Components\Toggle::make('show_in_timetable')
                             ->label(t('railsky.infrastructure.labels.show_in_timetable'))
                             ->helperText(t('railsky.infrastructure.help.show_in_timetable')),
+
+                        Forms\Components\Toggle::make('show_code')
+                            ->label(t('railsky.infrastructure.labels.show_code'))
+                            ->default(true)
+                            ->helperText(t('railsky.infrastructure.help.show_code')),
+
+                        Forms\Components\Toggle::make('show_name')
+                            ->label(t('railsky.infrastructure.labels.show_name'))
+                            ->default(true)
+                            ->helperText(t('railsky.infrastructure.help.show_name')),
                     ])->columns(2),
 
                 Section::make(__('railsky.infrastructure.sections.map_visibility'))
@@ -311,6 +321,20 @@ class InfElementTypeResource extends Resource
                     ->trueIcon('heroicon-o-clock')
                     ->falseIcon('heroicon-o-minus')
                     ->toggleable(),
+
+                Tables\Columns\IconColumn::make('show_code')
+                    ->label(t('railsky.infrastructure.labels.show_code'))
+                    ->boolean()
+                    ->trueIcon('heroicon-o-hashtag')
+                    ->falseIcon('heroicon-o-minus')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\IconColumn::make('show_name')
+                    ->label(t('railsky.infrastructure.labels.show_name'))
+                    ->boolean()
+                    ->trueIcon('heroicon-o-tag')
+                    ->falseIcon('heroicon-o-minus')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\IconColumn::make('show_on_geographic')
                     ->label(t('railsky.infrastructure.labels.geo'))

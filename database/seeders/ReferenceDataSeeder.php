@@ -23,6 +23,11 @@ class ReferenceDataSeeder extends Seeder
             // the latter's element_type_id is a real FK into the former's rows.
             InfElementTypeSeeder::class,
             InfElementTypeAttributeSeeder::class,
+            // Adds the BÜ Ne (level-crossing) element types (Lf6/Lf7/Lf7+BÜ signs, warning
+            // beacon, Andreaskreuz) plus their own attributes — must run after
+            // InfElementTypeSeeder, whose 'signal'/'trackside_equipment'/'railway_sign'
+            // types it looks up as parent.
+            InfBuVneElementTypeSeeder::class,
             InfSymbolLibrarySeeder::class,
             InfDefectSeverityTypeSeeder::class,
         ]);

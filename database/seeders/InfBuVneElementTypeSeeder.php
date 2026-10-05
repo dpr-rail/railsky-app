@@ -36,6 +36,11 @@ class InfBuVneElementTypeSeeder extends Seeder
                 'is_point_element' => true,
                 'show_in_vzg' => true,
                 'show_in_timetable' => false,
+                // Lf-Signale führen nie einen eigenen, sprechenden Namen — nur einen technischen
+                // Code. Weder Code noch Name sollen daher in VzG/Buchfahrplan gedruckt werden;
+                // die Position wirkt sich weiterhin auf Geschwindigkeit/Bahnübergangs-Erkennung aus.
+                'show_code' => false,
+                'show_name' => false,
                 'sort_order' => 310,
                 'symbol_map_svg' => $this->getLf6Svg(),
             ],
@@ -48,6 +53,8 @@ class InfBuVneElementTypeSeeder extends Seeder
                 'is_point_element' => true,
                 'show_in_vzg' => true,
                 'show_in_timetable' => false,
+                'show_code' => false,
+                'show_name' => false,
                 'sort_order' => 311,
                 'symbol_map_svg' => $this->getLf7Svg(),
             ],
@@ -60,6 +67,8 @@ class InfBuVneElementTypeSeeder extends Seeder
                 'is_point_element' => true,
                 'show_in_vzg' => true,
                 'show_in_timetable' => false,
+                'show_code' => false,
+                'show_name' => false,
                 'sort_order' => 312,
                 'symbol_map_svg' => $this->getLf7BueSvg(),
             ],

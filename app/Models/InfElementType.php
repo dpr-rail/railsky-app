@@ -34,6 +34,8 @@ class InfElementType extends Model
         'is_active',
         'show_in_vzg',
         'show_in_timetable',
+        'show_code',
+        'show_name',
         'sort_order',
         // Map type visibility
         'show_on_geographic',
@@ -61,6 +63,8 @@ class InfElementType extends Model
         'is_active' => 'boolean',
         'show_in_vzg' => 'boolean',
         'show_in_timetable' => 'boolean',
+        'show_code' => 'boolean',
+        'show_name' => 'boolean',
         'show_on_geographic' => 'boolean',
         'show_on_schematic' => 'boolean',
         'show_on_geometric' => 'boolean',
