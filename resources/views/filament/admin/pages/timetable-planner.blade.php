@@ -133,6 +133,14 @@
                     </svg>
                     PDF
                 </button>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" x-model="showZlm" class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 w-3.5 h-3.5">
+                    Zuglaufmeldungen
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" x-model="showSchluesselumlauf" class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 w-3.5 h-3.5">
+                    Schlüsselumlauf
+                </label>
                 <span class="ml-2 text-gray-400">
                     {{ count($diagramData['trains'] ?? []) }} {{ __('Trassen') }}
                     @if(!empty($diagramData['conflicts']))
@@ -198,6 +206,8 @@
             marginBottom: 20,
             plotWidth:    900,
             scaleY:       1.0,
+            showZlm:               false,
+            showSchluesselumlauf:  false,
 
             get plotHeight() {
                 const mins = (this.meta.end_min || 1440) - (this.meta.start_min || 0);
@@ -344,6 +354,13 @@
                     s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FEE2E2" fill-opacity="0.7" stroke="#EF4444" stroke-width="0.5"/>`);
                 }
 
+                // Zuglaufmeldung / Schlüsselumlauf stop labels — collected here (screen-pixel
+                // coordinates, i.e. already including the scaleY factor) and rendered further
+                // down in their own unscaled <g>, alongside the station/time axis labels. This
+                // avoids having to reason about scale/rotate composition for text drawn inside
+                // the scaled plot group (see the axis-label groups below for the same approach).
+                const stopLabels = [];
+
                 // Train lines + labels
                 for (const train of this.trains) {
                     const color = this.isConflicted(train.id) ? '#EF4444' : (train.color || '#3b82f6');
@@ -385,9 +402,39 @@
                         s.push(`<text x="${lxOff}" y="${lyOff}" transform="rotate(${ang},${lxOff},${lyOff}) scale(1,${1 / sy})" font-size="10" fill="${color}" text-anchor="middle" dominant-baseline="auto" style="pointer-events:none;user-select:none;">${this.esc(train.number)}</text>`);
                     }
                     s.push(`</g>`);
+
+                    if (this.showZlm || this.showSchluesselumlauf) {
+                        for (const stop of (train.stops || [])) {
+                            const stopMin = stop.arrival_min ?? stop.departure_min;
+                            if (stopMin === null || stopMin === undefined) continue;
+                            // Labels sit on whichever side keeps them inside the plot: to the
+                            // right of the line normally, but to the left at the line's last
+                            // (highest-km) station — regardless of which direction any given
+                            // train travels there — so they're never clipped past the edge.
+                            const isLastStation = Math.abs(stop.km - (this.meta.max_km ?? stop.km)) < 0.001;
+                            const anchor = isLastStation ? 'end' : 'start';
+                            const px = ml + this.kmToX(stop.km + this.trackOffsetKm(stop.track_index, stop.track_count)) + (isLastStation ? -5 : 5);
+                            const py = mt + this.timeToY(stopMin) * sy;
+                            if (this.showZlm && stop.zlm) {
+                                stopLabels.push({ x: px, y: py - 2, text: stop.zlm, color: '#7c3aed', anchor });
+                            }
+                            if (this.showSchluesselumlauf && stop.schluesselumlauf) {
+                                stopLabels.push({ x: px, y: py + 7, text: stop.schluesselumlauf, color: '#b45309', anchor });
+                            }
+                        }
+                    }
                 }
 
                 s.push(`</g>`); // end plot group
+
+                // Zuglaufmeldung / Schlüsselumlauf stop labels (collected above, screen-pixel coords)
+                if (stopLabels.length > 0) {
+                    s.push(`<g>`);
+                    for (const lbl of stopLabels) {
+                        s.push(`<text x="${lbl.x}" y="${lbl.y}" font-size="8" fill="${lbl.color}" text-anchor="${lbl.anchor}" dominant-baseline="middle" style="pointer-events:none;user-select:none;">${this.esc(lbl.text)}</text>`);
+                    }
+                    s.push(`</g>`);
+                }
 
                 // Station labels (top axis, outside scaled group → no scaleY)
                 s.push(`<g>`);

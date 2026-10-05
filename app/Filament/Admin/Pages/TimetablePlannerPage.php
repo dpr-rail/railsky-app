@@ -284,7 +284,7 @@ class TimetablePlannerPage extends Page
         $trainPaths = InfTrainPath::where('line_id', $lineId)
             ->whereIn('status', [InfTrainPath::STATUS_DRAFT, InfTrainPath::STATUS_CONFIRMED])
             ->whereHas('operatingDays', fn ($q) => $q->where('operating_date', $date))
-            ->with(['stops' => fn ($q) => $q->orderBy('sort_order'), 'stops.stopType', 'railwayOperator', 'umlauf', 'vehicleType'])
+            ->with(['stops' => fn ($q) => $q->orderBy('sort_order'), 'stops.stopType', 'stops.zuglaufmeldungType', 'railwayOperator', 'umlauf', 'vehicleType'])
             ->get();
 
         // In-request memoisation of physics traces, keyed by direction/vehicle/km-range/date —
@@ -339,6 +339,15 @@ class TimetablePlannerPage extends Page
                     $trackInfo = $stationTrackMap[$stop->element_id][$stop->track_element_id];
                 }
 
+                // Optional add-on hooks (see docs/extension-points.md) — Schlüsselumlauf is
+                // blank unless the railsky/schluessel-umlauf package is installed and
+                // registers InfBuchfahrplanPdfService::$stopColumnResolver. Same source the
+                // Buchfahrplan/Fdl-table use, so the diagram, Buchfahrplan and Fdl-table all
+                // show identical Zuglaufmeldung/Schlüsselumlauf text for the same stop.
+                $stopExtra = \App\Services\InfBuchfahrplanPdfService::$stopColumnResolver
+                    ? (\App\Services\InfBuchfahrplanPdfService::$stopColumnResolver)($stop)
+                    : '';
+
                 $stopPoints[] = [
                     'km' => $km,
                     'track_index' => $trackInfo ? $trackInfo['index'] : null,
@@ -346,6 +355,8 @@ class TimetablePlannerPage extends Page
                     'arrival_min' => $arrivalMin,
                     'departure_min' => $departureMin,
                     'stop_code' => $stop->stopType?->code ?? '',
+                    'zlm' => $stop->zlm_text ?: ($stop->zuglaufmeldungType?->code ?? ''),
+                    'schluesselumlauf' => $stopExtra,
                 ];
 
                 if ($arrivalMin !== null) {
