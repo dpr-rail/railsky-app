@@ -121,24 +121,45 @@ class AuthorityReportIntegrationTest extends TestCase
 
     public function test_download_pdf_for_authority_report(): void
     {
+        $relative = 'authority-report-test-'.uniqid().'.pdf';
+        $fullPath = storage_path('app/'.$relative);
+        @mkdir(dirname($fullPath), 0775, true);
+        file_put_contents($fullPath, '%PDF-1.4 test');
+
+        try {
+            $report = AuthorityReport::factory()->create([
+                'employee_id' => $this->employee->id,
+                'pdf_path' => $relative,
+            ]);
+
+            $response = $this->actingAs($this->user)->get(route('authority-report.download-pdf', $report));
+
+            $response->assertOk();
+            $response->assertHeader('Content-Type', 'application/pdf');
+            $this->assertStringContainsString('filename=', (string) $response->headers->get('Content-Disposition'));
+        } finally {
+            @unlink($fullPath);
+        }
+    }
+
+    public function test_download_pdf_is_404_without_a_generated_pdf(): void
+    {
         $report = AuthorityReport::factory()->create([
             'employee_id' => $this->employee->id,
-            'pdf_path' => 'test-path.pdf', // Mock path
+            'pdf_path' => null,
         ]);
 
-        // Mock file existence
-        \Storage::shouldReceive('exists')
-            ->with($report->pdf_path)
-            ->andReturn(true);
+        $this->actingAs($this->user)->get(route('authority-report.download-pdf', $report))->assertNotFound();
+    }
 
-        \Storage::shouldReceive('path')
-            ->with($report->pdf_path)
-            ->andReturn(storage_path('app/'.$report->pdf_path));
+    public function test_download_pdf_is_404_when_the_file_is_missing_on_disk(): void
+    {
+        $report = AuthorityReport::factory()->create([
+            'employee_id' => $this->employee->id,
+            'pdf_path' => 'does-not-exist-'.uniqid().'.pdf',
+        ]);
 
-        $response = $this->get(route('authority-report.download-pdf', $report));
-
-        // Note: This will fail if actual file doesn't exist, but tests the route
-        // In real tests, you would mock the file system
+        $this->actingAs($this->user)->get(route('authority-report.download-pdf', $report))->assertNotFound();
     }
 
     public function test_informal_correspondence_creates_thread(): void
