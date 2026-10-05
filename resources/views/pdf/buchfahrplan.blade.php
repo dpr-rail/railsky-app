@@ -45,7 +45,7 @@
         .col-km    { width: 5%;  text-align: right; font-family: DejaVu Sans Mono, monospace; font-size: 11pt; }
         .col-speed    { width: 4%;  text-align: center; font-weight: bold; }
         td.col-speed  { font-size: 12pt; }
-        .col-bs    { width: 13%; text-align: left; padding-left: 3px; }
+        .col-bs    { width: 13%; text-align: left; padding-left: 3px; border-right: none; }
         .col-tunnel{ width: 2%;  text-align: center; padding: 0; line-height: 0; border-left: none; border-right: none; }
         .col-grad  { width: 2%;  text-align: center; padding: 0; line-height: 0; border-left: none; }
         .col-lage  { width: 4%;  text-align: center; font-family: DejaVu Sans Mono, monospace; font-size: 11pt; }
@@ -70,6 +70,16 @@
         /* ── Legend / footer ─────────────────────────────────── */
         .legend { margin-top: 4pt; font-size: 11pt; color: #444; }
         .footer { margin-top: 5pt; font-size: 11pt; color: #555; border-top: 0.5px solid #000; padding-top: 2pt; }
+
+        /* ── Running page footer (repeats on every page, dompdf-specific) ──── */
+        .page-footer {
+            position: fixed; bottom: -14mm; left: 0; right: 0;
+            font-size: 9pt; color: #555; border-top: 0.5px solid #000; padding-top: 2pt;
+            display: table; width: 100%;
+        }
+        .page-footer .pf-left  { display: table-cell; text-align: left; }
+        .page-footer .pf-right { display: table-cell; text-align: right; }
+        .page-footer .pf-right:after { content: "Seite " counter(page); }
     </style>
 </head>
 <body>
@@ -233,6 +243,11 @@
 
     <div class="footer">
         Buchfahrplan f&#252;r internen Gebrauch &nbsp;&#183;&nbsp; RailSky &nbsp;&#183;&nbsp; {{ now()->format('d.m.Y') }}
+    </div>
+
+    <div class="page-footer">
+        <div class="pf-left">Zug {{ $trainPath->train_number }} &nbsp;&#183;&nbsp; Verkehrstage: {{ $operatingDates ?: '–' }}</div>
+        <div class="pf-right"></div>
     </div>
 
 </body>

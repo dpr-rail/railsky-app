@@ -46,7 +46,7 @@
         .col-km    { width: 5%;  text-align: right; font-family: DejaVu Sans Mono, monospace; font-size: 11pt; }
         .col-speed    { width: 4%;  text-align: center; font-weight: bold; }
         td.col-speed  { font-size: 12pt; }
-        .col-bs    { width: 13%; text-align: left; padding-left: 3px; }
+        .col-bs    { width: 13%; text-align: left; padding-left: 3px; border-right: none; }
         .col-tunnel{ width: 2%;  text-align: center; padding: 0; line-height: 0; border-left: none; border-right: none; }
         .col-grad  { width: 2%;  text-align: center; padding: 0; line-height: 0; border-left: none; }
         .col-lage  { width: 4%;  text-align: center; font-family: DejaVu Sans Mono, monospace; font-size: 11pt; }
@@ -71,6 +71,14 @@
         /* ── Legend / footer ─────────────────────────────────── */
         .legend { margin-top: 4pt; font-size: 11pt; color: #444; }
         .footer { margin-top: 5pt; font-size: 11pt; color: #555; border-top: 0.5px solid #000; padding-top: 2pt; }
+
+        /* ── Running page footer (repeats on every page, dompdf-specific) ──── */
+        .page-footer {
+            position: fixed; bottom: -14mm; left: 0; right: 0;
+            font-size: 9pt; color: #555; border-top: 0.5px solid #000; padding-top: 2pt;
+            text-align: right;
+        }
+        .page-footer:after { content: "Seite " counter(page); }
 
         /* ── Overview page ───────────────────────────────────── */
         .ov-heading { font-size: 18pt; font-weight: bold; margin-bottom: 8pt; border-bottom: 2pt solid #000; padding-bottom: 3pt; }
@@ -98,6 +106,8 @@
     </style>
 </head>
 <body>
+
+<div class="page-footer"></div>
 
 {{-- ════ BILDFAHRPLAN PAGE (optional — prepended when diagramData is set) ════ --}}
 @php
@@ -428,6 +438,11 @@
 
     <table>
         <thead>
+            <tr>
+                <th colspan="{{ ($hasStopColumn ?? false) ? 15 : 14 }}" style="text-align:left; font-weight:normal; font-size:9pt; color:#555; background:#fff; border-left:none; border-right:none; padding:2px 3px;">
+                    Zug {{ $page['trainPath']->train_number }} &nbsp;&#183;&nbsp; Verkehrstage: {{ $page['operatingDates'] ?: '–' }}
+                </th>
+            </tr>
             <tr>
                 <th class="col-km">ab km</th>
                 <th class="col-speed">km/h</th>
