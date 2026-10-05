@@ -72,11 +72,36 @@ it('passes the option on from the export route', function (string $query, bool $
 })->with([
     'option set' => ['&fdl_table=1', true],
     'option off' => ['&fdl_table=0', false],
+    'option spelled "false"' => ['&fdl_table=false', false],
+    'option spelled "true"' => ['&fdl_table=true', true],
     'option missing' => ['', false],
+]);
+
+it('reads the overview flag of the export route as a boolean as well', function (string $query, bool $expected) {
+    $this->actingAs(createUser());
+    $this->mock(InfBuchfahrplanPdfService::class, function ($mock) use ($expected) {
+        $mock->shouldReceive('generateCombined')->once()
+            ->withArgs(fn ($ids, $date, $overview) => $overview === $expected)
+            ->andReturn(response('pdf'));
+    });
+
+    $this->get('/admin/train-paths/combined-buchfahrplan.pdf?trains=1&date=2026-11-02'.$query)->assertOk();
+})->with([
+    'on' => ['&overview=1', true],
+    'false' => ['&overview=false', false],
+    'missing' => ['', false],
 ]);
 
 it('requires a login for the combined export route', function () {
     $this->getJson('/admin/train-paths/combined-buchfahrplan.pdf?trains=1&fdl_table=1')->assertUnauthorized();
+});
+
+it('sends a guest in the browser to the login page instead of failing', function () {
+    $this->get('/admin/train-paths/combined-buchfahrplan.pdf?trains=1')->assertRedirect(route('filament.admin.auth.login'));
+});
+
+it('has the zlm_text column of a train path stop in the test schema', function () {
+    expect(\Illuminate\Support\Facades\Schema::hasColumn('inf_train_path_stops', 'zlm_text'))->toBeTrue();
 });
 
 it('hands the option on from the mail to the PDF service', function (bool $flag) {

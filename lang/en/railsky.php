@@ -3801,6 +3801,10 @@ return [
                 'daily_deviation_created' => 'Daily Deviation Created for :date',
                 'redirecting_to_copy' => 'You will be redirected to the copy.',
             ],
+            'diagram' => [
+                'show_zlm' => 'Show train-run reports',
+                'show_key_cycle' => 'Show key cycle',
+            ],
             'calendar' => [
                 'quick_select_label' => 'Quick select:',
                 'weekdays' => 'Mon–Fri',

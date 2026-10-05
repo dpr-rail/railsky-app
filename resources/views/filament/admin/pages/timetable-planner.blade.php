@@ -135,12 +135,15 @@
                 </button>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                     <input type="checkbox" x-model="showZlm" class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 w-3.5 h-3.5">
-                    Zuglaufmeldungen
+                    {{ __('railsky.infrastructure.train_path.diagram.show_zlm') }}
                 </label>
+                {{-- Only offered when an optional add-on provides the column (see docs/extension-points.md). --}}
+                @if(\App\Services\InfBuchfahrplanPdfService::$stopColumnResolver)
                 <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                     <input type="checkbox" x-model="showSchluesselumlauf" class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 w-3.5 h-3.5">
-                    Schlüsselumlauf
+                    {{ \App\Services\InfBuchfahrplanPdfService::$stopColumnHeader ?: __('railsky.infrastructure.train_path.diagram.show_key_cycle') }}
                 </label>
+                @endif
                 <span class="ml-2 text-gray-400">
                     {{ count($diagramData['trains'] ?? []) }} {{ __('Trassen') }}
                     @if(!empty($diagramData['conflicts']))

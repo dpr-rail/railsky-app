@@ -74,14 +74,35 @@ it('uses the same Zuglaufmeldung source as the Buchfahrplan rows', function () {
     expect($rows->pluck('zlm_durch')->filter()->all())->toContain($zlmInDiagram);
 });
 
-it('offers both label toggles in the page, off by default', function () {
+it('offers only the Zuglaufmeldung toggle without the add-on, off by default', function () {
     plannerFixture();
+    InfBuchfahrplanPdfService::$stopColumnResolver = null; // (a locally installed add-on would have registered one)
 
     Livewire::actingAs(Fx::admin())->test(TimetablePlannerPage::class)
         ->assertSeeHtml('x-model="showZlm"')
-        ->assertSeeHtml('x-model="showSchluesselumlauf"')
+        ->assertDontSeeHtml('x-model="showSchluesselumlauf"')
         ->assertSeeHtml('showZlm:               false')
-        ->assertSeeHtml('showSchluesselumlauf:  false');
+        ->assertSeeHtml('showSchluesselumlauf:  false')
+        ->assertSee(__('railsky.infrastructure.train_path.diagram.show_zlm'));
+});
+
+it('offers the Schlüsselumlauf toggle once an add-on registers its column, named after the add-on', function () {
+    plannerFixture();
+    InfBuchfahrplanPdfService::$stopColumnResolver = fn () => 'x';
+    InfBuchfahrplanPdfService::$stopColumnHeader = 'Schl.-Umlauf Plus';
+
+    Livewire::actingAs(Fx::admin())->test(TimetablePlannerPage::class)
+        ->assertSeeHtml('x-model="showSchluesselumlauf"')
+        ->assertSee('Schl.-Umlauf Plus');
+});
+
+it('falls back to a translated label when the add-on gives its column no header', function () {
+    plannerFixture();
+    InfBuchfahrplanPdfService::$stopColumnResolver = fn () => 'x';
+    InfBuchfahrplanPdfService::$stopColumnHeader = null;
+
+    Livewire::actingAs(Fx::admin())->test(TimetablePlannerPage::class)
+        ->assertSee(__('railsky.infrastructure.train_path.diagram.show_key_cycle'));
 });
 
 it('loads the Zuglaufmeldung types together with the stops (no query per stop)', function () {

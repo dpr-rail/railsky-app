@@ -127,8 +127,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/train-paths/combined-buchfahrplan.pdf', function (\Illuminate\Http\Request $request) {
         $ids = array_filter(array_map('intval', explode(',', $request->query('trains', ''))));
         $date = $request->query('date');
-        $overview = (bool) $request->query('overview', false);
-        $fdlTable = (bool) $request->query('fdl_table', false);
+        $overview = $request->boolean('overview');
+        $fdlTable = $request->boolean('fdl_table');
 
         $diagramData = null;
         if ($request->boolean('bildfahrplan') && $request->query('line_id') && $date) {

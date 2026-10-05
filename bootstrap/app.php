@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'mobile.app.enabled' => \App\Http\Middleware\EnsureMobileAppEnabled::class,
         ]);
 
+        // The app has no plain `login` route (Filament owns authentication), so guests
+        // hitting a route behind the `auth` middleware must be sent to the panel login.
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
+
         // Apply rate limiting and logging to all API routes
         $middleware->api(append: [
             \App\Http\Middleware\ApiRateLimitMiddleware::class,

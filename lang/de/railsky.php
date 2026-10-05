@@ -1800,6 +1800,10 @@ return [
                 'daily_deviation_created' => 'Tagesabweichung für :date angelegt',
                 'redirecting_to_copy' => 'Sie werden zur Kopie weitergeleitet.',
             ],
+            'diagram' => [
+                'show_zlm' => 'Zuglaufmeldungen anzeigen',
+                'show_key_cycle' => 'Schlüsselumlauf anzeigen',
+            ],
             'calendar' => [
                 'quick_select_label' => 'Schnellauswahl:',
                 'weekdays' => 'Mo–Fr',

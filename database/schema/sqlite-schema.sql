@@ -3120,6 +3120,7 @@ CREATE TABLE IF NOT EXISTS "inf_train_path_stops"(
   "runtime_from_prev_minutes" integer,
   "created_at" datetime,
   "updated_at" datetime,
+  "zlm_text" varchar,
   foreign key("train_path_id") references "inf_train_paths"("id") on delete cascade,
   foreign key("element_id") references "inf_elements"("id") on delete cascade,
   foreign key("track_element_id") references "inf_elements"("id") on delete set null,
