@@ -183,7 +183,15 @@ final class ReportQueryContext
             return null;
         }
 
-        return str_contains((string) $value, '.') ? (float) $value : (int) $value;
+        // PostgreSQL returns numeric aggregates as "20.0000000000", SQLite as 20: normalise whole
+        // numbers to int so results (and exports) do not depend on the database driver.
+        if (is_float($value) || str_contains((string) $value, '.')) {
+            $float = (float) $value;
+
+            return abs($float) < 1e15 && floor($float) === $float ? (int) $float : $float;
+        }
+
+        return (int) $value;
     }
 
     /** Joins are added lazily, parents first (a relation path like "a.b" needs "a"). */
