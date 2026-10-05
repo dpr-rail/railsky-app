@@ -256,7 +256,11 @@ class InfSpeedChartVersion extends Model
             // Merge both collections
             $allAttributes = $vzgAttributes->merge($criticalAttributes)->unique('id');
 
-            if (! $element->elementType->show_in_vzg) {
+            // gradient_change is special-cased — see SpeedChartPdfService::generateEntriesForLine(),
+            // which this duplicates: its elements must still reach the gradient-zone
+            // pre-computation even when show_in_vzg is false, so the zigzag markers on other
+            // rows keep working; 'show_in_vzg' below lets that method suppress its own row.
+            if (! $element->elementType->show_in_vzg && $element->elementType->code !== 'gradient_change') {
                 continue;
             }
 
@@ -267,6 +271,11 @@ class InfSpeedChartVersion extends Model
                 'element_name' => $element->name,
                 'element_type' => $element->elementType->name,
                 'element_type_code' => $element->elementType->code,
+                // Per-type admin override (Elementtypen-Verwaltung) — see
+                // SpeedChartPdfService::generateEntriesForLine(), which this duplicates.
+                'show_code' => $element->elementType->show_code,
+                'show_name' => $element->elementType->show_name,
+                'show_in_vzg' => $element->elementType->show_in_vzg,
                 'attributes' => [],
             ];
 

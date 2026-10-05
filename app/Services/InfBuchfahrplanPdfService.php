@@ -748,8 +748,18 @@ class InfBuchfahrplanPdfService
                 'lage_km' => ($entry['lage_km'] ?? null) !== null
                                             ? number_format((float) $entry['lage_km'], 1, ',', '.')
                                             : '',
-                'betriebsstelle' => $entry['element_name'] ?? '',
-                'code' => $entry['element_code'] ?? '',
+                // element_name already falls back to element_code in processEntriesForVzg()
+                // when the element has no separate descriptive name (e.g. an Lf6/Lf7 level-
+                // crossing signal). Since the code is shown in its own column right next to
+                // this one, that fallback would otherwise print the same text twice — suppress
+                // it whenever both are identical. On top of that, the element type's own
+                // show_code/show_name toggles (Elementtypen-Verwaltung) let an admin hide
+                // either one outright, regardless of content.
+                'betriebsstelle' => ($entry['show_name'] ?? true)
+                                            && ($entry['element_name'] ?? '') !== ($entry['element_code'] ?? null)
+                                            ? ($entry['element_name'] ?? '')
+                                            : '',
+                'code' => ($entry['show_code'] ?? true) ? ($entry['element_code'] ?? '') : '',
                 'vzg_speed' => ($entry['speed_changed'] ?? false) && ($entry['speed'] ?? null) !== null
                                             ? (string) $entry['speed']
                                             : '',

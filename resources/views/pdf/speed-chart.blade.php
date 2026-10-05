@@ -164,7 +164,10 @@
                             $showSpeed = $entry['speed_changed'] ?? false;
                             $speed = $entry['speed'] ?? null;
                             $km = $entry['km'] ?? 0;
-                            $name = $entry['element_name'] ?? '';
+                            // Elementtypen-Verwaltung: admin can hide the name outright per type
+                            // (e.g. for types that never carry a meaningful one).
+                            $showName = $entry['show_name'] ?? true;
+                            $name = $showName ? ($entry['element_name'] ?? '') : '';
                             $isOp = $entry['is_operational_point'] ?? false;
                             $isTunnel = $entry['is_tunnel'] ?? false;
                             $isTunnelEnd = $entry['is_tunnel_end'] ?? false;
@@ -187,7 +190,9 @@
                                 @if($isTunnelEnd)
                                     {{-- tunnel exit row, no text --}}
                                 @elseif($isLc)
-                                    <span class="lc-name">{{ $name ?: 'BÜ ' . number_format($km, 3, ',', '') }}</span>
+                                    @if($showName)
+                                        <span class="lc-name">{{ $name ?: 'BÜ ' . number_format($km, 3, ',', '') }}</span>
+                                    @endif
                                 @elseif($isOp)
                                     <span class="op-name">{{ $name }}</span>
                                 @elseif($isTunnel)

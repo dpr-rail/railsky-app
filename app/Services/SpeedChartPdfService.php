@@ -72,7 +72,12 @@ class SpeedChartPdfService
 
             $allAttributes = $vzgAttributes->merge($criticalAttributes)->unique('id');
 
-            if (! $element->elementType->show_in_vzg) {
+            // gradient_change is special-cased: even when its own type has show_in_vzg=false
+            // (no visible row of its own), its elements still have to reach
+            // processEntriesForVzg()'s gradient-zone pre-computation, which drives the zigzag
+            // markers shown on OTHER rows along the line. The 'show_in_vzg' flag carried below
+            // lets that method suppress gradient_change's own row without losing the zones.
+            if (! $element->elementType->show_in_vzg && $element->elementType->code !== 'gradient_change') {
                 continue;
             }
 
@@ -85,6 +90,12 @@ class SpeedChartPdfService
                 'element_type' => $element->elementType->name,
                 'element_type_code' => $element->elementType->code,
                 'has_lf_signal' => $buElementIdsWithSignals->has($element->id),
+                // Per-type admin override (Elementtypen-Verwaltung): whether the code and/or
+                // name should be printed at all in VzG/Buchfahrplan, e.g. to hide the name for
+                // types that never carry a distinct one (only a code, like Lf6/Lf7 signs).
+                'show_code' => $element->elementType->show_code,
+                'show_name' => $element->elementType->show_name,
+                'show_in_vzg' => $element->elementType->show_in_vzg,
                 'attributes' => [],
             ];
 
@@ -275,6 +286,13 @@ class SpeedChartPdfService
         });
 
         foreach ($entries as $entry) {
+            // Elements admitted above purely to feed the gradient-zone pre-computation (their
+            // own type has show_in_vzg=false — currently only gradient_change) never become a
+            // visible row themselves.
+            if (! ($entry['show_in_vzg'] ?? true)) {
+                continue;
+            }
+
             $km = $entry['km'] ?? 0;
             $kmTo = $entry['km_to'] ?? $km;
             $elementType = $entry['element_type_code'] ?? '';
@@ -336,6 +354,8 @@ class SpeedChartPdfService
                 'km_to' => $kmTo,
                 'element_id' => $entry['element_id'] ?? null,
                 'element_code' => $entry['element_code'] ?? null,
+                'show_code' => $entry['show_code'] ?? true,
+                'show_name' => $entry['show_name'] ?? true,
                 'speed' => $speed,
                 'speed_changed' => $speedChanged,
                 'element_name' => $elementName,
@@ -421,49 +441,81 @@ class SpeedChartPdfService
             }
         }
 
-        // Add gradient end rows where gradient doesn't end at an existing element
-        // Gradient end km = km_from + length_m / 1000 (physical position, direction-independent)
+        // Add blank marker rows at km positions where the sawtooth symbol actually changes
+        // (0↔1↔2, in either direction, including a direct 0→2 or 2→0 jump) — not for every
+        // gradient_change element regardless of whether the pattern changed at all.
+        //
+        // Boundaries are sampled at the *midpoint* to the next boundary rather than at
+        // "km_end + epsilon": two zones of the same bucket that directly border each other
+        // (zone1 ends exactly where zone2 starts, a common way to model a continuous incline
+        // as consecutive short segments) share that boundary km, so a naive epsilon-past-the-
+        // end sample can land in the tiny real gap before the next zone's data technically
+        // starts and misread it as a momentary "keine Neigung" — producing a spurious blank
+        // row right there. Sampling the midpoint of each interval between two real boundaries
+        // is unambiguous and reflects the one zone (or overlap) actually covering that stretch.
         $existingKms = array_map(fn ($r) => round($r['km'], 1), $vzgRows);
-        $gradientEndRows = [];
 
-        foreach ($vzgRows as $row) {
-            if (! ($row['is_gradient_change'] ?? false)) {
-                continue;
-            }
+        $boundaries = [];
+        foreach ($gradientZones as $zone) {
+            $boundaries[] = $zone['km_start'];
+            $boundaries[] = $zone['km_end'];
+        }
+        sort($boundaries);
 
-            $lengthM = $row['gradient_length_m'] ?? null;
-            if ($lengthM === null || $lengthM <= 0) {
-                continue;
-            }
-
-            $gradientEndKm = $row['km'] + ($lengthM / 1000);
-            $endKmRounded = round($gradientEndKm, 1);
-
-            if (! in_array($endKmRounded, $existingKms)) {
-                $gradientEndRows[] = [
-                    'km' => $gradientEndKm,
-                    'km_to' => $gradientEndKm,
-                    'speed' => null,
-                    'speed_changed' => false,
-                    'element_name' => '',
-                    'element_type' => 'gradient_end',
-                    'is_operational_point' => false,
-                    'is_tunnel' => false,
-                    'is_tunnel_start' => false,
-                    'is_tunnel_end' => false,
-                    'is_level_crossing' => false,
-                    'is_gradient_change' => false,
-                    'is_gradient_end' => true,
-                    'is_immediate' => false,
-                    'zigzag_count' => $row['zigzag_count'],
-                    'notes' => null,
-                    'lage_km' => $gradientEndKm,
-                ];
-                $existingKms[] = $endKmRounded;
+        // Merge boundaries within 10m of each other: real survey/import data for
+        // consecutive gradient_change segments routinely leaves a few metres of imprecision
+        // between what's meant to be one continuous incline (observed up to ~2.3m on real
+        // data here) — without merging, the midpoint sample below would land in that bogus
+        // micro-gap and misread it as "keine Neigung" right there. Genuine flat stretches
+        // between distinct inclines are much larger (tens of metres+) and still come through.
+        $merged = [];
+        foreach ($boundaries as $b) {
+            if (empty($merged) || $b - end($merged) > 0.01) {
+                $merged[] = $b;
             }
         }
+        $boundaries = $merged;
 
-        $vzgRows = array_merge($vzgRows, $gradientEndRows);
+        $gradientTransitionRows = [];
+        $prevZigzagCount = 0;
+
+        foreach ($boundaries as $i => $km) {
+            $nextKm = $boundaries[$i + 1] ?? ($km + 0.001);
+            $count = $this->getZigzagCountAtKm(($km + $nextKm) / 2, $gradientZones);
+
+            if ($count === $prevZigzagCount) {
+                continue;
+            }
+            $prevZigzagCount = $count;
+
+            $kmRounded = round($km, 1);
+            if (in_array($kmRounded, $existingKms)) {
+                continue;
+            }
+
+            $gradientTransitionRows[] = [
+                'km' => $km,
+                'km_to' => $km,
+                'speed' => null,
+                'speed_changed' => false,
+                'element_name' => '',
+                'element_type' => 'gradient_end',
+                'is_operational_point' => false,
+                'is_tunnel' => false,
+                'is_tunnel_start' => false,
+                'is_tunnel_end' => false,
+                'is_level_crossing' => false,
+                'is_gradient_change' => false,
+                'is_gradient_end' => true,
+                'is_immediate' => false,
+                'zigzag_count' => $count,
+                'notes' => null,
+                'lage_km' => $km,
+            ];
+            $existingKms[] = $kmRounded;
+        }
+
+        $vzgRows = array_merge($vzgRows, $gradientTransitionRows);
 
         // Re-sort after adding tunnel ends and gradient ends
         usort($vzgRows, function ($a, $b) use ($direction) {
@@ -573,9 +625,10 @@ class SpeedChartPdfService
      * Determine if speed change applies immediately (sofort) or after passing (nach passieren).
      *
      * German railway signaling:
-     * - Lf7 (ohne BÜ): Always solid line (Zugspitze for down, Zugschluss for up - both solid)
-     * - Lf7 BÜ: Dashed line (sofort/Zugspitze)
-     * - Zs3: Dashed line (sofort)
+     * - Lf7+BÜ (Zusatzschild BÜ / Höhersignalisierung): Always dashed line (sofort), regardless
+     *   of speed direction - the level-crossing supplement fixes it to Zugspitze by convention.
+     * - Lf7 (ohne BÜ): Always solid line (nach Passieren), regardless of speed direction.
+     * - Zs3: Dashed line (sofort), always - fixed to the signal position regardless of direction
      *
      * Note: Lf6 is filtered out as announcement signal
      */
@@ -623,24 +676,26 @@ class SpeedChartPdfService
         }
 
         // Check for Lf7 (Geschwindigkeitstafel)
-        $isLf7 = in_array($elementTypeLower, ['lf7', 'geschwindigkeitstafel', 'speed_sign'])
+        $isLf7 = in_array($elementTypeLower, ['lf7', 'lf7_sign', 'lf7_bue_sign', 'geschwindigkeitstafel', 'speed_sign'])
             || ($signalType && strtolower($signalType) === 'lf7');
 
         if ($isLf7) {
-            // Check for BÜ (Bahnübergang) - only Lf7 BÜ is immediate (dashed)
-            $hasBu = $attributes['is_level_crossing']['value'] ?? false;
+            // Lf7 + Zusatzschild BÜ (Höhersignalisierung) = always dashed (sofort),
+            // regardless of speed direction - fixed by convention.
+            // Determined only by the actual type/attributes - NOT by substring-matching
+            // the element name/code, since names like "LF7_RI_BUE7" (Richtung BÜ 7, a
+            // location reference) contain "BU"/"BÜ" without the sign being a Lf7+BÜ.
+            $hasBu = $elementTypeLower === 'lf7_bue_sign';
+            $hasBu = $hasBu || ($attributes['is_level_crossing']['value'] ?? false);
             $hasBu = $hasBu || ($attributes['bu']['value'] ?? false);
             $hasBu = $hasBu || ($attributes['has_level_crossing']['value'] ?? false);
 
-            // Check if element name contains BÜ
-            $hasBu = $hasBu || (stripos($elementName, 'BÜ') !== false);
-            $hasBu = $hasBu || (stripos($elementName, 'BU') !== false);
-
             if ($hasBu) {
-                return true; // Lf7 BÜ = sofort (dashed line)
+                return true;
             }
 
-            // Lf7 without BÜ = always solid line (durchgezogen)
+            // Plain Lf7 (ohne BÜ) = always solid line (durchgezogen), regardless of
+            // whether this instance raises or lowers the speed.
             return false;
         }
 
