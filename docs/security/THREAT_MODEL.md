@@ -240,7 +240,7 @@ passende Rolle/Berechtigung oder trotz deaktiviertem Personal-Modul
 **Beschreibung:** User weist sich selbst Admin-Rechte zu
 **Betroffene Assets:** Authorization System
 **Mitigations:**
-- [x] Nur User mit `tenant_admin`-Rolle können auf das Rollen-/Rechte-Resource zugreifen
+- [x] Nur User mit `admin`-Rolle können auf das Rollen-/Rechte-Resource zugreifen
   (`canAccessPanel()`/`user_type`-Check)
 - [x] Authorization Checks in Controllers
 - [x] Audit Logging für Permission-Änderungen

@@ -1443,13 +1443,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
         // Only create employee if it doesn't exist yet
         if (! $this->employee) {
-            // Add tenant_id if not present
-            if (! isset($employeeData['tenant_id'])) {
-                $employeeData['tenant_id'] = current_tenant_id() ?? 1;
-            }
-
             // Set defaults ONLY for absolutely required database fields that have NOT NULL constraints
-            // These are the only NOT NULL fields in employees table (besides first_name, last_name, tenant_id):
+            // These are the only NOT NULL fields in employees table (besides first_name, last_name):
             $employeeData['operational_division_id'] = $employeeData['operational_division_id'] ??
                 ($this->data['operational_division_id'] ?? \App\Models\OperationalDivision::first()->id);
 
@@ -1540,7 +1535,6 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         // Create function assignment if function is selected
         if (! empty($data['employee_function_id'])) {
             EmployeeFunctionAssignment::create([
-                'tenant_id' => current_tenant_id() ?? 1,
                 'employee_id' => $this->employee->id,
                 'employee_function_id' => $data['employee_function_id'],
                 'assigned_at' => $data['function_assigned_at'] ?? now(),

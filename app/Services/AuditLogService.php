@@ -20,14 +20,12 @@ class AuditLogService
     ): void {
         try {
             $user = Auth::user();
-            $tenantId = $this->resolveTenantId($user);
 
             $changedFields = ! empty($oldValues) && ! empty($newValues)
                 ? array_keys(array_diff_assoc($newValues, $oldValues))
                 : null;
 
             AuditLog::create([
-                'tenant_id' => $tenantId,
                 'user_id' => $user?->id,
                 'user_email' => $user?->email,
                 'user_name' => $user?->name,
@@ -59,7 +57,6 @@ class AuditLogService
     {
         try {
             AuditLog::create([
-                'tenant_id' => null,
                 'user_id' => $userId,
                 'user_email' => $email,
                 'user_name' => null,
@@ -82,7 +79,6 @@ class AuditLogService
     {
         try {
             AuditLog::create([
-                'tenant_id' => $this->resolveTenantId($impersonator),
                 'user_id' => $impersonator->id,
                 'user_email' => $impersonator->email,
                 'user_name' => $impersonator->name,
@@ -111,7 +107,6 @@ class AuditLogService
             $user ??= Auth::user();
 
             AuditLog::create([
-                'tenant_id' => $this->resolveTenantId($user),
                 'user_id' => $user?->id,
                 'user_email' => $user?->email,
                 'user_name' => $user?->name,
@@ -129,11 +124,6 @@ class AuditLogService
         } catch (\Throwable $e) {
             Log::error('AuditLogService: failed to write report export audit log', ['error' => $e->getMessage()]);
         }
-    }
-
-    private function resolveTenantId($user): ?int
-    {
-        return current_tenant_id() ?? $user?->tenant_id ?? null;
     }
 
     private function resolveLabel(Model $model): ?string

@@ -32,7 +32,7 @@ class AuthorityReportIntegrationTest extends TestCase
         parent::setUp();
 
         $this->tenant = createTenant();
-        $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
+        $this->user = User::factory()->create([]);
 
         // Provide an explicit division to avoid Employee::factory() spawning an extra
         // Tenant via OperationalDivision::factory() — which would cause the seeder test
@@ -45,7 +45,6 @@ class AuthorityReportIntegrationTest extends TestCase
             'is_primary' => true,
         ]);
         $this->employee = Employee::factory()->create([
-            'tenant_id' => $this->tenant->id,
             'operational_division_id' => $division->id,
         ]);
 

@@ -20,20 +20,20 @@ beforeEach(function () {
     Settings::current()->update(['setup_completed' => true]);
 });
 
-it('lets a tenant_admin with full module permissions reach a gated resource', function () {
-    $admin = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+it('lets a admin with full module permissions reach a gated resource', function () {
+    $admin = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $this->actingAs($admin);
 
     $this->get('/employees')->assertOk();
 });
 
 it('blocks a user without the matching module permission from a gated resource', function () {
-    // user_type must stay 'tenant_admin' here so this isolates the new
+    // user_type must stay 'admin' here so this isolates the new
     // module-permission check rather than tripping over the separate,
     // pre-existing User::canAccessPanel() gate (see below) — the factory
-    // auto-grants the tenant_admin role's permissions, so strip roles
+    // auto-grants the admin role's permissions, so strip roles
     // (not just direct permissions) to leave the user with none.
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $user->syncRoles([]);
     $this->actingAs($user);
 
@@ -51,7 +51,7 @@ it('lets a role scoped to a single resource through, but not other resources', f
         'delete_inf_line',
     ]);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $user->syncRoles([$scopedRole]);
     $this->actingAs($user);
 
@@ -65,7 +65,7 @@ it('grants only the exact permission given, not sibling CRUD actions on the same
     $viewOnlyRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'employee_viewer', 'guard_name' => 'web']);
     $viewOnlyRole->syncPermissions(['view_employee']);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $user->syncRoles([$viewOnlyRole]);
     $this->actingAs($user);
 

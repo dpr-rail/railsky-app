@@ -1,7 +1,7 @@
 # Updating Railsky
 
 Railsky checks GitHub Releases once a day and, when a newer version exists, shows a
-badge in the admin topbar plus a persistent notification to `tenant_admin` users. This
+badge in the admin topbar plus a persistent notification to `admin` users. This
 is a **notice only** — Railsky never applies updates automatically. Follow the manual
 steps below.
 

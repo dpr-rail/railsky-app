@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\AuthorizesPersonnelTables;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 
 class GenericPersonnelController extends Controller
 {
+    use AuthorizesPersonnelTables;
+
     /**
      * @OA\Get(
      *     path="/api/v1/personnel/{modelName}",
@@ -104,7 +107,7 @@ class GenericPersonnelController extends Controller
             return $this->getMonitoringEventExecutions($since);
         }
 
-        $query = DB::table($modelName);
+        $query = $this->scopeToUser(DB::table($modelName), $modelName, 'view');
 
         if ($since) {
             $query->where('updated_at', '>', $since);
@@ -275,9 +278,11 @@ class GenericPersonnelController extends Controller
      *     @OA\Response(response=404, description="Not Found")
      * )
      */
-    public function show($modelName, $id)
+    // Route parameters are passed positionally: the URI segment {id} comes before the
+    // ->defaults('modelName') value, so $id must be the first argument.
+    public function show($id, $modelName)
     {
-        $record = DB::table($modelName)->find($id);
+        $record = $this->scopeToUser(DB::table($modelName), $modelName, 'view')->where('id', $id)->first();
 
         if (! $record) {
             return response()->json(['error' => 'Record not found'], 404);
@@ -359,8 +364,15 @@ class GenericPersonnelController extends Controller
      */
     public function store($modelName)
     {
-        // Strip protected fields that must not come from user input
-        $data = request()->except(['id', 'tenant_id', 'created_at', 'updated_at']);
+        // Only real, non-protected columns
+        $data = $this->writableData($modelName);
+
+        if (! $this->canManage($modelName, 'create') && ! $this->canManage($modelName, 'update')) {
+            // Self-service: the new row must belong to the user's own employee record.
+            if (! $this->ownsRow($modelName, $data)) {
+                return response()->json(['error' => 'Forbidden: you may only create records for yourself.'], 403);
+            }
+        }
 
         // Add timestamps
         $data['created_at'] = now();
@@ -472,16 +484,26 @@ class GenericPersonnelController extends Controller
      *     @OA\Response(response=422, description="Validation error")
      * )
      */
-    public function update($modelName, $id)
+    // Route parameters are passed positionally: the URI segment {id} comes before the
+    // ->defaults('modelName') value, so $id must be the first argument.
+    public function update($id, $modelName)
     {
-        $record = DB::table($modelName)->find($id);
+        $record = $this->scopeToUser(DB::table($modelName), $modelName, 'update')->where('id', $id)->first();
 
         if (! $record) {
             return response()->json(['error' => 'Record not found'], 404);
         }
 
-        // Strip protected fields that must not come from user input
-        $data = request()->except(['id', 'tenant_id', 'created_at', 'updated_at']);
+        // Only real, non-protected columns
+        $data = $this->writableData($modelName);
+
+        if (! $this->canManage($modelName, 'update')) {
+            // Self-service: the row has to stay the user's own.
+            if (! $this->ownsRow($modelName, array_merge((array) $record, $data))) {
+                return response()->json(['error' => 'Forbidden: you may only change your own records.'], 403);
+            }
+        }
+
         $data['updated_at'] = now();
 
         DB::table($modelName)->where('id', $id)->update($data);
@@ -553,8 +575,14 @@ class GenericPersonnelController extends Controller
      *     @OA\Response(response=404, description="Not Found")
      * )
      */
-    public function destroy($modelName, $id)
+    // Route parameters are passed positionally: the URI segment {id} comes before the
+    // ->defaults('modelName') value, so $id must be the first argument.
+    public function destroy($id, $modelName)
     {
+        if (! $this->canManage($modelName, 'delete')) {
+            return response()->json(['error' => 'Forbidden: deleting records requires management rights.'], 403);
+        }
+
         $record = DB::table($modelName)->find($id);
 
         if (! $record) {

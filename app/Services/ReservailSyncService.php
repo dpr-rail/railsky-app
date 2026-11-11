@@ -424,8 +424,7 @@ class ReservailSyncService
     private function handleOfferRejected(int $reservailOrderId, Settings $tenant): void
     {
         // Customer rejected the planner's offer → planner needs to revise → back to open
-        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)
-            ->where('tenant_id', $tenant->id)->first();
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->first();
         if ($order && $order->reservail_source) {
             $this->appendComment($order, null, 'Angebot vom Besteller abgelehnt');
             $order->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
@@ -435,8 +434,7 @@ class ReservailSyncService
     private function handleChangeRequested(int $reservailOrderId, Settings $tenant): void
     {
         // Customer requested revision after acceptance → planner needs to re-work → back to open
-        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)
-            ->where('tenant_id', $tenant->id)->first();
+        $order = InfTrainPathOrder::where('reservail_order_id', $reservailOrderId)->first();
         if ($order && $order->reservail_source) {
             $this->appendComment($order, null, 'Überarbeitung vom Besteller gewünscht');
             $order->update(['status' => InfTrainPathOrder::STATUS_OPEN]);
@@ -453,7 +451,7 @@ class ReservailSyncService
             return;
         }
 
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $config = $this->getReservailConfig($tenant);
 
         if (! $config) {
@@ -509,7 +507,7 @@ class ReservailSyncService
             return 'Bestellung ist keine Reservail-Bestellung.';
         }
 
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return 'Reservail nicht konfiguriert.';
@@ -567,7 +565,7 @@ class ReservailSyncService
 
     public function reopenInReservail(InfTrainPathOrder $order): void
     {
-        $config = $this->getReservailConfig(current_tenant());
+        $config = $this->getReservailConfig(\App\Models\Settings::current());
         if (! $config) {
             return;
         }
@@ -796,7 +794,7 @@ class ReservailSyncService
                 $originalName = $file['original_name'] ?? $reservailFilename;
                 $ext = pathinfo($originalName, PATHINFO_EXTENSION);
                 $storedName = sprintf('tf_%d_%s.%s', $order->reservail_order_id, uniqid(), $ext);
-                $storagePath = sprintf('reservail/%d/%d/%s', current_tenant()->id, $order->id, $storedName);
+                $storagePath = sprintf('reservail/%d/%d/%s', \App\Models\Settings::current()->id, $order->id, $storedName);
 
                 Storage::disk('local')->put($storagePath, $response->body());
 
@@ -1062,7 +1060,7 @@ class ReservailSyncService
     private function getReservailConfig(?Settings $tenant): ?array
     {
         if (! $tenant) {
-            $tenant = current_tenant();
+            $tenant = \App\Models\Settings::current();
         }
         $settings = $tenant?->reservail_settings ?? [];
 

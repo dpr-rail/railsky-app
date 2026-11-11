@@ -14,8 +14,6 @@ class CreateOperatingUnit extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // No tenant_id needed in multi-database tenancy
-        // Data is already in the correct tenant database
         return $data;
     }
 

@@ -50,7 +50,7 @@ class CreateAuthorityReport extends CreateRecord
         $data['status'] = AuthorityReport::STATUS_DRAFT;
 
         // Generate email addresses from settings
-        $settings = current_tenant()->authorityReportSettings;
+        $settings = \App\Models\Settings::current()->authorityReportSettings;
         if ($settings) {
             $data['email_to'] = $settings->authority_email;
             $data['email_from'] = Auth::user()->email;

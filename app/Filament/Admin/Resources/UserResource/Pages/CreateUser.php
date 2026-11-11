@@ -10,20 +10,12 @@ class CreateUser extends CreateRecord
 {
     protected static string $resource = UserResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        $data['tenant_id'] = current_tenant_id();
-
-        return $data;
-    }
-
     protected function afterCreate(): void
     {
         $user = $this->record;
 
         // Automatisch einen Employee-Datensatz für jeden neuen User erstellen
         Employee::create([
-            'tenant_id' => current_tenant_id(),
             'user_id' => $user->id,
             'employee_number' => 'USR'.str_pad($user->id, 6, '0', STR_PAD_LEFT),
             'first_name' => explode(' ', $user->name)[0] ?? $user->name,
@@ -33,7 +25,7 @@ class CreateUser extends CreateRecord
             'employment_type' => 'administrative',
             'contract_type' => 'permanent',
             'status' => 'active',
-            'position' => $user->user_type === 'tenant_admin' ? 'System Administrator' : 'System User',
+            'position' => $user->user_type === 'admin' ? 'System Administrator' : 'System User',
             'department' => 'Administration',
         ]);
     }

@@ -343,7 +343,7 @@ describe('management screen', function () {
             ->assertCanSeeTableRecords([$this->mine])->assertCanNotSeeTableRecords([$this->others]);
 
         $admin = reportUserWith(['view_report_builder', 'view_report_schedule']);
-        $admin->assignRole(Role::findOrCreate('tenant_admin', 'web'));
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
 
         Livewire::actingAs($admin)->test(ListReportSchedules::class)->assertCanSeeTableRecords([$this->mine, $this->others]);
     });

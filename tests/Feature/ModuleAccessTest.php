@@ -60,7 +60,7 @@ it('gates a Filament resource behind its required module via HasModuleAccess', f
     InstalledModule::query()->where('code', 'personal_management')->update(['is_enabled' => true]);
     app(ModuleAccessService::class)->clearCache();
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $this->actingAs($user);
 
     expect(EmployeeResource::canAccess())->toBeTrue();
@@ -69,7 +69,7 @@ it('gates a Filament resource behind its required module via HasModuleAccess', f
 it('redirects to the module settings page until setup is completed', function () {
     Settings::current()->update(['setup_completed' => false]);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $this->actingAs($user);
 
     $response = $this->get('/');
@@ -80,7 +80,7 @@ it('redirects to the module settings page until setup is completed', function ()
 it('allows normal panel access once setup is completed', function () {
     Settings::current()->update(['setup_completed' => true]);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $this->actingAs($user);
 
     $response = $this->get('/');

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 class ValidateDeviceBinding
@@ -27,8 +28,9 @@ class ValidateDeviceBinding
         // Get current token
         $token = $user->currentAccessToken();
 
-        // Check if token is device-bound
-        if ($token && $token->device_id) {
+        // Only real personal access tokens can be device-bound. A browser session (stateful Sanctum
+        // request) yields a TransientToken without a device_id — reading it used to throw a 500.
+        if ($token instanceof PersonalAccessToken && $token->device_id) {
             $requestDeviceId = $request->header('X-Device-ID');
 
             if (! $requestDeviceId || $requestDeviceId !== $token->device_id) {

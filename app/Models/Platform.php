@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Platform extends Model
 {
-    protected $fillable = ['tenant_id', 'operational_point_id', 'name', 'length', 'height'];
+    protected $fillable = ['operational_point_id', 'name', 'length', 'height'];
 
     public function operationalPoint()
     {

@@ -48,7 +48,7 @@ class ExaminerDashboard extends Page
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
 
         if (! $tenant) {
             return false;
@@ -61,8 +61,8 @@ class ExaminerDashboard extends Page
                 return false;
             }
 
-            // Allow if user is tenant admin
-            if ($user->hasRole('tenant_admin') || $user->user_type === 'tenant_admin') {
+            // Allow if user is admin
+            if ($user->hasRole('admin') || $user->user_type === 'admin') {
                 return true;
             }
 

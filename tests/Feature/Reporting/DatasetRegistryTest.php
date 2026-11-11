@@ -67,8 +67,8 @@ it('hides datasets of disabled modules', function () {
 it('applies the active division scope and the joined relation', function () {
     Permission::findOrCreate('view_employee', 'web');
     $this->user->givePermissionTo('view_employee');
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
     $this->actingAs($this->user);
 
     $divA = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
@@ -100,8 +100,8 @@ it('never offers security-internal datasets, even to a user who may view them', 
         Permission::findOrCreate("view_{$code}", 'web');
         $this->user->givePermissionTo("view_{$code}");
     }
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
     $this->actingAs($this->user);
 
     $keys = app(DatasetRegistry::class)->all()->keys();
@@ -134,8 +134,8 @@ it('discovers belongsTo relations automatically, across two levels, with grouped
 it('combines tables: groups employees by supervisor and by supervisor division in one report', function () {
     Permission::findOrCreate('view_employee', 'web');
     $this->user->givePermissionTo('view_employee');
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
     $this->actingAs($this->user);
 
     $div = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);

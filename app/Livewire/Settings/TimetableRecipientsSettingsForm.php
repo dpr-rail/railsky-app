@@ -19,7 +19,7 @@ class TimetableRecipientsSettingsForm extends Component implements HasForms
     public function mount(): void
     {
         $this->form->fill([
-            'timetable_recipients' => current_tenant()->timetable_recipients ?? [],
+            'timetable_recipients' => \App\Models\Settings::current()->timetable_recipients ?? [],
         ]);
     }
 
@@ -53,7 +53,7 @@ class TimetableRecipientsSettingsForm extends Component implements HasForms
     {
         $data = $this->form->getState();
 
-        current_tenant()->update([
+        \App\Models\Settings::current()->update([
             'timetable_recipients' => $data['timetable_recipients'] ?? [],
         ]);
 

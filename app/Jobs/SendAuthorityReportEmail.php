@@ -94,7 +94,7 @@ class SendAuthorityReportEmail implements ShouldQueue
             'error_message' => "Failed after {$this->attempts()} attempts: ".$exception->getMessage(),
         ]);
 
-        // Notify tenant admins
+        // Notify admins
         $this->notifyFailure($exception);
     }
 
@@ -121,8 +121,8 @@ class SendAuthorityReportEmail implements ShouldQueue
     private function notifyFailure(\Throwable $exception): void
     {
         // Get all admins
-        $admins = current_tenant()->users()
-            ->where('user_type', 'tenant_admin')
+        $admins = \App\Models\Settings::current()->users()
+            ->where('user_type', 'admin')
             ->get();
 
         foreach ($admins as $admin) {

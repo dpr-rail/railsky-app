@@ -274,11 +274,6 @@ class ApiKeyResource extends Resource
                 SoftDeletingScope::class,
             ]);
 
-        // Filter by current tenant
-        if (current_tenant()) {
-            $query->where('tenant_id', current_tenant()->id);
-        }
-
         return $query;
     }
 }

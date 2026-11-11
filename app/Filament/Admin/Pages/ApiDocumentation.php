@@ -51,18 +51,17 @@ class ApiDocumentation extends Page
 
     public function canAccessPersonnelApi(): bool
     {
-        return current_tenant()->hasModule('personal_management');
+        return \App\Models\Settings::current()->hasModule('personal_management');
     }
 
     public function canAccessInfrastructureApi(): bool
     {
-        return current_tenant()->hasModule('infrastructure_module');
+        return \App\Models\Settings::current()->hasModule('infrastructure_module');
     }
 
     public function hasApiKey(): bool
     {
-        return \App\Models\ApiKey::where('tenant_id', current_tenant_id())
-            ->where('is_active', true)
+        return \App\Models\ApiKey::where('is_active', true)
             ->exists();
     }
 

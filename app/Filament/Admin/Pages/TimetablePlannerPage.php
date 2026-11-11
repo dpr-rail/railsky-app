@@ -162,7 +162,7 @@ class TimetablePlannerPage extends Page
     {
         // Always re-fetch active line from session-based service.
         // The public ?InfLine property may fail to deserialize across Livewire requests
-        // when the tenant DB connection is not yet established during Livewire hydration.
+        // when the connection is not yet established during Livewire hydration.
         $this->activeLine = app(InfLineAccessService::class)->getActiveLine();
 
         $this->calendarMonth = substr($this->selectedDate, 0, 7);

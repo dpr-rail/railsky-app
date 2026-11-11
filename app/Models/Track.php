@@ -11,7 +11,6 @@ class Track extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'track_id',
         'name',
         'description',

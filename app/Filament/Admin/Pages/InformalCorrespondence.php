@@ -137,7 +137,7 @@ class InformalCorrespondence extends Page implements HasForms
                 $threadId = $parentReport->thread_id;
             }
 
-            $settings = current_tenant()->authorityReportSettings;
+            $settings = \App\Models\Settings::current()->authorityReportSettings;
 
             $report = AuthorityReport::create([
                 'employee_id' => $data['employee_id'],

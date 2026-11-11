@@ -18,6 +18,7 @@ which are global)
 - `inf_inspection_management`, `inf_track_geometry`, `inf_level_crossing`,
   `inf_timetable_management`, `inf_train_control` — under Infrastructure
 - `api_access` — global, enables the Swagger/OpenAPI documentation menu items
+- `sso` — global, enables OpenID Connect single sign-on (see [sso.md](sso.md))
 - `mobile_app_access` — global, master switch for the Flutter mobile app; when off, the
   mobile API rejects login and onboarding regardless of the other module/feature toggles
 

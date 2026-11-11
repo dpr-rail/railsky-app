@@ -1,6 +1,6 @@
 @php
     $user = auth()->user();
-    $canAccess = $user && $user->hasRole('tenant_admin');
+    $canAccess = $user && $user->hasRole('admin') && ! \App\Support\Restrictions::uiLocked();
 @endphp
 
 @if($canAccess)

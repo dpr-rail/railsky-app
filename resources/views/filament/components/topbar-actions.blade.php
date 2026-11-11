@@ -2,7 +2,7 @@
     $user = auth()->user();
     if (!$user) return;
 
-    $tenant = current_tenant();
+    $tenant = \App\Models\Settings::current();
     $context = current_module_context();
 
     $moduleAccess = app(\App\Services\ModuleAccessService::class);
@@ -13,7 +13,7 @@
         ->map(fn ($key) => ['key' => $key, 'icon' => $icons[$key]])
         ->values();
 
-    $canAccessSettings = $user->hasRole('tenant_admin');
+    $canAccessSettings = $user->hasRole('admin') && ! \App\Support\Restrictions::uiLocked();
 
     $update = $canAccessSettings ? app(\App\Services\UpdateCheckerService::class)->getCachedUpdate() : null;
     $showUpdateBadge = $update && session('dismissed_update_version') !== $update['version'];

@@ -51,7 +51,6 @@ class TrackResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->where('tenant_id', auth()->user()?->tenant_id)
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
@@ -60,7 +59,6 @@ class TrackResource extends Resource
     public static function getRecordRouteBindingEloquentQuery(): Builder
     {
         return parent::getRecordRouteBindingEloquentQuery()
-            ->where('tenant_id', auth()->user()?->tenant_id)
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);

@@ -18,8 +18,6 @@ class AuthorityReportController extends Controller
      */
     public function downloadPdf(AuthorityReport $authorityReport)
     {
-        // In multi-database tenancy, the report is already in the tenant's database
-        // so no need to check tenant_id - it's automatically scoped by tenancy
 
         // Check if PDF exists
         if (! $authorityReport->pdf_path) {

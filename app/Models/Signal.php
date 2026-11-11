@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Signal extends Model
 {
-    protected $fillable = ['tenant_id', 'track_id', 'name', 'type', 'position'];
+    protected $fillable = ['track_id', 'name', 'type', 'position'];
 
     public function track()
     {

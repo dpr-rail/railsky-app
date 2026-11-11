@@ -8,53 +8,53 @@ class SettingsTabAccessService
 {
     public function canAccessSettings(Authenticatable $user): bool
     {
-        return $user->hasRole('tenant_admin')
+        return $user->hasRole('admin')
             || $this->getVisibleTabs($user) !== [];
     }
 
     public function getVisibleTabs(Authenticatable $user): array
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         if (! $tenant) {
             return [];
         }
 
-        $isTenantAdmin = $user->hasRole('tenant_admin');
+        $isTenantAdmin = $user->hasRole('admin');
 
         $tabs = [];
 
-        // General: always visible for tenant admin
+        // General: always visible for admin
         if ($isTenantAdmin) {
             $tabs[] = 'general';
         }
 
-        // Operating units: always visible for tenant admin
+        // Operating units: always visible for admin
         if ($isTenantAdmin) {
             $tabs[] = 'divisions';
         }
 
-        // Personnel: tenant admin or HR-related roles
+        // Personnel: admin or HR-related roles
         if ($tenant->hasModule('personal_management')) {
             if ($isTenantAdmin || $user->hasAnyRole(['hr_manager', 'personnel_admin'])) {
                 $tabs[] = 'personnel';
             }
         }
 
-        // Training: tenant admin or training manager role
+        // Training: admin or training manager role
         if ($tenant->hasFeature('training_management')) {
             if ($isTenantAdmin || $user->hasAnyRole(['training_manager', 'training_admin'])) {
                 $tabs[] = 'training';
             }
         }
 
-        // Exams: tenant admin only
+        // Exams: admin only
         if ($tenant->hasFeature('exam_organization')) {
             if ($isTenantAdmin) {
                 $tabs[] = 'exams';
             }
         }
 
-        // Infrastructure: tenant admin or infra manager
+        // Infrastructure: admin or infra manager
         if ($tenant->hasModule('infrastructure_module')) {
             if ($isTenantAdmin || $user->hasAnyRole(['infrastructure_manager', 'infra_admin'])) {
                 $tabs[] = 'infrastructure';
@@ -66,7 +66,7 @@ class SettingsTabAccessService
 
     public function isTabReadOnly(Authenticatable $user, string $tab): bool
     {
-        if ($user->hasRole('tenant_admin')) {
+        if ($user->hasRole('admin')) {
             return false;
         }
 

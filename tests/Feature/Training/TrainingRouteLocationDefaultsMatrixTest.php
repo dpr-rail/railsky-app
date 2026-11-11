@@ -10,7 +10,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
     $this->actingAs($this->user);
 
     $this->route = TrainingRoute::create([

@@ -7,7 +7,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
+    $this->user = User::factory()->create([]);
 
     // Create operational division
     $this->division = OperationalDivision::create([
@@ -20,7 +20,6 @@ beforeEach(function () {
 
     // Create employee (train driver)
     $this->employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Max',
         'last_name' => 'Mustermann',

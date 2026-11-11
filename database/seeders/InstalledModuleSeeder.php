@@ -97,6 +97,14 @@ class InstalledModuleSeeder extends Seeder
                 'sort_order' => 90,
             ],
             [
+                'code' => 'sso',
+                'name' => 'Single Sign-On (OIDC)',
+                'description' => 'Anmeldung über einen OpenID-Connect-Identity-Provider (Entra ID, Keycloak, Okta …).',
+                'item_type' => InstalledModule::TYPE_FEATURE,
+                'parent_module_code' => null,
+                'sort_order' => 91,
+            ],
+            [
                 'code' => 'mobile_app_access',
                 'name' => 'Mobile App-Zugriff',
                 'description' => 'Login, Onboarding und Datensynchronisation über die Railsky Mobile App (Flutter). Unabhängig von den einzelnen Modulen abschaltbar.',

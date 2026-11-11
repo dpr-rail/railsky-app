@@ -171,6 +171,4 @@ class EventStatusResource extends Resource
             'edit' => Pages\EditEventStatus::route('/{record}/edit'),
         ];
     }
-
-    // Removed getEloquentQuery - not needed as each tenant has their own database
 }

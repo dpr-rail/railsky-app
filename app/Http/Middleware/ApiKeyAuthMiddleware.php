@@ -56,11 +56,6 @@ class ApiKeyAuthMiddleware
         $request->attributes->set('api_key_id', $apiKey->id);
         $request->attributes->set('api_key', $apiKey);
 
-        // Set tenant context for API key
-        if ($apiKey->tenant_id) {
-            $request->attributes->set('tenant_id', $apiKey->tenant_id);
-        }
-
         return $next($request);
     }
 

@@ -18,8 +18,8 @@ beforeEach(function () {
     $this->user = User::factory()->create(['is_active' => true]);
     Permission::findOrCreate('view_employee', 'web');
     $this->user->givePermissionTo('view_employee');
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
 
     InstalledModule::create([
         'code' => 'personal_management',

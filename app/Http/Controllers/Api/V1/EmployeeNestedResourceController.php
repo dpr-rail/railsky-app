@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\AuthorizesPersonnelTables;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\DB;
  */
 class EmployeeNestedResourceController extends Controller
 {
+    use AuthorizesPersonnelTables;
+
     /**
      * Mapping of resource names to table names and model names
      */
@@ -25,8 +28,24 @@ class EmployeeNestedResourceController extends Controller
         'driving-licenses' => 'driving_licenses',
         'additional-certificates' => 'additional_certificates',
         'action-plans' => 'employee_action_plans',
-        'security-events' => 'security_events',
     ];
+
+    /**
+     * Permission check for one employee's nested records. Management permission
+     * covers everything; an employee without it may only read their own records
+     * on tables that allow self-service.
+     */
+    private function denyEmployeeAccess(string $table, string $action, int $employeeId): ?\Illuminate\Http\JsonResponse
+    {
+        if ($this->canManage($table, $action)) {
+            return null;
+        }
+        if ($action === 'view' && isset(self::OWNER_COLUMNS[$table]) && (int) auth()->user()?->employee_id === $employeeId) {
+            return null;
+        }
+
+        return response()->json(['error' => 'Forbidden'], 403);
+    }
 
     /**
      * @OA\Get(
@@ -94,6 +113,10 @@ class EmployeeNestedResourceController extends Controller
         $tableName = $this->resourceMap[$resourceType] ?? null;
         if (! $tableName) {
             return response()->json(['error' => 'Invalid resource type'], 404);
+        }
+
+        if ($denied = $this->denyEmployeeAccess($tableName, 'view', $employee->id)) {
+            return $denied;
         }
 
         $records = DB::table($tableName)
@@ -178,6 +201,10 @@ class EmployeeNestedResourceController extends Controller
         $tableName = $this->resourceMap[$resourceType] ?? null;
         if (! $tableName) {
             return response()->json(['error' => 'Invalid resource type'], 404);
+        }
+
+        if ($denied = $this->denyEmployeeAccess($tableName, 'view', $employee->id)) {
+            return $denied;
         }
 
         $record = DB::table($tableName)
@@ -268,8 +295,12 @@ class EmployeeNestedResourceController extends Controller
             return response()->json(['error' => 'Invalid resource type'], 404);
         }
 
+        if ($denied = $this->denyEmployeeAccess($tableName, 'create', $employee->id)) {
+            return $denied;
+        }
+
         // Strip protected fields that must not come from user input
-        $data = request()->except(['id', 'employee_id', 'tenant_id', 'created_at', 'updated_at']);
+        $data = array_diff_key($this->writableData($tableName), ['employee_id' => 1]);
         $data['employee_id'] = $employeeId;
         $data['created_at'] = now();
         $data['updated_at'] = now();
@@ -368,6 +399,10 @@ class EmployeeNestedResourceController extends Controller
             return response()->json(['error' => 'Invalid resource type'], 404);
         }
 
+        if ($denied = $this->denyEmployeeAccess($tableName, 'update', $employee->id)) {
+            return $denied;
+        }
+
         $record = DB::table($tableName)
             ->where('id', $id)
             ->where('employee_id', $employeeId)
@@ -378,7 +413,7 @@ class EmployeeNestedResourceController extends Controller
         }
 
         // Strip protected fields that must not come from user input
-        $data = request()->except(['id', 'employee_id', 'tenant_id', 'created_at', 'updated_at']);
+        $data = array_diff_key($this->writableData($tableName), ['employee_id' => 1]);
         $data['updated_at'] = now();
 
         DB::table($tableName)->where('id', $id)->update($data);
@@ -465,6 +500,10 @@ class EmployeeNestedResourceController extends Controller
         $tableName = $this->resourceMap[$resourceType] ?? null;
         if (! $tableName) {
             return response()->json(['error' => 'Invalid resource type'], 404);
+        }
+
+        if ($denied = $this->denyEmployeeAccess($tableName, 'delete', $employee->id)) {
+            return $denied;
         }
 
         $record = DB::table($tableName)

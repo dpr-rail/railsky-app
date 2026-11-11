@@ -41,8 +41,8 @@ class AuthorityReportServiceTest extends TestCase
         $this->service = app(AuthorityReportService::class);
 
         $this->tenant = createTenant();
-        $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
-        $this->employee = Employee::factory()->create(['tenant_id' => $this->tenant->id]);
+        $this->user = User::factory()->create([]);
+        $this->employee = Employee::factory()->create([]);
 
         // Create driver function (Tf-function) required by employment reports
         $this->driverFunction = EmployeeFunction::create([

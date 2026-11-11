@@ -497,6 +497,29 @@ return [
                 'marked_as_system' => 'Als Systemübersetzungen markiert',
             ],
         ],
+        'sso' => [
+            'title' => 'Single Sign-On (OIDC)',
+            'open' => 'Öffnen',
+            'card_description' => 'Anmeldung über einen OpenID-Connect-Identity-Provider ermöglichen.',
+            'login_button' => 'Mit SSO anmelden',
+            'login_failed' => 'SSO-Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
+            'no_verified_email' => 'Der Identity-Provider hat keine verifizierte E-Mail-Adresse geliefert.',
+            'no_account' => 'Für diese Identität existiert kein Railsky-Konto. Bitte wende dich an den Administrator.',
+            'inactive' => 'Dein Konto ist deaktiviert.',
+            'issuer' => 'Issuer-URL',
+            'client_id' => 'Client-ID',
+            'client_secret' => 'Client-Secret',
+            'secret_hint' => 'Leer lassen, um das gespeicherte Secret zu behalten.',
+            'scopes' => 'Scopes',
+            'button_label' => 'Button-Text',
+            'allow_password' => 'Passwort-Login erlauben',
+            'allow_password_hint' => 'Wenn aus, wird das Passwortformular ausgeblendet; Notfallzugang über /login?local=1.',
+            'redirect_uri' => 'Redirect-URI (beim Identity-Provider eintragen)',
+            'saved' => 'SSO-Einstellungen gespeichert',
+            'test' => 'Verbindung testen',
+            'test_ok' => 'Verbindung OK',
+            'test_failed' => 'Discovery fehlgeschlagen',
+        ],
         'module_settings' => [
             'navigation_label' => 'Module & Features',
             'other_features_section' => 'Weitere Features',
@@ -2272,8 +2295,7 @@ return [
         ],
     ],
     'user_types' => [
-        'super_admin' => 'Super Admin',
-        'tenant_admin' => 'Mandant Admin',
+        'admin' => 'Administrator',
         'user' => 'Benutzer',
     ],
     'two_factor_setup' => [
@@ -3147,7 +3169,7 @@ return [
     ],
     'help' => [
         'additional_certificate_readonly' => 'Diese Zusatzbescheinigung wurde bereits ausgegeben und kann nicht mehr bearbeitet werden. Nutzen Sie die Aktions-Buttons für Statusänderungen.',
-        'role_name_example' => 'Rollenname (z.B. tenant_admin, employee_manager)',
+        'role_name_example' => 'Rollenname (z.B. admin, employee_manager)',
         'role_name_hint' => 'Eindeutiger Name für diese Rolle (z.B. employee_manager, division_admin)',
         'permission_name_hint' => 'Eindeutiger Name für diese Berechtigung (z.B. view_employees, edit_qualifications)',
         'select_permissions' => 'Wählen Sie die Berechtigungen aus, die dieser Rolle zugewiesen werden sollen',
@@ -3469,7 +3491,7 @@ return [
             'required_short' => 'Erforderlich',
         ],
         'user_type' => [
-            'tenant_admin' => 'Mandant Admin',
+            'admin' => 'Administrator',
             'user' => 'Benutzer',
         ],
         'qualification_status' => [

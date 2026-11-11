@@ -91,7 +91,7 @@ class CheckExpiringDriverFunctions extends Command
 
         // Send notification to all admins
         $tenantAdmins = User::whereHas('roles', function ($query) {
-            $query->where('name', 'tenant_admin');
+            $query->where('name', 'admin');
         })
             ->get();
 

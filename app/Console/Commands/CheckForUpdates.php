@@ -44,7 +44,7 @@ class CheckForUpdates extends Command
     protected function notifyAdmins(array $update): void
     {
         $admins = User::whereHas('roles', function ($query) {
-            $query->where('name', 'tenant_admin');
+            $query->where('name', 'admin');
         })->get();
 
         $body = $update['has_core']

@@ -8,11 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateLanguageSkill extends CreateRecord
 {
     protected static string $resource = LanguageSkillResource::class;
-
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        $data['tenant_id'] = current_tenant_id();
-
-        return $data;
-    }
 }

@@ -611,8 +611,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
         $evaluationCriteria = $monitoringEvent->evaluation_criteria ?? [];
 
         // Load existing criteria results for pre-filling
-        $existingCriteria = \DB::connection('tenant')
-            ->table('monitoring_event_criteria_results')
+        $existingCriteria = \DB::table('monitoring_event_criteria_results')
             ->where('employee_monitoring_event_execution_id', $record->id)
             ->get();
 

@@ -23,7 +23,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * Schedules for e-mailing saved reports. Part of the Reports module: Report-Builder (Modul `report_builder`).
- * Owners manage their own schedules, tenant admins all of them.
+ * Owners manage their own schedules, admins all of them.
  */
 class ReportScheduleResource extends Resource
 {
@@ -205,13 +205,13 @@ class ReportScheduleResource extends Resource
             ->defaultSort('next_run_at');
     }
 
-    /** Owners see their own schedules, tenant admins all of them. */
+    /** Owners see their own schedules, admins all of them. */
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()->with(['report', 'owner']);
         $user = auth()->user();
 
-        return $user && $user->hasRole('tenant_admin') ? $query : $query->where('user_id', $user?->id ?? 0);
+        return $user && $user->hasRole('admin') ? $query : $query->where('user_id', $user?->id ?? 0);
     }
 
     public static function canEdit(Model $record): bool
@@ -228,7 +228,7 @@ class ReportScheduleResource extends Resource
     {
         $user = auth()->user();
 
-        return $user && ($record->user_id === $user->id || $user->hasRole('tenant_admin'));
+        return $user && ($record->user_id === $user->id || $user->hasRole('admin'));
     }
 
     /** Fields that do not belong to the chosen frequency are cleared, so stale values never linger. */

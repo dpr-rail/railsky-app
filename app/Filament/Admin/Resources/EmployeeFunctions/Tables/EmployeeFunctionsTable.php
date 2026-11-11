@@ -15,9 +15,6 @@ class EmployeeFunctionsTable
     {
         return $table
             ->columns([
-                TextColumn::make('tenant_id')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('employee_id')
                     ->numeric()
                     ->sortable(),

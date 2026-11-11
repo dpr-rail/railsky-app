@@ -135,7 +135,7 @@ class AuthorityReportPdfService
     private function prepareDataContext(AuthorityReport $report, User $user): array
     {
         $employee = $report->employee;
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $drivingLicense = $employee->drivingLicenses()->where('status', 'valid')->first();
         $additionalCertificate = $employee->additionalCertificates()->where('status', 'valid')->first();
 
@@ -380,7 +380,7 @@ class AuthorityReportPdfService
         $reportTypeSlug = str_replace('_', '-', $report->report_type);
         $filename = "{$reportTypeSlug}_{$report->employee->employee_number}_{$timestamp}.pdf";
 
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $tenantId = $tenant ? $tenant->id : 'default';
         $directory = storage_path("app/authority-reports/{$tenantId}");
 
@@ -436,7 +436,7 @@ class AuthorityReportPdfService
     {
         $employee = $report->employee;
         $reportType = $report->report_type;
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $drivingLicense = $employee->drivingLicenses()->where('status', 'valid')->first();
         $submitter = $user;
 
@@ -472,7 +472,7 @@ class AuthorityReportPdfService
         $employee = $report->employee;
         $drivingLicense = $employee->drivingLicenses()->first();
         $execution = $report->monitoringEventExecution;
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $submitter = $user;
 
         return view('pdf.competence-check-declaration', compact(

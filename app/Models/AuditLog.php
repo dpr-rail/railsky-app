@@ -14,7 +14,6 @@ class AuditLog extends Model
     const UPDATED_AT = null;
 
     protected $fillable = [
-        'tenant_id',
         'user_id',
         'user_email',
         'user_name',
@@ -62,11 +61,6 @@ class AuditLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function scopeForTenant(\Illuminate\Database\Eloquent\Builder $query, int $tenantId): \Illuminate\Database\Eloquent\Builder
-    {
-        return $query->where('tenant_id', $tenantId);
     }
 
     public function scopeForModel(\Illuminate\Database\Eloquent\Builder $query, string $type, int $id): \Illuminate\Database\Eloquent\Builder

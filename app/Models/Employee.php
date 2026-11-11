@@ -15,7 +15,6 @@ class Employee extends Model
     use Auditable, HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'user_id',
         'operational_division_id',
         'deployment_location_id',

@@ -18,14 +18,12 @@ beforeEach(function () {
 
 it('employee can have a supervisor', function () {
     $supervisor = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'John',
         'last_name' => 'Manager',
     ]);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
         'first_name' => 'Jane',
@@ -39,24 +37,20 @@ it('employee can have a supervisor', function () {
 
 it('supervisor can have multiple direct reports', function () {
     $supervisor = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
     ]);
 
     $employee3 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
     ]);
@@ -70,20 +64,17 @@ it('supervisor can have multiple direct reports', function () {
 it('employee hierarchy can be traversed upwards', function () {
     // Create 3-level hierarchy: CEO -> Manager -> Employee
     $ceo = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'CEO',
     ]);
 
     $manager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $ceo->id,
         'first_name' => 'Manager',
     ]);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $manager->id,
         'first_name' => 'Employee',
@@ -98,42 +89,35 @@ it('employee hierarchy can be traversed upwards', function () {
 it('employee hierarchy can be traversed downwards', function () {
     // Create hierarchy: CEO with 2 managers, each with 2 employees
     $ceo = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $manager1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $ceo->id,
     ]);
 
     $manager2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $ceo->id,
     ]);
 
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $manager1->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $manager1->id,
     ]);
 
     $employee3 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $manager2->id,
     ]);
 
     $employee4 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $manager2->id,
     ]);
@@ -152,7 +136,6 @@ it('employee hierarchy can be traversed downwards', function () {
 
 it('employee without supervisor returns null', function () {
     $ceo = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => null,
     ]);
@@ -163,24 +146,20 @@ it('employee without supervisor returns null', function () {
 it('employee hierarchy shows correct depth levels', function () {
     // Create 4-level hierarchy
     $level1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $level2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $level1->id,
     ]);
 
     $level3 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $level2->id,
     ]);
 
     $level4 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $level3->id,
     ]);
@@ -199,12 +178,10 @@ it('employee hierarchy shows correct depth levels', function () {
 
 it('employee hierarchy prevents circular references', function () {
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $employee1->id,
     ]);
@@ -219,17 +196,14 @@ it('employee hierarchy prevents circular references', function () {
 
 it('changing supervisor updates hierarchy correctly', function () {
     $supervisor1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $supervisor2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor1->id,
     ]);
@@ -255,18 +229,15 @@ it('changing supervisor updates hierarchy correctly', function () {
 
 it('deleting employee does not cascade delete subordinates', function () {
     $supervisor = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $supervisor->id,
     ]);
@@ -292,41 +263,35 @@ it('hierarchy correctly shows multi-branch organization', function () {
     //  Recruiter SA1 SA2
 
     $ceo = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'CEO',
     ]);
 
     $hrManager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $ceo->id,
         'first_name' => 'HR Manager',
     ]);
 
     $salesManager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $ceo->id,
         'first_name' => 'Sales Manager',
     ]);
 
     $recruiter = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $hrManager->id,
         'first_name' => 'Recruiter',
     ]);
 
     $salesAgent1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $salesManager->id,
         'first_name' => 'Sales Agent 1',
     ]);
 
     $salesAgent2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'supervisor_id' => $salesManager->id,
         'first_name' => 'Sales Agent 2',

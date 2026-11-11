@@ -181,7 +181,7 @@ class EmployeeFieldConfigService
                 ->label($label)
                 ->options(\App\Models\Nationality::getForSelect())
                 ->searchable()
-                ->default(fn () => current_tenant()->default_nationality_code ?? 'DE')
+                ->default(fn () => \App\Models\Settings::current()->default_nationality_code ?? 'DE')
                 ->required($isRequired),
 
             'email' => Forms\Components\TextInput::make($fullName)

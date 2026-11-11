@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 
 class UserProfile extends Page implements HasForms
 {
+    use \App\Filament\Concerns\LockedWhenRestricted;
     use InteractsWithForms;
 
     protected string $view = 'filament.admin.pages.user-profile';

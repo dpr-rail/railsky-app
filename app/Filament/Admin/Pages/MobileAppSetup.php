@@ -170,6 +170,6 @@ class MobileAppSetup extends Page
     {
         // Allow all authenticated tenant users
         // (No subscription requirement for mobile app setup)
-        return auth()->check() && current_tenant();
+        return auth()->check() && \App\Models\Settings::current();
     }
 }

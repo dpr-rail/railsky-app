@@ -14,7 +14,6 @@ class ApiKey extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'created_by_user_id',
         'name',
         'key_hash',
@@ -56,7 +55,6 @@ class ApiKey extends Model
      * @return array ['api_key' => ApiKey, 'plain_text_key' => string]
      */
     public static function generate(
-        int $tenantId,
         int $createdByUserId,
         string $name,
         array $allowedModules,
@@ -76,7 +74,6 @@ class ApiKey extends Model
         $keyHash = Hash::make($plainTextKey);
 
         $apiKey = self::create([
-            'tenant_id' => $tenantId,
             'created_by_user_id' => $createdByUserId,
             'name' => $name,
             'key_hash' => $keyHash,
@@ -239,7 +236,7 @@ class ApiKey extends Model
             $apiFeatureCode = $this->getApiFeatureCode($moduleCode);
 
             // Check if the installation has this API feature enabled
-            if (current_tenant()->hasFeature($apiFeatureCode)) {
+            if (\App\Models\Settings::current()->hasFeature($apiFeatureCode)) {
                 $authorizedModules[] = $moduleCode;
             }
         }

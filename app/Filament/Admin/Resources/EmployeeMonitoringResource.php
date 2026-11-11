@@ -41,7 +41,7 @@ class EmployeeMonitoringResource extends Resource
 
     public static function canAccess(array $parameters = []): bool
     {
-        // Allow access for users with HR, monitoring, or tenant admin permissions
+        // Allow access for users with HR, monitoring, or admin permissions
         // Temporarily allow all authenticated users for testing
         return auth()->check();
     }

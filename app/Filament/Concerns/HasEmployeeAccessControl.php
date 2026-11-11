@@ -78,7 +78,7 @@ trait HasEmployeeAccessControl
      */
     public static function canDelete($record): bool
     {
-        // By default, only tenant admins can delete
+        // By default, only admins can delete
         $user = Auth::user();
 
         if (! $user) {
@@ -89,6 +89,6 @@ trait HasEmployeeAccessControl
             return false;
         }
 
-        return $user->roles()->where('name', 'tenant_admin')->exists();
+        return $user->roles()->where('name', 'admin')->exists();
     }
 }

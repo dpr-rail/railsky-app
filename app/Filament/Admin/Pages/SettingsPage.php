@@ -52,7 +52,7 @@ class SettingsPage extends Page
 
     public function getTabStatuses(): array
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         if (! $tenant) {
             return [];
         }

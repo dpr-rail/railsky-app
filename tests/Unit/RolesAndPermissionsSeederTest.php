@@ -27,14 +27,14 @@ it('seeds one CRUD permission set per registered Resource and one view permissio
     }
 });
 
-it('grants tenant_admin every generated permission', function () {
+it('grants admin every generated permission', function () {
     (new RolesAndPermissionsSeeder)->run();
 
-    $tenantAdmin = Role::where('name', 'tenant_admin')->firstOrFail();
+    $tenantAdmin = Role::where('name', 'admin')->firstOrFail();
     $allPermissionNames = Permission::where('name', '!=', 'impersonate_users')->pluck('name');
 
     foreach ($allPermissionNames as $name) {
-        expect($tenantAdmin->hasPermissionTo($name))->toBeTrue("Expected tenant_admin to have {$name}");
+        expect($tenantAdmin->hasPermissionTo($name))->toBeTrue("Expected admin to have {$name}");
     }
 
     expect($tenantAdmin->hasPermissionTo('impersonate_users'))->toBeFalse();

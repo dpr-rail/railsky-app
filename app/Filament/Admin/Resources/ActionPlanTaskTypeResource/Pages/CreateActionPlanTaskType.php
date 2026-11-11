@@ -8,9 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateActionPlanTaskType extends CreateRecord
 {
     protected static string $resource = ActionPlanTaskTypeResource::class;
-
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        return $data;
-    }
 }

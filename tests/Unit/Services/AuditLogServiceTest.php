@@ -8,7 +8,7 @@ use App\Services\AuditLogService;
 beforeEach(function () {
     $this->service = app(AuditLogService::class);
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
 });
 
 it('log() writes a record to the audit_logs table', function () {
@@ -22,7 +22,6 @@ it('log() writes a record to the audit_logs table', function () {
         'is_primary' => true,
     ]);
     $employee = Employee::factory()->make([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $division->id,
     ]);
     // Save without triggering Auditable (we test the service directly)
@@ -53,7 +52,6 @@ it('log() redacts password in new_values', function () {
         'is_primary' => true,
     ]);
     $employee = Employee::factory()->make([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $division->id,
     ]);
     $employee->saveQuietly();
@@ -79,7 +77,6 @@ it('log() redacts token and api_key in old_values', function () {
         'is_primary' => true,
     ]);
     $employee = Employee::factory()->make([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $division->id,
     ]);
     $employee->saveQuietly();
@@ -107,7 +104,6 @@ it('log() stores null user_id when no user is authenticated', function () {
         'is_primary' => true,
     ]);
     $employee = Employee::factory()->make([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $division->id,
     ]);
     $employee->saveQuietly();
@@ -130,7 +126,6 @@ it('log() computes changed_fields from old and new values', function () {
         'is_primary' => true,
     ]);
     $employee = Employee::factory()->make([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $division->id,
     ]);
     $employee->saveQuietly();

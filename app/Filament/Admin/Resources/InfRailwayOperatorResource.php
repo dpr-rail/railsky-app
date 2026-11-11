@@ -127,7 +127,7 @@ class InfRailwayOperatorResource extends Resource
                     ->color('warning')
                     ->action(function (InfRailwayOperator $record) {
                         try {
-                            app(ReservailSyncService::class)->syncRailwayOperator($record, current_tenant());
+                            app(ReservailSyncService::class)->syncRailwayOperator($record, \App\Models\Settings::current());
                             $record->refresh();
                             Notification::make()->success()
                                 ->title(__('railsky.infrastructure.railway_operator.messages.synced'))

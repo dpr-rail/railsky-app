@@ -12,7 +12,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     description="A complete representation of an employee with all related data.",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="string", example="tenant1"),
  *     @OA\Property(property="first_name", type="string", example="John"),
  *     @OA\Property(property="last_name", type="string", example="Doe"),
  *     @OA\Property(property="date_of_birth", type="string", format="date", example="1990-01-01"),
@@ -138,7 +137,6 @@ class EmployeeCompleteResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            // tenant_id not needed - all data is already in tenant context
 
             // Basic info
             'employee_number' => $this->employee_number,

@@ -11,7 +11,7 @@
     try {
         if (auth()->check()) {
             $context = current_module_context();
-            $tenant  = current_tenant();
+            $tenant  = \App\Models\Settings::current();
 
             if ($context === 'infrastructure' && $tenant?->hasModule('infrastructure_module')) {
                 $lineService = app(InfLineAccessService::class);

@@ -113,7 +113,7 @@ class EmployeeResource extends Resource
                                             ->options(\App\Models\Nationality::getForSelect())
                                             ->searchable()
                                             ->required()
-                                            ->default(fn () => current_tenant()->default_nationality_code ?? 'DE'),
+                                            ->default(fn () => \App\Models\Settings::current()->default_nationality_code ?? 'DE'),
                                         Forms\Components\Select::make('gender')
                                             ->label(t('railsky.labels.gender'))
                                             ->options([

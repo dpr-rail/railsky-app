@@ -58,7 +58,7 @@ class RolesAndPermissionsSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'impersonate_users', 'guard_name' => 'web']);
 
         // Tenant Admin - has every generated Resource/Page permission
-        $tenantAdmin = Role::firstOrCreate(['name' => 'tenant_admin', 'guard_name' => 'web']);
+        $tenantAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $tenantAdmin->givePermissionTo($allPermissions);
 
         $this->command?->info('Roles and permissions seeded successfully!');

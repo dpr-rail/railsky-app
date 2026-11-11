@@ -162,7 +162,7 @@ class LearningRecordService
         // If confirming user provided, verify they are the trainer
         if ($confirmingUserId !== null) {
             if (! $record->trainer || $record->trainer->user_id !== $confirmingUserId) {
-                throw new \Exception('You are not authorized to confirm this learning record.');
+                throw new \Illuminate\Auth\Access\AuthorizationException('You are not authorized to confirm this learning record.');
             }
         }
 
@@ -188,7 +188,7 @@ class LearningRecordService
     {
         // Verify rejecting user is the trainer
         if (! $record->trainer || $record->trainer->user_id !== $rejectingUserId) {
-            throw new \Exception('You are not authorized to reject this learning record.');
+            throw new \Illuminate\Auth\Access\AuthorizationException('You are not authorized to reject this learning record.');
         }
 
         $record->update([

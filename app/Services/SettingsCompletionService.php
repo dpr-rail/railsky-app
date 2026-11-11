@@ -45,15 +45,15 @@ class SettingsCompletionService
 
     private function checkGeneral(Settings $tenant): string
     {
-        // In multi-database tenancy, users live in tenant DB — no tenant_id column
-        $hasAdmin = User::where('user_type', 'tenant_admin')->exists();
+        // Any administrator account
+        $hasAdmin = User::where('user_type', 'admin')->exists();
 
         return $hasAdmin ? 'complete' : 'incomplete';
     }
 
     private function checkDivisions(Settings $tenant): string
     {
-        // Operational divisions are in tenant DB — no tenant_id column
+        // Operational divisions
         $hasDivision = OperationalDivision::exists();
         if (! $hasDivision) {
             return 'incomplete';
@@ -115,7 +115,7 @@ class SettingsCompletionService
             return 'unavailable';
         }
 
-        // InfLines are global (no tenant_id), check if any exist
+        // Check if any InfLines exist
         $hasLine = InfLine::exists();
 
         return $hasLine ? 'complete' : 'incomplete';

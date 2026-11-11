@@ -12,7 +12,7 @@ class ExamCertificatePolicy
      */
     public function view(User $user, ExamCertificate $certificate): bool
     {
-        // Tenant admin can view all certificates
+        // admin can view all certificates
         if ($user->isTenantAdmin()) {
             return true;
         }
@@ -61,7 +61,7 @@ class ExamCertificatePolicy
      */
     public function delete(User $user, ExamCertificate $certificate): bool
     {
-        // Only tenant admin can delete certificates
+        // Only admin can delete certificates
         return $user->isTenantAdmin();
     }
 }

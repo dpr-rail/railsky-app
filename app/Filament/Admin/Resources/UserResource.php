@@ -97,7 +97,7 @@ class UserResource extends Resource
                             Select::make('user_type')
                                 ->required()
                                 ->options([
-                                    'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                                    'admin' => __('railsky.options.user_type.admin'),
                                     'user' => __('railsky.options.user_type.user'),
                                 ])
                                 ->default('user'),
@@ -166,11 +166,11 @@ class UserResource extends Resource
 
                 BadgeColumn::make('user_type')
                     ->colors([
-                        'warning' => 'tenant_admin',
+                        'warning' => 'admin',
                         'success' => 'tenant_user',
                     ])
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                        'admin' => __('railsky.options.user_type.admin'),
                         'tenant_user' => __('railsky.options.user_type.user'),
                         default => $state,
                     }),
@@ -192,7 +192,7 @@ class UserResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('user_type')
                     ->options([
-                        'tenant_admin' => __('railsky.options.user_type.tenant_admin'),
+                        'admin' => __('railsky.options.user_type.admin'),
                         'user' => __('railsky.options.user_type.user'),
                     ]),
             ])
@@ -211,8 +211,8 @@ class UserResource extends Resource
                 Actions\DeleteAction::make()
                     ->before(function (User $record) {
                         // Prevent deletion of the last admin
-                        if ($record->user_type === 'tenant_admin') {
-                            $adminCount = User::where('user_type', 'tenant_admin')->count();
+                        if ($record->user_type === 'admin') {
+                            $adminCount = User::where('user_type', 'admin')->count();
 
                             if ($adminCount <= 1) {
                                 throw new \Exception('Cannot delete the last admin.');
@@ -230,7 +230,7 @@ class UserResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->whereIn('user_type', ['tenant_admin', 'user']);
+            ->whereIn('user_type', ['admin', 'user']);
     }
 
     public static function getPages(): array

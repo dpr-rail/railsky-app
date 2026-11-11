@@ -912,7 +912,7 @@ Danach `config/resource_modules.php` ergänzen und `php artisan modules:assign-r
 **✅ Sowohl den positiven als auch den negativen Fall testen:**
 ```php
 it('blocks a user without the matching module permission from a gated resource', function () {
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $user->syncRoles([]); // Rolle ohne Berechtigungen
 
     $this->actingAs($user)->get('/employees')->assertForbidden();
@@ -925,7 +925,7 @@ it('lets a role scoped to a single module through, but not other modules', funct
         'update_infrastructure_module', 'delete_infrastructure_module',
     ]);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     $user->syncRoles([$role]);
 
     $this->actingAs($user);

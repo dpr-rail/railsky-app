@@ -235,7 +235,7 @@ class InfLineResource extends Resource
                     ->color('warning')
                     ->action(function (InfLine $record) {
                         try {
-                            $tenant = current_tenant();
+                            $tenant = \App\Models\Settings::current();
                             $service = app(ReservailSyncService::class);
                             $service->syncLine($record, $tenant);
                             $record->refresh();

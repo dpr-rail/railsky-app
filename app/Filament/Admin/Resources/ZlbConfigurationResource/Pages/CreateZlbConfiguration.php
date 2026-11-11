@@ -8,9 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateZlbConfiguration extends CreateRecord
 {
     protected static string $resource = ZlbConfigurationResource::class;
-
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        return $data;
-    }
 }

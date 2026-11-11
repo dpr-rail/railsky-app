@@ -33,11 +33,11 @@ class TrainingApiController extends Controller
         $user = $request->user();
         $employeeId = $user->employee_id;
 
-        $isTenantAdmin = $user->hasRole('tenant_admin') || $user->user_type === 'tenant_admin';
+        $isAdmin = $user->hasRole('admin') || $user->user_type === 'admin';
 
-        $isTrainee = $isTenantAdmin || $user->hasRole('Trainee');
+        $isTrainee = $isAdmin || $user->hasRole('Trainee');
 
-        $isTrainer = $isTenantAdmin
+        $isTrainer = $isAdmin
             || $user->hasRole('Trainer')
             || $user->hasRole('TrainingManager')
             || $user->can('confirm_learning_record')
@@ -241,7 +241,7 @@ class TrainingApiController extends Controller
 
     /**
      * Resolves a content/route-location learning record by type+id and verifies the authenticated
-     * user is the trainer on record (or a tenant admin).
+     * user is the trainer on record (or a admin).
      */
     protected function resolveRecordAsTrainer(Request $request, string $type, int $id)
     {
@@ -254,10 +254,10 @@ class TrainingApiController extends Controller
         $record = $modelClass::findOrFail($id);
         $user = $request->user();
 
-        $isTenantAdmin = $user->hasRole('tenant_admin') || $user->user_type === 'tenant_admin';
+        $isAdmin = $user->hasRole('admin') || $user->user_type === 'admin';
         $isAssignedTrainer = $record->trainer_employee_id && $record->trainer_employee_id === $user->employee_id;
 
-        if (! $isTenantAdmin && ! $isAssignedTrainer) {
+        if (! $isAdmin && ! $isAssignedTrainer) {
             abort(403, 'You are not the trainer for this learning record.');
         }
 
@@ -273,7 +273,7 @@ class TrainingApiController extends Controller
         $assignment = TrainingAssignment::findOrFail($assignmentId);
         $user = $request->user();
 
-        $isTenantAdmin = $user->hasRole('tenant_admin') || $user->user_type === 'tenant_admin';
+        $isAdmin = $user->hasRole('admin') || $user->user_type === 'admin';
         $isOwner = $assignment->employee_id === $user->employee_id;
         $isTrainer = TrainingContentLearningRecord::where('training_assignment_id', $assignmentId)
             ->where('trainer_employee_id', $user->employee_id)
@@ -282,7 +282,7 @@ class TrainingApiController extends Controller
                 ->where('trainer_employee_id', $user->employee_id)
                 ->exists();
 
-        if (! $isTenantAdmin && ! $isOwner && ! $isTrainer) {
+        if (! $isAdmin && ! $isOwner && ! $isTrainer) {
             abort(403, 'You do not have access to this training assignment.');
         }
 

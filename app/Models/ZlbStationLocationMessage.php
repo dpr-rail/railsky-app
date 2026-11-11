@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * ZLB Station Location Message — predefined free-text messages per Zuglaufstelle.
- * Tenant admin configures these; user selects one to pre-fill section f) Freitext.
+ * admin configures these; user selects one to pre-fill section f) Freitext.
  * Module: Infrastructure — Feature: inf_train_control
  */
 class ZlbStationLocationMessage extends Model

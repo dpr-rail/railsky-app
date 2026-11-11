@@ -24,7 +24,7 @@ function setUpSmokeTestAdmin(): User
     app(ModuleAccessService::class)->clearCache();
     Settings::current()->update(['setup_completed' => true]);
 
-    $user = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => true]);
+    $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);
     test()->actingAs($user);
 
     return $user;

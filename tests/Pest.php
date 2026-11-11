@@ -83,10 +83,10 @@ function createUser(array $attributes = []): \App\Models\User
 function actingAsTenantAdmin(?\App\Models\Settings $tenant = null): \App\Models\User
 {
     $tenant = $tenant ?? createTenant();
-    $user = createUser(['tenant_id' => $tenant->id]);
+    $user = createUser([]);
 
-    // Assign tenant_admin role if roles are implemented
-    // $user->assignRole('tenant_admin');
+    // Assign admin role if roles are implemented
+    // $user->assignRole('admin');
 
     test()->actingAs($user);
 

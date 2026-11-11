@@ -5,7 +5,6 @@ namespace App\Filament\Admin\Pages;
 use App\Models\InstalledModule;
 use App\Models\Settings;
 use App\Services\ModuleAccessService;
-use App\Services\TenantDataDeletionService;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -25,6 +24,7 @@ use Filament\Schemas\Schema;
  */
 class ModuleSettings extends Page implements HasForms
 {
+    use \App\Filament\Concerns\LockedWhenRestricted;
     use InteractsWithForms;
 
     protected static ?string $slug = 'module-settings';
@@ -121,51 +121,6 @@ class ModuleSettings extends Page implements HasForms
 
         if ($wasPending) {
             $this->redirect(route('filament.admin.pages.dashboard'));
-        }
-    }
-
-    /**
-     * Modules currently disabled — eligible for the "wipe all data" danger-zone action.
-     */
-    public function getDisabledModules()
-    {
-        return InstalledModule::query()->modules()->where('is_enabled', false)->orderBy('sort_order')->get();
-    }
-
-    /**
-     * Permanently delete all data for a disabled module. Requires the module
-     * to still be disabled (canDeleteModuleData) and double confirmation in the view.
-     */
-    public function deleteModuleData(string $moduleCode): void
-    {
-        $settings = Settings::current();
-        $deletionService = app(TenantDataDeletionService::class);
-
-        if (! $deletionService->canDeleteModuleData($settings, $moduleCode)) {
-            Notification::make()
-                ->danger()
-                ->title(__('railsky.admin.module_settings.deletion_not_possible_title'))
-                ->body(__('railsky.admin.module_settings.deletion_not_possible_body'))
-                ->send();
-
-            return;
-        }
-
-        try {
-            $auditLog = $deletionService->deleteModuleData($settings, $moduleCode);
-
-            Notification::make()
-                ->success()
-                ->title(__('railsky.admin.module_settings.deletion_success_title'))
-                ->body(__('railsky.admin.module_settings.deletion_success_body', ['module' => $moduleCode, 'count' => $auditLog['total_records_deleted']]))
-                ->persistent()
-                ->send();
-        } catch (\Throwable $e) {
-            Notification::make()
-                ->danger()
-                ->title(__('railsky.admin.module_settings.deletion_failed_title'))
-                ->body(__('railsky.admin.module_settings.deletion_failed_body', ['message' => $e->getMessage()]))
-                ->send();
         }
     }
 }

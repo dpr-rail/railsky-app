@@ -89,7 +89,7 @@ class ListInfTrainPaths extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = current_tenant();
+                    $tenant = \App\Models\Settings::current();
                     if (! $tenant) {
                         Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 

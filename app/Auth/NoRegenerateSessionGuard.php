@@ -8,7 +8,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 /**
  * Custom SessionGuard that does NOT regenerate session on login.
  *
- * This works around Livewire cookie issues in multi-tenancy.
+ * This works around Livewire cookie issues.
  *
  * SECURITY WARNING: This makes the app vulnerable to session fixation attacks.
  * Use only for development or ensure other security measures are in place.

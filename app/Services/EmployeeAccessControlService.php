@@ -16,8 +16,6 @@ use Illuminate\Support\Facades\Cache;
  * - Deployment Location (Einsatzstelle)
  * - Function assignments
  * - Direct employee assignments
- *
- * NOTE: Uses multi-database tenancy - no tenant_id checks needed
  */
 class EmployeeAccessControlService
 {
@@ -46,7 +44,7 @@ class EmployeeAccessControlService
         // Get user's employee record
         $userEmployee = $user->employee;
 
-        // If user has no employee record, check if they're tenant admin
+        // If user has no employee record, check if they're admin
         if (! $userEmployee) {
             return $this->getTenantAdminAccessibleEmployees($user);
         }
@@ -83,7 +81,7 @@ class EmployeeAccessControlService
     {
         $subordinates = collect();
 
-        // Direct reports (no tenant_id needed - multi-database tenancy)
+        // Direct reports (single installation)
         $directReports = Employee::where('supervisor_id', $supervisor->id)->get();
 
         foreach ($directReports as $subordinate) {
@@ -110,7 +108,7 @@ class EmployeeAccessControlService
             return [];
         }
 
-        // Get all employees in these divisions (no tenant_id needed)
+        // Get all employees in these divisions
         return Employee::whereHas('divisionAssignments', function ($query) use ($divisionIds) {
             $query->whereIn('operational_division_id', $divisionIds);
         })
@@ -127,7 +125,7 @@ class EmployeeAccessControlService
             return [];
         }
 
-        // No tenant_id needed - multi-database tenancy
+        // Single installation: no further scoping
         return Employee::where('deployment_location', $employee->deployment_location)
             ->pluck('id')
             ->toArray();
@@ -147,7 +145,7 @@ class EmployeeAccessControlService
             return [];
         }
 
-        // Get all employees with these functions (no tenant_id needed)
+        // Get all employees with these functions
         return Employee::whereHas('functionAssignments', function ($query) use ($functionIds) {
             $query->whereIn('employee_function_id', $functionIds);
         })
@@ -156,22 +154,21 @@ class EmployeeAccessControlService
     }
 
     /**
-     * Get accessible employees for tenant admin without employee record
+     * Get accessible employees for admin without employee record
      */
     private function getTenantAdminAccessibleEmployees(User $user): array
     {
-        // Check if user is tenant admin (implement based on your role system)
+        // Check if user is admin (implement based on your role system)
         if ($this->isTenantAdmin($user)) {
             return $this->getAllTenantEmployeeIds();
         }
 
-        // No employee record and not tenant admin = no access
+        // No employee record and not admin = no access
         return [];
     }
 
     /**
-     * Get all employee IDs for the current tenant
-     * (multi-database tenancy - already scoped to tenant DB)
+     * Get all employee IDs of this installation
      */
     private function getAllTenantEmployeeIds(): array
     {
@@ -187,11 +184,11 @@ class EmployeeAccessControlService
     }
 
     /**
-     * Check if user is tenant admin
+     * Check if user is admin
      */
     private function isTenantAdmin(User $user): bool
     {
-        return $user->roles()->where('name', 'tenant_admin')->exists();
+        return $user->roles()->where('name', 'admin')->exists();
     }
 
     /**
@@ -219,8 +216,7 @@ class EmployeeAccessControlService
      */
     public function clearRelatedUsersCache(Employee $employee): void
     {
-        // Get all users in the current tenant database
-        // (multi-database tenancy - already scoped to tenant DB)
+        // Get all users of this installation
         $relatedUsers = User::all();
 
         foreach ($relatedUsers as $user) {

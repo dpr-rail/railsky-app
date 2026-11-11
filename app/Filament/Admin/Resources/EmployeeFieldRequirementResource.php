@@ -52,7 +52,7 @@ class EmployeeFieldRequirementResource extends Resource
     protected static ?int $navigationSort = 50;
 
     /**
-     * Access control - only for tenant_admin users
+     * Access control - only for admin users
      */
     public static function canViewAny(): bool
     {
@@ -62,8 +62,8 @@ class EmployeeFieldRequirementResource extends Resource
             return false;
         }
 
-        // Only tenant_admin can configure fields
-        return $user->user_type === 'tenant_admin';
+        // Only admin can configure fields
+        return $user->user_type === 'admin';
     }
 
     /**

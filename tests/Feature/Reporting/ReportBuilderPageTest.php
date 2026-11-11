@@ -60,8 +60,8 @@ it('is blocked without the view permission', function () {
 });
 
 it('runs a definition and returns a pivot result', function () {
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
     $div = OperationalDivision::create(['name' => 'Div A', 'code' => 'DVA', 'type' => 'eiu', 'status' => 'active', 'is_primary' => true]);
     Employee::factory()->count(2)->create(['operational_division_id' => $div->id]);
     app(OperationalDivisionAccessService::class)->setActiveDivision($div);

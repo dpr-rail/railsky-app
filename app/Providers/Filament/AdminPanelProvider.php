@@ -115,6 +115,26 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->login()
+            ->multiFactorAuthentication([
+                \Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable(),
+                \Filament\Auth\MultiFactor\Email\EmailAuthentication::make(),
+            ])
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                function () {
+                    $sso = app(\App\Services\SsoService::class);
+                    if (! $sso->isEnabled()) {
+                        return '';
+                    }
+                    $hide = ! $sso->passwordLoginAllowed() && ! request()->boolean('local');
+
+                    return new HtmlString(
+                        ($hide ? '<style>.fi-simple-main form.fi-form{display:none}</style>' : '')
+                        .'<a href="'.e(route('sso.redirect')).'" class="fi-btn fi-color-primary fi-btn-color-primary" style="display:block;margin-top:1rem;text-align:center;padding:.5rem 1rem;border-radius:.5rem;background:rgb(var(--primary-600));color:#fff">'
+                        .e($sso->get('button_label') ?: __('railsky.admin.sso.login_button')).'</a>'
+                    );
+                }
+            )
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors($this->getThemeColors())
             ->brandName('RailSky')
@@ -500,7 +520,7 @@ class AdminPanelProvider extends PanelProvider
         // During config phase, auth might not be available yet
         try {
             if (auth()->check()) {
-                $tenant = current_tenant();
+                $tenant = \App\Models\Settings::current();
 
                 if ($tenant->design_theme_id) {
                     return $tenant->designTheme;

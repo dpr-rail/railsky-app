@@ -191,8 +191,6 @@ class OperatingUnitResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        // In multi-database tenancy, no tenant_id filter needed
-        // Data is already isolated in separate tenant database
         return parent::getEloquentQuery()
             ->withoutGlobalScopes([
                 \Illuminate\Database\Eloquent\SoftDeletingScope::class,

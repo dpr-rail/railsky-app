@@ -14,7 +14,7 @@ use App\Services\TrainingProgressService;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
     $this->actingAs($this->user);
     $this->service = app(LearningRecordService::class);
     $this->progressService = app(TrainingProgressService::class);
@@ -27,8 +27,8 @@ beforeEach(function () {
         'is_primary' => true,
     ]);
 
-    $trainee = Employee::factory()->create(['tenant_id' => $this->tenant->id, 'operational_division_id' => $division->id]);
-    $manager = Employee::factory()->create(['tenant_id' => $this->tenant->id, 'operational_division_id' => $division->id]);
+    $trainee = Employee::factory()->create(['operational_division_id' => $division->id]);
+    $manager = Employee::factory()->create(['operational_division_id' => $division->id]);
 
     $this->assignment = TrainingAssignment::factory()->create([
         'employee_id' => $trainee->id,

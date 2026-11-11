@@ -16,8 +16,7 @@ class CreateApiKey extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        // Add tenant_id and created_by_user_id
-        $data['tenant_id'] = current_tenant()->id;
+        // Add created_by_user_id
         $data['created_by_user_id'] = auth()->id();
 
         return $data;
@@ -27,7 +26,6 @@ class CreateApiKey extends CreateRecord
     {
         // Generate API key using model method
         $result = ApiKey::generate(
-            tenantId: $data['tenant_id'],
             createdByUserId: $data['created_by_user_id'],
             name: $data['name'],
             allowedModules: $data['allowed_modules'] ?? [],

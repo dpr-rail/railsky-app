@@ -7,7 +7,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
     $this->actingAs($this->user);
 
     $this->division = OperationalDivision::create([
@@ -21,7 +21,6 @@ beforeEach(function () {
 
 it('records a created event when an employee is created', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -33,13 +32,11 @@ it('records a created event when an employee is created', function () {
     expect($log)->not->toBeNull()
         ->and($log->new_values)->not->toBeEmpty()
         ->and($log->old_values)->toBeEmpty()
-        ->and($log->user_id)->toBe($this->user->id)
-        ->and($log->tenant_id)->toBe($this->tenant->id);
+        ->and($log->user_id)->toBe($this->user->id);
 });
 
 it('records an updated event with only changed fields', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Hans',
     ]);
@@ -59,7 +56,6 @@ it('records an updated event with only changed fields', function () {
 
 it('records a deleted event when an employee is soft-deleted', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -77,7 +73,7 @@ it('records a deleted event when an employee is soft-deleted', function () {
 });
 
 it('audit log is immutable — save on existing record returns false', function () {
-    $log = AuditLog::factory()->create(['tenant_id' => $this->tenant->id]);
+    $log = AuditLog::factory()->create([]);
 
     $log->event = 'tampered';
     $result = $log->save();
@@ -89,7 +85,7 @@ it('audit log is immutable — save on existing record returns false', function 
 });
 
 it('audit log is immutable — delete returns false', function () {
-    $log = AuditLog::factory()->create(['tenant_id' => $this->tenant->id]);
+    $log = AuditLog::factory()->create([]);
 
     $result = $log->delete();
 
@@ -99,7 +95,7 @@ it('audit log is immutable — delete returns false', function () {
 
 it('excludes password from audit log new_values', function () {
     // User has 'password' in $hidden which getAuditableAttributes() excludes
-    $user = User::factory()->create(['tenant_id' => $this->tenant->id]);
+    $user = User::factory()->create([]);
 
     $log = AuditLog::where('auditable_type', User::class)
         ->where('auditable_id', $user->id)
@@ -115,7 +111,6 @@ it('stores null user_id when no user is authenticated', function () {
     app('auth')->forgetGuards();
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 

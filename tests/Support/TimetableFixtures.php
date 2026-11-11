@@ -39,8 +39,8 @@ final class TimetableFixtures
     public static function admin(): User
     {
         Gate::before(fn () => true);
-        $user = User::factory()->create(['is_active' => true, 'user_type' => 'tenant_admin']);
-        $user->assignRole(Role::findOrCreate('tenant_admin', 'web'));
+        $user = User::factory()->create(['is_active' => true, 'user_type' => 'admin']);
+        $user->assignRole(Role::findOrCreate('admin', 'web'));
 
         return $user;
     }

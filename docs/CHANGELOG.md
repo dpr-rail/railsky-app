@@ -12,6 +12,12 @@ tell admins which of their enabled modules a new release affects.
 
 ## [Unreleased]
 
+- [core] Two-factor authentication now uses Filament's built-in multi-factor login: authenticator app
+  (with recovery codes) or e-mail code, enforced at the web login. Existing authenticator setups keep working.
+  Previously the second factor was never asked for at web login.
+- [sso] New optional feature "Single Sign-On (OIDC)": log in through an OpenID Connect identity
+  provider, linking to existing users by verified e-mail (no auto-provisioning); configured under
+  Settings → Single Sign-On. See `docs/administration/sso.md`.
 - [report_builder] New module "Reports": a report builder with drag & drop designer —
   pivot, detail list, distribution, time series (incl. burn-up/burn-down) and KPI reports,
   19 chart types (Apache ECharts, bundled, no CDN), automatic joins across related tables,

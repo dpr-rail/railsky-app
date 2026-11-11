@@ -175,10 +175,10 @@ class OperationalDivisionAccessService
             return false;
         }
         if (method_exists($user, 'hasAnyRole')) {
-            return $user->hasAnyRole(['tenant_admin']);
+            return $user->hasAnyRole(['admin']);
         }
 
-        return ($user->user_type ?? '') === 'tenant_admin';
+        return ($user->user_type ?? '') === 'admin';
     }
 
     public function clearUserCache(?User $user = null): void

@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,20 +15,21 @@ use Lab404\Impersonate\Models\Impersonate;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication
 {
     use Auditable, HasApiTokens, HasFactory, HasRoles, Impersonate, Notifiable;
 
     protected $fillable = [
-        'tenant_id',
         'employee_id',
         'name',
         'email',
         'password',
-        'user_type', // 'tenant_admin', 'user'
+        'user_type', // 'admin', 'user'
         'is_active',
         'google2fa_secret',
         'google2fa_enabled',
+        'google2fa_recovery_codes',
+        'has_email_authentication',
         'last_login_at',
         'timezone',
         'locale',
@@ -38,6 +42,7 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'remember_token',
         'google2fa_secret',
+        'google2fa_recovery_codes',
     ];
 
     protected function casts(): array
@@ -47,6 +52,8 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'is_active' => 'boolean',
             'google2fa_enabled' => 'boolean',
+            'google2fa_recovery_codes' => 'encrypted:array',
+            'has_email_authentication' => 'boolean',
             'last_login_at' => 'datetime',
             'preferences' => 'array',
         ];
@@ -91,7 +98,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function isTenantAdmin(): bool
     {
-        return $this->user_type === 'tenant_admin';
+        return $this->user_type === 'admin';
     }
 
     public function canImpersonate(): bool
@@ -101,7 +108,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function canBeImpersonated(): bool
     {
-        return $this->user_type !== 'tenant_admin';
+        return $this->user_type !== 'admin';
     }
 
     public function canAccessFilament(): bool
@@ -119,6 +126,47 @@ class User extends Authenticatable implements FilamentUser
     public function getFilamentName(): string
     {
         return $this->name;
+    }
+
+    // --- Filament multi-factor authentication ---------------------------------
+
+    public function getAppAuthenticationSecret(): ?string
+    {
+        // google2fa_enabled guards against legacy unconfirmed secrets.
+        return $this->google2fa_enabled ? $this->google2fa_secret : null;
+    }
+
+    public function saveAppAuthenticationSecret(?string $secret): void
+    {
+        $this->forceFill([
+            'google2fa_secret' => $secret,
+            'google2fa_enabled' => filled($secret),
+        ])->save();
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return $this->email;
+    }
+
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->google2fa_recovery_codes;
+    }
+
+    public function saveAppAuthenticationRecoveryCodes(?array $codes): void
+    {
+        $this->forceFill(['google2fa_recovery_codes' => $codes])->save();
+    }
+
+    public function hasEmailAuthentication(): bool
+    {
+        return (bool) $this->has_email_authentication;
+    }
+
+    public function toggleEmailAuthentication(bool $condition): void
+    {
+        $this->forceFill(['has_email_authentication' => $condition])->save();
     }
 
     public function has2FAEnabled(): bool

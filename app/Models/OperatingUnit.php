@@ -13,7 +13,6 @@ class OperatingUnit extends Model
     protected $table = 'operational_divisions';
 
     protected $fillable = [
-        // No tenant_id in multi-database tenancy
         'name',
         'code',
         'type', // 'eiu' or 'evu'

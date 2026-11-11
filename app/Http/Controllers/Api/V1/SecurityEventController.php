@@ -41,7 +41,7 @@ class SecurityEventController extends Controller
         ]);
 
         // Apply authorization filters
-        if (! $user->hasRole('tenant_admin')) {
+        if (! $user->hasRole('admin')) {
             $query->where(function ($q) use ($user) {
                 $q->where('reported_by_employee_id', $user->employee_id)
                     ->orWhere('assigned_to_employee_id', $user->employee_id);
@@ -93,7 +93,7 @@ class SecurityEventController extends Controller
         $user = $request->user();
 
         // Check authorization
-        if (! $user->hasRole('tenant_admin')) {
+        if (! $user->hasRole('admin')) {
             if ($securityEvent->reported_by_employee_id !== $user->employee_id &&
                 $securityEvent->assigned_to_employee_id !== $user->employee_id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
@@ -227,7 +227,7 @@ class SecurityEventController extends Controller
         $user = $request->user();
 
         // Check authorization
-        if (! $user->hasRole('tenant_admin')) {
+        if (! $user->hasRole('admin')) {
             if ($securityEvent->assigned_to_employee_id !== $user->employee_id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
             }

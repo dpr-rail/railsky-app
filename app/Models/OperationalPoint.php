@@ -11,7 +11,6 @@ class OperationalPoint extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'tenant_id',
         'operational_point_id',
         'name',
         'description',

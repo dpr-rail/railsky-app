@@ -42,9 +42,9 @@ beforeEach(function () {
     Permission::findOrCreate('view_employee', 'web');
     $this->user->givePermissionTo('view_employee');
     // HasEmployeeAccessControl grants a user with no linked Employee record full visibility
-    // only if they hold the tenant_admin role — needed to view an arbitrary employee record.
-    Role::findOrCreate('tenant_admin', 'web');
-    $this->user->assignRole('tenant_admin');
+    // only if they hold the admin role — needed to view an arbitrary employee record.
+    Role::findOrCreate('admin', 'web');
+    $this->user->assignRole('admin');
 
     InstalledModule::create([
         'code' => 'personal_management',
@@ -378,7 +378,7 @@ it('defaults start_date to today and suspended_by to the current user\'s employe
     $employee = Employee::factory()->create(['employee_number' => 'OVW-009']);
     $suspendingEmployee = Employee::factory()->create(['employee_number' => 'OVW-010']);
     // Once a user is linked to an Employee record, EmployeeAccessControlService stops treating
-    // "tenant_admin" as an automatic all-access shortcut (that only applies to users with no
+    // "admin" as an automatic all-access shortcut (that only applies to users with no
     // linked employee at all) — hr_manager is the role that restores full visibility here too.
     Role::findOrCreate('hr_manager', 'web');
     $this->user->assignRole('hr_manager');

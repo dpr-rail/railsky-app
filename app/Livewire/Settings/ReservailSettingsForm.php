@@ -24,7 +24,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
 
     public function mount(): void
     {
-        $settings = current_tenant()->reservail_settings ?? [];
+        $settings = \App\Models\Settings::current()->reservail_settings ?? [];
 
         $this->form->fill([
             'reservail_url' => $settings['url'] ?? null,
@@ -90,7 +90,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
     {
         $data = $this->form->getState();
 
-        current_tenant()->update([
+        \App\Models\Settings::current()->update([
             'reservail_settings' => [
                 'url' => $data['reservail_url'] ?? null,
                 'api_token' => $data['reservail_api_token'] ?? null,
@@ -107,7 +107,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
 
     public function syncMasterDataToReservail(): void
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
         $settings = $tenant->reservail_settings ?? [];
 
         if (empty($settings['url']) || empty($settings['admin_token'])) {

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\InstalledModule;
+use App\Support\Restrictions;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -16,6 +17,10 @@ class ModuleAccessService
 
     public function isModuleEnabled(string $moduleCode): bool
     {
+        if (Restrictions::hides($moduleCode)) {
+            return false;
+        }
+
         return Cache::remember(
             "installed_module_{$moduleCode}",
             self::CACHE_TTL,
@@ -28,6 +33,10 @@ class ModuleAccessService
 
     public function isFeatureEnabled(string $featureCode): bool
     {
+        if (Restrictions::hides($featureCode)) {
+            return false;
+        }
+
         return Cache::remember(
             "installed_feature_{$featureCode}",
             self::CACHE_TTL,
@@ -57,20 +66,24 @@ class ModuleAccessService
 
     public function getEnabledModuleCodes(): array
     {
-        return Cache::remember(
+        $codes = Cache::remember(
             'installed_modules_enabled_codes',
             self::CACHE_TTL,
             fn () => InstalledModule::query()->modules()->enabled()->pluck('code')->all()
         );
+
+        return array_values(array_filter($codes, fn (string $code) => ! Restrictions::hides($code)));
     }
 
     public function getEnabledFeatureCodes(): array
     {
-        return Cache::remember(
+        $codes = Cache::remember(
             'installed_features_enabled_codes',
             self::CACHE_TTL,
             fn () => InstalledModule::query()->features()->enabled()->pluck('code')->all()
         );
+
+        return array_values(array_filter($codes, fn (string $code) => ! Restrictions::hides($code)));
     }
 
     public function clearCache(): void

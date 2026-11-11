@@ -13,7 +13,6 @@ class EventStatus extends Model
     use HasFactory; // Removed SoftDeletes - verify if table has deleted_at column
 
     protected $fillable = [
-        // 'tenant_id', // Not needed - each tenant has their own database
         'name',
         'name_de',
         'code',
@@ -56,8 +55,6 @@ class EventStatus extends Model
     {
         return $query->where('is_active', true);
     }
-
-    // Removed scopeForTenant - not needed as each tenant has their own database
 
     public function scopeFinalStatuses($query)
     {

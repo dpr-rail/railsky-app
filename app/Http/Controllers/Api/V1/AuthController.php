@@ -198,7 +198,7 @@ class AuthController extends Controller
      */
     public function modules(Request $request): \Illuminate\Http\JsonResponse
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
 
         // Map backend item_codes → Flutter AppModule enum names
         $moduleMap = [

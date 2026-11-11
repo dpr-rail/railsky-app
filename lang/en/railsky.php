@@ -497,6 +497,29 @@ return [
                 'marked_as_system' => 'Marked as system translations',
             ],
         ],
+        'sso' => [
+            'title' => 'Single Sign-On (OIDC)',
+            'open' => 'Open',
+            'card_description' => 'Let users sign in through an OpenID Connect identity provider.',
+            'login_button' => 'Sign in with SSO',
+            'login_failed' => 'SSO sign-in failed. Please try again.',
+            'no_verified_email' => 'The identity provider did not return a verified e-mail address.',
+            'no_account' => 'No Railsky account exists for this identity. Please contact your administrator.',
+            'inactive' => 'Your account is deactivated.',
+            'issuer' => 'Issuer URL',
+            'client_id' => 'Client ID',
+            'client_secret' => 'Client secret',
+            'secret_hint' => 'Leave empty to keep the stored secret.',
+            'scopes' => 'Scopes',
+            'button_label' => 'Button label',
+            'allow_password' => 'Allow password login',
+            'allow_password_hint' => 'If off, the password form is hidden; use /login?local=1 as emergency access.',
+            'redirect_uri' => 'Redirect URI (register at the identity provider)',
+            'saved' => 'SSO settings saved',
+            'test' => 'Test connection',
+            'test_ok' => 'Connection OK',
+            'test_failed' => 'Discovery failed',
+        ],
         'module_settings' => [
             'navigation_label' => 'Modules & Features',
             'other_features_section' => 'Other Features',
@@ -1014,8 +1037,7 @@ return [
         ],
     ],
     'user_types' => [
-        'super_admin' => 'Super Admin',
-        'tenant_admin' => 'Tenant Admin',
+        'admin' => 'Administrator',
         'user' => 'User',
     ],
     'two_factor_setup' => [
@@ -1889,7 +1911,7 @@ return [
     ],
     'help' => [
         'additional_certificate_readonly' => 'This additional certificate has already been issued and can no longer be edited. Use the action buttons for status changes.',
-        'role_name_example' => 'Role name (e.g., tenant_admin, employee_manager)',
+        'role_name_example' => 'Role name (e.g., admin, employee_manager)',
         'role_name_hint' => 'Unique name for this role (e.g., employee_manager, division_admin)',
         'permission_name_hint' => 'Unique name for this permission (e.g., view_employees, edit_qualifications)',
         'select_permissions' => 'Select the permissions to assign to this role',
@@ -2211,7 +2233,7 @@ return [
             'required_short' => 'Required',
         ],
         'user_type' => [
-            'tenant_admin' => 'Tenant Admin',
+            'admin' => 'Administrator',
             'user' => 'User',
         ],
         'qualification_status' => [

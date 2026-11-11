@@ -12,8 +12,8 @@ class EmployeeFieldRequirementPolicy
      */
     public function viewAny(User $user): bool
     {
-        // Only tenant_admin can configure fields
-        return $user->user_type === 'tenant_admin';
+        // Only admin can configure fields
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -21,8 +21,8 @@ class EmployeeFieldRequirementPolicy
      */
     public function view(User $user, EmployeeFieldRequirement $employeeFieldRequirement): bool
     {
-        // Only tenant_admin can view field configurations
-        return $user->user_type === 'tenant_admin';
+        // Only admin can view field configurations
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -30,8 +30,8 @@ class EmployeeFieldRequirementPolicy
      */
     public function create(User $user): bool
     {
-        // Only tenant_admin can create field configurations
-        return $user->user_type === 'tenant_admin';
+        // Only admin can create field configurations
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -39,8 +39,8 @@ class EmployeeFieldRequirementPolicy
      */
     public function update(User $user, EmployeeFieldRequirement $employeeFieldRequirement): bool
     {
-        // Only tenant_admin can update field configurations
-        return $user->user_type === 'tenant_admin';
+        // Only admin can update field configurations
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -48,8 +48,8 @@ class EmployeeFieldRequirementPolicy
      */
     public function delete(User $user, EmployeeFieldRequirement $employeeFieldRequirement): bool
     {
-        // Only tenant_admin can delete field configurations
-        return $user->user_type === 'tenant_admin';
+        // Only admin can delete field configurations
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -57,7 +57,7 @@ class EmployeeFieldRequirementPolicy
      */
     public function restore(User $user, EmployeeFieldRequirement $employeeFieldRequirement): bool
     {
-        return $user->user_type === 'tenant_admin';
+        return $user->user_type === 'admin';
     }
 
     /**
@@ -65,6 +65,6 @@ class EmployeeFieldRequirementPolicy
      */
     public function forceDelete(User $user, EmployeeFieldRequirement $employeeFieldRequirement): bool
     {
-        return $user->user_type === 'tenant_admin';
+        return $user->user_type === 'admin';
     }
 }

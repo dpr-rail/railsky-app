@@ -24,7 +24,7 @@ class EmployeeHierarchyController extends Controller
                 return response()->json(['error' => 'Unauthenticated'], 401);
             }
 
-            $tenant = current_tenant();
+            $tenant = \App\Models\Settings::current();
 
             // Create installation as root node
             $root = [
@@ -38,7 +38,7 @@ class EmployeeHierarchyController extends Controller
                 'children' => [],
             ];
 
-            // Get all operational divisions (no tenant_id needed - separate DB per tenant).
+            // Get all operational divisions.
             // Every division is shown, including ones without any employee yet — the admin
             // needs to see the full Betriebsteil structure, not just the staffed part of it.
             $operationalDivisions = \App\Models\OperationalDivision::with(['employees' => function ($query) {

@@ -188,8 +188,6 @@ class EmployeeController extends Controller
             'supervisor_id' => 'nullable|integer|exists:employees,id',
         ]);
 
-        $validated['tenant_id'] = auth()->user()->tenant_id;
-
         $employee = Employee::create($validated);
 
         return response()->json([

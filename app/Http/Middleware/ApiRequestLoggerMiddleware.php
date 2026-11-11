@@ -34,7 +34,6 @@ class ApiRequestLoggerMiddleware
     {
         try {
             DB::table('api_request_logs')->insert([
-                // No tenant_id - this table is in tenant database
                 'user_id' => $request->user()?->id,
                 'api_key_id' => $request->attributes->get('api_key_id'), // Set by ApiKeyAuth middleware
                 'method' => $request->method(),

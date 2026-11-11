@@ -110,6 +110,7 @@ return [
     */
 
     'pages' => [
+        'SsoSettings' => ['module' => null, 'feature' => 'sso'],
         // Ausbildungsmanagement Pages
         'TraineeDashboard' => ['module' => 'personal_management', 'feature' => 'training_management'],
         'TrainerDashboard' => ['module' => 'personal_management', 'feature' => 'training_management'],

@@ -4,6 +4,7 @@
 - Administration
   - [First steps after installation](administration/first-steps.md)
   - [Settings overview](administration/settings-overview.md)
+  - [Single Sign-On (OIDC)](administration/sso.md)
   - [Modules & features](administration/modules-and-features.md)
   - [Updating Railsky](administration/updating.md)
   - [Backups](administration/backups.md)

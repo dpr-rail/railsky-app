@@ -25,7 +25,6 @@ class EmployeeMonitoringEventExecution extends Model
     const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
-        'tenant_id',
         'employee_monitoring_id',
         'monitoring_event_id',
         'due_date',

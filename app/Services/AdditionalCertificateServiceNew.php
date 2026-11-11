@@ -157,7 +157,7 @@ class AdditionalCertificateServiceNew
 
             // Employer information (Tenant and Operational Division / Betriebsteil)
             // Note: Labels in template are BELOW the fields!
-            '{{ $arbeitgeber_name }}' => current_tenant()->name ?? '',  // Label below: "Name des Unternehmens"
+            '{{ $arbeitgeber_name }}' => \App\Models\Settings::current()->name ?? '',  // Label below: "Name des Unternehmens"
             '{{ $ist_verkehrsunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'evu') ? 'X' : '',
             '{{ $ist_infrastrukturunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'eiu') ? 'X' : '',
             '{{ $unternehmen_name }}' => $employee->operationalDivision->name ?? '',  // Label below: "Arbeitsort"
@@ -176,7 +176,7 @@ class AdditionalCertificateServiceNew
             '{{ $vorname }}' => $employee->first_name,
             '{{ $ausstellungsdatum }}' => now()->format('Y-m-d'), // Today's date
             '{{ $ablauf_gueltigkeit }}' => $certificate->expiry_date ? $certificate->expiry_date->format('Y-m-d') : '',
-            '{{ $ausstellende_org }}' => current_tenant()->name ?? '',
+            '{{ $ausstellende_org }}' => \App\Models\Settings::current()->name ?? '',
             '{{ $org_postanschrift }}' => $this->getTenantAddress($employee),
 
             // Image placeholders
@@ -243,7 +243,7 @@ class AdditionalCertificateServiceNew
      */
     private function getTenantLogoDataUrl(Employee $employee): string
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
 
         if (! $tenant || ! $tenant->logo) {
             return '';
@@ -282,7 +282,7 @@ class AdditionalCertificateServiceNew
      */
     private function getTenantAddress(Employee $employee): string
     {
-        $tenant = current_tenant();
+        $tenant = \App\Models\Settings::current();
 
         if (! $tenant) {
             return '';

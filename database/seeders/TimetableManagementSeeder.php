@@ -9,7 +9,7 @@ class TimetableManagementSeeder extends Seeder
 {
     /**
      * Seeds standard stop types and ZLM types.
-     * Run this seeder per tenant database after the timetable migrations.
+     * Run this seeder after the timetable migrations.
      */
     public function run(): void
     {

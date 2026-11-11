@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
 
     $this->division = OperationalDivision::create([
         'name' => 'Headquarters',
@@ -23,21 +23,18 @@ beforeEach(function () {
     ]);
 
     $this->employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Max',
         'last_name' => 'Mustermann',
     ]);
 
     $this->executor = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Supervisor',
         'last_name' => 'Test',
     ]);
 
     $this->eventType = MonitoringEventType::create([
-        'tenant_id' => $this->tenant->id,
         'name' => 'Observation',
         'code' => 'OBS',
         'category' => 'observation',

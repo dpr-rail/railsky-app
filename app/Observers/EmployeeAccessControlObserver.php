@@ -61,7 +61,6 @@ class EmployeeAccessControlObserver
             'supervisor_id',
             'operational_division_id',
             'deployment_location',
-            'tenant_id',
         ]);
     }
 

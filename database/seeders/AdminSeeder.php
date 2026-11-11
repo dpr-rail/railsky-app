@@ -15,7 +15,7 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         $adminRole = Role::firstOrCreate(
-            ['name' => 'tenant_admin', 'guard_name' => 'web']
+            ['name' => 'admin', 'guard_name' => 'web']
         );
 
         // Use ADMIN_EMAIL/ADMIN_PASSWORD env vars; generate a random password if not set
@@ -29,13 +29,13 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Administrator',
                 'password' => Hash::make($password),
-                'user_type' => 'tenant_admin',
+                'user_type' => 'admin',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
 
-        if (! $admin->hasRole('tenant_admin')) {
+        if (! $admin->hasRole('admin')) {
             $admin->assignRole($adminRole);
         }
 

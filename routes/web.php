@@ -228,3 +228,8 @@ Route::middleware(['web', 'auth', 'throttle:30,1'])->prefix('report-builder')->g
     Route::get('/reports/{report}/export/{format}', [ReportExportController::class, 'downloadSaved'])
         ->whereNumber('report')->whereIn('format', ['csv', 'xlsx', 'pdf'])->name('report-builder.export-saved');
 });
+
+Route::middleware(['web', 'throttle:20,1'])->prefix('auth/sso')->group(function () {
+    Route::get('/redirect', [\App\Http\Controllers\SsoController::class, 'redirect'])->name('sso.redirect');
+    Route::get('/callback', [\App\Http\Controllers\SsoController::class, 'callback'])->name('sso.callback');
+});

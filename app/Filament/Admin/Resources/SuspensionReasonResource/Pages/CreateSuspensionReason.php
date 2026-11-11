@@ -8,9 +8,4 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateSuspensionReason extends CreateRecord
 {
     protected static string $resource = SuspensionReasonResource::class;
-
-    protected function mutateFormDataBeforeCreate(array $data): array
-    {
-        return $data;
-    }
 }

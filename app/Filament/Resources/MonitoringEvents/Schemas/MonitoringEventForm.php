@@ -14,9 +14,6 @@ class MonitoringEventForm
     {
         return $schema
             ->components([
-                Select::make('tenant_id')
-                    ->relationship('tenant', 'name')
-                    ->required(),
                 Textarea::make('description')
                     ->required()
                     ->columnSpanFull(),

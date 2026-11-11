@@ -9,7 +9,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 
 /**
  * Verifies User::canAccessPanel() lets any active user log in (not just
- * user_type = 'tenant_admin') — required for impersonating a non-admin
+ * user_type = 'admin') — required for impersonating a non-admin
  * account to work at all, since HasModuleAccess/RolesAndPermissionsSeeder
  * now handle what such a user can actually see/do once inside the panel.
  */
@@ -42,7 +42,7 @@ it('lets an active non-admin user reach a resource once granted the matching per
 });
 
 it('still blocks an inactive user of any user_type', function () {
-    $admin = User::factory()->create(['user_type' => 'tenant_admin', 'is_active' => false]);
+    $admin = User::factory()->create(['user_type' => 'admin', 'is_active' => false]);
     $this->actingAs($admin);
 
     $this->get('/')->assertForbidden();

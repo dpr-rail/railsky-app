@@ -220,6 +220,4 @@ class DesignThemeResource extends Resource
             'edit' => Pages\EditDesignTheme::route('/{record}/edit'),
         ];
     }
-
-    // Removed getEloquentQuery - not needed as each tenant has their own database
 }

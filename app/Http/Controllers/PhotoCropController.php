@@ -59,14 +59,6 @@ class PhotoCropController extends Controller
                 ], 404);
             }
 
-            // Check tenant access
-            if ($employee->tenant_id !== auth()->user()->tenant_id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Zugriff verweigert',
-                ], 403);
-            }
-
             // Delete old photo file if exists
             if ($employee->passport_photo) {
                 $oldPhotoPath = 'public/'.$employee->passport_photo;

@@ -19,7 +19,7 @@ use App\Services\TrainingAssignmentService;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
     $this->actingAs($this->user);
     $this->service = app(TrainingAssignmentService::class);
 
@@ -32,12 +32,10 @@ beforeEach(function () {
     ]);
 
     $this->trainee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $this->trainingManager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -405,8 +403,7 @@ it('renders the edit page with the route/location items relation manager without
     app(\App\Services\ModuleAccessService::class)->clearCache();
 
     $admin = createUser([
-        'tenant_id' => $this->tenant->id,
-        'user_type' => 'tenant_admin',
+        'user_type' => 'admin',
         'is_active' => true,
     ]);
     $this->actingAs($admin);
@@ -437,8 +434,7 @@ it('renders the plain edit page with the Deployment Locations section (no longer
     app(\App\Services\ModuleAccessService::class)->clearCache();
 
     $admin = createUser([
-        'tenant_id' => $this->tenant->id,
-        'user_type' => 'tenant_admin',
+        'user_type' => 'admin',
         'is_active' => true,
     ]);
     $this->actingAs($admin);

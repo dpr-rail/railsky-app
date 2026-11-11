@@ -50,8 +50,8 @@ class TenantSettings extends Page implements HasForms
 
     public function mount(): void
     {
-        // In multi-database tenancy, get tenant from tenancy context
-        $tenant = current_tenant();
+        // The single installation-settings row
+        $tenant = \App\Models\Settings::current();
 
         $this->form->fill([
             'name' => $tenant->name,
@@ -84,7 +84,7 @@ class TenantSettings extends Page implements HasForms
                         Forms\Components\Placeholder::make('current_logo')
                             ->label(t('railsky.pages.tenant_settings.current_logo'))
                             ->content(function () {
-                                $tenant = current_tenant();
+                                $tenant = \App\Models\Settings::current();
                                 if ($tenant && $tenant->logo) {
                                     $logoUrl = asset('storage/'.$tenant->logo);
 
@@ -95,7 +95,7 @@ class TenantSettings extends Page implements HasForms
 
                                 return __('railsky.pages.tenant_settings.no_logo');
                             })
-                            ->visible(fn () => current_tenant()->logo),
+                            ->visible(fn () => \App\Models\Settings::current()->logo),
 
                         Forms\Components\FileUpload::make('logo')
                             ->label(t('railsky.pages.tenant_settings.upload_new_logo'))
@@ -199,8 +199,8 @@ class TenantSettings extends Page implements HasForms
     {
         $data = $this->form->getState();
 
-        // In multi-database tenancy, get tenant from tenancy context
-        $tenant = current_tenant();
+        // The single installation-settings row
+        $tenant = \App\Models\Settings::current();
 
         // Only update logo if a new one was uploaded
         if (empty($data['logo'])) {

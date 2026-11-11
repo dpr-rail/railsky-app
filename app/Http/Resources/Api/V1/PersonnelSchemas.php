@@ -10,7 +10,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee model",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="personnel_number", type="string", example="EMP-001"),
  *     @OA\Property(property="first_name", type="string", example="John"),
  *     @OA\Property(property="last_name", type="string", example="Doe"),
@@ -35,7 +34,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee qualification record",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="qualification_type_id", type="integer", example=1),
  *     @OA\Property(property="obtained_at", type="string", format="date", example="2020-05-15"),
@@ -55,7 +53,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Train driver's license (Triebfahrzeugführerschein)",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="license_number", type="string", example="TFL-2024-001"),
  *     @OA\Property(property="issued_at", type="string", format="date", example="2024-01-15"),
@@ -76,7 +73,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Additional certificate (Zusatzbescheinigung) for infrastructure and vehicle knowledge",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="certificate_number", type="string", example="ZB-2024-001"),
  *     @OA\Property(property="issued_at", type="string", format="date", example="2024-01-15"),
@@ -110,7 +106,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Medical examination record for employee",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="medical_examination_type_id", type="integer", example=1),
  *     @OA\Property(property="examination_date", type="string", format="date", example="2024-03-15"),
@@ -130,7 +125,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee monitoring record (Mitarbeiterüberwachung)",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="monitoring_event_type_id", type="integer", example=1),
  *     @OA\Property(property="scheduled_date", type="string", format="date", example="2025-06-15"),
@@ -149,7 +143,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee suspension/blocking record (Mitarbeitersperre)",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="reason", type="string", example="Expired medical certificate"),
  *     @OA\Property(property="suspended_from", type="string", format="date", example="2025-01-15"),
@@ -169,7 +162,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="CSM ASLP security event (Sicherheitsrelevantes Ereignis)",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="event_type_id", type="integer", example=1),
  *     @OA\Property(property="event_date", type="string", format="date-time", example="2025-01-15T14:30:00Z"),
  *     @OA\Property(property="location", type="string", example="Platform 3, Main Station"),
@@ -189,7 +181,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee action plan for suspension resolution",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_suspension_id", type="integer", example=1),
  *     @OA\Property(property="title", type="string", example="Medical certificate renewal plan"),
  *     @OA\Property(property="description", type="string", nullable=true, example="Steps to obtain new medical certificate"),
@@ -206,7 +197,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Assignment of employee to a division/operating unit",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="operational_division_id", type="integer", example=1),
  *     @OA\Property(property="valid_from", type="string", format="date", example="2024-01-15"),
@@ -225,7 +215,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Assignment of employee to a function/role",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="employee_function_id", type="integer", example=1),
  *     @OA\Property(property="valid_from", type="string", format="date", example="2024-01-15"),
@@ -244,7 +233,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Employee language proficiency record",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="employee_id", type="integer", example=1),
  *     @OA\Property(property="language_code", type="string", example="DE"),
  *     @OA\Property(property="language_name", type="string", example="German"),
@@ -262,7 +250,6 @@ namespace App\Http\Resources\Api\V1;
  *     description="Task within an action plan",
  *
  *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="tenant_id", type="integer", example=1),
  *     @OA\Property(property="action_plan_id", type="integer", example=1),
  *     @OA\Property(property="task_type_id", type="integer", example=1),
  *     @OA\Property(property="title", type="string", example="Schedule medical appointment"),

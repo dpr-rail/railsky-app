@@ -11,7 +11,7 @@ use App\Models\OperationalDivision;
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = createUser(['tenant_id' => $this->tenant->id]);
+    $this->user = createUser([]);
     $this->actingAs($this->user);
 
     $this->division = OperationalDivision::create([
@@ -23,7 +23,6 @@ beforeEach(function () {
     ]);
 
     $this->candidate = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 

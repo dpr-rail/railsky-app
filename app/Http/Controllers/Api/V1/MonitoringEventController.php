@@ -12,15 +12,13 @@ class MonitoringEventController extends Controller
     /**
      * Get monitoring event templates that are used by employee executions
      *
-     * Returns only templates that have at least one execution assigned to the tenant
+     * Returns only templates that have at least one execution assigned to an employee
      */
     public function index(Request $request)
     {
-        $tenantId = $request->header('X-Tenant');
         $updatedSince = $request->query('updated_since');
 
-        // Get all monitoring_event_ids from executions for this tenant
-        // Note: tenant_id filtering is automatic via database connection
+        // Get all monitoring_event_ids from executions
         $relevantEventIds = EmployeeMonitoringEventExecution::query()
             ->whereHas('employeeMonitoring.employee')
             ->whereNotNull('monitoring_event_id')

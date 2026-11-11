@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->tenant = createTenant();
-    $this->user = User::factory()->create(['tenant_id' => $this->tenant->id]);
+    $this->user = User::factory()->create([]);
 
     // Create operational division
     $this->division = OperationalDivision::create([
@@ -26,7 +26,6 @@ it('tenant can create employee', function () {
 
     // Create employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'employee_number' => 'EMP-001',
         'first_name' => 'Max',
@@ -36,7 +35,6 @@ it('tenant can create employee', function () {
 
     // Assert employee created
     expect($employee)->toBeInstanceOf(Employee::class)
-        ->and($employee->tenant_id)->toBe($this->tenant->id)
         ->and($employee->employee_number)->toBe('EMP-001')
         ->and($employee->status)->toBe('active');
 });
@@ -46,7 +44,6 @@ it('tenant can update employee', function () {
 
     // Create employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Max',
         'status' => 'active',
@@ -67,7 +64,6 @@ it('tenant can archive employee', function () {
 
     // Create employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'status' => 'active',
     ]);
@@ -92,7 +88,6 @@ it('tenant can assign qualifications to employee', function () {
 
     // Create employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -120,7 +115,6 @@ it('tenant can record medical examinations for employee', function () {
 
     // Create employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'birth_date' => now()->subYears(30)->toDateString(),
     ]);
@@ -156,12 +150,10 @@ it('employees can be filtered by operational division', function () {
 
     // Create employees in different divisions
     $emp1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     $emp2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $secondDivision->id,
     ]);
 
@@ -180,14 +172,12 @@ it('employees can be searched by name', function () {
 
     // Create employees
     $emp1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Max',
         'last_name' => 'Mustermann',
     ]);
 
     $emp2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'first_name' => 'Anna',
         'last_name' => 'Schmidt',
@@ -207,19 +197,17 @@ it('employees can be searched by name', function () {
 it('employee has required fields validated', function () {
     $this->actingAs($this->user);
 
-    // Required fields: tenant_id, operational_division_id, employee_number,
+    // Required fields: operational_division_id, employee_number,
     // first_name, last_name, birth_date, nationality, gender, country,
     // entry_date, employment_type, contract_type, weekly_hours, vacation_days,
     // position, status
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
     // Assert all required fields are set
-    expect($employee->tenant_id)->not->toBeNull()
-        ->and($employee->operational_division_id)->not->toBeNull()
+    expect($employee->operational_division_id)->not->toBeNull()
         ->and($employee->employee_number)->not->toBeNull()
         ->and($employee->first_name)->not->toBeNull()
         ->and($employee->last_name)->not->toBeNull()
@@ -231,7 +219,6 @@ it('employee belongs to operational division', function () {
     $this->actingAs($this->user);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -248,7 +235,6 @@ it('archived employees are automatically restored within 90 days', function () {
 
     // Create and archive employee
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
     ]);
 
@@ -272,7 +258,6 @@ it('employees can have multiple contact methods', function () {
     $this->actingAs($this->user);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->division->id,
         'email' => 'max.mustermann@example.com',
         'phone' => '+49 123 456789',

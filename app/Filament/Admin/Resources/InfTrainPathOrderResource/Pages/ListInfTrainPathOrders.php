@@ -197,7 +197,7 @@ class ListInfTrainPathOrders extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = current_tenant();
+                    $tenant = \App\Models\Settings::current();
                     if (! $tenant) {
                         Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 
@@ -344,7 +344,7 @@ class ListInfTrainPathOrders extends ListRecords
                     Forms\Components\CheckboxList::make('fixed_recipients')
                         ->label(t('railsky.infrastructure.train_path_order.labels.fixed_recipients'))
                         ->options(function () {
-                            $tenant = current_tenant();
+                            $tenant = \App\Models\Settings::current();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)
@@ -354,7 +354,7 @@ class ListInfTrainPathOrders extends ListRecords
                                 ->toArray();
                         })
                         ->default(function () {
-                            $tenant = current_tenant();
+                            $tenant = \App\Models\Settings::current();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)->pluck('email')->toArray();

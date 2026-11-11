@@ -43,10 +43,10 @@ class UserFactory extends Factory
     }
 
     /**
-     * Auto-assign the tenant_admin role (with every generated Resource/Page
-     * permission) when user_type is tenant_admin, mirroring what
+     * Auto-assign the admin role (with every generated Resource/Page
+     * permission) when user_type is admin, mirroring what
      * AdminSeeder + RolesAndPermissionsSeeder do together in production.
-     * Without this, factories creating ['user_type' => 'tenant_admin']
+     * Without this, factories creating ['user_type' => 'admin']
      * would fail every per-Resource permission check added in
      * HasModuleAccess, since tests don't run the seeders and the column
      * alone grants no Spatie permissions.
@@ -54,17 +54,17 @@ class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (\App\Models\User $user) {
-            if ($user->user_type !== 'tenant_admin') {
+            if ($user->user_type !== 'admin') {
                 return;
             }
 
             (new \Database\Seeders\RolesAndPermissionsSeeder)->run();
 
             $role = \Spatie\Permission\Models\Role::firstOrCreate(
-                ['name' => 'tenant_admin', 'guard_name' => 'web']
+                ['name' => 'admin', 'guard_name' => 'web']
             );
 
-            if (! $user->hasRole('tenant_admin')) {
+            if (! $user->hasRole('admin')) {
                 $user->assignRole($role);
             }
         });

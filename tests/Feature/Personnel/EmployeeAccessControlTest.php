@@ -47,12 +47,10 @@ beforeEach(function () {
 
 it('user can see their own employee record', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee->id,
     ]);
 
@@ -64,18 +62,15 @@ it('user can see their own employee record', function () {
 it('supervisor can see direct subordinates', function () {
     // Create supervisor
     $supervisor = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $supervisorUser = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $supervisor->id,
     ]);
 
     // Create subordinate
     $subordinate = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
         'supervisor_id' => $supervisor->id,
     ]);
@@ -89,24 +84,20 @@ it('supervisor can see direct subordinates', function () {
 it('supervisor can see subordinates recursively', function () {
     // Create hierarchy: topManager -> middleManager -> employee
     $topManager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $middleManager = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
         'supervisor_id' => $topManager->id,
     ]);
 
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
         'supervisor_id' => $middleManager->id,
     ]);
 
     $topManagerUser = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $topManager->id,
     ]);
 
@@ -120,18 +111,15 @@ it('supervisor can see subordinates recursively', function () {
 
 it('user can see employees in same operational division', function () {
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     // Create division assignments
     EmployeeDivisionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
         'operational_division_id' => $this->divisionHQ->id,
         'start_date' => now()->subYear(),
@@ -139,7 +127,6 @@ it('user can see employees in same operational division', function () {
     ]);
 
     EmployeeDivisionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee2->id,
         'operational_division_id' => $this->divisionHQ->id,
         'start_date' => now()->subYear(),
@@ -147,7 +134,6 @@ it('user can see employees in same operational division', function () {
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
     ]);
 
@@ -159,18 +145,15 @@ it('user can see employees in same operational division', function () {
 
 it('user cannot see employees from different operational division', function () {
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionBranch->id,
     ]);
 
     // Only assign employee1 to HQ division
     EmployeeDivisionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
         'operational_division_id' => $this->divisionHQ->id,
         'start_date' => now()->subYear(),
@@ -179,7 +162,6 @@ it('user cannot see employees from different operational division', function () 
 
     // Employee2 assigned to Branch division
     EmployeeDivisionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee2->id,
         'operational_division_id' => $this->divisionBranch->id,
         'start_date' => now()->subYear(),
@@ -187,7 +169,6 @@ it('user cannot see employees from different operational division', function () 
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
     ]);
 
@@ -199,24 +180,20 @@ it('user cannot see employees from different operational division', function () 
 
 it('user can see employees with same deployment location', function () {
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee3 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     // Manually set deployment_location (may not exist in DB yet)
     // Skip deployment location test for now
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
     ]);
 
@@ -230,30 +207,25 @@ it('user can see employees with same deployment location', function () {
 
 it('user can see employees with same function assignments', function () {
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $employee3 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     // Assign employee1 and employee2 as managers
     EmployeeFunctionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
         'employee_function_id' => $this->functionManager->id,
         'assigned_at' => now()->subYear(),
     ]);
 
     EmployeeFunctionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee2->id,
         'employee_function_id' => $this->functionManager->id,
         'assigned_at' => now()->subYear(),
@@ -261,14 +233,12 @@ it('user can see employees with same function assignments', function () {
 
     // Assign employee3 as driver
     EmployeeFunctionAssignment::create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee3->id,
         'employee_function_id' => $this->functionDriver->id,
         'assigned_at' => now()->subYear(),
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee1->id,
     ]);
 
@@ -281,12 +251,10 @@ it('user can see employees with same function assignments', function () {
 
 it('user cannot see employees from other tenants', function () {
     $ownEmployee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $ownEmployee->id,
     ]);
 
@@ -301,7 +269,6 @@ it('user cannot see employees from other tenants', function () {
     ]);
 
     $otherEmployee = Employee::factory()->create([
-        'tenant_id' => $otherTenant->id,
         'operational_division_id' => $otherDivision->id,
     ]);
 
@@ -312,12 +279,10 @@ it('user cannot see employees from other tenants', function () {
 
 it('cache is used for subsequent access checks', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee->id,
     ]);
 
@@ -339,12 +304,10 @@ it('cache is used for subsequent access checks', function () {
 
 it('cache is cleared when employee relationships change', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee->id,
     ]);
 
@@ -364,12 +327,10 @@ it('cache is cleared when employee relationships change', function () {
 
 it('user can manually clear their access cache', function () {
     $employee = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $employee->id,
     ]);
 
@@ -388,39 +349,33 @@ it('user can manually clear their access cache', function () {
 it('access control works with complex organizational structure', function () {
     // CEO at top
     $ceo = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
     ]);
 
     // Two department heads
     $deptHead1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
         'supervisor_id' => $ceo->id,
     ]);
 
     $deptHead2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionBranch->id,
         'supervisor_id' => $ceo->id,
     ]);
 
     // Employees under dept head 1
     $employee1 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionHQ->id,
         'supervisor_id' => $deptHead1->id,
     ]);
 
     // Employees under dept head 2
     $employee2 = Employee::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'operational_division_id' => $this->divisionBranch->id,
         'supervisor_id' => $deptHead2->id,
     ]);
 
     $ceoUser = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $ceo->id,
     ]);
 
@@ -435,7 +390,6 @@ it('access control works with complex organizational structure', function () {
 
     // Dept head 1 should only see their own branch
     $deptHead1User = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'employee_id' => $deptHead1->id,
     ]);
 

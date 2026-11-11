@@ -68,7 +68,7 @@ trait Auditable
         $excluded = array_merge(
             $this->getHidden(),
             $this->auditExclude ?? [],
-            ['password', 'remember_token', 'google2fa_secret']
+            ['password', 'remember_token', 'google2fa_secret', 'google2fa_recovery_codes']
         );
 
         return array_diff_key($this->getAttributes(), array_flip($excluded));

@@ -10,7 +10,6 @@ beforeEach(function () {
 it('user can login with correct credentials', function () {
     // Create user with known password
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'email' => 'test@example.com',
         'password' => Hash::make('password123'),
     ]);
@@ -29,7 +28,6 @@ it('user can login with correct credentials', function () {
 it('user cannot login with incorrect password', function () {
     // Create user
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'email' => 'test@example.com',
         'password' => Hash::make('correctpassword'),
     ]);
@@ -64,7 +62,6 @@ it('user cannot login with non-existent email', function () {
 it('user can logout successfully', function () {
     // Create and login user
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
     ]);
 
     $this->actingAs($user);
@@ -92,7 +89,6 @@ it('logged out user cannot access protected routes', function () {
 it('rate limits login attempts after 5 failures', function () {
     // Create user
     $user = User::factory()->create([
-        'tenant_id' => $this->tenant->id,
         'email' => 'test@example.com',
         'password' => Hash::make('correctpassword'),
     ]);

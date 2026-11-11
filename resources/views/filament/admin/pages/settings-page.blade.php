@@ -136,6 +136,16 @@
                     <p class="text-sm text-gray-500 dark:text-gray-400">Personal- und Infrastrukturmodul sowie deren Zusatzfeatures aktivieren oder deaktivieren.</p>
                 </div>
 
+                @if (\App\Filament\Admin\Pages\SsoSettings::canAccess())
+                <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-medium text-gray-900 dark:text-white">{{ __('railsky.admin.sso.title') }}</h3>
+                        <a href="{{ route('filament.admin.pages.sso-settings') }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs">{{ __('railsky.admin.sso.open') }}</a>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('railsky.admin.sso.card_description') }}</p>
+                </div>
+                @endif
+
                 <div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-base font-medium text-gray-900 dark:text-white">Systemeinstellungen</h3>
@@ -377,7 +387,7 @@
                         <div class="space-y-6">
                             @livewire('settings.zlb-configurations-table')
                             @livewire('settings.inf-zuglaufmeldung-types-table')
-                            @if(config('railsky-addons.infra_ext1') && current_tenant()->hasFeature('inf_train_control_ext1'))
+                            @if(config('railsky-addons.infra_ext1') && \App\Models\Settings::current()->hasFeature('inf_train_control_ext1'))
                                 @livewire('settings.infra-ext1-reasons')
                                 @livewire('settings.infra-ext1-sms')
                             @endif
