@@ -26,11 +26,31 @@ chown -R www-data:www-data "$STORAGE_DIR"
 # any `encrypted`-cast column permanently undecryptable. If the operator set
 # these directly (compose env_file), that always wins over anything generated
 # here; nothing is written to disk in that case.
+valid_app_key() {
+  case "${1:-}" in
+    base64:*) [ "$(printf '%s' "${1#base64:}" | base64 -d 2>/dev/null | wc -c)" -eq 32 ] ;;
+    *) [ "${#1}" -eq 32 ] ;;
+  esac
+}
+valid_qr_key() { printf '%s' "${1:-}" | grep -Eq '^[0-9a-fA-F]{64}$'; }
+
+# An operator-supplied value that is not a usable key is ignored (and logged)
+# instead of crashing every request; values from the secrets file only fill
+# in what the environment does not provide validly.
+if [ -n "${APP_KEY:-}" ] && ! valid_app_key "$APP_KEY"; then
+  log "WARNING: APP_KEY from the environment is not a valid key (expected base64: + 32 bytes) - ignoring it."
+  APP_KEY=""
+fi
+if [ -n "${QR_ENCRYPTION_KEY:-}" ] && ! valid_qr_key "$QR_ENCRYPTION_KEY"; then
+  log "WARNING: QR_ENCRYPTION_KEY from the environment is not 64 hex characters - ignoring it."
+  QR_ENCRYPTION_KEY=""
+fi
+
 if [ -f "$SECRETS_FILE" ]; then
-  set -a
-  # shellcheck disable=SC1090
-  source "$SECRETS_FILE"
-  set +a
+  file_app_key="$(grep -m1 '^APP_KEY=' "$SECRETS_FILE" | cut -d= -f2- || true)"
+  file_qr_key="$(grep -m1 '^QR_ENCRYPTION_KEY=' "$SECRETS_FILE" | cut -d= -f2- || true)"
+  if [ -z "${APP_KEY:-}" ] && valid_app_key "$file_app_key"; then APP_KEY="$file_app_key"; fi
+  if [ -z "${QR_ENCRYPTION_KEY:-}" ] && valid_qr_key "$file_qr_key"; then QR_ENCRYPTION_KEY="$file_qr_key"; fi
 fi
 
 secrets_changed=false
