@@ -474,6 +474,9 @@ class AdminPanelProvider extends PanelProvider
     protected function getOptionalAddonResources(): array
     {
         return array_values(array_filter([
+            class_exists(\Railsky\Regulations\Filament\Resources\RegulationResource::class)
+                ? \Railsky\Regulations\Filament\Resources\RegulationResource::class
+                : null,
             class_exists(\Railsky\InfraExt2\Filament\InfraExt2Resource::class)
                 ? \Railsky\InfraExt2\Filament\InfraExt2Resource::class
                 : null,

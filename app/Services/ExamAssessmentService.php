@@ -30,6 +30,14 @@ class ExamAssessmentService
             throw new \Exception('Assessment already exists for this session');
         }
 
+        // The assessment is written by the lead examiner (employee); the user who
+        // recorded it is stored as well.
+        $leadExaminer = $session->leadExaminer;
+
+        if (! $leadExaminer) {
+            throw new \Exception('No lead examiner assigned to session');
+        }
+
         DB::beginTransaction();
 
         try {
@@ -42,6 +50,7 @@ class ExamAssessmentService
                 'result' => $result,
                 'status' => 'draft',
                 'created_by_user_id' => $createdByUserId,
+                'created_by_examiner_id' => $leadExaminer->examiner_employee_id,
             ]);
 
             DB::commit();
@@ -50,6 +59,34 @@ class ExamAssessmentService
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
+        }
+    }
+
+    /**
+     * Submit the assessment on behalf of the lead examiner: the result is
+     * recomputed from the form, the workflow steps are created and the lead
+     * examiner's own step is confirmed by this action (the lead entered the
+     * result). Co-examiners and the manager decide afterwards, if the form
+     * requires it.
+     *
+     * @throws ExamAssessmentIncompleteException when required fields are missing
+     */
+    public function submitAsLead(ExamAssessment $assessment, User $user): void
+    {
+        $result = $assessment->assessmentForm->evaluateResult($assessment->assessment_data ?? []);
+
+        if ($result === 'pending') {
+            throw new ExamAssessmentIncompleteException('The assessment is incomplete: required fields are missing.');
+        }
+
+        $assessment->update(['result' => $result]);
+
+        $this->submitAssessment($assessment);
+
+        $leadStep = $assessment->approvals()->where('approval_order', 1)->first();
+
+        if ($leadStep && $leadStep->approver_employee_id !== null && $leadStep->approver_employee_id === $user->employee_id) {
+            $this->approveStep($leadStep, $user->id);
         }
     }
 
@@ -67,6 +104,11 @@ class ExamAssessmentService
         try {
             $form = $assessment->assessmentForm;
             $session = $assessment->examSession;
+
+            // A rejected assessment can be corrected and submitted again: the old
+            // workflow steps (rejected/approved on the previous version) must not
+            // count towards the new one.
+            $assessment->approvals()->delete();
 
             // Create approval workflow
             $approvalOrder = 1;
@@ -147,6 +189,8 @@ class ExamAssessmentService
             throw new \Exception('You are not authorized to approve this step');
         }
 
+        $this->assertIsNextStep($approval);
+
         DB::beginTransaction();
 
         try {
@@ -217,6 +261,8 @@ class ExamAssessmentService
             throw new \Exception('You are not authorized to reject this step');
         }
 
+        $this->assertIsNextStep($approval);
+
         DB::beginTransaction();
 
         try {
@@ -241,6 +287,54 @@ class ExamAssessmentService
             DB::rollBack();
             throw $e;
         }
+    }
+
+    /**
+     * Steps must be completed in order: a co-examiner can only confirm after the
+     * lead examiner, the manager only after all examiners.
+     */
+    protected function assertIsNextStep(ExamAssessmentApproval $approval): void
+    {
+        if ($approval->approval_order !== $approval->examAssessment->getNextApprovalOrder()) {
+            throw new \Exception('Previous approval steps are still pending');
+        }
+    }
+
+    /**
+     * Whether the given user may approve or reject this step. Admins may decide
+     * any step; examiner steps belong to the assigned examiner; manager steps
+     * belong to the assigned manager (or any admin while unassigned).
+     */
+    public function canUserDecide(User $user, ExamAssessmentApproval $approval): bool
+    {
+        if (! $approval->isPending()) {
+            return false;
+        }
+
+        if ($user->hasRole('admin') || $user->user_type === 'admin') {
+            return true;
+        }
+
+        if ($approval->approver_user_id) {
+            return $approval->approver_user_id === $user->id;
+        }
+
+        return $approval->approver_type === 'examiner'
+            && $approval->approver_employee_id !== null
+            && $approval->approver_employee_id === $user->employee_id;
+    }
+
+    /**
+     * The step the given user has to decide next on this assessment, if any.
+     */
+    public function pendingStepFor(User $user, ExamAssessment $assessment): ?ExamAssessmentApproval
+    {
+        $next = $assessment->approvals()
+            ->where('status', 'pending')
+            ->where('approval_order', $assessment->getNextApprovalOrder())
+            ->first();
+
+        return $next && $this->canUserDecide($user, $next) ? $next : null;
     }
 
     /**

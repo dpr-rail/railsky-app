@@ -17,4 +17,12 @@ class EditExamAssessment extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
+    /**
+     * The result always follows the form's passing criteria.
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        return ExamAssessmentResource::withDerivedResult($data);
+    }
 }

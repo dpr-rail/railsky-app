@@ -205,10 +205,12 @@ class AuthController extends Controller
             'personal_management' => 'personnel',
             'infrastructure_module' => 'infrastructure',
             'training_management' => 'training',
+            'exam_organization' => 'exams',
         ];
 
-        // training_management is a feature under personal_management, not a top-level module —
-        // but the mobile app surfaces it as its own module tile, so features are merged in here too.
+        // training_management and exam_organization are features under personal_management, not
+        // top-level modules — but the mobile app surfaces them as their own module tiles, so
+        // features are merged in here too.
         $active = collect($tenant?->getActiveModules() ?? [])
             ->merge($tenant?->getActiveFeatures() ?? [])
             ->map(fn (string $code) => $moduleMap[$code] ?? null)

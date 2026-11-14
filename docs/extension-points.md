@@ -39,6 +39,7 @@ specific commercial add-on does internally.
 | `App\Services\InfBuchfahrplanPdfService::$stopColumnResolver` / `$stopColumnHeader` | An optional, persisted extra column in the Buchfahrplan PDF export. |
 | `App\Models\ZlbBook` / `ZlbEntry` — `Model::resolveRelationUsing('commands', ...)` | An optional `commands()` relation, injected by an add-on rather than defined in core. |
 | `App\Models\InfDefect` — `km_from`/`km_to`/`section_length_m`/`sensor_code`/`value_min`/`value_max` columns | Reserved for an add-on that can generate defects covering a km-range (e.g. from a sensor threshold violation) rather than a single point. Always `NULL` without one installed. |
+| `App\Support\ModuleContexts` / `AdminPanelProvider::getOptionalAddonResources()` | Extra top-bar module contexts and `class_exists()`-guarded Filament resources of an optional package (used by `../railsky-regulations`). |
 | `App\Providers\Filament\AdminPanelProvider::getOptionalAddonResources()` | `class_exists()`-guarded list of add-on Filament Resource classes (see below). |
 
 None of these do anything on their own — each is `null`/absent until an add-on's service

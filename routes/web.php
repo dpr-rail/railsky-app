@@ -207,7 +207,7 @@ Route::get('/admin/select-all-divisions', function () {
 // Module context switcher (stores 'personnel', 'infrastructure' or 'reports' in session)
 Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
     $module = $request->input('module');
-    if (in_array($module, ['personnel', 'infrastructure', 'reports'])) {
+    if (in_array($module, ['personnel', 'infrastructure', 'reports', ...\App\Support\ModuleContexts::keys()], true)) {
         session(['module_context' => $module]);
     }
 

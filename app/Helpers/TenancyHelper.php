@@ -9,7 +9,7 @@ if (! function_exists('current_module_context')) {
     {
         try {
             $stored = session('module_context');
-            if ($stored && in_array($stored, ['personnel', 'infrastructure', 'reports'])) {
+            if ($stored && in_array($stored, ['personnel', 'infrastructure', 'reports', ...\App\Support\ModuleContexts::keys()])) {
                 return $stored;
             }
 

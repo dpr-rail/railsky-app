@@ -63,7 +63,7 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeForModel(\Illuminate\Database\Eloquent\Builder $query, string $type, int $id): \Illuminate\Database\Eloquent\Builder
+    public function scopeForModel(\Illuminate\Database\Eloquent\Builder $query, string $type, int|string $id): \Illuminate\Database\Eloquent\Builder
     {
         return $query->where('auditable_type', $type)->where('auditable_id', $id);
     }

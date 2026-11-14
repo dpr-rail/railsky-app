@@ -61,6 +61,8 @@ class ExamAssessmentResource extends Resource
                             ->label(t('railsky.training.labels.exam_session'))
                             ->required()
                             ->searchable()
+                            // The examiner dashboard links here with ?session_id=...
+                            ->default(fn () => request()->query('session_id'))
                             ->getOptionLabelFromRecordUsing(function ($record) {
                                 $employee = $record->examRegistration->employee;
                                 $date = $record->scheduled_date->format('d.m.Y');
@@ -156,7 +158,7 @@ class ExamAssessmentResource extends Resource
                     ->label(t('railsky.training.labels.approvals'))
                     ->formatStateUsing(function ($record) {
                         $total = $record->approvals()->count();
-                        $approved = $record->approvals()->where('approved', true)->count();
+                        $approved = $record->approvals()->where('status', 'approved')->count();
 
                         return "{$approved}/{$total}";
                     }),
@@ -195,6 +197,26 @@ class ExamAssessmentResource extends Resource
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
+    }
+
+    /**
+     * Sets `result` from the assessment form's passing criteria (the same rules
+     * the mobile app and its API use), so it cannot be entered by hand.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function withDerivedResult(array $data): array
+    {
+        $form = isset($data['exam_assessment_form_id'])
+            ? \App\Models\ExamAssessmentForm::find($data['exam_assessment_form_id'])
+            : null;
+
+        if ($form) {
+            $data['result'] = $form->evaluateResult((array) ($data['assessment_data'] ?? []));
+        }
+
+        return $data;
     }
 
     public static function getRelations(): array

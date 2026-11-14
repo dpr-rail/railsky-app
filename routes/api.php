@@ -22,6 +22,13 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken'])
         ->middleware(['throttle:10,1', 'mobile.app.enabled']);
 
+    // Public branding (installation name + admin logo) so the mobile app can show it
+    // on the login screen before any token exists.
+    Route::get('/branding', [\App\Http\Controllers\Api\V1\BrandingController::class, 'show'])
+        ->middleware(['throttle:30,1', 'mobile.app.enabled']);
+    Route::get('/branding/logo', [\App\Http\Controllers\Api\V1\BrandingController::class, 'logo'])
+        ->middleware(['throttle:30,1', 'mobile.app.enabled']);
+
     // Reservail webhook receiver (authenticated via shared secret in ReservailWebhookMiddleware)
     Route::post('/reservail/webhook',
         [\App\Http\Controllers\Api\V1\ReservailWebhookController::class, 'receive'])
@@ -99,6 +106,28 @@ Route::prefix('v1')
                 Route::get('/assignments/{id}/progress', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'assignmentProgress'])
                     ->where('id', '[0-9]+');
                 Route::get('/trainer/overview', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'traineeProgressOverview']);
+            });
+
+        // Prüfungsmanagement (Flutter App) — requires personal_management module
+        // AND the exam_organization feature to be enabled.
+        Route::prefix('exams')
+            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management,exam_organization'])
+            ->group(function () {
+                Route::get('/context', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'context']);
+                Route::get('/sessions', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'sessions']);
+
+                Route::post('/sessions/{id}/start', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'startSession'])
+                    ->where('id', '[0-9]+');
+                Route::put('/sessions/{id}/assessment', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'saveAssessment'])
+                    ->where('id', '[0-9]+');
+
+                Route::post('/assessments/{id}/submit', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'submitAssessment'])
+                    ->where('id', '[0-9]+');
+
+                Route::post('/approvals/{id}/approve', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'approve'])
+                    ->where('id', '[0-9]+');
+                Route::post('/approvals/{id}/reject', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'reject'])
+                    ->where('id', '[0-9]+');
             });
 
         // Sync endpoints (Flutter App) - Require personnel_module, NO api_access feature needed

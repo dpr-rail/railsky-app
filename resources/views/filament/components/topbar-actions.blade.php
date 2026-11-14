@@ -13,6 +13,13 @@
         ->map(fn ($key) => ['key' => $key, 'icon' => $icons[$key]])
         ->values();
 
+    // Contexts registered by optional packages (hidden unless their module is enabled and usable).
+    foreach (\App\Support\ModuleContexts::extra() as $key => $extra) {
+        if ($moduleAccess->isModuleEnabled($extra['module']) && $moduleAccess->userCanAccessResourceGroup($extra['module'])) {
+            $switcher->push(['key' => $key, 'icon' => $extra['icon']]);
+        }
+    }
+
     $canAccessSettings = $user->hasRole('admin') && ! \App\Support\Restrictions::uiLocked();
 
     $update = $canAccessSettings ? app(\App\Services\UpdateCheckerService::class)->getCachedUpdate() : null;

@@ -16,6 +16,9 @@ return [
     */
 
     'resources' => [
+        // Regulation management (hidden package module: regulation_management)
+        'RegulationResource' => ['module' => 'regulation_management', 'feature' => null],
+
         // Personnel Management (module: personal_management)
         'EmployeeResource' => ['module' => 'personal_management', 'feature' => null],
         'EmployeeFunctionResource' => ['module' => 'personal_management', 'feature' => null],

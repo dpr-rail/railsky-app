@@ -19,6 +19,7 @@ class ExamAssessment extends Model
         'result',
         'status',
         'created_by_user_id',
+        'created_by_examiner_id',
     ];
 
     protected $casts = [
@@ -52,6 +53,11 @@ class ExamAssessment extends Model
     /**
      * Get the approvals for this assessment
      */
+    public function createdByExaminer(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'created_by_examiner_id');
+    }
+
     public function approvals(): HasMany
     {
         return $this->hasMany(ExamAssessmentApproval::class);

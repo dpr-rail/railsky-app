@@ -11,6 +11,11 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!-- Stand-alone package in the sibling folder ../railsky-regulations (needs that folder) -->
+        <testsuite name="Regulations">
+            <directory>../railsky-regulations/tests/Feature</directory>
+            <directory>../railsky-regulations/tests/Unit</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

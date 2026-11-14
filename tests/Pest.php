@@ -14,10 +14,15 @@ uses(TestCase::class)
         // Clear cache before each test
         $this->artisan('cache:clear');
     })
-    ->in('Feature', 'Integration');
+    ->in('Feature', 'Integration', '../../railsky-regulations/tests/Feature');
 
 uses(TestCase::class)
-    ->in('Unit');
+    ->in('Unit', '../../railsky-regulations/tests/Unit');
+
+// Test helper of the stand-alone package ../railsky-regulations (tests run from this app).
+if (is_file($docx = __DIR__.'/../../railsky-regulations/tests/Support/DocxBuilder.php')) {
+    require_once $docx;
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -25,7 +30,7 @@ uses(TestCase::class)
 |--------------------------------------------------------------------------
 */
 
-uses(RefreshDatabase::class)->in('Unit', 'Feature', 'Integration');
+uses(RefreshDatabase::class)->in('Unit', 'Feature', 'Integration', '../../railsky-regulations/tests');
 
 /*
 |--------------------------------------------------------------------------

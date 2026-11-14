@@ -198,6 +198,57 @@ class ExamAssessmentForm extends Model
     }
 
     /**
+     * Derive the overall result of an assessment from its data.
+     *
+     * - `pending`: a required field has no value yet
+     * - `failed`: operational danger flagged on any field, a field with a passing
+     *   criterion does not meet it, or a mapped competency does not pass
+     * - `passed`: otherwise
+     *
+     * The mobile app uses the same rules for its live preview; the server is
+     * authoritative and recomputes the result on every save.
+     */
+    public function evaluateResult(array $assessmentData): string
+    {
+        $schema = $this->schema ?? [];
+
+        foreach ($schema as $field) {
+            $key = $field['field_name'] ?? null;
+            if (! $key || empty($field['required'])) {
+                continue;
+            }
+
+            $value = $assessmentData[$key] ?? null;
+            $isBoolean = in_array($field['field_type'] ?? null, ['checkbox'], true);
+            $isEmpty = $value === null || $value === '' || $value === [];
+
+            if ($isEmpty && ! $isBoolean) {
+                return 'pending';
+            }
+        }
+
+        foreach ($schema as $field) {
+            $key = $field['field_name'] ?? null;
+            if (! $key) {
+                continue;
+            }
+
+            if (! empty($assessmentData[$key.'_operational_danger'])) {
+                return 'failed';
+            }
+
+            if (! empty($field['has_passing_criterion'])
+                && array_key_exists($key, $assessmentData)
+                && ! $this->evaluateFieldPassing($key, $assessmentData[$key])
+            ) {
+                return 'failed';
+            }
+        }
+
+        return $this->assessmentPasses($assessmentData) ? 'passed' : 'failed';
+    }
+
+    /**
      * Check if any field has operational danger flagged
      */
     public function hasOperationalDanger(array $assessmentData): bool
