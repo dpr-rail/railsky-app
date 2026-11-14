@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3d4df008522f5461738c830eba1f01d8",
+    "content-hash": "2ea21fac77bacc3573446aa9c26fd732",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -5254,20 +5254,20 @@
         },
         {
             "name": "nette/utils",
-            "version": "v4.1.5",
+            "version": "v4.1.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/utils.git",
-                "reference": "b043439dbdf954e6c28b5ea7e34b0100f83165e0"
+                "reference": "6bf24518accf32cf845bca305e0b92078700fd01"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/utils/zipball/b043439dbdf954e6c28b5ea7e34b0100f83165e0",
-                "reference": "b043439dbdf954e6c28b5ea7e34b0100f83165e0",
+                "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01",
+                "reference": "6bf24518accf32cf845bca305e0b92078700fd01",
                 "shasum": ""
             },
             "require": {
-                "php": "8.2 - 8.5"
+                "php": "8.2 - 8.6"
             },
             "conflict": {
                 "nette/finder": "<3",
@@ -5339,9 +5339,9 @@
             ],
             "support": {
                 "issues": "https://github.com/nette/utils/issues",
-                "source": "https://github.com/nette/utils/tree/v4.1.5"
+                "source": "https://github.com/nette/utils/tree/v4.1.6"
             },
-            "time": "2026-07-17T23:02:45+00:00"
+            "time": "2026-10-20T17:07:56+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -6744,80 +6744,6 @@
                 "source": "https://github.com/bobthecow/psysh/tree/v0.12.23"
             },
             "time": "2026-05-23T13:41:31+00:00"
-        },
-        {
-            "name": "railsky/regulations",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../railsky-regulations",
-                "reference": "171c463d7c01598d1bc02d06feea1f7f398c3cc1"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Railsky\\Regulations\\RegulationsServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Railsky\\Regulations\\": "src/"
-                }
-            },
-            "license": [
-                "AGPL-3.0-only"
-            ],
-            "description": "Regulations management (CCMS) module for Railsky - hidden unless installed.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "railsky/schluessel-umlauf",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../railsky-schluessel-umlauf",
-                "reference": "ab3349e893d6b4323671fea756e1892abf585b82"
-            },
-            "require": {
-                "filament/filament": "^4.0",
-                "illuminate/support": "^12.0",
-                "php": "^8.2"
-            },
-            "require-dev": {
-                "orchestra/testbench": "^9.0",
-                "pestphp/pest": "^3.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Railsky\\InfraExt2\\SchluesselUmlaufServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Railsky\\InfraExt2\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Railsky\\InfraExt2\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "proprietary"
-            ],
-            "description": "Railsky add-on: Streckenschlüssel-Verwaltung und automatische Umlaufberechnung für Zugleitbetrieb-Strecken.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "ralouphie/getallheaders",
@@ -14640,15 +14566,12 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "railsky/regulations": 20,
-        "railsky/schluessel-umlauf": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.2"
     },
-    "platform-dev": [],
-    "plugin-api-version": "2.6.0"
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
 }
