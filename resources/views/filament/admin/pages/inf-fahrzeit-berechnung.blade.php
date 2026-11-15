@@ -1,7 +1,7 @@
 <x-filament-panels::page>
 
     {{-- Plotly.js CDN --}}
-    <script src="https://cdn.plot.ly/plotly-3.0.1.min.js"></script>
+    <script src="{{ asset('vendor/plotly/3.0.1/plotly.min.js') }}"></script>
 
     {{-- Pass PHP data to JavaScript after calculation --}}
     @if($this->hasResult)

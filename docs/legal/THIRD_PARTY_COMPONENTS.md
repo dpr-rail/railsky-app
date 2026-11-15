@@ -828,3 +828,29 @@ php artisan licenses:generate
 - **Dependabot:** https://github.com/dependabot
 - **Snyk:** https://snyk.io/ (optional, kommerziell)
 - **OWASP Dependency-Check:** https://owasp.org/www-project-dependency-check/
+
+---
+
+## Mitgelieferte Frontend-Bibliotheken (`public/vendor/`)
+
+Diese Bibliotheken liegen als unveränderte, gepinnte Release-Dateien im Repository und werden von der
+eigenen Installation ausgeliefert. Es werden keine Skripte oder Stylesheets von Drittanbieter-CDNs geladen,
+dadurch erfährt kein externer Server die IP-Adresse der Benutzer. Beim Aktualisieren: neue Version herunterladen,
+Pfad in den Blade-Templates anpassen, alte Version entfernen und diese Tabelle pflegen.
+
+| Bibliothek | Version | Lizenz | Verwendet in |
+|---|---|---|---|
+| signature_pad | 4.1.7 | MIT | Unterschriftenfeld |
+| fabric.js | 5.3.0 | MIT | Symbol-Editor, Foto-/Unterschriftenfunktionen |
+| Treant.js | 1.0 | MIT | Organigramme (Elementtypen, Mitarbeiterhierarchie) |
+| Raphaël | 2.3.0 | MIT | Voraussetzung von Treant.js |
+| Plotly.js | 3.0.1 | MIT | Fahrzeitberechnung (Diagramm) |
+| Leaflet | 1.9.4 | BSD-2-Clause | Infrastrukturkarte |
+| Cropper.js | 1.6.1 | MIT | Passbild zuschneiden |
+| PDF.js | 3.11.174 | Apache-2.0 | PDF-Vorschau beim Passbild |
+| Chart.js | 4.4.7 | MIT | Ereignis-Gantt der Überwachungszyklen |
+
+Nicht selbst auslieferbar sind die **Kartenkacheln** der Infrastrukturkarte (OpenStreetMap, OpenRailwayMap, OpenTopoMap,
+Esri World Imagery). Der Browser des Benutzers lädt sie direkt von den jeweiligen Anbietern, sobald die Kartenseite
+geöffnet wird. Die Kartenseite ist der einzige Ort, an dem Daten an Dritte fließen; darauf ist in der
+Datenschutzerklärung des Betreibers hinzuweisen.

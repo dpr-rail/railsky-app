@@ -677,15 +677,15 @@
 
     @once
         @push('styles')
-            <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet">
+            <link href="{{ asset('vendor/cropperjs/1.6.1/cropper.min.css') }}" rel="stylesheet">
         @endpush
 
         @push('scripts')
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+            <script src="{{ asset('vendor/cropperjs/1.6.1/cropper.min.js') }}"></script>
+            <script src="{{ asset('vendor/pdfjs/3.11.174/pdf.min.js') }}"></script>
             <script>
                 // Configure PDF.js worker
-                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                pdfjsLib.GlobalWorkerOptions.workerSrc = '{{ asset('vendor/pdfjs/3.11.174/pdf.worker.min.js') }}';
             </script>
         @endpush
     @endonce

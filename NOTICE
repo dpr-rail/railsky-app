@@ -26,3 +26,8 @@ Copyright (c) Microsoft Corporation — BSD Zero Clause License
 
 The complete list of third-party components, their licenses and how they are
 vetted is in docs/legal/THIRD_PARTY_COMPONENTS.md.
+
+Bundled front-end libraries (signature_pad, fabric.js, Treant.js, Raphaël, Plotly.js,
+Leaflet, Cropper.js, PDF.js, Chart.js) are listed with version and license in
+docs/legal/THIRD_PARTY_COMPONENTS.md. Their copyright and license notices are kept
+in the distributed files under public/vendor/.

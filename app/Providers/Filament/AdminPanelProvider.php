@@ -347,11 +347,11 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 'panels::scripts.before',
-                fn (): string => '<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>'
+                fn (): string => '<script src="'.asset('vendor/signature_pad/4.1.7/signature_pad.umd.min.js').'"></script>'
             )
             ->renderHook(
                 'panels::scripts.before',
-                fn (): string => '<script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>'
+                fn (): string => '<script src="'.asset('vendor/fabric/5.3.0/fabric.min.js').'"></script>'
             )
             ->renderHook(
                 'panels::scripts.before',

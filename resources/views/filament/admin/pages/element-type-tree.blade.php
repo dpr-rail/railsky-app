@@ -233,12 +233,12 @@
     </style>
 
     @push('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/treant-js@1.0/Treant.css">
+    <link rel="stylesheet" href="{{ asset('vendor/treant-js/1.0/Treant.css') }}">
     @endpush
 
     @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/raphael@2.3.0/raphael.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/treant-js@1.0/Treant.js"></script>
+    <script src="{{ asset('vendor/raphael/2.3.0/raphael.min.js') }}"></script>
+    <script src="{{ asset('vendor/treant-js/1.0/Treant.js') }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

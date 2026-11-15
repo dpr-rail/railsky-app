@@ -363,7 +363,7 @@
     </div>
 
     @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.1/dist/fabric.min.js"></script>
+    <script src="{{ asset('vendor/fabric/5.3.0/fabric.min.js') }}"></script>
     <script>
         let canvas;
         let gridVisible = true;
