@@ -116,3 +116,21 @@ it('exam registration transitions to scheduled after session is created', functi
     expect($this->registration->status)->toBe('scheduled')
         ->and($this->registration->examSession->id)->toBe($session->id);
 });
+
+it('shows the assigned examiners on the exam session page', function () {
+    $session = ExamSession::factory()->create([
+        'exam_registration_id' => $this->registration->id,
+    ]);
+    $lead = Employee::factory()->create(['first_name' => 'Lena', 'last_name' => 'Leitner']);
+    $co = Employee::factory()->create(['first_name' => 'Carlo', 'last_name' => 'Conradi']);
+    $session->examiners()->create(['examiner_employee_id' => $lead->id, 'role' => 'lead']);
+    $session->examiners()->create(['examiner_employee_id' => $co->id, 'role' => 'co_examiner']);
+
+    \Livewire\Livewire::test(
+        \App\Filament\Admin\Resources\ExamSessionResource\RelationManagers\ExaminersRelationManager::class,
+        ['ownerRecord' => $session, 'pageClass' => \App\Filament\Admin\Resources\ExamSessionResource\Pages\ViewExamSession::class],
+    )->assertCanSeeTableRecords($session->examiners)
+        ->assertSee('Lena Leitner')
+        ->assertSee('Carlo Conradi')
+        ->assertSee('Co Examiner');
+});

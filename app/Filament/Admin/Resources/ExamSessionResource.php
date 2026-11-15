@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\ExamSessionResource\Pages;
+use App\Filament\Admin\Resources\ExamSessionResource\RelationManagers;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamSession;
 use BackedEnum;
@@ -191,7 +192,7 @@ class ExamSessionResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ExaminersRelationManager::class,
         ];
     }
 
