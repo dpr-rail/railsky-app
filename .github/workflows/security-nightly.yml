@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write        # Branch mit dem Sicherheits-Update anlegen
+  pull-requests: write   # Pull Request öffnen
   issues: write
 
 jobs:
@@ -28,8 +29,12 @@ jobs:
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Run Composer Audit
-        # Known unfixable CVEs are listed in composer.json config.audit.ignore
-        run: composer audit
+        id: audit
+        # Known unfixable CVEs are listed in composer.json config.audit.ignore.
+        # Nur dieser Schritt darf "Schwachstelle gefunden" bedeuten: Ein kaputter
+        # Install oben bricht den Job ab, ohne ein Sicherheits-Ticket zu erzeugen.
+        continue-on-error: true
+        run: composer audit --format=json --no-dev | tee audit.json
 
       - name: Generate SBOM (CycloneDX)
         run: |
@@ -43,15 +48,76 @@ jobs:
           path: sbom-railsky-*.cdx.json
           retention-days: 30
 
-      - name: Create GitHub Issue on Vulnerabilities
-        if: failure()
-        uses: actions/github-script@v6
+      # --- Automatische Behebung -------------------------------------------
+      # Aktualisiert nur die betroffenen Pakete (samt Abhängigkeiten) und prüft
+      # danach erneut. Das Ergebnis kommt als Pull Request, nie direkt auf den
+      # Branch. Die CI-Tests des PR entscheiden über das Zusammenführen.
+      - name: Update vulnerable packages
+        id: fix
+        if: steps.audit.outcome == 'failure'
+        run: |
+          packages=$(jq -r '.advisories | keys[]' audit.json)
+          if [ -z "$packages" ]; then
+            echo "Keine Advisories im Audit gefunden (anderer Fehler)."
+            exit 0
+          fi
+          echo "Betroffene Pakete: $packages"
+          # shellcheck disable=SC2086
+          composer update $packages --with-all-dependencies --no-scripts --no-interaction
+          if git diff --quiet composer.lock; then
+            echo "Kein Update verfügbar, das die Lücke schließt."
+            exit 0
+          fi
+          if composer audit --no-dev; then
+            echo "fixed=true" >> "$GITHUB_OUTPUT"
+            echo "packages=$(echo $packages | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          else
+            echo "Lücke besteht trotz Update weiter (kein gepatchtes Release)."
+          fi
+
+      - name: Open pull request with the fix
+        id: pr
+        if: steps.fix.outputs.fixed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: security/nightly-composer-fix
+          base: opensource-single-tenant
+          add-paths: composer.lock
+          commit-message: "fix(security): update ${{ steps.fix.outputs.packages }}"
+          title: "fix(security): update ${{ steps.fix.outputs.packages }}"
+          body: |
+            Automatisch vom Nightly Security Scan erstellt.
+
+            Aktualisierte Pakete: ${{ steps.fix.outputs.packages }}
+
+            `composer audit` meldet danach keine Advisories mehr. Bitte die CI
+            abwarten und danach zusammenführen.
+          labels: security,dependencies
+
+      # Ticket nur, wenn der Scan eine Lücke fand und kein Fix-PR entstanden ist.
+      - name: Create GitHub Issue on unfixed vulnerabilities
+        if: steps.audit.outcome == 'failure' && steps.pr.outputs.pull-request-number == ''
+        uses: actions/github-script@v7
         with:
           script: |
-            github.rest.issues.create({
+            const title = 'Schwachstellen in Dependencies (Nightly Scan)';
+            const { data: open } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: 'Kritische Schwachstellen in Dependencies (Nightly Scan)',
-              body: 'Der nächtliche Security-Scan hat kritische Schwachstellen gefunden. Bitte prüfen und patchen.',
-              labels: ['security', 'critical']
-            })
+              state: 'open',
+              labels: 'security',
+            });
+            if (open.some(i => i.title === title)) return; // nicht täglich neu anlegen
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: `Der nächtliche Security-Scan hat Schwachstellen gefunden, die sich nicht automatisch beheben ließen.\n\nLauf: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              labels: ['security'],
+            });
+
+      - name: Fail job when vulnerabilities remain
+        if: steps.audit.outcome == 'failure'
+        run: |
+          echo "Der Audit hat Schwachstellen gemeldet (Fix-PR: ${{ steps.pr.outputs.pull-request-url || 'keiner' }})."
+          exit 1
