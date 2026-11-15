@@ -208,7 +208,17 @@ Route::get('/admin/select-all-divisions', function () {
 Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
     $module = $request->input('module');
     if (in_array($module, ['personnel', 'infrastructure', 'reports', ...\App\Support\ModuleContexts::keys()], true)) {
+        $previous = current_module_context();
         session(['module_context' => $module]);
+
+        // Switching to another module lands on its last viewed page or its dashboard;
+        // clicking the already active module keeps the current page.
+        if ($module !== $previous) {
+            $target = \App\Support\ModuleLanding::urlFor($request, $module);
+            if ($target !== null) {
+                return redirect($target);
+            }
+        }
     }
 
     return redirect()->intended($request->input('redirect', '/'));
