@@ -55,6 +55,9 @@ class InfFahrzeitberechnungPage extends Page
 
     public array $summary = [];
 
+    /** Chart payload of the last calculation, rendered into the page for the Plotly script. */
+    public array $chartData = [];
+
     public bool $isCalculating = false;
 
     public ?string $errorMessage = null;
@@ -169,6 +172,7 @@ class InfFahrzeitberechnungPage extends Page
             $this->segmentTable = $service->buildSegmentTable($result, $from, $to);
             $this->speedElements = $result['speed_elements'] ?? [];
             $this->summary = $result['summary'];
+            $this->chartData = $chartData;
             $this->hasResult = true;
 
             $this->dispatch('fahrzeitChartReady', data: $chartData);
@@ -212,6 +216,7 @@ class InfFahrzeitberechnungPage extends Page
         $this->segmentTable = [];
         $this->speedElements = [];
         $this->summary = [];
+        $this->chartData = [];
         $this->hasResult = false;
         $this->errorMessage = null;
     }
