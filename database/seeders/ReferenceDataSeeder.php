@@ -28,6 +28,8 @@ class ReferenceDataSeeder extends Seeder
             // InfElementTypeSeeder, whose 'signal'/'trackside_equipment'/'railway_sign'
             // types it looks up as parent.
             InfBuVneElementTypeSeeder::class,
+            // Service facility element types (Abstellgleis, Elektrant, Wasserstand, ...).
+            InfServiceFacilityElementTypeSeeder::class,
             InfSymbolLibrarySeeder::class,
             InfDefectSeverityTypeSeeder::class,
         ]);

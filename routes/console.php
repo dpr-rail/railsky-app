@@ -14,6 +14,8 @@ Schedule::command('driver-functions:check-expiring --days=7')->dailyAt('08:00');
 
 // Reservail: Bestellungen alle 5 Minuten abholen (Pull-Alternative zu Webhooks)
 Schedule::command('reservail:pull-orders')->everyFiveMinutes();
+Schedule::command('reservail:pull-service-orders')->everyFiveMinutes();
+Schedule::command('occupancy:prune')->daily();
 
 // Infrastructure inspection management
 Schedule::command('inspections:generate')->daily();

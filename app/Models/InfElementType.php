@@ -36,6 +36,8 @@ class InfElementType extends Model
         'show_in_timetable',
         'show_code',
         'show_name',
+        'is_service_facility',
+        'service_kind',
         'sort_order',
         // Map type visibility
         'show_on_geographic',
@@ -65,6 +67,7 @@ class InfElementType extends Model
         'show_in_timetable' => 'boolean',
         'show_code' => 'boolean',
         'show_name' => 'boolean',
+        'is_service_facility' => 'boolean',
         'show_on_geographic' => 'boolean',
         'show_on_schematic' => 'boolean',
         'show_on_geometric' => 'boolean',

@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'reservail.webhook' => \App\Http\Middleware\ReservailWebhookMiddleware::class,
             'api.module' => \App\Http\Middleware\ApiModuleAccessMiddleware::class,
             'mobile.app.enabled' => \App\Http\Middleware\EnsureMobileAppEnabled::class,
+            'integration.client' => \App\Http\Middleware\IntegrationClientAuth::class,
         ]);
 
         // The app has no plain `login` route (Filament owns authentication), so guests

@@ -200,6 +200,26 @@ class InfElementResource extends Resource
                     ])->columns(2)
                     ->collapsible(),
 
+                Section::make(__('railsky.infrastructure.sections.service_facility'))
+                    ->schema([
+                        Forms\Components\Select::make('is_service_facility')
+                            ->label(t('railsky.infrastructure.labels.is_service_facility'))
+                            ->helperText(t('railsky.infrastructure.help.is_service_facility_element'))
+                            ->options([
+                                1 => __('railsky.common.yes'),
+                                0 => __('railsky.common.no'),
+                            ])
+                            ->placeholder('—')
+                            ->dehydrateStateUsing(fn ($state) => $state === null || $state === '' ? null : (bool) $state)
+                            ->live(),
+
+                        Forms\Components\Select::make('service_kind')
+                            ->label(t('railsky.infrastructure.labels.service_kind'))
+                            ->options(fn () => collect(\App\Models\InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
+                            ->placeholder('—'),
+                    ])->columns(2)
+                    ->collapsible(),
+
                 Section::make(__('railsky.labels.notes'))
                     ->schema([
                         Forms\Components\Textarea::make('notes')

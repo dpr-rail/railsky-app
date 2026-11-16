@@ -11,6 +11,8 @@
 - Modules
   - [Personnel management](modules/personnel-management.md)
   - [Infrastructure](modules/infrastructure.md)
+  - [Service facilities](modules/service-facilities.md) (Serviceeinrichtungen, Belegungs-API)
+  - [Pricing system](modules/pricing.md) (Preissystem, Entgelte, Preisblatt)
   - [Training & exams](modules/training-exams.md)
   - [ZLB (Zugleitbetrieb)](modules/zlb.md)
   - [BÜV Ne (level crossings)](modules/buvne.md)

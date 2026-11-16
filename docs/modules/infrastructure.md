@@ -42,6 +42,9 @@ Elements always belong to a line, so create the line first.
   Bildfahrplan PDF export, Reservail integration. Configure stop types and default
   timetable/travel-time settings under Settings → Infrastructure → Fahrplan & Trassen
   before creating your first train path.
+  Orderable [service facilities](service-facilities.md) (stabling tracks, power hydrants,
+  water stands, disposal) and the flexible [pricing system](pricing.md) (tariffs, discounts,
+  change/cancellation fees, price sheet for the network usage conditions) belong to this feature.
 - **`inf_train_control`** — see [ZLB](zlb.md).
 
 Underlying data model follows the RailML 3.3 schema (infrastructure, timetable,

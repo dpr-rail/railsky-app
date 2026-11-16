@@ -12,6 +12,18 @@ tell admins which of their enabled modules a new release affects.
 
 ## [Unreleased]
 
+- [inf_timetable_management] Service facilities (stabling tracks, power hydrants, water stands, disposal, ...):
+  flag element types/elements as service facilities, order them in Reservail, process the orders in Railsky
+  (offer/confirm/reject/cancel, capacity conflict check). See `docs/modules/service-facilities.md`.
+- [inf_timetable_management] Flexible pricing system for service facilities and (optionally) train paths: tariffs with
+  time/quantity/axle/wagon/length/km bases, rounding, time windows, free units, tiers, min/max, discounts, surcharges and
+  voucher codes, change/cancellation fees by lead time, distance tables and prices, and a versioned price sheet for the
+  network usage conditions with tracked changes. Existing per-km prices are migrated to tariffs; the engine for train
+  paths is opt-in (`RAILSKY_TARIFF_ENGINE_TRAIN_PATHS`). See `docs/modules/pricing.md`.
+- [inf_timetable_management] Train path prices are now charged for every operating day (price per run × number of
+  operating days), both with the tariff engine and with the legacy per-km price.
+- [inf_timetable_management] New API `POST/GET /api/v1/service-facilities/occupancy` for external systems (e.g. track
+  sensors) reporting free/partial/occupied state, authenticated by integration tokens.
 - [core] Two-factor authentication now uses Filament's built-in multi-factor login: authenticator app
   (with recovery codes) or e-mail code, enforced at the web login. Existing authenticator setups keep working.
   Previously the second factor was never asked for at web login.

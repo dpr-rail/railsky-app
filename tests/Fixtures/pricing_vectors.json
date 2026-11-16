@@ -1,0 +1,562 @@
+{
+  "calculate": [
+    {
+      "name": "day rate rounds up to whole days",
+      "input": {
+        "subject": "service",
+        "service_kind": "stabling",
+        "element_id": 5,
+        "from": "2026-12-01 10:00",
+        "to": "2026-12-03 12:00",
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 1,
+          "subject": "service",
+          "name": "Abstellung",
+          "service_kind": "stabling",
+          "valid_from": "2026-01-01",
+          "tax_rate": 19,
+          "priority": 0,
+          "components": [
+            {
+              "id": 11,
+              "name": "Tagesentgelt",
+              "basis": "per_time_unit",
+              "time_unit": "day",
+              "time_rounding": "ceil",
+              "unit_price": 20
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 60.0,
+        "tax": 11.4,
+        "gross": 71.4,
+        "items": 1
+      }
+    },
+    {
+      "name": "free units are not billed",
+      "input": {
+        "subject": "service",
+        "service_kind": "water",
+        "quantity": 10,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 2,
+          "subject": "service",
+          "name": "Wasser",
+          "service_kind": "water",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 21,
+              "name": "Wasser",
+              "basis": "per_quantity",
+              "unit_price": 3,
+              "free_units": 2
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 24.0,
+        "tax": 0.0,
+        "gross": 24.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "night window counts only minutes inside the window",
+      "input": {
+        "subject": "service",
+        "service_kind": "stabling",
+        "from": "2026-12-01 20:00",
+        "to": "2026-12-02 08:00",
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 3,
+          "subject": "service",
+          "name": "Nacht",
+          "service_kind": "stabling",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 31,
+              "name": "Nachtzuschlag",
+              "basis": "per_time_unit",
+              "time_unit": "hour",
+              "unit_price": 2.5,
+              "conditions": {
+                "window": {
+                  "from": "22:00",
+                  "to": "06:00"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 20.0,
+        "tax": 0.0,
+        "gross": 20.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "percent discount reduces the taxable net",
+      "input": {
+        "subject": "service",
+        "service_kind": "stabling",
+        "from": "2026-12-01 10:00",
+        "to": "2026-12-03 12:00",
+        "at": "2026-12-01",
+        "railway_operator_id": 7
+      },
+      "tariffs": [
+        {
+          "id": 1,
+          "subject": "service",
+          "name": "Abstellung",
+          "service_kind": "stabling",
+          "tax_rate": 19,
+          "components": [
+            {
+              "id": 11,
+              "name": "Tagesentgelt",
+              "basis": "per_time_unit",
+              "time_unit": "day",
+              "time_rounding": "ceil",
+              "unit_price": 20
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "id": 1,
+          "name": "Rahmenvertrag",
+          "kind": "discount",
+          "type": "percent",
+          "value": 10,
+          "scope": "all",
+          "railway_operator_id": 7,
+          "stackable": true
+        }
+      ],
+      "expect": {
+        "net": 54.0,
+        "tax": 10.26,
+        "gross": 64.26,
+        "items": 2
+      }
+    },
+    {
+      "name": "voucher discount needs the code",
+      "input": {
+        "subject": "service",
+        "service_kind": "water",
+        "quantity": 10,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 2,
+          "subject": "service",
+          "name": "Wasser",
+          "service_kind": "water",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 21,
+              "name": "Wasser",
+              "basis": "per_quantity",
+              "unit_price": 3
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "id": 2,
+          "name": "Gutschein",
+          "code": "SOMMER",
+          "kind": "discount",
+          "type": "fixed",
+          "value": 5,
+          "scope": "all",
+          "stackable": true
+        }
+      ],
+      "expect": {
+        "net": 30.0,
+        "tax": 0.0,
+        "gross": 30.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "voucher discount applies with the code",
+      "input": {
+        "subject": "service",
+        "service_kind": "water",
+        "quantity": 10,
+        "voucher_code": "sommer",
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 2,
+          "subject": "service",
+          "name": "Wasser",
+          "service_kind": "water",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 21,
+              "name": "Wasser",
+              "basis": "per_quantity",
+              "unit_price": 3
+            }
+          ]
+        }
+      ],
+      "discounts": [
+        {
+          "id": 2,
+          "name": "Gutschein",
+          "code": "SOMMER",
+          "kind": "discount",
+          "type": "fixed",
+          "value": 5,
+          "scope": "all",
+          "stackable": true
+        }
+      ],
+      "expect": {
+        "net": 25.0,
+        "tax": 0.0,
+        "gross": 25.0,
+        "items": 2
+      }
+    },
+    {
+      "name": "graduated tiers",
+      "input": {
+        "subject": "service",
+        "service_kind": "power",
+        "quantity": 30,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 4,
+          "subject": "service",
+          "name": "Strom",
+          "service_kind": "power",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 41,
+              "name": "Strom",
+              "basis": "per_quantity",
+              "tiers": [
+                {
+                  "from": 0,
+                  "to": 10,
+                  "unit_price": 5
+                },
+                {
+                  "from": 10,
+                  "to": 20,
+                  "unit_price": 4
+                },
+                {
+                  "from": 20,
+                  "to": null,
+                  "unit_price": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 120.0,
+        "tax": 0.0,
+        "gross": 120.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "element specific tariff beats the generic one",
+      "input": {
+        "subject": "service",
+        "service_kind": "stabling",
+        "element_id": 5,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 5,
+          "subject": "service",
+          "name": "Allgemein",
+          "service_kind": "stabling",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 51,
+              "name": "Pauschale",
+              "basis": "per_order",
+              "unit_price": 8
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "subject": "service",
+          "name": "Gleis 5",
+          "service_kind": "stabling",
+          "element_id": 5,
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 61,
+              "name": "Pauschale",
+              "basis": "per_order",
+              "unit_price": 10
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 10.0,
+        "tax": 0.0,
+        "gross": 10.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "minimum charge",
+      "input": {
+        "subject": "service",
+        "service_kind": "cleaning",
+        "axles": 2,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 7,
+          "subject": "service",
+          "name": "Reinigung",
+          "service_kind": "cleaning",
+          "tax_rate": 0,
+          "components": [
+            {
+              "id": 71,
+              "name": "Achsen",
+              "basis": "per_axle",
+              "unit_price": 1.5,
+              "min_charge": 10
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 10.0,
+        "tax": 0.0,
+        "gross": 10.0,
+        "items": 1
+      }
+    },
+    {
+      "name": "train path per km",
+      "input": {
+        "subject": "train_path",
+        "km": 42.5,
+        "train_type": "freight",
+        "line_id": 3,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 8,
+          "subject": "train_path",
+          "name": "Trasse",
+          "line_id": 3,
+          "tax_rate": 19,
+          "components": [
+            {
+              "id": 81,
+              "name": "Trassenpreis",
+              "basis": "per_km",
+              "unit_price": 2
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 85.0,
+        "tax": 16.15,
+        "gross": 101.15,
+        "items": 1
+      }
+    },
+    {
+      "name": "train path is charged for every operating day",
+      "input": {
+        "subject": "train_path",
+        "km": 42.5,
+        "train_type": "freight",
+        "line_id": 3,
+        "runs": 3,
+        "at": "2026-12-01"
+      },
+      "tariffs": [
+        {
+          "id": 8,
+          "subject": "train_path",
+          "name": "Trasse",
+          "line_id": 3,
+          "tax_rate": 19,
+          "components": [
+            {
+              "id": 81,
+              "name": "Trassenpreis",
+              "basis": "per_km",
+              "unit_price": 2
+            }
+          ]
+        }
+      ],
+      "discounts": [],
+      "expect": {
+        "net": 255.0,
+        "tax": 48.45,
+        "gross": 303.45,
+        "items": 1
+      }
+    }
+  ],
+  "change_fee": [
+    {
+      "name": "50 percent band",
+      "input": {
+        "subject": "service",
+        "action": "cancel",
+        "hours_before_start": 100,
+        "order_net": 200,
+        "at": "2026-12-01"
+      },
+      "rules": [
+        {
+          "id": 1,
+          "subject": "service",
+          "action": "cancel",
+          "lead_time_from_hours": 720,
+          "lead_time_to_hours": null,
+          "fee_type": "percent_of_order",
+          "value": 0
+        },
+        {
+          "id": 2,
+          "subject": "service",
+          "action": "cancel",
+          "lead_time_from_hours": 168,
+          "lead_time_to_hours": 720,
+          "fee_type": "percent_of_order",
+          "value": 25
+        },
+        {
+          "id": 3,
+          "subject": "service",
+          "action": "cancel",
+          "lead_time_from_hours": 24,
+          "lead_time_to_hours": 168,
+          "fee_type": "percent_of_order",
+          "value": 50
+        },
+        {
+          "id": 4,
+          "subject": "service",
+          "action": "cancel",
+          "lead_time_from_hours": 0,
+          "lead_time_to_hours": 24,
+          "fee_type": "percent_of_order",
+          "value": 100
+        }
+      ],
+      "expect": {
+        "fee": 100.0,
+        "rule_id": 3
+      }
+    },
+    {
+      "name": "infrastructure manager cause is free",
+      "input": {
+        "subject": "service",
+        "action": "cancel",
+        "hours_before_start": 5,
+        "order_net": 200,
+        "cause": "infrastructure_manager",
+        "at": "2026-12-01"
+      },
+      "rules": [
+        {
+          "id": 4,
+          "subject": "service",
+          "action": "cancel",
+          "lead_time_from_hours": 0,
+          "lead_time_to_hours": 24,
+          "fee_type": "percent_of_order",
+          "value": 100
+        }
+      ],
+      "expect": {
+        "fee": 0.0,
+        "rule_id": 4
+      }
+    },
+    {
+      "name": "free changes and minimum fee",
+      "input": {
+        "subject": "service",
+        "action": "modify_time",
+        "hours_before_start": 48,
+        "order_net": 20,
+        "previous_changes": 1,
+        "at": "2026-12-01"
+      },
+      "rules": [
+        {
+          "id": 5,
+          "subject": "service",
+          "action": "modify",
+          "fee_type": "percent_of_order",
+          "value": 10,
+          "min_fee": 5,
+          "free_changes": 1
+        }
+      ],
+      "expect": {
+        "fee": 5.0,
+        "rule_id": 5
+      }
+    }
+  ]
+}

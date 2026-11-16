@@ -206,7 +206,8 @@ class InfTrainPath extends Model
         $pricePerKm = $this->price_per_km;
         $this->updateQuietly([
             'total_km' => $totalKm,
-            'total_price' => $pricePerKm ? $totalKm * (float) $pricePerKm : null,
+            // price per run x number of operating days
+            'total_price' => $pricePerKm ? $totalKm * (float) $pricePerKm * max(1, $this->operatingDays()->count()) : null,
         ]);
     }
 

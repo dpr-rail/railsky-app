@@ -589,6 +589,14 @@ class InfTrainPathResource extends Resource
                             $record->updateQuietly(['price_per_km' => $priceConfig->price_per_km]);
                             $record->recalculateTotalKm();
                         }
+                        // Optional: tariff engine (zones, surcharges, discounts) instead of the plain km price.
+                        if (config('railsky.pricing.train_paths_use_tariff_engine')) {
+                            $record->refresh();
+                            $priced = app(\App\Services\Pricing\TariffService::class)->priceTrainPath($record);
+                            if ($priced) {
+                                $record->updateQuietly(['total_price' => $priced['net']]);
+                            }
+                        }
                         Notification::make()->success()->title(__('railsky.infrastructure.train_path.messages.confirmed'))->send();
                     }),
                 Actions\Action::make('reject')

@@ -78,7 +78,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
                         ->color('warning')
                         ->requiresConfirmation()
                         ->modalHeading('Stammdaten synchronisieren?')
-                        ->modalDescription('Alle InfLines (Strecken), InfElements (Betriebsstellen) und InfRailwayOperators (EVU-Kunden) werden nach Reservail übertragen. Bereits vorhandene Einträge werden aktualisiert.')
+                        ->modalDescription('Alle Strecken, Betriebsstellen, EVU-Kunden, Serviceeinrichtungen sowie Tarife, Rabatte und Gebührenregeln werden nach Reservail übertragen (dort nicht mehr vorhandene Preisregeln werden entfernt). Bereits vorhandene Einträge werden aktualisiert.')
                         ->action(fn () => $this->syncMasterDataToReservail()),
                 ])->columnSpanFull(),
             ])
@@ -130,6 +130,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
                     'companies' => $result['companies'],
                     'routes' => $result['routes'],
                     'locations' => $result['locations'],
+                    'facilities' => $result['service_facilities'] ?? 0,
                 ]))
                 ->send();
         } catch (\Throwable $e) {

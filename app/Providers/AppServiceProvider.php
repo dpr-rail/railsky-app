@@ -112,6 +112,13 @@ class AppServiceProvider extends ServiceProvider
         EmployeeActionPlanTask::observe(EmployeeActionPlanTaskObserver::class);
         Translation::observe(TranslationObserver::class);
         InfTrainPathOrder::observe(InfTrainPathOrderObserver::class);
+        \App\Models\InfServiceOrder::observe(\App\Observers\InfServiceOrderObserver::class);
+
+        // Polymorphic order charges (train path and service orders)
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap([
+            'train_path_order' => InfTrainPathOrder::class,
+            'service_order' => \App\Models\InfServiceOrder::class,
+        ]);
 
         // Audit-log impersonation start/end
         Event::listen(TakeImpersonation::class, fn ($e) => app(AuditLogService::class)

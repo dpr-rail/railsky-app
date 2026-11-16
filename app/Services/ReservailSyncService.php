@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class ReservailSyncService
 {
+    use \App\Services\Concerns\SyncsServiceOrders;
+
     // =========================================================================
     // Incoming: Reservail webhook → Railsky
     // =========================================================================
@@ -280,6 +282,12 @@ class ReservailSyncService
     {
         $event = $payload['event'] ?? null;
         $orderId = (int) ($payload['order_id'] ?? 0);
+
+        if (is_string($event) && str_starts_with($event, 'service_order.')) {
+            $this->processServiceOrderWebhook($payload, $tenant);
+
+            return;
+        }
 
         if (! $event || ! $orderId) {
             Log::warning('Reservail webhook: missing event or order_id', $payload);
@@ -600,7 +608,7 @@ class ReservailSyncService
 
     public function syncAllMasterData(Settings $tenant): array
     {
-        $result = ['companies' => 0, 'routes' => 0, 'locations' => 0, 'stop_types' => []];
+        $result = ['companies' => 0, 'routes' => 0, 'locations' => 0, 'stop_types' => [], 'service_facilities' => 0];
 
         $operators = InfRailwayOperator::all();
         foreach ($operators as $operator) {
@@ -624,7 +632,131 @@ class ReservailSyncService
 
         $result['stop_types'] = $this->syncStopTypes($tenant);
 
+        $result['service_facilities'] = $this->syncServiceFacilities($tenant);
+        $result['pricing'] = $this->syncPricingRules($tenant);
+
         return $result;
+    }
+
+    /**
+     * Push all service facilities (Serviceeinrichtungen) to Reservail.
+     * Locations (Betriebsstellen) must have been synced before.
+     *
+     * @return int number of facilities synced successfully
+     */
+    public function syncServiceFacilities(Settings $tenant): int
+    {
+        $count = 0;
+
+        InfElement::serviceFacilities()->with('elementType')->orderBy('line_id')->orderBy('km_from')->get()
+            ->each(function (InfElement $facility, int $index) use ($tenant, &$count) {
+                if ($this->syncServiceFacility($facility, $tenant, $index + 1)) {
+                    $count++;
+                }
+            });
+
+        return $count;
+    }
+
+    /**
+     * Returns the operational point (Betriebsstelle) a facility belongs to: the closest ancestor
+     * of that type, else the operational point on the same line nearest by km.
+     */
+    public function resolveFacilityLocation(InfElement $facility): ?InfElement
+    {
+        $isOp = fn (InfElement $e) => $e->elementType?->code === 'operational_point';
+
+        $node = $facility;
+        while ($node) {
+            if ($isOp($node)) {
+                return $node;
+            }
+            $node = $node->parent_id ? InfElement::with('elementType')->find($node->parent_id) : null;
+        }
+
+        $km = $facility->km_from;
+        $candidates = $this->getOperationalPointElements($facility->line_id);
+
+        return $km === null
+            ? $candidates->first()
+            : $candidates->sortBy(fn (InfElement $e) => abs((float) $e->km_from - (float) $km))->first();
+    }
+
+    /**
+     * Collects the service-relevant attribute values of an element as code => value.
+     *
+     * @return array<string, mixed>
+     */
+    public function serviceFacilityAttributes(InfElement $facility): array
+    {
+        $codes = \App\Models\InfElementTypeAttribute::where('element_type_id', $facility->element_type_id)
+            ->pluck('attribute_code', 'id');
+
+        $result = [];
+        foreach ($facility->attributeValues as $value) {
+            $code = $codes[$value->attribute_id] ?? null;
+            if (! $code) {
+                continue;
+            }
+            $result[$code] = $value->value_decimal ?? $value->value_integer ?? $value->value_boolean ?? $value->value_string ?? $value->value_json;
+        }
+
+        return $result;
+    }
+
+    public function syncServiceFacility(InfElement $facility, Settings $tenant, int $sortOrder = 0): bool
+    {
+        $config = $this->getReservailConfig($tenant);
+        if (! $config) {
+            return false;
+        }
+
+        $location = $this->resolveFacilityLocation($facility);
+        if (! $location) {
+            return false;
+        }
+
+        // Ensure the location exists in Reservail (a facility may sit on a non-synced element).
+        $line = InfLine::find($location->line_id);
+        if (! $location->reservail_location_id && $line?->reservail_route_id) {
+            $this->syncElement($location, $line->reservail_route_id, $tenant);
+            $location->refresh();
+        }
+        if (! $location->reservail_location_id || ! $line?->reservail_route_id) {
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(10)->post(
+                rtrim($config['url'], '/').'/api/admin/sync_service_facility.php?admin_token='.urlencode($config['admin_token']),
+                [
+                    'railsky_id' => $facility->id,
+                    'route_id' => $line->reservail_route_id,
+                    'location_id' => $location->reservail_location_id,
+                    'name' => $facility->name ?: $facility->code,
+                    'service_kind' => $facility->resolvedServiceKind() ?? 'other',
+                    'attributes' => $this->serviceFacilityAttributes($facility),
+                    'occupancy' => $facility->current_occupancy_state ? [
+                        'state' => $facility->current_occupancy_state,
+                        'occupied_length_m' => $facility->current_occupied_length_m,
+                        'occupied_percent' => $facility->current_occupied_percent,
+                        'measured_at' => $facility->occupancy_updated_at?->toIso8601String(),
+                    ] : null,
+                    'is_active' => $facility->state === InfElement::STATE_OPERATIONAL,
+                    'sort_order' => $sortOrder,
+                ]
+            );
+
+            if ($response->successful() && ($serviceId = $response->json('service_id'))) {
+                $facility->withoutEvents(fn () => $facility->update(['reservail_service_id' => $serviceId]));
+
+                return true;
+            }
+        } catch (\Throwable $e) {
+            Log::error('Reservail syncServiceFacility failed', ['id' => $facility->id, 'error' => $e->getMessage()]);
+        }
+
+        return false;
     }
 
     public function syncRailwayOperator(InfRailwayOperator $operator, Settings $tenant): void

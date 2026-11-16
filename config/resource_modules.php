@@ -89,6 +89,13 @@ return [
         'InfLineSectionResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTravelTimeResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetablePriceResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfServiceOrderResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfTariffResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfDiscountResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfChangeFeeRuleResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfDistanceTableResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfDistancePriceBandResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'InfIntegrationClientResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetableLocationMessageResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetableStopDefaultResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTrainPathResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
@@ -133,6 +140,7 @@ return [
         // Fahrplanmanagement Pages
         'TimetablePlannerPage' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfFahrzeitberechnungPage' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
+        'PriceSheetPage' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
 
         // Zugleitbetrieb Pages
         'ZlbBookPage' => ['module' => 'infrastructure_module', 'feature' => 'inf_train_control'],

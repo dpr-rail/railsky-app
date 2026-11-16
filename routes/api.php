@@ -34,6 +34,14 @@ Route::prefix('v1')->group(function () {
         [\App\Http\Controllers\Api\V1\ReservailWebhookController::class, 'receive'])
         ->middleware('reservail.webhook')
         ->name('api.reservail.webhook');
+
+    // Occupancy reports of external systems (track sensors etc.), authenticated by integration token
+    Route::middleware(['throttle:600,1', 'integration.client:occupancy:write'])
+        ->post('/service-facilities/occupancy', [\App\Http\Controllers\Api\V1\OccupancyApiController::class, 'store'])
+        ->name('api.occupancy.store');
+    Route::middleware(['throttle:600,1', 'integration.client:occupancy:read'])
+        ->get('/service-facilities/occupancy', [\App\Http\Controllers\Api\V1\OccupancyApiController::class, 'index'])
+        ->name('api.occupancy.index');
 });
 
 // Protected routes (Sanctum authentication + Device Binding + Rate Limiting)

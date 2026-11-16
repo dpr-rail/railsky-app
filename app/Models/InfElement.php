@@ -41,6 +41,14 @@ class InfElement extends Model
         'allows_crossing',
         'allows_overtaking',
         'reservail_location_id',
+        'is_service_facility',
+        'service_kind',
+        'reservail_service_id',
+        'external_ref',
+        'current_occupancy_state',
+        'current_occupied_length_m',
+        'current_occupied_percent',
+        'occupancy_updated_at',
     ];
 
     protected $casts = [
@@ -53,7 +61,16 @@ class InfElement extends Model
         'is_external_reference' => 'boolean',
         'allows_crossing' => 'boolean',
         'allows_overtaking' => 'boolean',
+        'is_service_facility' => 'boolean',
+        'current_occupied_length_m' => 'decimal:2',
+        'current_occupied_percent' => 'decimal:2',
+        'occupancy_updated_at' => 'datetime',
     ];
+
+    /**
+     * Service facility kinds (Serviceeinrichtungen).
+     */
+    public const SERVICE_KINDS = ['stabling', 'power', 'water', 'disposal', 'fuel', 'cleaning', 'other'];
 
     /**
      * Element states
@@ -65,6 +82,63 @@ class InfElement extends Model
     const STATE_CLOSED = 'closed';
 
     const STATE_DISMANTLED = 'dismantled';
+
+    // ========================================
+    // Service facilities
+    // ========================================
+
+    /**
+     * Whether this element is an orderable service facility: the element's own flag wins,
+     * otherwise the element type's default applies.
+     */
+    public function isServiceFacility(): bool
+    {
+        return $this->is_service_facility ?? (bool) $this->elementType?->is_service_facility;
+    }
+
+    /**
+     * Service kind (stabling, power, water, ...): element override first, then the type's.
+     */
+    public function resolvedServiceKind(): ?string
+    {
+        return $this->service_kind ?: $this->elementType?->service_kind;
+    }
+
+    /**
+     * Elements that are service facilities (element override, else type default).
+     */
+    public function scopeServiceFacilities($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('is_service_facility', true)
+                ->orWhere(function ($q) {
+                    $q->whereNull('is_service_facility')
+                        ->whereHas('elementType', fn ($t) => $t->where('is_service_facility', true));
+                });
+        });
+    }
+
+    /**
+     * Capacity in vehicles (attribute `capacity_vehicles`), default 1.
+     */
+    public function serviceCapacity(): int
+    {
+        $attr = InfElementTypeAttribute::where('element_type_id', $this->element_type_id)
+            ->where('attribute_code', 'capacity_vehicles')->first();
+        $value = $attr ? $this->attributeValues()->where('attribute_id', $attr->id)->value('value_integer') : null;
+
+        return max(1, (int) ($value ?: 1));
+    }
+
+    public function occupancies(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InfElementOccupancy::class, 'element_id')->orderByDesc('measured_at');
+    }
+
+    public function serviceOrders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InfServiceOrder::class, 'element_id');
+    }
 
     // ========================================
     // Relationships

@@ -117,6 +117,21 @@ class InfElementTypeResource extends Resource
                             ->default(true),
                     ])->columns(3),
 
+                Section::make(__('railsky.infrastructure.sections.service_facility'))
+                    ->schema([
+                        Forms\Components\Toggle::make('is_service_facility')
+                            ->label(t('railsky.infrastructure.labels.is_service_facility'))
+                            ->helperText(t('railsky.infrastructure.help.is_service_facility_type'))
+                            ->live()
+                            ->default(false),
+
+                        Forms\Components\Select::make('service_kind')
+                            ->label(t('railsky.infrastructure.labels.service_kind'))
+                            ->options(fn () => collect(\App\Models\InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
+                            ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('is_service_facility')),
+                    ])->columns(2)
+                    ->collapsible(),
+
                 Section::make(__('railsky.infrastructure.sections.visibility_settings'))
                     ->schema([
                         Forms\Components\Toggle::make('show_in_vzg')
