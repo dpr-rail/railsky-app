@@ -360,6 +360,7 @@
         <p style="color:#555;">Keine handlungsrelevanten Ereignisse (Zuglaufmeldung, Schl&#252;sselumlauf,
         Kreuzung/&#220;berholung oder Zugmeldung an einen Nachbar-Fdl) f&#252;r diesen Tag gefunden.</p>
     @else
+    @php $showKeyRotation = collect($fdlEvents)->contains(fn ($e) => ($e['schluesselumlauf'] ?? '') !== ''); @endphp
     <table class="fdl-table">
         <thead>
             <tr>
@@ -369,7 +370,7 @@
                 <th>Betriebsstelle</th>
                 <th class="fdl-gleis">Gleis</th>
                 <th>Zuglaufmeldung</th>
-                <th>Schl&#252;sselumlauf</th>
+                @if($showKeyRotation)<th>Schl&#252;sselumlauf</th>@endif
                 <th>Kreuzung/&#220;berholung</th>
                 <th>Zugmeldung Nachbar-Fdl</th>
                 <th>Bemerkung</th>
@@ -384,7 +385,7 @@
                 <td>{{ $ev['betriebsstelle'] }}</td>
                 <td class="fdl-gleis">{{ $ev['gleis'] }}</td>
                 <td>{{ $ev['zlm'] }}</td>
-                <td>{{ $ev['schluesselumlauf'] }}</td>
+                @if($showKeyRotation)<td>{{ $ev['schluesselumlauf'] }}</td>@endif
                 <td>{{ $ev['kreuzung'] }}</td>
                 <td>{{ $ev['zugmeldung_nachbar'] }}</td>
                 <td>{{ $ev['bemerkung'] }}</td>
