@@ -12,6 +12,13 @@ tell admins which of their enabled modules a new release affects.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-22
+
+- [inf_timetable_management] Pricing is now configured under Settings → Infrastructure → Pricing (only visible with the
+  feature enabled) instead of the side menu: tariffs, discounts/surcharges, change/cancellation fees, distance prices and
+  the price sheet link.
+- [inf_timetable_management] The distance table is now edited per line as a symmetric matrix (operational points as rows
+  and columns), with "calculate from line". The separate distance table resource was removed; data is kept.
 - [inf_timetable_management] Service facilities (stabling tracks, power hydrants, water stands, disposal, ...):
   flag element types/elements as service facilities, order them in Reservail, process the orders in Railsky
   (offer/confirm/reject/cancel, capacity conflict check). See `docs/modules/service-facilities.md`.

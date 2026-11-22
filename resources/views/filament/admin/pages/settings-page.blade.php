@@ -61,10 +61,15 @@
         $infrastructureSections = [
             'streckennetz'   => ['label' => 'Streckennetz',         'desc' => 'Strecken, Abschnitte, Elementtypen und Eisenbahnunternehmen'],
             'fahrplan'       => ['label' => 'Fahrplan & Trassen',   'desc' => 'Fahrzeiten, Trassenpreise, Halttypen und Standortvorgaben'],
+            'entgelte'       => ['label' => __('railsky.infrastructure.pricing.navigation_group'), 'desc' => __('railsky.infrastructure.pricing.settings_desc')],
             'inspektion'     => ['label' => 'Inspektion & Mängel',  'desc' => 'Prüfungszyklen und Mängelschweregradtypen'],
             'zlb'            => ['label' => 'Zugleitbetrieb (ZLB)', 'desc' => 'Zuglaufmeldungstypen und ZLB-Streckenkonfigurationen'],
             'schnittstellen' => ['label' => 'Trassenbestellungen',   'desc' => 'Fahrplan-Versand und Reservail-Integration'],
         ];
+
+        if (! app(\App\Services\ModuleAccessService::class)->isFeatureEnabled('inf_timetable_management')) {
+            unset($infrastructureSections['entgelte']);
+        }
     @endphp
 
     {{-- Tab Bar --}}
@@ -377,6 +382,19 @@
                             @livewire('settings.inf-timetable-prices-table')
                             @livewire('settings.inf-timetable-stop-defaults-table')
                             @livewire('settings.inf-timetable-location-messages-table')
+                        </div>
+                    @elseif($activeSection === 'entgelte')
+                        <div class="space-y-6">
+                            <div class="flex justify-end">
+                                <a href="{{ \App\Filament\Admin\Pages\PriceSheetPage::getUrl() }}" class="fi-btn fi-btn-size-sm fi-color-primary fi-btn-color-primary text-xs px-3 py-2">
+                                    {{ __('railsky.infrastructure.pricing.price_sheet.label') }}
+                                </a>
+                            </div>
+                            @livewire('settings.inf-tariffs-table')
+                            @livewire('settings.inf-distance-price-bands-table')
+                            @livewire('settings.inf-distance-matrix')
+                            @livewire('settings.inf-discounts-table')
+                            @livewire('settings.inf-change-fee-rules-table')
                         </div>
                     @elseif($activeSection === 'inspektion')
                         <div class="space-y-6">

@@ -17,6 +17,8 @@ use Filament\Tables\Table;
  */
 class InfIntegrationClientResource extends PricingResource
 {
+    protected static bool $shouldRegisterNavigation = true;
+
     protected static ?string $model = InfIntegrationClient::class;
 
     protected static string $i18n = 'integration_client';

@@ -237,7 +237,6 @@ class AdminPanelProvider extends PanelProvider
                 \App\Filament\Admin\Resources\InfTariffResource::class,
                 \App\Filament\Admin\Resources\InfDiscountResource::class,
                 \App\Filament\Admin\Resources\InfChangeFeeRuleResource::class,
-                \App\Filament\Admin\Resources\InfDistanceTableResource::class,
                 \App\Filament\Admin\Resources\InfDistancePriceBandResource::class,
                 \App\Filament\Admin\Resources\InfIntegrationClientResource::class,
                 InfTimetableLocationMessageResource::class,

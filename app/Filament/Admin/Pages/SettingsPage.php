@@ -30,6 +30,11 @@ class SettingsPage extends Page
 
     public function setSection(string $tab, string $section): void
     {
+        if ($tab === 'infrastructure' && $section === 'entgelte'
+            && ! app(\App\Services\ModuleAccessService::class)->isFeatureEnabled('inf_timetable_management')) {
+            return;
+        }
+
         $this->activeSections = array_merge($this->activeSections, [$tab => $section]);
     }
 

@@ -19,6 +19,9 @@ abstract class PricingResource extends Resource
 
     protected static ?string $navigationModule = 'infrastructure';
 
+    /** Prices are configured under Settings → Infrastructure → Pricing, not in the side menu. */
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string $i18n = '';
 
     public static function getNavigationLabel(): string

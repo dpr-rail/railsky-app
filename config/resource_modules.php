@@ -93,7 +93,6 @@ return [
         'InfTariffResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfDiscountResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfChangeFeeRuleResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
-        'InfDistanceTableResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfDistancePriceBandResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfIntegrationClientResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],
         'InfTimetableLocationMessageResource' => ['module' => 'infrastructure_module', 'feature' => 'inf_timetable_management'],

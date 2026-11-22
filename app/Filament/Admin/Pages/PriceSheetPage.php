@@ -29,6 +29,9 @@ class PriceSheetPage extends Page
 
     protected static ?string $navigationModule = 'infrastructure';
 
+    /** Reached from Settings → Infrastructure → Pricing. */
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?int $navigationSort = 65;
