@@ -12,6 +12,22 @@ tell admins which of their enabled modules a new release affects.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+- [core] Security: Composer and npm dependencies updated, closing 68 known advisories (Laravel framework, Filament,
+  Guzzle, phpseclib, Symfony components, league/commonmark, Carbon and others). The nightly security scan is now clean.
+  Update by pulling the new image or running `composer install` / `npm ci`.
+- [core] The Docker image now runs on PHP 8.4 (CI too). PHP 8.2 and newer remain supported when you run Railsky
+  without the image.
+- [core] PDF generation (additional certificate, authority reports) now uses TCPDF 7, which fixes a security advisory
+  in TCPDF 6. The core PDF fonts ship in `resources/pdf-fonts`; the additional certificate looks the same as before.
+  The employment declaration (HTML fallback without pdftk template) can now be generated; it failed with TCPDF 6.
+- [inf_timetable_management] Fix for PostgreSQL installations: the settings column `reservail_settings` was missing
+  (still named `trassenflix_settings`), which broke service orders and the Reservail integration. A migration renames
+  it and keeps the data.
+- [core] New weekly secret scan (gitleaks) in CI; automated tests now cover the 2FA login of the mobile API and PDF
+  generation. The optional `setasign/fpdi` dependency was removed.
+
 ## [0.2.0] - 2026-11-22
 
 - [inf_timetable_management] Pricing is now configured under Settings → Infrastructure → Pricing (only visible with the
