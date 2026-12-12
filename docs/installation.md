@@ -40,8 +40,10 @@ sent to the **Module & Features** setup wizard — see
 To pin a specific admin email/password instead of `admin@railsky.app` and a generated
 one, set `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env` before the first `docker compose up -d`.
 
-No git tags have been published yet, so until the first `v*` release, `RAILSKY_TAG=edge`
-(tracking `main`) is the only image available — set that in `.env` in the meantime.
+Images are published to `ghcr.io/dpr-rail/railsky-app`. Choose the version with `RAILSKY_TAG`
+in `.env`: `latest` (newest release), a pinned version such as `0.3.0` or `0.3`, or `edge`
+(the current development branch `opensource-single-tenant`). The image runs PHP 8.4. See
+[`CHANGELOG.md`](CHANGELOG.md) for what changed between releases.
 
 See [`administration/updating.md`](administration/updating.md) for how to update a
 running Docker Compose installation.
@@ -50,7 +52,7 @@ running Docker Compose installation.
 
 ### Requirements
 
-- PHP 8.2+
+- PHP 8.2+ (the Docker image ships PHP 8.4)
 - PostgreSQL
 - Redis
 - Node.js/npm (asset build)
