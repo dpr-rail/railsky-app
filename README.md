@@ -65,7 +65,7 @@ Details, inkl. manueller Installation ohne Docker: [`docs/installation.md`](docs
 
 ## Voraussetzungen
 
-- PHP 8.2+ (das Docker-Image enthält PHP 8.4)
+- PHP 8.3+ (das Docker-Image enthält PHP 8.4)
 - PostgreSQL
 - Redis (Session-Management, Caching)
 - Node.js/npm (Asset-Build)

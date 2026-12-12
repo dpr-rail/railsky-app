@@ -10,7 +10,7 @@
     ],
     "license": "AGPL-3.0-only",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",
         "codewithdennis/filament-select-tree": "^4.0",
         "darkaonline/l5-swagger": "^10.0",

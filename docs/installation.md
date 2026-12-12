@@ -52,7 +52,7 @@ running Docker Compose installation.
 
 ### Requirements
 
-- PHP 8.2+ (the Docker image ships PHP 8.4)
+- PHP 8.3+ (the Docker image ships PHP 8.4)
 - PostgreSQL
 - Redis
 - Node.js/npm (asset build)
