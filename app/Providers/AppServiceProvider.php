@@ -44,6 +44,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // TCPDF 7 reads its font definitions (JSON, generated from the tc-font-mirror
+        // core fonts) from K_PATH_FONTS. Must be defined before the first TCPDF use.
+        if (! defined('K_PATH_FONTS')) {
+            define('K_PATH_FONTS', resource_path('pdf-fonts').DIRECTORY_SEPARATOR);
+        }
+
         // Restore legacy @OA\... docblock-style Swagger annotation scanning.
         // L5Swagger 10.x hard-codes an AttributeAnnotationFactory-only analyser
         // (PHP 8 attributes), silently dropping the classic PHPDoc-style @OA\...

@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\EmployeeFieldRequirement;
 use Illuminate\Support\Facades\Log;
-use setasign\Fpdi\Tcpdf\Fpdi;
 
 class PdfFormFieldExtractorService
 {
@@ -25,11 +24,6 @@ class PdfFormFieldExtractorService
         try {
             // Try to extract using pdftk first (most reliable)
             $fieldNames = $this->extractWithPdftk($pdfPath);
-
-            if (empty($fieldNames)) {
-                // Fallback: Try to extract using TCPDF's parser
-                $fieldNames = $this->extractWithTcpdf($pdfPath);
-            }
 
             if (empty($fieldNames)) {
                 // Fallback: Try to parse PDF structure directly
@@ -88,26 +82,6 @@ class PdfFormFieldExtractorService
 
         } catch (\Exception $e) {
             Log::debug('pdftk extraction failed: '.$e->getMessage());
-
-            return [];
-        }
-    }
-
-    /**
-     * Extract field names using TCPDF
-     */
-    private function extractWithTcpdf(string $pdfPath): array
-    {
-        try {
-            $pdf = new Fpdi;
-            $pageCount = $pdf->setSourceFile($pdfPath);
-
-            // TCPDF/FPDI doesn't directly expose form fields
-            // We need to parse the PDF structure
-            return [];
-
-        } catch (\Exception $e) {
-            Log::debug('TCPDF extraction failed: '.$e->getMessage());
 
             return [];
         }
