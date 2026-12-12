@@ -103,7 +103,9 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": [],
+            "ignore": {
+                "PKSA-2q83-1815-s24b": "TCPDF follows redirects for remote resources; the fix needs TCPDF 7 (rewrite, breaks PDF generation). PDFs are built from internal HTML without remote resources."
+            },
             "abandoned": "report"
         }
     },
