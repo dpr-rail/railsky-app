@@ -3,6 +3,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20)
 ![Filament 4](https://img.shields.io/badge/Filament-4-F59E0B)
+![PHP 8.4 (Docker-Image)](https://img.shields.io/badge/PHP-8.4-777BB4)
 
 Railsky ist eine selbst gehostete Verwaltungssoftware für Eisenbahninfrastruktur- und
 Eisenbahnverkehrsunternehmen (EIU/EVU): Personalmanagement, Streckenverwaltung,
@@ -31,6 +32,18 @@ per Toggle frei, was gebraucht wird.
   Bahnübergangsverwaltung (BÜV Ne).
 - **API-Zugriff** — globales Feature, REST-API mit Swagger-Dokumentation für beide Bereiche.
 
+Weitere optionale Features (siehe [`docs/CHANGELOG.md`](docs/CHANGELOG.md)):
+
+- **Serviceeinrichtungen und Preissystem** — Abstellgleise, Stromsäulen, Wasserstellen usw. mit
+  Bestellungen aus Reservail, flexible Tarife und versionierte Preisliste
+  ([`service-facilities.md`](docs/modules/service-facilities.md), [`pricing.md`](docs/modules/pricing.md)).
+- **Berichte (Report-Builder)** — Drag-and-drop-Designer mit Diagrammen und Export
+  ([`report-builder.md`](docs/modules/report-builder.md)).
+- **Single Sign-On (OIDC)** — Anmeldung über einen OpenID-Connect-Anbieter
+  ([`docs/administration/sso.md`](docs/administration/sso.md)).
+- **Zwei-Faktor-Anmeldung** — Authenticator-App (mit Wiederherstellungscodes) oder E-Mail-Code,
+  beim Web-Login erzwungen.
+
 Details zu jedem Modul: [`docs/modules/`](docs/modules/).
 
 ## Quickstart (Docker Compose)
@@ -42,11 +55,17 @@ docker compose pull
 docker compose up -d
 ```
 
+Das Image liegt in der GitHub Container Registry: `ghcr.io/dpr-rail/railsky-app`.
+Mit `RAILSKY_TAG` in der `.env` wählst du die Version: `latest` (neuestes Release),
+eine feste Version wie `0.3.0` oder `0.3`, oder `edge` (aktueller Entwicklungsstand).
+Das Image läuft auf PHP 8.4. Aktuelle Releases und Änderungen:
+[Releases](https://github.com/dpr-rail/railsky-app/releases) und [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+
 Details, inkl. manueller Installation ohne Docker: [`docs/installation.md`](docs/installation.md).
 
 ## Voraussetzungen
 
-- PHP 8.2+
+- PHP 8.2+ (das Docker-Image enthält PHP 8.4)
 - PostgreSQL
 - Redis (Session-Management, Caching)
 - Node.js/npm (Asset-Build)
