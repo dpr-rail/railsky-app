@@ -1,4 +1,4 @@
-# Accepted gitleaks findings (old history only; files no longer exist at HEAD, keys confirmed test-only by the owner)
+# Historic gitleaks findings accepted by the repo owner (files no longer exist at HEAD)
 307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/lib/core/security/encryption_service.dart:generic-api-key:26
 307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/aes_manual_test.dart:generic-api-key:9
 307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/fixed_iv_test.dart:generic-api-key:14
