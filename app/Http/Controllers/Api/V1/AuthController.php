@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Settings;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use PragmaRX\Google2FA\Google2FA;
 
 class AuthController extends Controller
 {
@@ -107,7 +110,7 @@ class AuthController extends Controller
                 ], 401);
             }
 
-            $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
+            $google2fa = app(Google2FA::class);
             if (! $google2fa->verifyKey($user->google2fa_secret, $code)) {
                 return response()->json([
                     'message' => 'Invalid two-factor authentication code.',
@@ -196,9 +199,9 @@ class AuthController extends Controller
      *
      * GET /api/v1/user/modules
      */
-    public function modules(Request $request): \Illuminate\Http\JsonResponse
+    public function modules(Request $request): JsonResponse
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         // Map backend item_codes → Flutter AppModule enum names
         $moduleMap = [

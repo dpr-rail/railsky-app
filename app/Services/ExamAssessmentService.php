@@ -7,6 +7,7 @@ use App\Models\ExamAssessmentApproval;
 use App\Models\ExamAssessmentForm;
 use App\Models\ExamSession;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ExamAssessmentService
@@ -357,7 +358,7 @@ class ExamAssessmentService
     /**
      * Get pending approvals for user
      */
-    public function getPendingApprovalsForUser(int $userId): \Illuminate\Support\Collection
+    public function getPendingApprovalsForUser(int $userId): Collection
     {
         return ExamAssessmentApproval::where('approver_user_id', $userId)
             ->orWhereHas('approverEmployee', function ($query) use ($userId) {
@@ -378,7 +379,7 @@ class ExamAssessmentService
     /**
      * Get assessments awaiting approval (for exam organization manager)
      */
-    public function getAssessmentsAwaitingApproval(): \Illuminate\Support\Collection
+    public function getAssessmentsAwaitingApproval(): Collection
     {
         return ExamAssessment::pending()
             ->with([

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\LockedWhenRestricted;
 use App\Helpers\QrEncryption;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -18,11 +19,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class UserProfile extends Page implements HasForms
 {
-    use \App\Filament\Concerns\LockedWhenRestricted;
     use InteractsWithForms;
+    use LockedWhenRestricted;
 
     protected string $view = 'filament.admin.pages.user-profile';
 
@@ -210,7 +212,7 @@ class UserProfile extends Page implements HasForms
         $user = Auth::user();
 
         if (! $user) {
-            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.user_not_found'))->send();
+            Notification::make()->danger()->title(__('railsky.admin.user_profile.user_not_found'))->send();
 
             return;
         }
@@ -229,7 +231,7 @@ class UserProfile extends Page implements HasForms
             ]);
         } catch (\Exception $e) {
             \Log::error('Failed to create onboarding token', ['error' => $e->getMessage()]);
-            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.qr_generation_failed'))->send();
+            Notification::make()->danger()->title(__('railsky.admin.user_profile.qr_generation_failed'))->send();
 
             return;
         }
@@ -245,14 +247,14 @@ class UserProfile extends Page implements HasForms
         try {
             $encryptedPayload = QrEncryption::encrypt($payload);
         } catch (\Exception $e) {
-            \Filament\Notifications\Notification::make()->danger()->title(__('railsky.admin.user_profile.encryption_failed', ['message' => $e->getMessage()]))->send();
+            Notification::make()->danger()->title(__('railsky.admin.user_profile.encryption_failed', ['message' => $e->getMessage()]))->send();
 
             return;
         }
 
-        $this->qrCodeSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(300)->margin(2)->errorCorrection('M')->format('svg')->generate($encryptedPayload);
+        $this->qrCodeSvg = QrCode::size(300)->margin(2)->errorCorrection('M')->format('svg')->generate($encryptedPayload);
 
-        \Filament\Notifications\Notification::make()->success()->title(__('railsky.admin.user_profile.qr_code_generated'))->send();
+        Notification::make()->success()->title(__('railsky.admin.user_profile.qr_code_generated'))->send();
     }
 
     public function clearQrCode(): void

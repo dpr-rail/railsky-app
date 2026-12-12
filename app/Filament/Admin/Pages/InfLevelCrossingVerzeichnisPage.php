@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Admin\Resources\InfLevelCrossingResource;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLevelCrossingSign;
@@ -9,7 +10,9 @@ use App\Models\InfLine;
 use App\Services\InfLineAccessService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -17,6 +20,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InfLevelCrossingVerzeichnisPage extends Page
 {
@@ -33,9 +37,9 @@ class InfLevelCrossingVerzeichnisPage extends Page
     protected string $view = 'filament.admin.pages.inf-level-crossing-verzeichnis';
 
     // Use full page width – the table is very wide (48 columns)
-    public function getMaxContentWidth(): \Filament\Support\Enums\Width|string|null
+    public function getMaxContentWidth(): Width|string|null
     {
-        return \Filament\Support\Enums\Width::Full;
+        return Width::Full;
     }
 
     // ─── Filters ──────────────────────────────────────────────────────────
@@ -127,17 +131,17 @@ class InfLevelCrossingVerzeichnisPage extends Page
                 ->modalHeading('BÜ-Nummern neu vergeben')
                 ->modalDescription('Alle BÜ der aktuellen Strecke(n) werden nach Kilometrierung aufsteigend mit 1, 2, 3, ... nummeriert.')
                 ->action(function () {
-                    $service = app(\App\Services\InfLineAccessService::class);
+                    $service = app(InfLineAccessService::class);
                     $activeLine = $service->getActiveLine();
                     $lineIds = $activeLine
                         ? [$activeLine->id]
                         : $service->getAccessibleLines()->pluck('id')->all();
 
                     foreach ($lineIds as $lineId) {
-                        \App\Models\InfLevelCrossing::renumberForLine($lineId);
+                        InfLevelCrossing::renumberForLine($lineId);
                     }
 
-                    \Filament\Notifications\Notification::make()
+                    Notification::make()
                         ->success()
                         ->title(__('railsky.infrastructure.level_crossing.verzeichnis.numbers_updated'))
                         ->send();
@@ -250,7 +254,7 @@ class InfLevelCrossingVerzeichnisPage extends Page
 
     // ─── Excel export ─────────────────────────────────────────────────────
 
-    public function exportExcel(Collection $crossings): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportExcel(Collection $crossings): StreamedResponse
     {
         $lineName = $crossings->isNotEmpty() ? ($crossings->first()->line?->name ?? 'Strecke') : 'Strecke';
         $filename = now()->format('Y-m-d').' '.$lineName.' BÜ Nachweis.xlsx';
@@ -547,12 +551,12 @@ class InfLevelCrossingVerzeichnisPage extends Page
 
     public function getRoadTypeOptions(): array
     {
-        return \App\Filament\Admin\Resources\InfLevelCrossingResource::roadTypeOptions();
+        return InfLevelCrossingResource::roadTypeOptions();
     }
 
     public function getSecurityOptions(): array
     {
-        return \App\Filament\Admin\Resources\InfLevelCrossingResource::technicalSecurityOptions();
+        return InfLevelCrossingResource::technicalSecurityOptions();
     }
 
     // ─── Sight status color helpers ───────────────────────────────────────

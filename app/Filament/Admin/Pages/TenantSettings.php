@@ -3,6 +3,9 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\DesignTheme;
+use App\Models\Nationality;
+use App\Models\Settings;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -11,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class TenantSettings extends Page implements HasForms
 {
@@ -51,7 +55,7 @@ class TenantSettings extends Page implements HasForms
     public function mount(): void
     {
         // The single installation-settings row
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         $this->form->fill([
             'name' => $tenant->name,
@@ -84,18 +88,18 @@ class TenantSettings extends Page implements HasForms
                         Forms\Components\Placeholder::make('current_logo')
                             ->label(t('railsky.pages.tenant_settings.current_logo'))
                             ->content(function () {
-                                $tenant = \App\Models\Settings::current();
+                                $tenant = Settings::current();
                                 if ($tenant && $tenant->logo) {
                                     $logoUrl = asset('storage/'.$tenant->logo);
 
-                                    return new \Illuminate\Support\HtmlString(
+                                    return new HtmlString(
                                         '<img src="'.$logoUrl.'" style="max-height: 100px; max-width: 200px;" alt="Logo">'
                                     );
                                 }
 
                                 return __('railsky.pages.tenant_settings.no_logo');
                             })
-                            ->visible(fn () => \App\Models\Settings::current()->logo),
+                            ->visible(fn () => Settings::current()->logo),
 
                         Forms\Components\FileUpload::make('logo')
                             ->label(t('railsky.pages.tenant_settings.upload_new_logo'))
@@ -150,7 +154,7 @@ class TenantSettings extends Page implements HasForms
                     ->schema([
                         Forms\Components\Select::make('default_nationality_code')
                             ->label(t('railsky.pages.tenant_settings.default_nationality'))
-                            ->options(\App\Models\Nationality::getForSelect())
+                            ->options(Nationality::getForSelect())
                             ->searchable()
                             ->default('DE')
                             ->helperText(t('railsky.pages.tenant_settings.default_nationality_help')),
@@ -161,7 +165,7 @@ class TenantSettings extends Page implements HasForms
                         Forms\Components\Select::make('design_theme_id')
                             ->label(t('railsky.pages.tenant_settings.design_theme'))
                             ->options(function () {
-                                return \App\Models\DesignTheme::where('is_active', true)
+                                return DesignTheme::where('is_active', true)
                                     ->pluck('name', 'id')
                                     ->toArray();
                             })
@@ -171,9 +175,9 @@ class TenantSettings extends Page implements HasForms
                             ->reactive()
                             ->afterStateUpdated(function ($state) {
                                 if ($state) {
-                                    $theme = \App\Models\DesignTheme::find($state);
+                                    $theme = DesignTheme::find($state);
                                     if ($theme) {
-                                        \Filament\Notifications\Notification::make()
+                                        Notification::make()
                                             ->title(__('railsky.labels.theme_preview'))
                                             ->body(__('railsky.labels.theme_preview_body', ['name' => $theme->name, 'description' => $theme->description]))
                                             ->info()
@@ -200,7 +204,7 @@ class TenantSettings extends Page implements HasForms
         $data = $this->form->getState();
 
         // The single installation-settings row
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         // Only update logo if a new one was uploaded
         if (empty($data['logo'])) {

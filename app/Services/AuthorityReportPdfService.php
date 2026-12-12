@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuthorityReport;
 use App\Models\AuthorityReportSetting;
+use App\Models\Settings;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -79,7 +80,7 @@ class AuthorityReportPdfService
         }
 
         // Try to use pdftk for true form filling
-        $pdftk = app(\App\Services\PdftkFormFillerService::class);
+        $pdftk = app(PdftkFormFillerService::class);
 
         if ($pdftk->isPdftkInstalled()) {
             return $this->fillWithPdftk($templatePath, $fieldMapping, $report, $user);
@@ -101,7 +102,7 @@ class AuthorityReportPdfService
         User $user
     ): string {
         try {
-            $pdftk = app(\App\Services\PdftkFormFillerService::class);
+            $pdftk = app(PdftkFormFillerService::class);
 
             // Prepare data context
             $context = $this->prepareDataContext($report, $user);
@@ -135,7 +136,7 @@ class AuthorityReportPdfService
     private function prepareDataContext(AuthorityReport $report, User $user): array
     {
         $employee = $report->employee;
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $drivingLicense = $employee->drivingLicenses()->where('status', 'valid')->first();
         $additionalCertificate = $employee->additionalCertificates()->where('status', 'valid')->first();
 
@@ -221,7 +222,7 @@ class AuthorityReportPdfService
         // covers Strecken (EIU-side). Both can be active at once for a combined EVU+EIU installation.
         $companyType = $this->determineCompanyType($tenant);
 
-        $contactPerson = \App\Models\User::first() ?? $user;
+        $contactPerson = User::first() ?? $user;
 
         return [
             // Legacy 'employee' category for backward compatibility
@@ -335,7 +336,7 @@ class AuthorityReportPdfService
      * Determine whether the installation acts as EVU (Eisenbahnverkehrsunternehmen),
      * EIU (Eisenbahninfrastrukturunternehmen), or both, based on the active modules.
      */
-    private function determineCompanyType(\App\Models\Settings $tenant): string
+    private function determineCompanyType(Settings $tenant): string
     {
         $hasPersonnel = $tenant->hasModule('personal_management');
         $hasInfrastructure = $tenant->hasModule('infrastructure_module');
@@ -380,7 +381,7 @@ class AuthorityReportPdfService
         $reportTypeSlug = str_replace('_', '-', $report->report_type);
         $filename = "{$reportTypeSlug}_{$report->employee->employee_number}_{$timestamp}.pdf";
 
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $tenantId = $tenant ? $tenant->id : 'default';
         $directory = storage_path("app/authority-reports/{$tenantId}");
 
@@ -436,7 +437,7 @@ class AuthorityReportPdfService
     {
         $employee = $report->employee;
         $reportType = $report->report_type;
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $drivingLicense = $employee->drivingLicenses()->where('status', 'valid')->first();
         $submitter = $user;
 
@@ -450,7 +451,7 @@ class AuthorityReportPdfService
             ->latest()
             ->first();
 
-        $contactPerson = \App\Models\User::first() ?? $submitter;
+        $contactPerson = User::first() ?? $submitter;
 
         return view('pdf.employment-declaration', compact(
             'employee',
@@ -472,7 +473,7 @@ class AuthorityReportPdfService
         $employee = $report->employee;
         $drivingLicense = $employee->drivingLicenses()->first();
         $execution = $report->monitoringEventExecution;
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $submitter = $user;
 
         return view('pdf.competence-check-declaration', compact(

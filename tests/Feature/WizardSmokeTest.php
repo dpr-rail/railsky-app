@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+use App\Filament\Admin\Resources\EmployeeResource;
 use App\Models\AuthorityReport;
 use App\Models\AuthorityReportSetting;
 use App\Models\Employee;
@@ -53,7 +55,7 @@ it('shows steps 8-10 only when a driver function is selected', function () {
     ]);
 
     Livewire::actingAs($this->user)
-        ->test(\App\Filament\Admin\Pages\EmployeeOnboardingWizard::class)
+        ->test(EmployeeOnboardingWizard::class)
         ->assertSuccessful()
         ->set('data.employee_function_id', $regularFunction->id)
         ->assertSuccessful()
@@ -85,7 +87,7 @@ it('gates steps 4-7 individually based on per-function requirements', function (
     ]);
 
     $test = Livewire::actingAs($this->user)
-        ->test(\App\Filament\Admin\Pages\EmployeeOnboardingWizard::class)
+        ->test(EmployeeOnboardingWizard::class)
         ->assertSuccessful();
 
     // No function selected yet: all four steps stay visible by default.
@@ -130,7 +132,7 @@ it('filters qualification/medical/monitoring type options by the selected functi
         'is_active' => true,
     ]);
 
-    $page = new \App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+    $page = new EmployeeOnboardingWizard;
     $method = new ReflectionMethod($page, 'optionsForSelectedFunction');
     $method->setAccessible(true);
 
@@ -169,7 +171,7 @@ it('completes onboarding for a driver function and creates an authority report d
     ]);
 
     $test = Livewire::actingAs($this->user)
-        ->test(\App\Filament\Admin\Pages\EmployeeOnboardingWizard::class)
+        ->test(EmployeeOnboardingWizard::class)
         ->set('data.employee.first_name', 'Max')
         ->set('data.employee.last_name', 'Mustermann')
         ->set('data.employee.employee_number', 'EMP-TEST-001')
@@ -191,5 +193,5 @@ it('completes onboarding for a driver function and creates an authority report d
 
     // "Fertig" finally performs the redirect that was deferred for the confirmation screen.
     $test->call('finishOnboarding')
-        ->assertRedirect(\App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
+        ->assertRedirect(EmployeeResource::getUrl('index'));
 });

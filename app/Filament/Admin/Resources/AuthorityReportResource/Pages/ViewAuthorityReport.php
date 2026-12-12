@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
+use App\Services\AuthorityReportPdfService;
 use App\Services\AuthorityReportService;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -26,7 +27,7 @@ class ViewAuthorityReport extends ViewRecord
                 ->modalDescription('Möchten Sie das PDF mit dem konfigurierten Template und Feld-Mapping generieren?')
                 ->action(function (AuthorityReport $record) {
                     try {
-                        $pdfService = app(\App\Services\AuthorityReportPdfService::class);
+                        $pdfService = app(AuthorityReportPdfService::class);
                         $pdfPath = $pdfService->generatePdf($record, Auth::user());
 
                         $record->update(['pdf_path' => $pdfPath]);

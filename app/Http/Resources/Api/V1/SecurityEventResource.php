@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\SecurityEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -57,7 +58,7 @@ class SecurityEventResource extends JsonResource
 
             // CSM Classification
             'csm_classification' => $this->csm_classification,
-            'csm_classification_label' => \App\Models\SecurityEvent::CSM_CLASSIFICATIONS[$this->csm_classification] ?? null,
+            'csm_classification_label' => SecurityEvent::CSM_CLASSIFICATIONS[$this->csm_classification] ?? null,
 
             // Responsible persons
             'reported_by_employee_id' => $this->reported_by_employee_id,

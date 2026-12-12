@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\DeploymentLocationResource;
+use App\Models\DeploymentLocation;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -21,10 +22,10 @@ class DeploymentLocationsTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\DeploymentLocation::class;
+        $modelClass = DeploymentLocation::class;
 
         return $table
-            ->query(\App\Models\DeploymentLocation::query())
+            ->query(DeploymentLocation::query())
             ->modelLabel('Einsatzstelle')
             ->pluralModelLabel('Einsatzstellen')
             ->columns([

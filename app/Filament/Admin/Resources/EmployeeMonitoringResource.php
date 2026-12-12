@@ -5,21 +5,25 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\Employee;
 use App\Models\EmployeeMonitoring;
+use App\Models\MonitoringCycle;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Schema;
-use Filament\Tables;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class EmployeeMonitoringResource extends Resource
 {
@@ -86,7 +90,7 @@ class EmployeeMonitoringResource extends Resource
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $set, callable $get) {
                                 if ($state) {
-                                    $cycle = \App\Models\MonitoringCycle::find($state);
+                                    $cycle = MonitoringCycle::find($state);
                                     if ($cycle) {
                                         $set('monitoring_type', 'cycle_based');
                                         $set('status', 'pending');
@@ -94,7 +98,7 @@ class EmployeeMonitoringResource extends Resource
                                         // Calculate end date based on cycle duration and start date
                                         $startDate = $get('start_date') ?: now();
                                         if ($cycle->frequency_months) {
-                                            $endDate = \Carbon\Carbon::parse($startDate)->addMonths($cycle->frequency_months);
+                                            $endDate = Carbon::parse($startDate)->addMonths($cycle->frequency_months);
                                             $set('end_date', $endDate->format('Y-m-d'));
                                         }
                                     }
@@ -120,9 +124,9 @@ class EmployeeMonitoringResource extends Resource
                             ->afterStateUpdated(function ($state, callable $get, callable $set) {
                                 $cycleId = $get('monitoring_cycle_id');
                                 if ($state && $cycleId) {
-                                    $cycle = \App\Models\MonitoringCycle::find($cycleId);
+                                    $cycle = MonitoringCycle::find($cycleId);
                                     if ($cycle && $cycle->frequency_months) {
-                                        $endDate = \Carbon\Carbon::parse($state)->addMonths($cycle->frequency_months);
+                                        $endDate = Carbon::parse($state)->addMonths($cycle->frequency_months);
                                         $set('end_date', $endDate->format('Y-m-d'));
                                     }
                                 }
@@ -141,7 +145,7 @@ class EmployeeMonitoringResource extends Resource
                         $startDate = $get('start_date');
 
                         if (! $monitoringCycleId || ! $startDate) {
-                            return new \Illuminate\Support\HtmlString('
+                            return new HtmlString('
                                 <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
                                     <p class="text-blue-800 dark:text-blue-200 text-sm">
                                         💡 <strong>'.__('railsky.labels.tip').':</strong> '.__('railsky.messages.select_monitoring_cycle_preview').'
@@ -151,14 +155,14 @@ class EmployeeMonitoringResource extends Resource
                         }
 
                         // Load monitoring cycle and generate simplified preview
-                        $monitoringCycle = \App\Models\MonitoringCycle::with('events.eventType')->find($monitoringCycleId);
+                        $monitoringCycle = MonitoringCycle::with('events.eventType')->find($monitoringCycleId);
                         if (! $monitoringCycle) {
-                            return new \Illuminate\Support\HtmlString('<p class="text-gray-500">'.__('railsky.messages.monitoring_cycle_not_found').'</p>');
+                            return new HtmlString('<p class="text-gray-500">'.__('railsky.messages.monitoring_cycle_not_found').'</p>');
                         }
 
                         $events = $monitoringCycle->events;
                         if ($events->isEmpty()) {
-                            return new \Illuminate\Support\HtmlString('
+                            return new HtmlString('
                                 <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
                                     <p class="text-yellow-800 dark:text-yellow-200 text-sm">
                                         ⚠️ <strong>'.__('railsky.labels.notice').':</strong> '.__('railsky.messages.no_events_in_cycle').'
@@ -167,11 +171,11 @@ class EmployeeMonitoringResource extends Resource
                             ');
                         }
 
-                        $startDateCarbon = \Carbon\Carbon::parse($startDate);
-                        $endDateCarbon = \Carbon\Carbon::parse($startDate)->addMonths($monitoringCycle->frequency_months ?? 12);
+                        $startDateCarbon = Carbon::parse($startDate);
+                        $endDateCarbon = Carbon::parse($startDate)->addMonths($monitoringCycle->frequency_months ?? 12);
 
                         // Create a temporary EmployeeMonitoring to simulate event generation
-                        $tempEmployeeMonitoring = new \App\Models\EmployeeMonitoring([
+                        $tempEmployeeMonitoring = new EmployeeMonitoring([
                             'monitoring_cycle_id' => $monitoringCycleId,
                             'start_date' => $startDateCarbon,
                             'end_date' => $endDateCarbon,
@@ -222,9 +226,9 @@ class EmployeeMonitoringResource extends Resource
                             $event = $timelineEvent['event'];
                             $eventName = $event->name.($timelineEvent['occurrence'] > 1 ? ' ('.$timelineEvent['occurrence'].'.)' : '');
                             $eventType = $event->eventType->name ?? __('railsky.labels.unknown');
-                            $dueDate = \Carbon\Carbon::parse($timelineEvent['dueDate'])->format('d.m.Y');
-                            $windowStart = \Carbon\Carbon::parse($timelineEvent['windowStart'])->format('d.m.Y');
-                            $windowEnd = \Carbon\Carbon::parse($timelineEvent['windowEnd'])->format('d.m.Y');
+                            $dueDate = Carbon::parse($timelineEvent['dueDate'])->format('d.m.Y');
+                            $windowStart = Carbon::parse($timelineEvent['windowStart'])->format('d.m.Y');
+                            $windowEnd = Carbon::parse($timelineEvent['windowEnd'])->format('d.m.Y');
                             $windowText = $windowStart.' - '.$windowEnd;
 
                             $html .= '
@@ -247,7 +251,7 @@ class EmployeeMonitoringResource extends Resource
                                 </div>
                             </div>';
 
-                        return new \Illuminate\Support\HtmlString($html);
+                        return new HtmlString($html);
                     })
                     ->reactive()
                     ->columnSpanFull(),
@@ -312,7 +316,7 @@ class EmployeeMonitoringResource extends Resource
                         if (! $data['value']) {
                             return null;
                         }
-                        $employee = \App\Models\Employee::find($data['value']);
+                        $employee = Employee::find($data['value']);
 
                         return $employee ? __('railsky.labels.employee').": {$employee->full_name}" : null;
                     }),
@@ -684,14 +688,14 @@ class EmployeeMonitoringResource extends Resource
             switch ($event->window_start_absolute_day_type) {
                 case 'date':
                     if ($event->window_start_absolute_day) {
-                        return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, $event->window_start_absolute_day);
+                        return Carbon::createFromDate($year, $event->window_start_absolute_month, $event->window_start_absolute_day);
                     }
                     break;
 
                 case 'relative_weekday':
                     if ($event->window_start_absolute_weekday !== null && $event->window_start_absolute_week_occurrence) {
                         // Use simple Carbon date manipulation for nth weekday
-                        $firstDay = \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+                        $firstDay = Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
                         $targetWeekday = $event->window_start_absolute_weekday; // 1=Monday, 7=Sunday
                         $occurrence = $event->window_start_absolute_week_occurrence;
 
@@ -714,7 +718,7 @@ class EmployeeMonitoringResource extends Resource
             }
 
             // Fallback: First day of the month if no specific date rules
-            return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+            return Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
 
         } catch (\Exception $e) {
             return null;

@@ -215,7 +215,7 @@ class InfElementResource extends Resource
 
                         Forms\Components\Select::make('service_kind')
                             ->label(t('railsky.infrastructure.labels.service_kind'))
-                            ->options(fn () => collect(\App\Models\InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
+                            ->options(fn () => collect(InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
                             ->placeholder('—'),
                     ])->columns(2)
                     ->collapsible(),

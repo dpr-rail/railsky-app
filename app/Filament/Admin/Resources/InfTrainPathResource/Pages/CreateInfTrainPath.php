@@ -8,10 +8,12 @@ use App\Models\InfTrainPathUmlauf;
 use App\Services\InfLineAccessService;
 use App\Services\InfTravelTimeValidationService;
 use Filament\Actions;
+use Filament\Actions\Action;
 use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Livewire\Attributes\On;
+use Livewire\Component;
 
 class CreateInfTrainPath extends CreateRecord
 {
@@ -62,7 +64,7 @@ class CreateInfTrainPath extends CreateRecord
     {
         $actions = parent::getSaveFormActions();
 
-        $actions[] = \Filament\Actions\Action::make('saveAndCreateNext')
+        $actions[] = Action::make('saveAndCreateNext')
             ->label('Speichern und nächste Trasse im Umlauf erstellen')
             ->color('success')
             ->action(function () {
@@ -87,7 +89,7 @@ class CreateInfTrainPath extends CreateRecord
             // extraModalFooterActions is intentionally NOT used — it causes infinite recursion in
             // Filament 4 because dynamic Action objects in footer actions trigger repeated schema
             // evaluation. Resolution choices are presented via a Select field in the form instead.
-            Actions\Action::make('check_conflicts_create')
+            Action::make('check_conflicts_create')
                 ->label('') // Empty label so it doesn't show text
                 ->icon('heroicon-o-exclamation-triangle')
                 ->color('warning')
@@ -129,14 +131,14 @@ class CreateInfTrainPath extends CreateRecord
                 ])
                 ->modalSubmitActionLabel('Anwenden')
                 ->modalCancelActionLabel('Schließen')
-                ->action(function (array $data, \Livewire\Component $livewire): void {
+                ->action(function (array $data, Component $livewire): void {
                     $resolution = $data['resolution'] ?? 'none';
                     if ($resolution === 'none') {
                         return;
                     }
 
                     $stops = json_decode($data['pending_stops_json'] ?? '[]', true) ?: [];
-                    $lineId = app(\App\Services\InfLineAccessService::class)->getActiveLine()?->id;
+                    $lineId = app(InfLineAccessService::class)->getActiveLine()?->id;
 
                     /** Re-runs conflict check after any shift, updates stops_json and shows result. */
                     $applyAndRecheck = function (array $newStops, string $successTitle) use ($livewire, $lineId): void {

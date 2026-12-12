@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Admin\Pages\ModuleSettings;
 use App\Filament\Admin\Resources\EmployeeResource;
 use App\Models\InstalledModule;
 use App\Models\Settings;
@@ -74,7 +75,7 @@ it('redirects to the module settings page until setup is completed', function ()
 
     $response = $this->get('/');
 
-    $response->assertRedirect(\App\Filament\Admin\Pages\ModuleSettings::getUrl());
+    $response->assertRedirect(ModuleSettings::getUrl());
 });
 
 it('allows normal panel access once setup is completed', function () {

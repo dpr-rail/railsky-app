@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentContentItem;
 use App\Models\TrainingAssignmentRouteLocationItem;
+use App\Models\TrainingManagerFunctionAssignment;
+use Illuminate\Database\Eloquent\Collection;
 
 class TrainingProgressService
 {
@@ -243,10 +245,10 @@ class TrainingProgressService
     /**
      * Get assignments by training manager's assigned functions
      */
-    public function getAssignmentsByTrainingManagerFunctions(int $userId): \Illuminate\Database\Eloquent\Collection
+    public function getAssignmentsByTrainingManagerFunctions(int $userId): Collection
     {
         // Get function IDs assigned to this training manager
-        $functionIds = \App\Models\TrainingManagerFunctionAssignment::where('user_id', $userId)
+        $functionIds = TrainingManagerFunctionAssignment::where('user_id', $userId)
             ->pluck('employee_function_id')
             ->toArray();
 

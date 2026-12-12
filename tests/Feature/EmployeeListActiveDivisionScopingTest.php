@@ -1,16 +1,26 @@
 <?php
 
+use App\Filament\Admin\Resources\AuthorityReportResource;
+use App\Filament\Admin\Resources\EmployeeResource;
+use App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees;
+use App\Filament\Admin\Resources\MedicalExaminationResource\Pages\ListMedicalExaminations;
+use App\Filament\Admin\Widgets\PersonnelStatsWidget;
+use App\Models\AuthorityReport;
 use App\Models\Employee;
 use App\Models\InstalledModule;
+use App\Models\MedicalExamination;
+use App\Models\MedicalExaminationType;
 use App\Models\OperationalDivision;
 use App\Models\Settings;
 use App\Models\User;
 use App\Services\OperationalDivisionAccessService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Settings::current()->update(['setup_completed' => true]);
@@ -39,7 +49,7 @@ it('scopes the employees table to the active division picked via the topbar swit
     $this->actingAs($this->user);
     app(OperationalDivisionAccessService::class)->setActiveDivision($divB);
 
-    $component = Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)
+    $component = Livewire::test(ListEmployees::class)
         ->assertSuccessful();
 
     $records = $component->instance()->getTable()->getRecords();
@@ -56,7 +66,7 @@ it('still resolves an individual employee record outside the active division (vi
     $this->actingAs($this->user);
     app(OperationalDivisionAccessService::class)->setActiveDivision($divB);
 
-    $response = $this->get(\App\Filament\Admin\Resources\EmployeeResource::getUrl('overview', ['record' => $empA]));
+    $response = $this->get(EmployeeResource::getUrl('overview', ['record' => $empA]));
 
     $response->assertSuccessful();
 });
@@ -68,16 +78,16 @@ it('scopes a related personnel resource (through the employee relation) to the a
     $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
     $empB = Employee::factory()->create(['operational_division_id' => $divB->id]);
 
-    $examType = \App\Models\MedicalExaminationType::create([
+    $examType = MedicalExaminationType::create([
         'code' => 'ADS-1', 'name' => 'Standard', 'type' => 'medical',
         'validity_months' => 12, 'renewal_reminder_days' => 30, 'is_active' => true,
     ]);
 
-    $examA = \App\Models\MedicalExamination::create([
+    $examA = MedicalExamination::create([
         'employee_id' => $empA->id, 'medical_examination_type_id' => $examType->id,
         'examination_date' => now(), 'next_examination_date' => now()->addYear(), 'result' => 'fit',
     ]);
-    $examB = \App\Models\MedicalExamination::create([
+    $examB = MedicalExamination::create([
         'employee_id' => $empB->id, 'medical_examination_type_id' => $examType->id,
         'examination_date' => now(), 'next_examination_date' => now()->addYear(), 'result' => 'fit',
     ]);
@@ -88,7 +98,7 @@ it('scopes a related personnel resource (through the employee relation) to the a
     $this->actingAs($this->user);
     app(OperationalDivisionAccessService::class)->setActiveDivision($divA);
 
-    $component = Livewire::test(\App\Filament\Admin\Resources\MedicalExaminationResource\Pages\ListMedicalExaminations::class)
+    $component = Livewire::test(ListMedicalExaminations::class)
         ->assertSuccessful();
 
     $records = $component->instance()->getTable()->getRecords();
@@ -103,13 +113,13 @@ it('scopes the AuthorityReportResource navigation badge to the active division',
     $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
     $empB = Employee::factory()->create(['operational_division_id' => $divB->id]);
 
-    \App\Models\AuthorityReport::create([
+    AuthorityReport::create([
         'employee_id' => $empA->id, 'report_type' => 'employment_start',
-        'status' => \App\Models\AuthorityReport::STATUS_DRAFT, 'thread_id' => (string) \Illuminate\Support\Str::uuid(),
+        'status' => AuthorityReport::STATUS_DRAFT, 'thread_id' => (string) Str::uuid(),
     ]);
-    \App\Models\AuthorityReport::create([
+    AuthorityReport::create([
         'employee_id' => $empB->id, 'report_type' => 'employment_start',
-        'status' => \App\Models\AuthorityReport::STATUS_DRAFT, 'thread_id' => (string) \Illuminate\Support\Str::uuid(),
+        'status' => AuthorityReport::STATUS_DRAFT, 'thread_id' => (string) Str::uuid(),
     ]);
 
     Permission::findOrCreate('view_authority_report', 'web');
@@ -118,7 +128,7 @@ it('scopes the AuthorityReportResource navigation badge to the active division',
     $this->actingAs($this->user);
     app(OperationalDivisionAccessService::class)->setActiveDivision($divA);
 
-    expect(\App\Filament\Admin\Resources\AuthorityReportResource::getNavigationBadge())->toBe('1');
+    expect(AuthorityReportResource::getNavigationBadge())->toBe('1');
 });
 
 it('shows all accessible divisions by default and only narrows after an explicit choice', function () {
@@ -128,7 +138,7 @@ it('shows all accessible divisions by default and only narrows after an explicit
     $empA = Employee::factory()->create(['operational_division_id' => $divA->id]);
     $empB = Employee::factory()->create(['operational_division_id' => $divB->id]);
     $both = collect([$empA->id, $empB->id])->sort()->values()->all();
-    $ids = fn () => Livewire::test(\App\Filament\Admin\Resources\EmployeeResource\Pages\ListEmployees::class)->assertSuccessful()
+    $ids = fn () => Livewire::test(ListEmployees::class)->assertSuccessful()
         ->instance()->getTable()->getRecords()->pluck('id')->sort()->values()->all();
 
     $this->actingAs($this->user);
@@ -183,7 +193,7 @@ it('counts the dashboard figures over the same divisions as the list', function 
     Employee::factory()->count(3)->create(['operational_division_id' => $divB->id, 'status' => 'active']);
 
     $stat = function () {
-        $widget = new \App\Filament\Admin\Widgets\PersonnelStatsWidget;
+        $widget = new PersonnelStatsWidget;
         $method = new ReflectionMethod($widget, 'getStats');
 
         return (int) $method->invoke($widget)[0]->getValue();
@@ -208,7 +218,7 @@ it('hides the "Alle Betriebsteile" switch when the user only has access to a sin
 
     $this->actingAs($this->user);
 
-    $response = $this->get(\App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
+    $response = $this->get(EmployeeResource::getUrl('index'));
 
     $response->assertSuccessful();
     $response->assertDontSee(__('railsky.navigation.all_divisions'));

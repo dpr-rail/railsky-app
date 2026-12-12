@@ -4,10 +4,17 @@ namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamRegistration;
+use App\Models\ExamSession;
+use App\Models\ExamType;
 use App\Models\ExamTypeSequence;
+use App\Models\Settings;
+use App\Services\ExamCertificateService;
 use App\Services\ExamRegistrationService;
 use BackedEnum;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class CandidateDashboard extends Page
 {
@@ -51,7 +58,7 @@ class CandidateDashboard extends Page
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return false;
@@ -59,7 +66,7 @@ class CandidateDashboard extends Page
 
         // Check user roles/permissions
         try {
-            $user = \Illuminate\Support\Facades\Auth::user();
+            $user = Auth::user();
             if (! $user) {
                 return false;
             }
@@ -80,7 +87,7 @@ class CandidateDashboard extends Page
             }
 
             return false;
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist|\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+        } catch (PermissionDoesNotExist|RoleDoesNotExist $e) {
             return false;
         }
     }
@@ -102,10 +109,10 @@ class CandidateDashboard extends Page
         }
 
         $examRegistrationService = app(ExamRegistrationService::class);
-        $examCertificateService = app(\App\Services\ExamCertificateService::class);
+        $examCertificateService = app(ExamCertificateService::class);
 
         // Get available exam types and determine next available sequence for each
-        $examTypes = \App\Models\ExamType::active()->with(['sequences' => function ($q) {
+        $examTypes = ExamType::active()->with(['sequences' => function ($q) {
             $q->active()->ordered();
         }])->get();
 
@@ -131,7 +138,7 @@ class CandidateDashboard extends Page
                 ->with(['examType', 'examTypeSequence', 'examSession'])
                 ->orderBy('created_at', 'desc')
                 ->get(),
-            'upcomingSessions' => \App\Models\ExamSession::whereHas('examRegistration', function ($query) use ($employee) {
+            'upcomingSessions' => ExamSession::whereHas('examRegistration', function ($query) use ($employee) {
                 $query->where('employee_id', $employee->id);
             })
                 ->upcoming()

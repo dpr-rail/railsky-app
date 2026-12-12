@@ -9,6 +9,7 @@ use App\Models\InfLine;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
 use App\Models\InfTrainPathOrder;
+use App\Models\Settings;
 use App\Services\InfLineAccessService;
 use App\Services\ReservailSyncService;
 use Carbon\Carbon;
@@ -18,6 +19,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Component;
 
 class ListInfTrainPathOrders extends ListRecords
 {
@@ -197,7 +199,7 @@ class ListInfTrainPathOrders extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = \App\Models\Settings::current();
+                    $tenant = Settings::current();
                     if (! $tenant) {
                         Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 
@@ -344,7 +346,7 @@ class ListInfTrainPathOrders extends ListRecords
                     Forms\Components\CheckboxList::make('fixed_recipients')
                         ->label(t('railsky.infrastructure.train_path_order.labels.fixed_recipients'))
                         ->options(function () {
-                            $tenant = \App\Models\Settings::current();
+                            $tenant = Settings::current();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)
@@ -354,7 +356,7 @@ class ListInfTrainPathOrders extends ListRecords
                                 ->toArray();
                         })
                         ->default(function () {
-                            $tenant = \App\Models\Settings::current();
+                            $tenant = Settings::current();
                             $recipients = $tenant?->timetable_recipients ?? [];
 
                             return collect($recipients)->pluck('email')->toArray();
@@ -373,7 +375,7 @@ class ListInfTrainPathOrders extends ListRecords
                         ->visible(fn (Get $get) => $get('action_type') === 'email'),
                 ];
             })
-            ->action(function (array $data, \Livewire\Component $livewire) {
+            ->action(function (array $data, Component $livewire) {
                 $line = app(InfLineAccessService::class)->getActiveLine();
 
                 if (! $line) {

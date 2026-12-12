@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Employee;
 use App\Models\OperationalDivision;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Employee>
+ * @extends Factory<Employee>
  */
 class EmployeeFactory extends Factory
 {

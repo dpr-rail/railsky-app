@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -95,7 +96,7 @@ class SuspensionReason extends Model
         return $query->where('severity_level', $severity);
     }
 
-    public function getDefaultEndDate(): ?\Carbon\Carbon
+    public function getDefaultEndDate(): ?Carbon
     {
         if (! $this->default_duration_days) {
             return null;
@@ -104,7 +105,7 @@ class SuspensionReason extends Model
         return now()->addDays($this->default_duration_days);
     }
 
-    public function getAppealDeadline(): ?\Carbon\Carbon
+    public function getAppealDeadline(): ?Carbon
     {
         if (! $this->appeal_allowed || ! $this->appeal_period_days) {
             return null;

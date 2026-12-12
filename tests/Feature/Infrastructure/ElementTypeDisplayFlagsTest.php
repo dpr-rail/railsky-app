@@ -4,6 +4,8 @@ use App\Filament\Admin\Resources\InfElementTypeResource\Pages\CreateInfElementTy
 use App\Filament\Admin\Resources\InfElementTypeResource\Pages\EditInfElementType;
 use App\Filament\Admin\Resources\InfElementTypeResource\Pages\ListInfElementTypes;
 use App\Models\InfElementType;
+use Database\Seeders\InfBuVneElementTypeSeeder;
+use Database\Seeders\InfElementTypeSeeder;
 use Livewire\Livewire;
 use Tests\Support\TimetableFixtures as Fx;
 
@@ -60,8 +62,8 @@ it('leaves the other BÜ Ne types with their default display', function (string 
 it('can run the seeders again without changing the result', function () {
     $before = InfElementType::whereIn('code', ['bridge', 'lf7_sign', 'operational_point'])->orderBy('code')->get(['code', 'show_in_vzg', 'show_code', 'show_name'])->toArray();
 
-    $this->seed(Database\Seeders\InfElementTypeSeeder::class);
-    $this->seed(Database\Seeders\InfBuVneElementTypeSeeder::class);
+    $this->seed(InfElementTypeSeeder::class);
+    $this->seed(InfBuVneElementTypeSeeder::class);
 
     $after = InfElementType::whereIn('code', ['bridge', 'lf7_sign', 'operational_point'])->orderBy('code')->get(['code', 'show_in_vzg', 'show_code', 'show_name'])->toArray();
     expect($after)->toBe($before);

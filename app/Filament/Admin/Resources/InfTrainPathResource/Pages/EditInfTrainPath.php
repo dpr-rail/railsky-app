@@ -16,6 +16,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Livewire\Attributes\On;
+use Livewire\Component;
 
 class EditInfTrainPath extends EditRecord
 {
@@ -370,7 +371,7 @@ class EditInfTrainPath extends EditRecord
                 ])
                 ->modalSubmitActionLabel('Anwenden')
                 ->modalCancelActionLabel('Schließen')
-                ->action(function (array $data, \Livewire\Component $livewire): void {
+                ->action(function (array $data, Component $livewire): void {
                     $resolution = $data['resolution'] ?? 'none';
                     if ($resolution === 'none') {
                         return;

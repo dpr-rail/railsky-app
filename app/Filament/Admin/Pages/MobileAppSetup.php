@@ -4,6 +4,8 @@ namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
 use App\Helpers\QrEncryption;
+use App\Models\Settings;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -145,19 +147,19 @@ class MobileAppSetup extends Page
     protected function notify(string $type, string $message): void
     {
         match ($type) {
-            'success' => \Filament\Notifications\Notification::make()
+            'success' => Notification::make()
                 ->success()
                 ->title($message)
                 ->send(),
-            'danger' => \Filament\Notifications\Notification::make()
+            'danger' => Notification::make()
                 ->danger()
                 ->title($message)
                 ->send(),
-            'info' => \Filament\Notifications\Notification::make()
+            'info' => Notification::make()
                 ->info()
                 ->title($message)
                 ->send(),
-            default => \Filament\Notifications\Notification::make()
+            default => Notification::make()
                 ->title($message)
                 ->send(),
         };
@@ -170,6 +172,6 @@ class MobileAppSetup extends Page
     {
         // Allow all authenticated tenant users
         // (No subscription requirement for mobile app setup)
-        return auth()->check() && \App\Models\Settings::current();
+        return auth()->check() && Settings::current();
     }
 }

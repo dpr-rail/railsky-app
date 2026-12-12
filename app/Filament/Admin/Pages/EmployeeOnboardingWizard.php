@@ -2,17 +2,29 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Admin\Resources\EmployeeResource;
 use App\Filament\Concerns\HasAuthorityReportQuickActions;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
+use App\Models\DeploymentLocation;
 use App\Models\DrivingLicense;
 use App\Models\Employee;
 use App\Models\EmployeeDivisionAssignment;
+use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
+use App\Models\EmployeeMonitoring;
+use App\Models\EmployeeQualification;
+use App\Models\LanguageSkill;
+use App\Models\MedicalExamination;
+use App\Models\MedicalExaminationType;
+use App\Models\MonitoringCycle;
+use App\Models\OperationalDivision;
+use App\Models\QualificationType;
 use App\Services\AuthorityReportService;
 use App\Services\EmployeeFieldConfigService;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -23,7 +35,10 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 
 class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 {
@@ -273,8 +288,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                     fn (Action $action) => $action->label(t('onboarding.wizard.navigation.previous'))
                 )
                 ->submitAction(
-                    new \Illuminate\Support\HtmlString(
-                        \Illuminate\Support\Facades\Blade::render(
+                    new HtmlString(
+                        Blade::render(
                             '<x-filament::button type="submit" icon="heroicon-o-check-circle">'
                                 .e(t('onboarding.wizard.navigation.complete')).'</x-filament::button>'
                         )
@@ -295,7 +310,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         $functionId = $get('employee_function_id');
 
         return $functionId
-            ? (\App\Models\EmployeeFunction::find($functionId)?->is_driver_function ?? false)
+            ? (EmployeeFunction::find($functionId)?->is_driver_function ?? false)
             : false;
     }
 
@@ -310,7 +325,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         $functionId = $get('employee_function_id');
 
         return $functionId
-            ? (bool) (\App\Models\EmployeeFunction::find($functionId)?->{$column} ?? true)
+            ? (bool) (EmployeeFunction::find($functionId)?->{$column} ?? true)
             : true;
     }
 
@@ -381,23 +396,23 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->schema([
                     Forms\Components\Select::make('operational_division_id')
                         ->label(t('onboarding.fields.operational_division'))
-                        ->options(\App\Models\OperationalDivision::pluck('name', 'id'))
+                        ->options(OperationalDivision::pluck('name', 'id'))
                         ->searchable()
                         ->default(function () {
-                            $divisions = \App\Models\OperationalDivision::all();
+                            $divisions = OperationalDivision::all();
 
                             return $divisions->count() === 1 ? $divisions->first()->id : null;
                         }),
 
                     Forms\Components\Select::make('deployment_location_id')
                         ->label(t('onboarding.fields.deployment_location'))
-                        ->options(\App\Models\DeploymentLocation::where('is_active', true)->pluck('name', 'id'))
+                        ->options(DeploymentLocation::where('is_active', true)->pluck('name', 'id'))
                         ->searchable()
                         ->nullable(),
 
                     Forms\Components\Select::make('supervisor_id')
                         ->label(t('onboarding.fields.supervisor'))
-                        ->options(\App\Models\Employee::get()->mapWithKeys(fn ($employee) => [$employee->id => $employee->first_name.' '.$employee->last_name]))
+                        ->options(Employee::get()->mapWithKeys(fn ($employee) => [$employee->id => $employee->first_name.' '.$employee->last_name]))
                         ->searchable()
                         ->nullable(),
 
@@ -444,7 +459,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 ->schema([
                     Forms\Components\Select::make('employee_function_id')
                         ->label(t('onboarding.fields.function'))
-                        ->options(\App\Models\EmployeeFunction::pluck('name', 'id'))
+                        ->options(EmployeeFunction::pluck('name', 'id'))
                         ->searchable()
                         ->nullable()
                         ->live(),
@@ -493,7 +508,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             Section::make(t('onboarding.sections.function_specific_fields.title'))
                 ->description(t('onboarding.sections.function_specific_fields.description'))
                 ->schema(function () {
-                    $fieldConfigService = app(\App\Services\EmployeeFieldConfigService::class);
+                    $fieldConfigService = app(EmployeeFieldConfigService::class);
 
                     // Get ALL function-specific fields with visibility conditions
                     // This prevents field instances from being recreated on state changes
@@ -538,7 +553,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             ->hiddenLabel()
             ->content(function (callable $get) {
                 $functionId = $get('employee_function_id');
-                $function = $functionId ? \App\Models\EmployeeFunction::find($functionId) : null;
+                $function = $functionId ? EmployeeFunction::find($functionId) : null;
 
                 return $function
                     ? t('onboarding.hints.selected_function', ['function' => $function->name])
@@ -562,16 +577,16 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->schema([
                             Forms\Components\Select::make('qualification_type_id')
                                 ->label(t('onboarding.fields.qualification_type'))
-                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\QualificationType::class, $get))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(QualificationType::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
                                     // Automatically calculate expiry date based on qualification type
                                     if ($state) {
-                                        $qualificationType = \App\Models\QualificationType::find($state);
+                                        $qualificationType = QualificationType::find($state);
                                         if ($qualificationType && $qualificationType->validity_months) {
                                             $acquiredAt = $get('acquired_at') ?: now()->format('Y-m-d');
-                                            $expiresAt = \Carbon\Carbon::parse($acquiredAt)
+                                            $expiresAt = Carbon::parse($acquiredAt)
                                                 ->addMonths($qualificationType->validity_months)
                                                 ->format('Y-m-d');
                                             $set('expires_at', $expiresAt);
@@ -588,7 +603,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->closeOnDateSelection()
                                 ->rules([
                                     fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                                        if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
+                                        if ($value && Carbon::parse($value)->isAfter(now())) {
                                             $fail(t('onboarding.validation.acquired_at_not_future'));
                                         }
                                     },
@@ -599,9 +614,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                     // Recalculate expiry when acquired date changes
                                     $qualificationTypeId = $get('qualification_type_id');
                                     if ($qualificationTypeId && $state) {
-                                        $qualificationType = \App\Models\QualificationType::find($qualificationTypeId);
+                                        $qualificationType = QualificationType::find($qualificationTypeId);
                                         if ($qualificationType && $qualificationType->validity_months) {
-                                            $expiresAt = \Carbon\Carbon::parse($state)
+                                            $expiresAt = Carbon::parse($state)
                                                 ->addMonths($qualificationType->validity_months)
                                                 ->format('Y-m-d');
                                             $set('expires_at', $expiresAt);
@@ -716,16 +731,16 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->schema([
                             Forms\Components\Select::make('medical_examination_type_id')
                                 ->label(t('onboarding.fields.examination_type'))
-                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\MedicalExaminationType::class, $get))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(MedicalExaminationType::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
                                     // Auto-calculate validity based on examination type
                                     if ($state) {
-                                        $examinationType = \App\Models\MedicalExaminationType::find($state);
+                                        $examinationType = MedicalExaminationType::find($state);
                                         if ($examinationType && $examinationType->validity_months) {
                                             $examDate = $get('examination_date') ?: now()->format('Y-m-d');
-                                            $validUntil = \Carbon\Carbon::parse($examDate)
+                                            $validUntil = Carbon::parse($examDate)
                                                 ->addMonths($examinationType->validity_months)
                                                 ->subDay()
                                                 ->format('Y-m-d');
@@ -744,7 +759,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 ->closeOnDateSelection()
                                 ->rules([
                                     fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                                        if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
+                                        if ($value && Carbon::parse($value)->isAfter(now())) {
                                             $fail(t('onboarding.validation.examination_date_not_future'));
                                         }
                                     },
@@ -755,9 +770,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                     // Recalculate validity when exam date changes
                                     $typeId = $get('medical_examination_type_id');
                                     if ($typeId && $state) {
-                                        $examinationType = \App\Models\MedicalExaminationType::find($typeId);
+                                        $examinationType = MedicalExaminationType::find($typeId);
                                         if ($examinationType && $examinationType->validity_months) {
-                                            $validUntil = \Carbon\Carbon::parse($state)
+                                            $validUntil = Carbon::parse($state)
                                                 ->addMonths($examinationType->validity_months)
                                                 ->subDay()
                                                 ->format('Y-m-d');
@@ -781,10 +796,10 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                         $examDate = $get('examination_date');
                                         $maxDate = $get('calculated_valid_until');
 
-                                        if ($examDate && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($examDate)->startOfDay())) {
+                                        if ($examDate && Carbon::parse($state)->startOfDay()->isBefore(Carbon::parse($examDate)->startOfDay())) {
                                             // Reset to exam date if before
                                             $set('valid_until', $examDate);
-                                        } elseif ($maxDate && \Carbon\Carbon::parse($state)->startOfDay()->isAfter(\Carbon\Carbon::parse($maxDate)->startOfDay())) {
+                                        } elseif ($maxDate && Carbon::parse($state)->startOfDay()->isAfter(Carbon::parse($maxDate)->startOfDay())) {
                                             // Reset to max date if after
                                             $set('valid_until', $maxDate);
                                         }
@@ -797,8 +812,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                         if ($value && $examDate) {
                                             // Compare only dates, not timestamps
-                                            $valueDate = \Carbon\Carbon::parse($value)->startOfDay();
-                                            $examDateObj = \Carbon\Carbon::parse($examDate)->startOfDay();
+                                            $valueDate = Carbon::parse($value)->startOfDay();
+                                            $examDateObj = Carbon::parse($examDate)->startOfDay();
 
                                             if ($valueDate->isBefore($examDateObj)) {
                                                 $fail(t('onboarding.validation.valid_until_before_examination_date'));
@@ -807,8 +822,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                         if ($value && $maxDate) {
                                             // Compare only dates, not timestamps - allow equal dates
-                                            $valueDate = \Carbon\Carbon::parse($value)->startOfDay();
-                                            $maxDateObj = \Carbon\Carbon::parse($maxDate)->startOfDay();
+                                            $valueDate = Carbon::parse($value)->startOfDay();
+                                            $maxDateObj = Carbon::parse($maxDate)->startOfDay();
 
                                             if ($valueDate->isAfter($maxDateObj)) {
                                                 $fail(t('onboarding.validation.valid_until_exceeds_calculated_max'));
@@ -860,16 +875,16 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->schema([
                             Forms\Components\Select::make('monitoring_cycle_id')
                                 ->label(t('onboarding.fields.monitoring_cycle'))
-                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(\App\Models\MonitoringCycle::class, $get))
+                                ->options(fn (callable $get) => $this->optionsForSelectedFunction(MonitoringCycle::class, $get))
                                 ->required()
                                 ->live()
                                 ->afterStateUpdated(function ($state, $set, $get) {
                                     // Auto-calculate next due date based on cycle
                                     if ($state) {
-                                        $cycle = \App\Models\MonitoringCycle::find($state);
+                                        $cycle = MonitoringCycle::find($state);
                                         if ($cycle && $cycle->interval_months) {
                                             $startDate = $get('start_date') ?: now()->format('Y-m-d');
-                                            $nextDueDate = \Carbon\Carbon::parse($startDate)
+                                            $nextDueDate = Carbon::parse($startDate)
                                                 ->addMonths($cycle->interval_months)
                                                 ->format('Y-m-d');
                                             $set('next_due_date', $nextDueDate);
@@ -893,9 +908,9 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                     // Recalculate next due date when start date changes
                                     $cycleId = $get('monitoring_cycle_id');
                                     if ($cycleId && $state) {
-                                        $cycle = \App\Models\MonitoringCycle::find($cycleId);
+                                        $cycle = MonitoringCycle::find($cycleId);
                                         if ($cycle && $cycle->interval_months) {
-                                            $nextDueDate = \Carbon\Carbon::parse($state)
+                                            $nextDueDate = Carbon::parse($state)
                                                 ->addMonths($cycle->interval_months)
                                                 ->format('Y-m-d');
                                             $set('next_due_date', $nextDueDate);
@@ -964,7 +979,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->closeOnDateSelection()
                         ->rules([
                             fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                                if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
+                                if ($value && Carbon::parse($value)->isAfter(now())) {
                                     $fail(t('onboarding.validation.issued_at_not_future'));
                                 }
                             },
@@ -973,7 +988,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->afterStateUpdated(function ($state, $set) {
                             // Auto-set valid_until to 10 years minus 1 day after issued_at
                             if ($state) {
-                                $validUntil = \Carbon\Carbon::parse($state)->addYears(10)->subDay()->format('Y-m-d');
+                                $validUntil = Carbon::parse($state)->addYears(10)->subDay()->format('Y-m-d');
                                 $set('driver_license.valid_until', $validUntil);
                                 $set('driver_license.calculated_max_valid_until', $validUntil);
                             }
@@ -994,10 +1009,10 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                                 $issuedAt = $get('driver_license.issued_at');
                                 $maxDate = $get('driver_license.calculated_max_valid_until');
 
-                                if ($issuedAt && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($issuedAt)->startOfDay())) {
+                                if ($issuedAt && Carbon::parse($state)->startOfDay()->isBefore(Carbon::parse($issuedAt)->startOfDay())) {
                                     // Reset to issued date if before
                                     $set('driver_license.valid_until', $issuedAt);
-                                } elseif ($maxDate && \Carbon\Carbon::parse($state)->startOfDay()->isAfter(\Carbon\Carbon::parse($maxDate)->startOfDay())) {
+                                } elseif ($maxDate && Carbon::parse($state)->startOfDay()->isAfter(Carbon::parse($maxDate)->startOfDay())) {
                                     // Reset to max date if after
                                     $set('driver_license.valid_until', $maxDate);
                                 }
@@ -1009,8 +1024,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                 if ($value && $issuedAt) {
                                     // Compare only dates, not timestamps
-                                    $issuedDate = \Carbon\Carbon::parse($issuedAt)->startOfDay();
-                                    $validUntilDate = \Carbon\Carbon::parse($value)->startOfDay();
+                                    $issuedDate = Carbon::parse($issuedAt)->startOfDay();
+                                    $validUntilDate = Carbon::parse($value)->startOfDay();
 
                                     // Check if valid_until is before issued_at
                                     if ($validUntilDate->isBefore($issuedDate)) {
@@ -1081,7 +1096,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                         ->closeOnDateSelection()
                         ->rules([
                             fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                                if ($value && \Carbon\Carbon::parse($value)->isAfter(now())) {
+                                if ($value && Carbon::parse($value)->isAfter(now())) {
                                     $fail(t('onboarding.validation.issued_at_not_future'));
                                 }
                             },
@@ -1106,7 +1121,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                             if ($state) {
                                 $issuedAt = $get('additional_certificate.issued_at');
 
-                                if ($issuedAt && \Carbon\Carbon::parse($state)->startOfDay()->isBefore(\Carbon\Carbon::parse($issuedAt)->startOfDay())) {
+                                if ($issuedAt && Carbon::parse($state)->startOfDay()->isBefore(Carbon::parse($issuedAt)->startOfDay())) {
                                     // Reset to issued date if before
                                     $set('additional_certificate.valid_until', $issuedAt);
                                 }
@@ -1118,8 +1133,8 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
                                 if ($value && $issuedAt) {
                                     // Compare only dates, not timestamps
-                                    $issuedDate = \Carbon\Carbon::parse($issuedAt)->startOfDay();
-                                    $validUntilDate = \Carbon\Carbon::parse($value)->startOfDay();
+                                    $issuedDate = Carbon::parse($issuedAt)->startOfDay();
+                                    $validUntilDate = Carbon::parse($value)->startOfDay();
 
                                     if ($validUntilDate->isBefore($issuedDate)) {
                                         $fail(t('onboarding.validation.valid_until_before_issued_at'));
@@ -1240,7 +1255,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
     public function finishOnboarding(): void
     {
-        $this->redirect($this->pendingRedirectUrl ?? \App\Filament\Admin\Resources\EmployeeResource::getUrl('index'));
+        $this->redirect($this->pendingRedirectUrl ?? EmployeeResource::getUrl('index'));
     }
 
     public function saveAndExit(): void
@@ -1251,7 +1266,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             // Only validate required employee fields (first_name and last_name are always required)
             if (empty($formData['employee']['first_name']) ||
                 empty($formData['employee']['last_name'])) {
-                \Filament\Notifications\Notification::make()
+                Notification::make()
                     ->title(__('railsky.notifications.error'))
                     ->body(__('onboarding.wizard.messages.required_fields_missing'))
                     ->danger()
@@ -1265,7 +1280,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 $this->processAllSteps();
             });
 
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->title(__('onboarding.wizard.messages.entry_saved_title'))
                 ->body(__('onboarding.wizard.messages.entry_saved_body'))
                 ->success()
@@ -1282,7 +1297,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             $this->redirect($this->pendingRedirectUrl);
 
         } catch (\Exception $exception) {
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body($exception->getMessage())
                 ->danger()
@@ -1306,12 +1321,12 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 $this->processAllSteps();
             });
 
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->title(__('onboarding.wizard.messages.onboarding_complete'))
                 ->success()
                 ->send();
 
-            $this->pendingRedirectUrl = \App\Filament\Admin\Resources\EmployeeResource::getUrl('index');
+            $this->pendingRedirectUrl = EmployeeResource::getUrl('index');
 
             if ($this->authorityReport || $this->authorityReportError) {
                 $this->showAuthorityReportConfirmation = true;
@@ -1323,7 +1338,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
         } catch (Halt $exception) {
             return;
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             // Enhanced error messages with step information
             $errors = $e->errors();
             $errorMessages = [];
@@ -1335,7 +1350,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
                 }
             }
 
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body(implode("\n\n", $errorMessages))
                 ->danger()
@@ -1344,7 +1359,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             return;
         } catch (\Exception $e) {
             \Log::error('Wizard submit error:', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->title(__('onboarding.wizard.messages.save_error_title'))
                 ->body($e->getMessage())
                 ->danger()
@@ -1407,7 +1422,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
         }
 
         if (! empty($errors)) {
-            throw new \Filament\Support\Exceptions\Halt;
+            throw new Halt;
         }
     }
 
@@ -1446,7 +1461,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             // Set defaults ONLY for absolutely required database fields that have NOT NULL constraints
             // These are the only NOT NULL fields in employees table (besides first_name, last_name):
             $employeeData['operational_division_id'] = $employeeData['operational_division_id'] ??
-                ($this->data['operational_division_id'] ?? \App\Models\OperationalDivision::first()->id);
+                ($this->data['operational_division_id'] ?? OperationalDivision::first()->id);
 
             // All other fields are nullable in DB, so don't set defaults
             // They will be handled by configurable field requirements
@@ -1549,7 +1564,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     protected function createQualifications(array $qualifications): void
     {
         foreach ($qualifications as $qualification) {
-            \App\Models\EmployeeQualification::create([
+            EmployeeQualification::create([
                 'employee_id' => $this->employee->id,
                 'competency_type_id' => $qualification['qualification_type_id'] ?? null,
                 'issue_date' => $qualification['acquired_at'] ?? now(),
@@ -1567,7 +1582,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             // Map native_speaker to 'native' level if true
             $level = ($skill['native_speaker'] ?? false) ? 'native' : $skill['level'];
 
-            \App\Models\LanguageSkill::create([
+            LanguageSkill::create([
                 'employee_id' => $this->employee->id,
                 'language' => $skill['language'],
                 'level' => $level,
@@ -1590,7 +1605,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
 
             $result = $resultMapping[$examination['result']] ?? 'fit';
 
-            \App\Models\MedicalExamination::create([
+            MedicalExamination::create([
                 'employee_id' => $this->employee->id,
                 'medical_examination_type_id' => $examination['medical_examination_type_id'],
                 'examination_date' => $examination['examination_date'] ?? now(),
@@ -1608,7 +1623,7 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
     {
         foreach ($monitoringAssignments as $monitoring) {
             // Get cycle for monitoring_type and end_date calculation
-            $cycle = \App\Models\MonitoringCycle::find($monitoring['monitoring_cycle_id']);
+            $cycle = MonitoringCycle::find($monitoring['monitoring_cycle_id']);
             $monitoringType = $cycle ? $cycle->name : 'Standard';
 
             // Calculate end_date based on cycle frequency
@@ -1616,13 +1631,13 @@ class EmployeeOnboardingWizard extends Page implements Forms\Contracts\HasForms
             $endDate = null;
 
             if ($cycle && $cycle->frequency_months) {
-                $endDate = \Carbon\Carbon::parse($startDate)->addMonths($cycle->frequency_months)->format('Y-m-d');
+                $endDate = Carbon::parse($startDate)->addMonths($cycle->frequency_months)->format('Y-m-d');
             } else {
                 // Default to 12 months if no frequency defined
-                $endDate = \Carbon\Carbon::parse($startDate)->addMonths(12)->format('Y-m-d');
+                $endDate = Carbon::parse($startDate)->addMonths(12)->format('Y-m-d');
             }
 
-            \App\Models\EmployeeMonitoring::create([
+            EmployeeMonitoring::create([
                 'employee_id' => $this->employee->id,
                 'monitoring_cycle_id' => $monitoring['monitoring_cycle_id'],
                 'monitoring_type' => $monitoringType,

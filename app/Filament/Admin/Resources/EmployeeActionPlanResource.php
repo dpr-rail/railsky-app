@@ -7,7 +7,9 @@ use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeActionPlanTask;
+use App\Models\EmployeeFunctionAssignment;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -80,7 +82,7 @@ class EmployeeActionPlanResource extends Resource
                                             ->label(t('railsky.labels.affected_function'))
                                             ->helperText(t('railsky.help.affected_function'))
                                             ->options(fn (callable $get) => $get('employee_id')
-                                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                ? EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
                                                     ->active()
                                                     ->with('employeeFunction')
                                                     ->get()
@@ -308,10 +310,10 @@ class EmployeeActionPlanResource extends Resource
                                                 // Add due date if available
                                                 if (isset($state['due_date']) && $state['due_date']) {
                                                     $dueDate = $state['due_date'];
-                                                    if ($dueDate instanceof \Carbon\Carbon) {
+                                                    if ($dueDate instanceof Carbon) {
                                                         $label .= ' | Fällig: '.$dueDate->format('d.m.Y');
                                                     } elseif (is_string($dueDate)) {
-                                                        $label .= ' | Fällig: '.\Carbon\Carbon::parse($dueDate)->format('d.m.Y');
+                                                        $label .= ' | Fällig: '.Carbon::parse($dueDate)->format('d.m.Y');
                                                     }
                                                 }
 

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\InfElement;
+use App\Models\InfElementType;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLine;
 use App\Models\InfSpeedChartVersion;
@@ -821,9 +823,9 @@ class InfBuVneCalculationService
         }
 
         // Signaltypen aus dem Seeder holen
-        $lf6Type = \App\Models\InfElementType::where('code', 'lf6_sign')->first();
-        $lf7Type = \App\Models\InfElementType::where('code', 'lf7_sign')->first();
-        $lf7BueType = \App\Models\InfElementType::where('code', 'lf7_bue_sign')->first();
+        $lf6Type = InfElementType::where('code', 'lf6_sign')->first();
+        $lf7Type = InfElementType::where('code', 'lf7_sign')->first();
+        $lf7BueType = InfElementType::where('code', 'lf7_bue_sign')->first();
 
         $this->upsertSignalElement(
             $bu, $buElement, $lf6Type, $direction.'_lf6',
@@ -848,8 +850,8 @@ class InfBuVneCalculationService
 
     private function upsertSignalElement(
         InfLevelCrossing $bu,
-        \App\Models\InfElement $parent,
-        ?\App\Models\InfElementType $type,
+        InfElement $parent,
+        ?InfElementType $type,
         string $codeKey,
         ?float $kmPos,
         string $name
@@ -860,7 +862,7 @@ class InfBuVneCalculationService
 
         $code = "bue_{$bu->id}_{$codeKey}";
 
-        \App\Models\InfElement::updateOrCreate(
+        InfElement::updateOrCreate(
             [
                 'line_id' => $bu->inf_line_id,
                 'code' => $code,
@@ -870,7 +872,7 @@ class InfBuVneCalculationService
                 'parent_id' => $parent->id,
                 'name' => $name,
                 'km_from' => $kmPos,
-                'state' => \App\Models\InfElement::STATE_OPERATIONAL,
+                'state' => InfElement::STATE_OPERATIONAL,
             ]
         );
     }

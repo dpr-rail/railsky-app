@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\InfSpeedRestrictionResource\Pages;
 use App\Filament\Admin\Resources\InfSpeedRestrictionResource;
 use App\Models\InfSpeedRestriction;
 use Filament\Actions;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -75,7 +76,7 @@ class ViewInfSpeedRestriction extends ViewRecord
                 ->color('danger')
                 ->visible(fn (): bool => $this->record->status === InfSpeedRestriction::STATUS_ACTIVE)
                 ->form([
-                    \Filament\Forms\Components\Textarea::make('lift_reason')
+                    Textarea::make('lift_reason')
                         ->label(t('railsky.infrastructure.speed_restrictions.labels.lift_reason'))
                         ->required()
                         ->rows(3),

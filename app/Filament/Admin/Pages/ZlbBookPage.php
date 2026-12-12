@@ -3,10 +3,12 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\InfZuglaufmeldungType;
 use App\Models\ZlbBook;
 use App\Models\ZlbConfiguration;
 use App\Models\ZlbEntry;
 use App\Models\ZlbEntryMessage;
+use App\Models\ZlbEntryRil408;
 use App\Models\ZlbRemark;
 use App\Models\ZlbSectionLock;
 use App\Models\ZlbSectionLockLog;
@@ -15,6 +17,7 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 
 /**
  * Main operative page for the Zugleiter — Zugmeldebuch.
@@ -385,7 +388,7 @@ class ZlbBookPage extends Page
 
                 return;
             }
-            $zlmType = \App\Models\InfZuglaufmeldungType::find($this->zlmTypeId);
+            $zlmType = InfZuglaufmeldungType::find($this->zlmTypeId);
             if (! $zlmType) {
                 return;
             }
@@ -626,7 +629,7 @@ class ZlbBookPage extends Page
         $this->showCommandModal = true;
     }
 
-    #[\Livewire\Attributes\On('close-command-modal')]
+    #[On('close-command-modal')]
     public function closeCommandModal(): void
     {
         $this->showCommandModal = false;
@@ -696,7 +699,7 @@ class ZlbBookPage extends Page
         if ($ril408) {
             $ril408->update($data);
         } else {
-            \App\Models\ZlbEntryRil408::create(array_merge($data, [
+            ZlbEntryRil408::create(array_merge($data, [
                 'zlb_entry_id' => $entry->id,
                 'zlb_station_config_id' => $this->ril408StationConfigId,
                 'side' => 'left',

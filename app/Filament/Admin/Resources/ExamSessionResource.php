@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\ExamSessionResource\Pages;
 use App\Filament\Admin\Resources\ExamSessionResource\RelationManagers;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamSession;
+use App\Services\ExamSessionService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -163,7 +164,7 @@ class ExamSessionResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->action(function (ExamSession $record) {
-                        $service = app(\App\Services\ExamSessionService::class);
+                        $service = app(ExamSessionService::class);
                         $service->startSession($record);
                     })
                     ->visible(fn (ExamSession $record) => $record->status === 'scheduled'),
@@ -176,7 +177,7 @@ class ExamSessionResource extends Resource
                             ->label('Cancellation Reason'),
                     ])
                     ->action(function (ExamSession $record, array $data) {
-                        $service = app(\App\Services\ExamSessionService::class);
+                        $service = app(ExamSessionService::class);
                         $service->cancelSession($record, $data['reason']);
                     })
                     ->visible(fn (ExamSession $record) => in_array($record->status, ['scheduled', 'in_progress'])),

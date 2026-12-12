@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Filament\Admin\Pages\BulkPermissionManagement;
 use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Admin\Pages\EmployeeOnboardingWizard;
+use App\Filament\Admin\Pages\InfBuVneRouteOptimizationPage;
+use App\Filament\Admin\Pages\InfBuVneWizardPage;
+use App\Filament\Admin\Pages\InfLevelCrossingVerzeichnisPage;
 use App\Filament\Admin\Pages\TwoFactorAuthentication;
 use App\Filament\Admin\Resources\ActionPlanTaskTypeResource;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
@@ -34,45 +37,54 @@ use App\Filament\Admin\Resources\ExamRegistrationResource;
 use App\Filament\Admin\Resources\ExamSessionResource;
 use App\Filament\Admin\Resources\ExamTypeResource;
 use App\Filament\Admin\Resources\FunctionMonitoringEventTypePermissions\FunctionMonitoringEventTypePermissionResource;
+use App\Filament\Admin\Resources\InfChangeFeeRuleResource;
 use App\Filament\Admin\Resources\InfDefectResource;
 use App\Filament\Admin\Resources\InfDefectSeverityTypeResource;
+use App\Filament\Admin\Resources\InfDiscountResource;
+use App\Filament\Admin\Resources\InfDistancePriceBandResource;
+// Training Management Resources
 use App\Filament\Admin\Resources\InfElementResource;
 use App\Filament\Admin\Resources\InfElementTypeResource;
 use App\Filament\Admin\Resources\InfInspectionChecklistResource;
 use App\Filament\Admin\Resources\InfInspectionCycleResource;
 use App\Filament\Admin\Resources\InfInspectionExecutionResource;
+use App\Filament\Admin\Resources\InfIntegrationClientResource;
+use App\Filament\Admin\Resources\InfLevelCrossingResource;
+// Exam Organization Resources
 use App\Filament\Admin\Resources\InfLineResource;
-// Training Management Resources
 use App\Filament\Admin\Resources\InfLineSectionResource;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource;
+use App\Filament\Admin\Resources\InfServiceOrderResource;
 use App\Filament\Admin\Resources\InfSpeedChartVersionResource;
 use App\Filament\Admin\Resources\InfSpeedRestrictionResource;
+// Infrastructure Management Resources
 use App\Filament\Admin\Resources\InfStopTypeResource;
+use App\Filament\Admin\Resources\InfTariffResource;
 use App\Filament\Admin\Resources\InfTimetableLocationMessageResource;
 use App\Filament\Admin\Resources\InfTimetablePriceResource;
-// Exam Organization Resources
+// Infrastructure Inspection Management Resources
 use App\Filament\Admin\Resources\InfTimetableStopDefaultResource;
 use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Filament\Admin\Resources\InfTravelTimeResource;
+// Email Log Resource
 use App\Filament\Admin\Resources\InfVehicleTypeResource;
+// Infrastructure Timetable Management Resources
 use App\Filament\Admin\Resources\InfZuglaufmeldungTypeResource;
-// Infrastructure Management Resources
 use App\Filament\Admin\Resources\LanguageSkillResource;
 use App\Filament\Admin\Resources\LearningUnitTypeResource;
 use App\Filament\Admin\Resources\MedicalExaminationResource;
 use App\Filament\Admin\Resources\MedicalExaminationTypes\MedicalExaminationTypeResource;
-// Infrastructure Inspection Management Resources
 use App\Filament\Admin\Resources\MonitoringCycleResource;
 use App\Filament\Admin\Resources\MonitoringEventResource;
 use App\Filament\Admin\Resources\MonitoringEventTypeResource;
 use App\Filament\Admin\Resources\OperationalDivisionResource;
-// Email Log Resource
 use App\Filament\Admin\Resources\PermissionResource;
-// Infrastructure Timetable Management Resources
+// Track Geometry Measurement (GLM) Resources
 use App\Filament\Admin\Resources\ProfessionalExperienceTypeResource;
 use App\Filament\Admin\Resources\QualificationResource;
 use App\Filament\Admin\Resources\QualificationTypeResource;
+use App\Filament\Admin\Resources\ReportScheduleResource;
 use App\Filament\Admin\Resources\RoleResource;
 use App\Filament\Admin\Resources\SecurityEventResource;
 use App\Filament\Admin\Resources\SeverityLevelResource;
@@ -80,16 +92,25 @@ use App\Filament\Admin\Resources\SuspensionReasonResource;
 use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Filament\Admin\Resources\TrainingContentTypeResource;
 use App\Filament\Admin\Resources\TrainingFeedbackFormResource;
-// Track Geometry Measurement (GLM) Resources
 use App\Filament\Admin\Resources\TrainingLocationResource;
 use App\Filament\Admin\Resources\TrainingManagerFunctionAssignmentResource;
 use App\Filament\Admin\Resources\TrainingRouteResource;
 use App\Filament\Admin\Resources\TranslationResource;
 use App\Filament\Admin\Resources\UserResource;
+use App\Filament\Admin\Resources\ZlbConfigurationResource;
 use App\Filament\Admin\Widgets\EmployeeSearchWidget;
 use App\Filament\Admin\Widgets\ExpiringQualificationsWidget;
 use App\Filament\Admin\Widgets\PendingApprovalsWidget;
 use App\Filament\Admin\Widgets\PersonnelStatsWidget;
+use App\Filament\Admin\Widgets\SavedReportsWidget;
+use App\Http\Middleware\EnsureSetupCompleted;
+use App\Http\Middleware\RememberModulePage;
+use App\Models\DesignTheme;
+use App\Models\Settings;
+use App\Services\ModuleAccessService;
+use App\Services\SsoService;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -99,13 +120,20 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Railsky\InfraExt2\Filament\InfraExt2Resource;
+use Railsky\InfraExt3\Filament\InfraExt3ImportResource;
+use Railsky\InfraExt3\Filament\InfraExt3Resource;
+use Railsky\Regulations\Filament\Resources\RegulationResource;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -116,13 +144,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->login()
             ->multiFactorAuthentication([
-                \Filament\Auth\MultiFactor\App\AppAuthentication::make()->recoverable(),
-                \Filament\Auth\MultiFactor\Email\EmailAuthentication::make(),
+                AppAuthentication::make()->recoverable(),
+                EmailAuthentication::make(),
             ])
             ->renderHook(
-                \Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
                 function () {
-                    $sso = app(\App\Services\SsoService::class);
+                    $sso = app(SsoService::class);
                     if (! $sso->isEnabled()) {
                         return '';
                     }
@@ -145,7 +173,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.ico').'?v='.filemtime(public_path('favicon.ico')))
             ->resources([
-                \App\Filament\Admin\Resources\ReportScheduleResource::class,
+                ReportScheduleResource::class,
                 // Personnel Management
                 EmployeeResource::class,
                 EmployeeMonitoringEventExecutionResource::class,
@@ -233,21 +261,21 @@ class AdminPanelProvider extends PanelProvider
                 InfTravelTimeResource::class,
                 InfTimetablePriceResource::class,
                 // Service facilities and pricing
-                \App\Filament\Admin\Resources\InfServiceOrderResource::class,
-                \App\Filament\Admin\Resources\InfTariffResource::class,
-                \App\Filament\Admin\Resources\InfDiscountResource::class,
-                \App\Filament\Admin\Resources\InfChangeFeeRuleResource::class,
-                \App\Filament\Admin\Resources\InfDistancePriceBandResource::class,
-                \App\Filament\Admin\Resources\InfIntegrationClientResource::class,
+                InfServiceOrderResource::class,
+                InfTariffResource::class,
+                InfDiscountResource::class,
+                InfChangeFeeRuleResource::class,
+                InfDistancePriceBandResource::class,
+                InfIntegrationClientResource::class,
                 InfTimetableLocationMessageResource::class,
                 InfTimetableStopDefaultResource::class,
                 InfVehicleTypeResource::class,
                 // E-Mail Protokoll
                 EmailLogResource::class,
                 // Zugleitbetrieb (Train Control)
-                \App\Filament\Admin\Resources\ZlbConfigurationResource::class,
+                ZlbConfigurationResource::class,
                 // BÜV NE – Bahnübergangs-Verwaltung
-                \App\Filament\Admin\Resources\InfLevelCrossingResource::class,
+                InfLevelCrossingResource::class,
                 ...$this->getOptionalAddonResources(),
             ])
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\Filament\Admin\Pages')
@@ -255,24 +283,24 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
                 EmployeeOnboardingWizard::class,
                 BulkPermissionManagement::class,
-                \App\Filament\Admin\Pages\InfBuVneWizardPage::class,
-                \App\Filament\Admin\Pages\InfLevelCrossingVerzeichnisPage::class,
-                \App\Filament\Admin\Pages\InfBuVneRouteOptimizationPage::class,
+                InfBuVneWizardPage::class,
+                InfLevelCrossingVerzeichnisPage::class,
+                InfBuVneRouteOptimizationPage::class,
             ])
             ->widgets([
                 EmployeeSearchWidget::class,
                 PersonnelStatsWidget::class,
                 ExpiringQualificationsWidget::class,
-                \App\Filament\Admin\Widgets\SavedReportsWidget::class,
+                SavedReportsWidget::class,
                 // PendingApprovalsWidget::class, // Temporarily disabled due to complexity
             ])
             // Chart bundle for the pinned-reports dashboard widget. Widgets are lazy-loaded, and scripts
             // inside lazily morphed HTML do not run, so the bundle is loaded with the dashboard page itself.
             ->renderHook(
-                \Filament\View\PanelsRenderHook::BODY_END,
+                PanelsRenderHook::BODY_END,
                 fn (): string => request()->routeIs('filament.admin.pages.dashboard', 'filament.admin.pages.infrastructure-dashboard')
-                    && app(\App\Services\ModuleAccessService::class)->isModuleEnabled('report_builder')
-                        ? (string) app(\Illuminate\Foundation\Vite::class)('resources/js/reporting/chart.js')
+                    && app(ModuleAccessService::class)->isModuleEnabled('report_builder')
+                        ? (string) app(Vite::class)('resources/js/reporting/chart.js')
                         : ''
             )
             ->middleware([
@@ -289,8 +317,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                \App\Http\Middleware\EnsureSetupCompleted::class,
-                \App\Http\Middleware\RememberModulePage::class,
+                EnsureSetupCompleted::class,
+                RememberModulePage::class,
             ])
             ->databaseNotifications()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
@@ -450,16 +478,16 @@ class AdminPanelProvider extends PanelProvider
             )
             ->renderHook(
                 'panels::topbar.end',
-                fn (): \Illuminate\Contracts\View\View => view('filament.components.topbar-actions')
+                fn (): View => view('filament.components.topbar-actions')
             )
             ->renderHook(
                 'panels::global-search.after',
-                fn (): \Illuminate\Contracts\View\View => view('filament.components.active-line-display')
+                fn (): View => view('filament.components.active-line-display')
             )
             ->renderHook(
                 'panels::styles.after',
-                fn (): \Illuminate\Support\HtmlString => new \Illuminate\Support\HtmlString(
-                    app(\Illuminate\Foundation\Vite::class)(['resources/css/app.css'])
+                fn (): HtmlString => new HtmlString(
+                    app(Vite::class)(['resources/css/app.css'])
                 )
             )
             ->renderHook(
@@ -482,17 +510,17 @@ class AdminPanelProvider extends PanelProvider
     protected function getOptionalAddonResources(): array
     {
         return array_values(array_filter([
-            class_exists(\Railsky\Regulations\Filament\Resources\RegulationResource::class)
-                ? \Railsky\Regulations\Filament\Resources\RegulationResource::class
+            class_exists(RegulationResource::class)
+                ? RegulationResource::class
                 : null,
-            class_exists(\Railsky\InfraExt2\Filament\InfraExt2Resource::class)
-                ? \Railsky\InfraExt2\Filament\InfraExt2Resource::class
+            class_exists(InfraExt2Resource::class)
+                ? InfraExt2Resource::class
                 : null,
-            class_exists(\Railsky\InfraExt3\Filament\InfraExt3Resource::class)
-                ? \Railsky\InfraExt3\Filament\InfraExt3Resource::class
+            class_exists(InfraExt3Resource::class)
+                ? InfraExt3Resource::class
                 : null,
-            class_exists(\Railsky\InfraExt3\Filament\InfraExt3ImportResource::class)
-                ? \Railsky\InfraExt3\Filament\InfraExt3ImportResource::class
+            class_exists(InfraExt3ImportResource::class)
+                ? InfraExt3ImportResource::class
                 : null,
         ]));
     }
@@ -526,12 +554,12 @@ class AdminPanelProvider extends PanelProvider
         ];
     }
 
-    protected function getCurrentTheme(): ?\App\Models\DesignTheme
+    protected function getCurrentTheme(): ?DesignTheme
     {
         // During config phase, auth might not be available yet
         try {
             if (auth()->check()) {
-                $tenant = \App\Models\Settings::current();
+                $tenant = Settings::current();
 
                 if ($tenant->design_theme_id) {
                     return $tenant->designTheme;
@@ -543,7 +571,7 @@ class AdminPanelProvider extends PanelProvider
 
         // Fallback to default theme
         try {
-            return \App\Models\DesignTheme::where('is_default', true)
+            return DesignTheme::where('is_default', true)
                 ->where('is_active', true)
                 ->first();
         } catch (\Exception $e) {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Price position (snapshot) of an order.
@@ -42,7 +43,7 @@ class InfOrderCharge extends Model
         'tax_rate' => 'decimal:2',
     ];
 
-    public function order(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    public function order(): MorphTo
     {
         return $this->morphTo('order', 'order_type', 'order_id');
     }

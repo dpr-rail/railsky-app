@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\ExamTypeResource\Schemas;
 
 use Filament\Forms;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -21,7 +22,7 @@ class ExamCertificateLayoutForm
     }
 
     /**
-     * @return array<int, \Filament\Schemas\Components\Component>
+     * @return array<int, Component>
      */
     public static function fields(): array
     {

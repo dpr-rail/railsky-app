@@ -22,7 +22,7 @@ return new class extends Migration
 
         // Table comment (area: system / authentication)
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
-            \DB::statement("COMMENT ON TABLE social_accounts IS 'Area: System. Links local users to their SSO (OIDC) identity.'");
+            DB::statement("COMMENT ON TABLE social_accounts IS 'Area: System. Links local users to their SSO (OIDC) identity.'");
         }
     }
 

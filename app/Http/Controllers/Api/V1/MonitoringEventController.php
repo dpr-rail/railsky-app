@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEvent;
+use App\Models\MonitoringEventCriteriaResult;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MonitoringEventController extends Controller
@@ -66,7 +68,7 @@ class MonitoringEventController extends Controller
      * Start a monitoring event execution (change status to in_progress)
      *
      * @param  int  $id  Execution ID
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function start(Request $request, $id)
     {
@@ -103,7 +105,7 @@ class MonitoringEventController extends Controller
      * Update a monitoring event execution draft (in-progress)
      *
      * @param  int  $id  Execution ID
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function updateDraft(Request $request, $id)
     {
@@ -172,7 +174,7 @@ class MonitoringEventController extends Controller
                 }
 
                 // Update or create criteria result
-                \App\Models\MonitoringEventCriteriaResult::updateOrCreate(
+                MonitoringEventCriteriaResult::updateOrCreate(
                     [
                         'employee_monitoring_event_execution_id' => $execution->id,
                         'criteria_code' => $criteriaCode,
@@ -209,7 +211,7 @@ class MonitoringEventController extends Controller
      * Complete a monitoring event execution
      *
      * @param  int  $id  Execution ID
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function complete(Request $request, $id)
     {
@@ -259,7 +261,7 @@ class MonitoringEventController extends Controller
                     }
                 }
 
-                \App\Models\MonitoringEventCriteriaResult::updateOrCreate(
+                MonitoringEventCriteriaResult::updateOrCreate(
                     [
                         'employee_monitoring_event_execution_id' => $execution->id,
                         'criteria_code' => $criteriaCode,

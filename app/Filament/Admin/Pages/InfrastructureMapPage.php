@@ -8,6 +8,7 @@ use App\Models\InfDefect;
 use App\Models\InfDefectSeverityType;
 use App\Models\InfElement;
 use App\Models\InfElementType;
+use App\Models\InfElementTypeAttribute;
 use App\Models\InfLine;
 use App\Models\InfSpeedRestriction;
 use App\Services\InfLineAccessService;
@@ -695,7 +696,7 @@ class InfrastructureMapPage extends Page
     public function toggleEnumGroup(int $typeId, string $attrCode, bool $enable): void
     {
         // Get all enum options for this attribute
-        $attr = \App\Models\InfElementTypeAttribute::where('element_type_id', $typeId)
+        $attr = InfElementTypeAttribute::where('element_type_id', $typeId)
             ->where('attribute_code', $attrCode)
             ->first();
 

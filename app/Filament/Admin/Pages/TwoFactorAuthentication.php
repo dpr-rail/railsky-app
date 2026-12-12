@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\LockedWhenRestricted;
 use BackedEnum;
 use Filament\Auth\MultiFactor\Contracts\MultiFactorAuthenticationProvider;
 use Filament\Facades\Filament;
@@ -18,8 +19,8 @@ use Filament\Schemas\Schema;
  */
 class TwoFactorAuthentication extends Page implements HasForms
 {
-    use \App\Filament\Concerns\LockedWhenRestricted;
     use InteractsWithForms;
+    use LockedWhenRestricted;
 
     protected string $view = 'filament.admin.pages.two-factor-authentication';
 

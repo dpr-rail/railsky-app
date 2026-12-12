@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -80,8 +81,8 @@ class InfTrainPathStop extends Model
             return null;
         }
 
-        $arr = \Carbon\Carbon::createFromTimeString($this->arrival_time);
-        $dep = \Carbon\Carbon::createFromTimeString($this->departure_time);
+        $arr = Carbon::createFromTimeString($this->arrival_time);
+        $dep = Carbon::createFromTimeString($this->departure_time);
 
         return max(0, $dep->diffInMinutes($arr, false) * -1 + $dep->diffInMinutes($arr));
     }
@@ -96,8 +97,8 @@ class InfTrainPathStop extends Model
             return null;
         }
 
-        $t = \Carbon\Carbon::createFromTimeString($time);
-        $base = \Carbon\Carbon::createFromTime(4, 0, 0);
+        $t = Carbon::createFromTimeString($time);
+        $base = Carbon::createFromTime(4, 0, 0);
 
         $minutes = $t->diffInMinutes($base, false);
 
@@ -114,8 +115,8 @@ class InfTrainPathStop extends Model
             return null;
         }
 
-        $t = \Carbon\Carbon::createFromTimeString($this->arrival_time);
-        $base = \Carbon\Carbon::createFromTime(4, 0, 0);
+        $t = Carbon::createFromTimeString($this->arrival_time);
+        $base = Carbon::createFromTime(4, 0, 0);
 
         $minutes = $t->diffInMinutes($base, false);
 

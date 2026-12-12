@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\V1\Concerns\AuthorizesPersonnelTables;
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use App\Models\EmployeeMonitoringEventExecution;
+use App\Models\FunctionMonitoringEventTypePermission;
+use App\Models\MonitoringEvent;
 use Illuminate\Support\Facades\DB;
 
 class GenericPersonnelController extends Controller
@@ -135,7 +139,7 @@ class GenericPersonnelController extends Controller
             return response()->json(['data' => []]);
         }
 
-        $employee = \App\Models\Employee::find($user->employee_id);
+        $employee = Employee::find($user->employee_id);
         if (! $employee) {
             return response()->json(['data' => []]);
         }
@@ -154,7 +158,7 @@ class GenericPersonnelController extends Controller
         }
 
         // Get event type IDs that these functions have permission to view
-        $allowedEventTypeIds = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+        $allowedEventTypeIds = FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
             ->where('can_view', true)
             ->pluck('monitoring_event_type_id')
             ->toArray();
@@ -168,7 +172,7 @@ class GenericPersonnelController extends Controller
         }
 
         // Get monitoring events of allowed types
-        $allowedMonitoringEventIds = \App\Models\MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
+        $allowedMonitoringEventIds = MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
             ->pluck('id')
             ->toArray();
 
@@ -176,7 +180,7 @@ class GenericPersonnelController extends Controller
 
         // Query executions with icon from monitoring_event_types
         // NOTE: We include completed events so the mobile app can see the full history
-        $query = \App\Models\EmployeeMonitoringEventExecution::query()
+        $query = EmployeeMonitoringEventExecution::query()
             ->select('employee_monitoring_event_executions.*', 'monitoring_event_types.icon as event_type_icon')
             ->leftJoin('monitoring_events', 'employee_monitoring_event_executions.monitoring_event_id', '=', 'monitoring_events.id')
             ->leftJoin('monitoring_event_types', 'monitoring_events.monitoring_event_type_id', '=', 'monitoring_event_types.id')

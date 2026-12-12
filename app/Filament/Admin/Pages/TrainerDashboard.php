@@ -3,11 +3,13 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\Settings;
 use App\Models\TrainingContentLearningRecord;
 use App\Models\TrainingRouteLocationLearningRecord;
 use App\Services\LearningRecordService;
 use BackedEnum;
 use Filament\Actions;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables;
@@ -15,6 +17,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class TrainerDashboard extends Page implements HasTable
 {
@@ -60,7 +64,7 @@ class TrainerDashboard extends Page implements HasTable
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return false;
@@ -99,7 +103,7 @@ class TrainerDashboard extends Page implements HasTable
             }
 
             return false;
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist|\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+        } catch (PermissionDoesNotExist|RoleDoesNotExist $e) {
             return false;
         }
     }
@@ -162,7 +166,7 @@ class TrainerDashboard extends Page implements HasTable
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->form([
-                        \Filament\Forms\Components\Textarea::make('reason')
+                        Textarea::make('reason')
                             ->required()
                             ->label(t('railsky.pages.trainer_dashboard.rejection_reason'))
                             ->rows(3),

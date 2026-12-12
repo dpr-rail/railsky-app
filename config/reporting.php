@@ -1,5 +1,19 @@
 <?php
 
+use App\Models\ApiKey;
+use App\Models\AuditLog;
+use App\Models\DeploymentLocation;
+use App\Models\DesignTheme;
+use App\Models\EmailLog;
+use App\Models\Employee;
+use App\Models\InstalledModule;
+use App\Models\OperationalDivision;
+use App\Models\SecurityEvent;
+use App\Models\Translation;
+use App\Models\User;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
 /**
  * Report builder (feature code `report_builder`).
  *
@@ -41,25 +55,25 @@ return [
 
     // Models that are never offered as dataset (FQCN).
     'blocked_models' => [
-        \App\Models\User::class,
-        \App\Models\InstalledModule::class,
-        \App\Models\Translation::class,
+        User::class,
+        InstalledModule::class,
+        Translation::class,
         // Security- and system-internal data: never useful for ad-hoc analysis, risky to expose.
-        \App\Models\ApiKey::class,
-        \App\Models\AuditLog::class,
-        \App\Models\EmailLog::class,
-        \App\Models\SecurityEvent::class,
-        \App\Models\DesignTheme::class,
-        \Spatie\Permission\Models\Permission::class,
-        \Spatie\Permission\Models\Role::class,
+        ApiKey::class,
+        AuditLog::class,
+        EmailLog::class,
+        SecurityEvent::class,
+        DesignTheme::class,
+        Permission::class,
+        Role::class,
     ],
 
     // Related models that may be joined into a report even if the user lacks the permission to open
     // them as a dataset themselves. Only reference data that is not sensitive on its own (names/codes
     // of organisational units); everything else needs the user's own view permission.
     'joinable_without_permission' => [
-        \App\Models\OperationalDivision::class,
-        \App\Models\DeploymentLocation::class,
+        OperationalDivision::class,
+        DeploymentLocation::class,
     ],
 
     // Per-model overrides, keyed by FQCN.
@@ -67,7 +81,7 @@ return [
     //   relations => optional: pin the joinable belongsTo relation methods of this
     //                model (default: all belongsTo relations are discovered)
     'datasets' => [
-        \App\Models\Employee::class => [
+        Employee::class => [
             'blocked' => [
                 'birth_date', 'birth_place', 'emergency_contact', 'emergency_phone',
                 'bank_name', 'iban', 'bic', 'social_security_number', 'tax_id', 'tax_class',

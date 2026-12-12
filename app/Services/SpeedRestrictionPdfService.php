@@ -6,6 +6,7 @@ use App\Models\InfElement;
 use App\Models\InfLine;
 use App\Models\InfSpeedRestriction;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 class SpeedRestrictionPdfService
 {
@@ -115,8 +116,8 @@ class SpeedRestrictionPdfService
             return '-';
         }
 
-        $fromDate = $from ? \Carbon\Carbon::parse($from) : null;
-        $toDate = $to ? \Carbon\Carbon::parse($to) : null;
+        $fromDate = $from ? Carbon::parse($from) : null;
+        $toDate = $to ? Carbon::parse($to) : null;
 
         $parts = [];
 
@@ -134,7 +135,7 @@ class SpeedRestrictionPdfService
     /**
      * Format a datetime, showing time only if not midnight.
      */
-    public static function formatDateTime(\Carbon\Carbon $dt): string
+    public static function formatDateTime(Carbon $dt): string
     {
         // If time is 00:00 (midnight), show only date
         if ($dt->format('H:i') === '00:00') {

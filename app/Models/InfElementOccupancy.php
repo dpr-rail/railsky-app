@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Occupancy report of a track or service facility.
@@ -33,7 +34,7 @@ class InfElementOccupancy extends Model
 
     public const STATES = ['free', 'partial', 'occupied'];
 
-    public function element(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function element(): BelongsTo
     {
         return $this->belongsTo(InfElement::class, 'element_id');
     }

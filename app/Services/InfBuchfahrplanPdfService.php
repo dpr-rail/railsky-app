@@ -10,6 +10,7 @@ use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathStop;
 use App\Models\ZlbStationConfig;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
@@ -1140,7 +1141,7 @@ class InfBuchfahrplanPdfService
             })
             ->pluck('operating_date')
             ->map(fn ($d) => is_string($d)
-                ? \Carbon\Carbon::parse($d)->format('d.m.Y')
+                ? Carbon::parse($d)->format('d.m.Y')
                 : $d->format('d.m.Y'))
             ->implode(', ');
     }

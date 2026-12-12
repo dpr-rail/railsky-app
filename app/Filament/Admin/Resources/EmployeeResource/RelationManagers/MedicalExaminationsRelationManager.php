@@ -6,12 +6,13 @@ use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class MedicalExaminationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'medicalExaminations';
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.tabs.employee.medical_examinations');
     }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AdditionalCertificate;
 use App\Models\Employee;
+use App\Models\Settings;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Browsershot\Browsershot;
@@ -157,7 +158,7 @@ class AdditionalCertificateServiceNew
 
             // Employer information (Tenant and Operational Division / Betriebsteil)
             // Note: Labels in template are BELOW the fields!
-            '{{ $arbeitgeber_name }}' => \App\Models\Settings::current()->name ?? '',  // Label below: "Name des Unternehmens"
+            '{{ $arbeitgeber_name }}' => Settings::current()->name ?? '',  // Label below: "Name des Unternehmens"
             '{{ $ist_verkehrsunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'evu') ? 'X' : '',
             '{{ $ist_infrastrukturunternehmen }}' => ($employee->operationalDivision && $employee->operationalDivision->type === 'eiu') ? 'X' : '',
             '{{ $unternehmen_name }}' => $employee->operationalDivision->name ?? '',  // Label below: "Arbeitsort"
@@ -176,7 +177,7 @@ class AdditionalCertificateServiceNew
             '{{ $vorname }}' => $employee->first_name,
             '{{ $ausstellungsdatum }}' => now()->format('Y-m-d'), // Today's date
             '{{ $ablauf_gueltigkeit }}' => $certificate->expiry_date ? $certificate->expiry_date->format('Y-m-d') : '',
-            '{{ $ausstellende_org }}' => \App\Models\Settings::current()->name ?? '',
+            '{{ $ausstellende_org }}' => Settings::current()->name ?? '',
             '{{ $org_postanschrift }}' => $this->getTenantAddress($employee),
 
             // Image placeholders
@@ -243,7 +244,7 @@ class AdditionalCertificateServiceNew
      */
     private function getTenantLogoDataUrl(Employee $employee): string
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant || ! $tenant->logo) {
             return '';
@@ -282,7 +283,7 @@ class AdditionalCertificateServiceNew
      */
     private function getTenantAddress(Employee $employee): string
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return '';

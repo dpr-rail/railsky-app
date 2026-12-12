@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Models\Settings;
 use App\Services\ReservailSyncService;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -24,7 +25,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
 
     public function mount(): void
     {
-        $settings = \App\Models\Settings::current()->reservail_settings ?? [];
+        $settings = Settings::current()->reservail_settings ?? [];
 
         $this->form->fill([
             'reservail_url' => $settings['url'] ?? null,
@@ -90,7 +91,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
     {
         $data = $this->form->getState();
 
-        \App\Models\Settings::current()->update([
+        Settings::current()->update([
             'reservail_settings' => [
                 'url' => $data['reservail_url'] ?? null,
                 'api_token' => $data['reservail_api_token'] ?? null,
@@ -107,7 +108,7 @@ class ReservailSettingsForm extends Component implements HasActions, HasForms
 
     public function syncMasterDataToReservail(): void
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $settings = $tenant->reservail_settings ?? [];
 
         if (empty($settings['url']) || empty($settings['admin_token'])) {

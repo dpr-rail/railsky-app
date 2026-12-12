@@ -2,10 +2,13 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Admin\Resources\AuditLogResource\Pages\ListAuditLogs;
+use App\Filament\Admin\Resources\AuditLogResource\Pages\ViewAuditLog;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions;
+use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables;
@@ -126,8 +129,8 @@ class AuditLogResource extends Resource
                     ]),
                 Tables\Filters\Filter::make('created_at')
                     ->form([
-                        \Filament\Forms\Components\DatePicker::make('created_from')->label('Von'),
-                        \Filament\Forms\Components\DatePicker::make('created_until')->label('Bis'),
+                        DatePicker::make('created_from')->label('Von'),
+                        DatePicker::make('created_until')->label('Bis'),
                     ])
                     ->query(function ($query, array $data) {
                         return $query
@@ -146,8 +149,8 @@ class AuditLogResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => \App\Filament\Admin\Resources\AuditLogResource\Pages\ListAuditLogs::route('/'),
-            'view' => \App\Filament\Admin\Resources\AuditLogResource\Pages\ViewAuditLog::route('/{record}'),
+            'index' => ListAuditLogs::route('/'),
+            'view' => ViewAuditLog::route('/{record}'),
         ];
     }
 }

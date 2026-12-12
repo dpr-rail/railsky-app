@@ -4,12 +4,15 @@ namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLevelCrossing;
+use App\Models\InfLine;
 use App\Services\InfBuVneRouteOptimizationService;
 use App\Services\InfLineAccessService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Panel;
+use Filament\Support\Enums\Width;
 
 /**
  * BÜ-Streckenoptimierung nach BÜV NE Anlage 6
@@ -63,16 +66,16 @@ class InfBuVneRouteOptimizationPage extends Page
         return __('railsky.navigation.groups.infrastructure');
     }
 
-    public static function getSlug(?\Filament\Panel $panel = null): string
+    public static function getSlug(?Panel $panel = null): string
     {
         return 'buvne-streckenoptimierung';
     }
 
     // ─── Page width ────────────────────────────────────────────────────
 
-    public function getMaxContentWidth(): \Filament\Support\Enums\Width|string|null
+    public function getMaxContentWidth(): Width|string|null
     {
-        return \Filament\Support\Enums\Width::Full;
+        return Width::Full;
     }
 
     // ─── Header Actions ────────────────────────────────────────────────
@@ -144,7 +147,7 @@ class InfBuVneRouteOptimizationPage extends Page
 
     // ─── View helpers ──────────────────────────────────────────────────
 
-    public function getActiveLine(): ?\App\Models\InfLine
+    public function getActiveLine(): ?InfLine
     {
         return app(InfLineAccessService::class)->getActiveLine();
     }
@@ -180,7 +183,7 @@ class InfBuVneRouteOptimizationPage extends Page
      * Statusklasse für einen BÜ in der Übersichtstabelle.
      * Gibt 'critical', 'warning', 'info' oder 'ok' zurück.
      */
-    public function getCrossingStatus(\App\Models\InfLevelCrossing $bu): string
+    public function getCrossingStatus(InfLevelCrossing $bu): string
     {
         if (! $this->analysisRun || empty($this->analysisResult['groups'])) {
             return 'ok';

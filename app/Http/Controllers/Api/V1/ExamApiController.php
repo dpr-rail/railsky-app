@@ -12,8 +12,10 @@ use App\Models\User;
 use App\Services\ExamAssessmentIncompleteException;
 use App\Services\ExamAssessmentService;
 use App\Services\ExamSessionService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Exam management for the Flutter app (examiners).
@@ -249,7 +251,7 @@ class ExamApiController extends Controller
     {
         try {
             return $action();
-        } catch (\Illuminate\Http\Exceptions\HttpResponseException|\Symfony\Component\HttpKernel\Exception\HttpException|\Illuminate\Validation\ValidationException $e) {
+        } catch (HttpResponseException|\Symfony\Component\HttpKernel\Exception\HttpException|ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 409);

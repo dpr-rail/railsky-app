@@ -1,18 +1,23 @@
 <?php
 
+use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Livewire\TrainingAssignmentRouteLocationMatrix;
 use App\Models\DeploymentLocation;
+use App\Models\DeploymentLocationRouteRequirement;
 use App\Models\Employee;
 use App\Models\EmployeeFunction;
 use App\Models\InstalledModule;
 use App\Models\LearningUnitType;
 use App\Models\OperationalDivision;
 use App\Models\ProfessionalExperienceType;
+use App\Models\RouteLocationLearningRequirement;
 use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentRouteLocationItem;
+use App\Models\TrainingLocation;
 use App\Models\TrainingRoute;
 use App\Models\TrainingRouteSection;
 use App\Services\ModuleAccessService;
+use App\Services\TrainingAssignmentService;
 use Livewire\Livewire;
 
 function enableTrainingManagementForMatrixTest(): void
@@ -103,7 +108,7 @@ it('does not show a Hin/Rück direction suffix for location rows, only for route
     // about explicit rather than relying on whatever the app default happens to be.
     app()->setLocale('de');
 
-    $location = \App\Models\TrainingLocation::create(['name' => 'Bahnhof Mitte', 'code' => 'BHF-MITTE', 'is_active' => true]);
+    $location = TrainingLocation::create(['name' => 'Bahnhof Mitte', 'code' => 'BHF-MITTE', 'is_active' => true]);
 
     TrainingAssignmentRouteLocationItem::create([
         'training_assignment_id' => $this->assignment->id,
@@ -298,19 +303,19 @@ it('shows real Abschnitt columns for an auto-filled route with sections (end-to-
     $sectionA = TrainingRouteSection::create(['training_route_id' => $this->route->id, 'name' => 'Abschnitt A', 'code' => 'A', 'sequence' => 1]);
     $sectionB = TrainingRouteSection::create(['training_route_id' => $this->route->id, 'name' => 'Abschnitt B', 'code' => 'B', 'sequence' => 2]);
 
-    $routeRequirement = \App\Models\DeploymentLocationRouteRequirement::create([
+    $routeRequirement = DeploymentLocationRouteRequirement::create([
         'deployment_location_id' => $this->deploymentLocation->id,
         'training_route_id' => $this->route->id,
         'professional_experience_type_id' => $this->assignment->professional_experience_type_id,
     ]);
 
-    \App\Models\RouteLocationLearningRequirement::create([
+    RouteLocationLearningRequirement::create([
         'deployment_location_route_requirement_id' => $routeRequirement->id,
         'learning_unit_type_id' => $this->learningUnitType->id,
         'required_repetitions' => 2,
     ]);
 
-    app(\App\Services\TrainingAssignmentService::class)->addDeploymentLocations($this->assignment, [$this->deploymentLocation->id]);
+    app(TrainingAssignmentService::class)->addDeploymentLocations($this->assignment, [$this->deploymentLocation->id]);
 
     $outboundKey = "route_{$this->route->id}:{$this->learningUnitType->id}:outbound";
 
@@ -332,7 +337,7 @@ it('renders the assignment view page with the matrix component without error', f
     ]);
     $this->actingAs($admin);
 
-    $url = \App\Filament\Admin\Resources\TrainingAssignmentResource::getUrl('view', ['record' => $this->assignment]);
+    $url = TrainingAssignmentResource::getUrl('view', ['record' => $this->assignment]);
 
     $this->get($url)->assertSuccessful();
 });

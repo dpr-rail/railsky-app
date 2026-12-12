@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\InstalledModule;
+use App\Services\ModuleAccessService;
 use App\Support\ModuleLanding;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,7 @@ beforeEach(function () {
             ['name' => $code, 'item_type' => 'module', 'is_enabled' => true]
         );
     }
-    app(\App\Services\ModuleAccessService::class)->clearCache();
+    app(ModuleAccessService::class)->clearCache();
     $this->actingAs(createUser([]));
 });
 

@@ -100,7 +100,7 @@ class InfInspectionExecution extends Model
         return $this->hasMany(InfDefect::class, 'inspection_execution_id');
     }
 
-    public function checklist(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function checklist(): BelongsTo
     {
         return $this->belongsTo(InfInspectionChecklist::class, 'checklist_id');
     }

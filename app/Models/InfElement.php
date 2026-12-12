@@ -130,12 +130,12 @@ class InfElement extends Model
         return max(1, (int) ($value ?: 1));
     }
 
-    public function occupancies(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function occupancies(): HasMany
     {
         return $this->hasMany(InfElementOccupancy::class, 'element_id')->orderByDesc('measured_at');
     }
 
-    public function serviceOrders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function serviceOrders(): HasMany
     {
         return $this->hasMany(InfServiceOrder::class, 'element_id');
     }

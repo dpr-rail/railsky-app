@@ -6,21 +6,25 @@ use App\Filament\Admin\Resources\EmployeeResource\Pages;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasEmployeeAccessControl;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Filament\Forms\Components\PassportPhotoCrop;
 use App\Models\Employee;
+use App\Models\Nationality;
+use App\Models\Settings;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Schema;
-use Filament\Tables;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
 // Infolists temporarily disabled
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Schema;
+use Filament\Tables;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -110,10 +114,10 @@ class EmployeeResource extends Resource
                                             ->label(t('railsky.labels.birth_place')),
                                         Forms\Components\Select::make('nationality_code')
                                             ->label(t('railsky.labels.nationality'))
-                                            ->options(\App\Models\Nationality::getForSelect())
+                                            ->options(Nationality::getForSelect())
                                             ->searchable()
                                             ->required()
-                                            ->default(fn () => \App\Models\Settings::current()->default_nationality_code ?? 'DE'),
+                                            ->default(fn () => Settings::current()->default_nationality_code ?? 'DE'),
                                         Forms\Components\Select::make('gender')
                                             ->label(t('railsky.labels.gender'))
                                             ->options([
@@ -122,7 +126,7 @@ class EmployeeResource extends Resource
                                                 'other' => __('railsky.options.gender.other'),
                                             ])
                                             ->required(),
-                                        \App\Filament\Forms\Components\PassportPhotoCrop::make('passport_photo')
+                                        PassportPhotoCrop::make('passport_photo')
                                             ->label(t('railsky.labels.passport_photo'))
                                             ->directory('passport-photos')
                                             ->maxSize(5120)
@@ -303,7 +307,7 @@ class EmployeeResource extends Resource
                     ->date()
                     ->sortable(),
             ])
-            ->recordActionsPosition(\Filament\Tables\Enums\RecordActionsPosition::BeforeColumns)
+            ->recordActionsPosition(RecordActionsPosition::BeforeColumns)
             ->filters([
                 Tables\Filters\Filter::make('last_name')
                     ->form([

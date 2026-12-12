@@ -2,16 +2,18 @@
 
 namespace App\Filament\Admin\Resources\EmployeeResource\RelationManagers;
 
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class MonitoringsRelationManager extends RelationManager
 {
     protected static string $relationship = 'monitorings';
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.tabs.employee.monitorings');
     }
@@ -86,9 +88,9 @@ class MonitoringsRelationManager extends RelationManager
                                     'planned_date' => $execution->planned_date,
                                     'executed_at' => $execution->executed_at,
                                 ],
-                                'dueDate' => \Carbon\Carbon::parse($execution->due_date),
-                                'windowStart' => \Carbon\Carbon::parse($execution->window_start_date),
-                                'windowEnd' => \Carbon\Carbon::parse($execution->window_end_date),
+                                'dueDate' => Carbon::parse($execution->due_date),
+                                'windowStart' => Carbon::parse($execution->window_start_date),
+                                'windowEnd' => Carbon::parse($execution->window_end_date),
                             ];
                         });
 

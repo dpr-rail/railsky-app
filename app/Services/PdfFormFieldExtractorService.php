@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\EmployeeFieldRequirement;
 use Illuminate\Support\Facades\Log;
 use setasign\Fpdi\Tcpdf\Fpdi;
 
@@ -430,16 +431,16 @@ class PdfFormFieldExtractorService
      */
     public function getAvailablePlaceholders(?int $employeeFunctionId = null): array
     {
-        $configuredFields = \App\Models\EmployeeFieldRequirement::getFieldsForContext($employeeFunctionId);
+        $configuredFields = EmployeeFieldRequirement::getFieldsForContext($employeeFunctionId);
 
         // Filter to only show fields that are not hidden and sort by display_order
         $availableFields = collect($configuredFields)
-            ->filter(fn ($field) => $field['requirement_level'] !== \App\Models\EmployeeFieldRequirement::LEVEL_HIDDEN)
+            ->filter(fn ($field) => $field['requirement_level'] !== EmployeeFieldRequirement::LEVEL_HIDDEN)
             ->sortBy('display_order')
             ->keyBy('field_name');
 
         // Get all field labels from EmployeeFieldRequirement
-        $allFieldLabels = \App\Models\EmployeeFieldRequirement::getAvailableFields();
+        $allFieldLabels = EmployeeFieldRequirement::getAvailableFields();
 
         // Define field categories for grouping
         $personalDataFields = ['employee_number', 'title', 'birth_date', 'birth_place', 'nationality_code', 'gender', 'passport_photo'];
@@ -587,15 +588,15 @@ class PdfFormFieldExtractorService
     public function getAllConfiguredPlaceholders(): array
     {
         // Get ALL configured fields (both tenant-wide and function-specific)
-        $allConfiguredFields = \App\Models\EmployeeFieldRequirement::query()
-            ->where('requirement_level', '!=', \App\Models\EmployeeFieldRequirement::LEVEL_HIDDEN)
+        $allConfiguredFields = EmployeeFieldRequirement::query()
+            ->where('requirement_level', '!=', EmployeeFieldRequirement::LEVEL_HIDDEN)
             ->orderBy('display_order')
             ->get()
             ->unique('field_name') // Remove duplicates (tenant-wide + function-specific)
             ->keyBy('field_name');
 
         // Get all field labels from EmployeeFieldRequirement
-        $allFieldLabels = \App\Models\EmployeeFieldRequirement::getAvailableFields();
+        $allFieldLabels = EmployeeFieldRequirement::getAvailableFields();
 
         // Define field categories for grouping
         $personalDataFields = ['employee_number', 'title', 'birth_date', 'birth_place', 'nationality_code', 'gender', 'passport_photo'];

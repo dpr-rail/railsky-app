@@ -6,6 +6,7 @@ use App\Models\InfElement;
 use App\Models\InfLine;
 use App\Models\InfSpeedChartVersion;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 
 class SpeedChartPdfService
 {
@@ -44,11 +45,11 @@ class SpeedChartPdfService
 
         // Collect BÜ element IDs that have at least one Lf6/Lf7/Lf7+BÜ child element.
         // Signals belonging to a BÜ have parent_id = the BÜ's inf_element_id.
-        $lf67TypeIds = \Illuminate\Support\Facades\DB::table('inf_element_types')
+        $lf67TypeIds = DB::table('inf_element_types')
             ->whereIn('code', ['lf6_sign', 'lf7_sign', 'lf7_bue_sign'])
             ->pluck('id');
 
-        $buElementIdsWithSignals = \Illuminate\Support\Facades\DB::table('inf_elements')
+        $buElementIdsWithSignals = DB::table('inf_elements')
             ->where('line_id', $line->id)
             ->whereIn('element_type_id', $lf67TypeIds)
             ->whereNotNull('parent_id')

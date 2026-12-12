@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /**
  * ZLB Entry — Triple-row train entry (Dreifachzeile) in the Zugmeldebuch.
@@ -100,7 +101,7 @@ class ZlbEntry extends Model
     /**
      * Returns all non-Fe, non-Ak messages for a station (Zuglaufmeldungen: Ve, As, FsE, Rueckmeldung, sonstige).
      */
-    public function getZlmMessagesForStation(int $stationConfigId): \Illuminate\Support\Collection
+    public function getZlmMessagesForStation(int $stationConfigId): Collection
     {
         return $this->messages
             ->where('zlb_station_config_id', $stationConfigId)
@@ -139,7 +140,7 @@ class ZlbEntry extends Model
      * For inbound Fe from station X to Z: pass (Z.sort_order, X.sort_order)
      */
     public function markSectionsOccupiedInRange(
-        \Illuminate\Support\Collection $allStations,
+        Collection $allStations,
         int $minSortOrder,
         int $maxSortOrder
     ): void {
@@ -157,7 +158,7 @@ class ZlbEntry extends Model
      * Frees all occupied sections from line-start up to and including X.
      */
     public function markSectionsFreeThroughStation(
-        \Illuminate\Support\Collection $allStations,
+        Collection $allStations,
         int $throughSortOrder
     ): void {
         $overview = $this->section_status_overview ?? [];
@@ -174,7 +175,7 @@ class ZlbEntry extends Model
      * Frees all occupied sections from X up to line-end.
      */
     public function markSectionsFreeFromStation(
-        \Illuminate\Support\Collection $allStations,
+        Collection $allStations,
         int $fromSortOrder
     ): void {
         $overview = $this->section_status_overview ?? [];

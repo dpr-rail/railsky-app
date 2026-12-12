@@ -2,10 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Filament\Admin\Pages\AboutSystem;
+use App\Filament\Admin\Pages\Dashboard;
+use App\Filament\Admin\Pages\ModuleSettings;
+use App\Filament\Admin\Pages\TwoFactorAuthentication;
+use App\Filament\Admin\Pages\UserProfile;
 use Filament\Facades\Filament;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -18,17 +24,17 @@ class RolesAndPermissionsSeeder extends Seeder
      * generation entirely.
      */
     public const EXEMPT_PAGE_CLASSES = [
-        \App\Filament\Admin\Pages\Dashboard::class,
-        \App\Filament\Admin\Pages\UserProfile::class,
-        \App\Filament\Admin\Pages\ModuleSettings::class,
-        \App\Filament\Admin\Pages\AboutSystem::class,
-        \App\Filament\Admin\Pages\TwoFactorAuthentication::class,
+        Dashboard::class,
+        UserProfile::class,
+        ModuleSettings::class,
+        AboutSystem::class,
+        TwoFactorAuthentication::class,
     ];
 
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $panel = Filament::getPanel('admin');
         $allPermissions = [];

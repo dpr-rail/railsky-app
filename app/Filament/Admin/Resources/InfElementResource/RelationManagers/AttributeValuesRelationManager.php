@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\InfElementResource\RelationManagers;
 
+use App\Models\InfElement;
 use App\Models\InfElementTypeAttribute;
 use Filament\Actions;
 use Filament\Forms;
@@ -175,7 +176,7 @@ class AttributeValuesRelationManager extends RelationManager
         // Get elements of the referenced type on the same line
         $element = $this->getOwnerRecord();
 
-        return \App\Models\InfElement::where('line_id', $element->line_id)
+        return InfElement::where('line_id', $element->line_id)
             ->where('element_type_id', $attribute->reference_element_type_id)
             ->orderBy('km_from')
             ->get()

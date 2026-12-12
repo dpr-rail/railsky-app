@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\LockedWhenRestricted;
 use App\Models\InstalledModule;
 use App\Models\Settings;
 use App\Services\ModuleAccessService;
@@ -24,8 +25,8 @@ use Filament\Schemas\Schema;
  */
 class ModuleSettings extends Page implements HasForms
 {
-    use \App\Filament\Concerns\LockedWhenRestricted;
     use InteractsWithForms;
+    use LockedWhenRestricted;
 
     protected static ?string $slug = 'module-settings';
 

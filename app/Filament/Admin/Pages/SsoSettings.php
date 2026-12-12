@@ -2,8 +2,10 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Filament\Concerns\HasModuleAccess;
 use App\Models\SystemSetting;
 use App\Services\SsoService;
+use App\Support\Restrictions;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -19,12 +21,12 @@ use Illuminate\Support\Facades\Http;
  */
 class SsoSettings extends Page implements HasForms
 {
-    use \App\Filament\Concerns\HasModuleAccess;
+    use HasModuleAccess;
     use InteractsWithForms;
 
     public static function canAccess(): bool
     {
-        return ! \App\Support\Restrictions::uiLocked() && static::hasRequiredModuleAccess() && parent::canAccess();
+        return ! Restrictions::uiLocked() && static::hasRequiredModuleAccess() && parent::canAccess();
     }
 
     protected static ?string $requiredModule = null;

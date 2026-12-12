@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuthorityReport;
+use Carbon\Carbon;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
 
@@ -234,7 +235,7 @@ class AuthorityEmailService
         HTML;
 
         foreach ($timelineData as $event) {
-            $date = isset($event['date']) ? \Carbon\Carbon::parse($event['date'])->format('d.m.Y') : '';
+            $date = isset($event['date']) ? Carbon::parse($event['date'])->format('d.m.Y') : '';
             $title = $event['title'] ?? '';
             $description = $event['description'] ?? '';
             $type = $event['type'] ?? '';

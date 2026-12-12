@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DeploymentLocation;
 use App\Models\Employee;
+use App\Models\OperationalDivision;
+use App\Models\Settings;
 use Illuminate\Support\Facades\Auth;
 
 class EmployeeHierarchyController extends Controller
@@ -24,7 +27,7 @@ class EmployeeHierarchyController extends Controller
                 return response()->json(['error' => 'Unauthenticated'], 401);
             }
 
-            $tenant = \App\Models\Settings::current();
+            $tenant = Settings::current();
 
             // Create installation as root node
             $root = [
@@ -41,7 +44,7 @@ class EmployeeHierarchyController extends Controller
             // Get all operational divisions.
             // Every division is shown, including ones without any employee yet — the admin
             // needs to see the full Betriebsteil structure, not just the staffed part of it.
-            $operationalDivisions = \App\Models\OperationalDivision::with(['employees' => function ($query) {
+            $operationalDivisions = OperationalDivision::with(['employees' => function ($query) {
                 $query->with(['subordinates', 'operationalDivision', 'deploymentLocation', 'supervisor']);
             }])
                 ->orderBy('name')
@@ -77,7 +80,7 @@ class EmployeeHierarchyController extends Controller
                 // Every deployment location belonging to this division gets a node, even
                 // when it currently has no root employees — mirrors how divisions are
                 // always shown regardless of staffing.
-                $deploymentLocations = \App\Models\DeploymentLocation::forDivision($division->id)
+                $deploymentLocations = DeploymentLocation::forDivision($division->id)
                     ->with('supervisor')
                     ->orderBy('sort_order')
                     ->orderBy('name')

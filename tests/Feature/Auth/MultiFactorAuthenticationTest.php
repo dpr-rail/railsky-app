@@ -2,6 +2,7 @@
 
 use App\Filament\Admin\Pages\TwoFactorAuthentication;
 use App\Models\User;
+use Filament\Auth\Pages\Login;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -37,7 +38,7 @@ it('stores recovery codes encrypted', function () {
     $user->saveAppAuthenticationRecoveryCodes(['code-1', 'code-2']);
 
     expect($user->fresh()->getAppAuthenticationRecoveryCodes())->toBe(['code-1', 'code-2'])
-        ->and(\DB::table('users')->where('id', $user->id)->value('google2fa_recovery_codes'))->not->toContain('code-1');
+        ->and(DB::table('users')->where('id', $user->id)->value('google2fa_recovery_codes'))->not->toContain('code-1');
 });
 
 it('toggles e-mail authentication', function () {
@@ -55,7 +56,7 @@ it('challenges a user with an authenticator app at login and does not log them i
         'google2fa_enabled' => true,
     ]);
 
-    Livewire::test(\Filament\Auth\Pages\Login::class)
+    Livewire::test(Login::class)
         ->fillForm(['email' => $user->email, 'password' => 'secret-pass-123'])
         ->call('authenticate');
 

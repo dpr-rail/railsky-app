@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\TranslationServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\TranslationServiceProvider::class,
-    App\Providers\Filament\AdminPanelProvider::class,
+    AppServiceProvider::class,
+    TranslationServiceProvider::class,
+    AdminPanelProvider::class,
 ];

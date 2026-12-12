@@ -7,11 +7,12 @@ use App\Models\Settings;
 use App\Models\User;
 use App\Services\ModuleAccessService;
 use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Settings::current()->update(['setup_completed' => true]);

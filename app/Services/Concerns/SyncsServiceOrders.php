@@ -3,6 +3,7 @@
 namespace App\Services\Concerns;
 
 use App\Models\InfElement;
+use App\Models\InfPriceSheetVersion;
 use App\Models\InfRailwayOperator;
 use App\Models\InfServiceOrder;
 use App\Models\InfTrainPathOrder;
@@ -227,7 +228,7 @@ trait SyncsServiceOrders
             return;
         }
 
-        $this->postServiceStatus($order, $status, \App\Models\Settings::current(), withCharges: true);
+        $this->postServiceStatus($order, $status, Settings::current(), withCharges: true);
     }
 
     private function postServiceStatus(InfServiceOrder $order, string $status, ?Settings $tenant, bool $withCharges): void
@@ -309,7 +310,7 @@ trait SyncsServiceOrders
         return $counts;
     }
 
-    public function syncPriceSheet(\App\Models\InfPriceSheetVersion $version, Settings $tenant): bool
+    public function syncPriceSheet(InfPriceSheetVersion $version, Settings $tenant): bool
     {
         $config = $this->getReservailConfig($tenant);
         if (! $config) {

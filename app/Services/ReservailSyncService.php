@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\InfElement;
+use App\Models\InfElementTypeAttribute;
 use App\Models\InfLine;
 use App\Models\InfRailwayOperator;
 use App\Models\InfStopType;
@@ -10,6 +11,8 @@ use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOrder;
 use App\Models\InfTrainPathOrderDocument;
 use App\Models\Settings;
+use App\Services\Concerns\SyncsServiceOrders;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +29,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class ReservailSyncService
 {
-    use \App\Services\Concerns\SyncsServiceOrders;
+    use SyncsServiceOrders;
 
     // =========================================================================
     // Incoming: Reservail webhook → Railsky
@@ -459,7 +462,7 @@ class ReservailSyncService
             return;
         }
 
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $config = $this->getReservailConfig($tenant);
 
         if (! $config) {
@@ -515,7 +518,7 @@ class ReservailSyncService
             return 'Bestellung ist keine Reservail-Bestellung.';
         }
 
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         $config = $this->getReservailConfig($tenant);
         if (! $config) {
             return 'Reservail nicht konfiguriert.';
@@ -573,7 +576,7 @@ class ReservailSyncService
 
     public function reopenInReservail(InfTrainPathOrder $order): void
     {
-        $config = $this->getReservailConfig(\App\Models\Settings::current());
+        $config = $this->getReservailConfig(Settings::current());
         if (! $config) {
             return;
         }
@@ -689,7 +692,7 @@ class ReservailSyncService
      */
     public function serviceFacilityAttributes(InfElement $facility): array
     {
-        $codes = \App\Models\InfElementTypeAttribute::where('element_type_id', $facility->element_type_id)
+        $codes = InfElementTypeAttribute::where('element_type_id', $facility->element_type_id)
             ->pluck('attribute_code', 'id');
 
         $result = [];
@@ -811,7 +814,7 @@ class ReservailSyncService
      * Returns only elements with element type 'operational_point' (Betriebsstelle).
      * These are the only stops relevant for Reservail order routing.
      */
-    public function getOperationalPointElements(int $lineId): \Illuminate\Database\Eloquent\Collection
+    public function getOperationalPointElements(int $lineId): Collection
     {
         return InfElement::where('line_id', $lineId)
             ->whereNotNull('name')
@@ -926,7 +929,7 @@ class ReservailSyncService
                 $originalName = $file['original_name'] ?? $reservailFilename;
                 $ext = pathinfo($originalName, PATHINFO_EXTENSION);
                 $storedName = sprintf('tf_%d_%s.%s', $order->reservail_order_id, uniqid(), $ext);
-                $storagePath = sprintf('reservail/%d/%d/%s', \App\Models\Settings::current()->id, $order->id, $storedName);
+                $storagePath = sprintf('reservail/%d/%d/%s', Settings::current()->id, $order->id, $storedName);
 
                 Storage::disk('local')->put($storagePath, $response->body());
 
@@ -1192,7 +1195,7 @@ class ReservailSyncService
     private function getReservailConfig(?Settings $tenant): ?array
     {
         if (! $tenant) {
-            $tenant = \App\Models\Settings::current();
+            $tenant = Settings::current();
         }
         $settings = $tenant?->reservail_settings ?? [];
 

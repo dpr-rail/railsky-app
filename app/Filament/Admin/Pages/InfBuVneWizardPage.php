@@ -6,6 +6,8 @@ use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLevelCrossing;
 use BackedEnum;
 use Filament\Pages\Page;
+use Filament\Panel;
+use Filament\Support\Enums\Width;
 
 class InfBuVneWizardPage extends Page
 {
@@ -19,9 +21,9 @@ class InfBuVneWizardPage extends Page
 
     protected string $view = 'filament.admin.pages.inf-bu-vne-wizard-page';
 
-    public function getMaxContentWidth(): \Filament\Support\Enums\Width|string|null
+    public function getMaxContentWidth(): Width|string|null
     {
-        return \Filament\Support\Enums\Width::Full;
+        return Width::Full;
     }
 
     public int $buId = 0;
@@ -41,7 +43,7 @@ class InfBuVneWizardPage extends Page
         $this->buId = $bu;
     }
 
-    public static function getSlug(?\Filament\Panel $panel = null): string
+    public static function getSlug(?Panel $panel = null): string
     {
         return 'buvne-wizard';
     }

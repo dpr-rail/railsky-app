@@ -5,6 +5,8 @@ use App\Models\SocialAccount;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ModuleAccessService;
+use App\Services\SsoService;
+use App\Socialite\OidcProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
 beforeEach(function () {
@@ -21,11 +23,11 @@ beforeEach(function () {
 function mockIdentity(string $email, string $sub = 'sub-1', array $raw = []): void
 {
     $identity = (new SocialiteUser)->setRaw($raw)->map(['id' => $sub, 'email' => $email, 'name' => 'Test']);
-    $driver = Mockery::mock(\App\Socialite\OidcProvider::class);
+    $driver = Mockery::mock(OidcProvider::class);
     $driver->shouldReceive('user')->andReturn($identity);
-    $service = Mockery::mock(\App\Services\SsoService::class)->makePartial();
+    $service = Mockery::mock(SsoService::class)->makePartial();
     $service->shouldReceive('driver')->andReturn($driver);
-    app()->instance(\App\Services\SsoService::class, $service);
+    app()->instance(SsoService::class, $service);
 }
 
 it('logs in an existing user and links the identity', function () {

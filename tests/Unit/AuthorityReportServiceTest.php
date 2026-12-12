@@ -8,6 +8,7 @@ use App\Models\AuthorityReportSetting;
 use App\Models\Employee;
 use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
+use App\Models\EmployeeMonitoring;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\Settings;
 use App\Models\User;
@@ -117,7 +118,7 @@ class AuthorityReportServiceTest extends TestCase
         ]);
 
         // Need a completed monitoring event execution linked to this employee
-        $monitoring = \App\Models\EmployeeMonitoring::factory()->create([
+        $monitoring = EmployeeMonitoring::factory()->create([
             'employee_id' => $this->employee->id,
         ]);
 

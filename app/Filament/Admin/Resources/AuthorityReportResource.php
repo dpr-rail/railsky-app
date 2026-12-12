@@ -6,6 +6,9 @@ use App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuthorityReport;
+use App\Models\Employee;
+use App\Models\EmployeeFunctionAssignment;
+use App\Services\AuthorityReportPdfService;
 use App\Services\AuthorityReportService;
 use BackedEnum;
 use Filament\Actions;
@@ -83,7 +86,7 @@ class AuthorityReportResource extends Resource
                             ->label(t('railsky.labels.affected_function'))
                             ->helperText(t('railsky.help.affected_function'))
                             ->options(fn (callable $get) => $get('employee_id')
-                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                ? EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
                                     ->active()
                                     ->with('employeeFunction')
                                     ->get()
@@ -173,7 +176,7 @@ class AuthorityReportResource extends Resource
             return;
         }
 
-        $employee = \App\Models\Employee::find($employeeId);
+        $employee = Employee::find($employeeId);
 
         if (! $employee) {
             return;
@@ -306,7 +309,7 @@ class AuthorityReportResource extends Resource
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->action(function (AuthorityReport $record) {
-                        $pdfService = app(\App\Services\AuthorityReportPdfService::class);
+                        $pdfService = app(AuthorityReportPdfService::class);
                         $pdfPath = $pdfService->generatePdf($record, Auth::user());
 
                         // Store path for later download/send

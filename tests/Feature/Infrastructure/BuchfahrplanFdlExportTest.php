@@ -3,6 +3,7 @@
 use App\Mail\BuchfahrplanCombinedMail;
 use App\Models\InfZuglaufmeldungType;
 use App\Services\InfBuchfahrplanPdfService;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Tests\Support\TimetableFixtures as Fx;
 
@@ -101,7 +102,7 @@ it('sends a guest in the browser to the login page instead of failing', function
 });
 
 it('has the zlm_text column of a train path stop in the test schema', function () {
-    expect(\Illuminate\Support\Facades\Schema::hasColumn('inf_train_path_stops', 'zlm_text'))->toBeTrue();
+    expect(Schema::hasColumn('inf_train_path_stops', 'zlm_text'))->toBeTrue();
 });
 
 it('hands the option on from the mail to the PDF service', function (bool $flag) {

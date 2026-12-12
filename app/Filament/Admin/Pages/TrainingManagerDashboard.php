@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\Settings;
 use App\Models\TrainingAssignment;
 use App\Services\LearningRecordService;
 use App\Services\TrainingProgressService;
@@ -14,6 +15,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class TrainingManagerDashboard extends Page implements HasTable
 {
@@ -59,7 +62,7 @@ class TrainingManagerDashboard extends Page implements HasTable
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return false;
@@ -88,7 +91,7 @@ class TrainingManagerDashboard extends Page implements HasTable
             }
 
             return false;
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist|\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+        } catch (PermissionDoesNotExist|RoleDoesNotExist $e) {
             return false;
         }
     }

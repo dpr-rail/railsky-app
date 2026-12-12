@@ -192,17 +192,17 @@ class EmployeeSuspension extends Model
 
         switch ($this->incident_type) {
             case 'medical_examination':
-                $incident = \App\Models\MedicalExamination::find($this->incident_id);
+                $incident = MedicalExamination::find($this->incident_id);
 
                 return $incident ? "Medizinische Untersuchung: {$incident->examination_type} vom ".$incident->examination_date->format('d.m.Y') : 'Unbekannte medizinische Untersuchung';
 
             case 'employee_monitoring_event_execution':
-                $incident = \App\Models\EmployeeMonitoringEventExecution::find($this->incident_id);
+                $incident = EmployeeMonitoringEventExecution::find($this->incident_id);
 
                 return $incident ? "Überwachungsereignis: {$incident->name} vom ".$incident->planned_date?->format('d.m.Y') : 'Unbekanntes Überwachungsereignis';
 
             case 'security_event':
-                $incident = \App\Models\SecurityEvent::find($this->incident_id);
+                $incident = SecurityEvent::find($this->incident_id);
                 if ($incident) {
                     $date = $incident->occurrence_date ? $incident->occurrence_date->format('d.m.Y') : 'Kein Datum';
 

@@ -14,6 +14,7 @@ use App\Models\MonitoringEventType;
 use App\Models\OperationalDivision;
 use App\Models\Settings;
 use App\Models\User;
+use Database\Seeders\AuthorityMonitoringEventTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -239,7 +240,7 @@ class AuthorityReportIntegrationTest extends TestCase
     public function test_monitoring_event_type_seeder_creates_competence_check(): void
     {
         // Run seeder
-        $this->seed(\Database\Seeders\AuthorityMonitoringEventTypeSeeder::class);
+        $this->seed(AuthorityMonitoringEventTypeSeeder::class);
 
         // Check if competence check event type was created
         $this->assertDatabaseHas('monitoring_event_types', [

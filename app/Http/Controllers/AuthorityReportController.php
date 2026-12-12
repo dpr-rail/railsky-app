@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AuthorityReport;
 use App\Models\AuthorityReportSetting;
+use App\Services\PdfFormFieldExtractorService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -174,7 +176,7 @@ class AuthorityReportController extends Controller
     /**
      * Get metadata about the PDF template (page count and field positions).
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     private function getTemplateMetadata(string $fullPath, int $settingId, string $reportType)
     {
@@ -195,7 +197,7 @@ class AuthorityReportController extends Controller
         $pageHeight = isset($sizeMatches[2]) ? (float) $sizeMatches[2] : 792;
 
         // Extract field positions using pdftk
-        $extractor = app(\App\Services\PdfFormFieldExtractorService::class);
+        $extractor = app(PdfFormFieldExtractorService::class);
         $fieldPositions = $extractor->extractFieldPositions($fullPath);
 
         return response()->json([

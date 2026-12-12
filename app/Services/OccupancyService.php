@@ -4,8 +4,13 @@ namespace App\Services;
 
 use App\Models\InfElement;
 use App\Models\InfElementOccupancy;
+use App\Models\InfElementTypeAttribute;
 use App\Models\InfIntegrationClient;
+use App\Models\Settings;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,7 +24,7 @@ class OccupancyService
     public function record(array $report, ?InfIntegrationClient $client = null): InfElementOccupancy
     {
         $element = $this->resolveElement($report);
-        $measuredAt = isset($report['measured_at']) ? \Illuminate\Support\Carbon::parse($report['measured_at']) : now();
+        $measuredAt = isset($report['measured_at']) ? Carbon::parse($report['measured_at']) : now();
 
         if ($measuredAt->gt(now()->addMinutes(5))) {
             throw ValidationException::withMessages(['measured_at' => 'measured_at must not be in the future.']);
@@ -67,15 +72,15 @@ class OccupancyService
         if (! $element->reservail_service_id || ! $element->isServiceFacility()) {
             return;
         }
-        if (! \Illuminate\Support\Facades\Cache::add('occupancy-forward:'.$element->id, 1, 60)) {
+        if (! Cache::add('occupancy-forward:'.$element->id, 1, 60)) {
             return;
         }
 
         dispatch(function () use ($element) {
             try {
-                app(\App\Services\ReservailSyncService::class)->syncServiceFacility($element->fresh(), \App\Models\Settings::current());
+                app(ReservailSyncService::class)->syncServiceFacility($element->fresh(), Settings::current());
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Occupancy forward to Reservail failed', ['element' => $element->id, 'error' => $e->getMessage()]);
+                Log::warning('Occupancy forward to Reservail failed', ['element' => $element->id, 'error' => $e->getMessage()]);
             }
         })->afterResponse();
     }
@@ -158,7 +163,7 @@ class OccupancyService
 
     private function usableLength(InfElement $element): ?float
     {
-        $attr = \App\Models\InfElementTypeAttribute::where('element_type_id', $element->element_type_id)
+        $attr = InfElementTypeAttribute::where('element_type_id', $element->element_type_id)
             ->where('attribute_code', 'usable_length_m')->first();
         $value = $attr ? $element->attributeValues()->where('attribute_id', $attr->id)->value('value_decimal') : null;
 

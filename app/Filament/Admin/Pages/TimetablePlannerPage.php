@@ -9,6 +9,7 @@ use App\Models\InfLineSection;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
 use App\Models\InfVehicleType;
+use App\Services\InfBuchfahrplanPdfService;
 use App\Services\InfFahrzeitberechnungService;
 use App\Services\InfLineAccessService;
 use Carbon\Carbon;
@@ -344,8 +345,8 @@ class TimetablePlannerPage extends Page
                 // registers InfBuchfahrplanPdfService::$stopColumnResolver. Same source the
                 // Buchfahrplan/Fdl-table use, so the diagram, Buchfahrplan and Fdl-table all
                 // show identical Zuglaufmeldung/Schlüsselumlauf text for the same stop.
-                $stopExtra = \App\Services\InfBuchfahrplanPdfService::$stopColumnResolver
-                    ? (\App\Services\InfBuchfahrplanPdfService::$stopColumnResolver)($stop)
+                $stopExtra = InfBuchfahrplanPdfService::$stopColumnResolver
+                    ? (InfBuchfahrplanPdfService::$stopColumnResolver)($stop)
                     : '';
 
                 $stopPoints[] = [

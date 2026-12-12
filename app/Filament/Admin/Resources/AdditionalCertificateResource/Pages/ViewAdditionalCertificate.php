@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\AdditionalCertificateResource\Pages;
 use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewAdditionalCertificate extends ViewRecord
@@ -61,7 +62,7 @@ class ViewAdditionalCertificate extends ViewRecord
                         'notes' => $existingNotes.$reason,
                     ]);
 
-                    \Filament\Notifications\Notification::make()
+                    Notification::make()
                         ->title(__('railsky.resources.additional_certificate.messages.suspended'))
                         ->success()
                         ->send();
@@ -89,7 +90,7 @@ class ViewAdditionalCertificate extends ViewRecord
                         'notes' => $existingNotes.$reason,
                     ]);
 
-                    \Filament\Notifications\Notification::make()
+                    Notification::make()
                         ->title(__('railsky.resources.additional_certificate.messages.revoked'))
                         ->success()
                         ->send();

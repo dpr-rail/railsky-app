@@ -2,12 +2,15 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -53,14 +56,14 @@ class UserFactory extends Factory
      */
     public function configure(): static
     {
-        return $this->afterCreating(function (\App\Models\User $user) {
+        return $this->afterCreating(function (User $user) {
             if ($user->user_type !== 'admin') {
                 return;
             }
 
-            (new \Database\Seeders\RolesAndPermissionsSeeder)->run();
+            (new RolesAndPermissionsSeeder)->run();
 
-            $role = \Spatie\Permission\Models\Role::firstOrCreate(
+            $role = Role::firstOrCreate(
                 ['name' => 'admin', 'guard_name' => 'web']
             );
 

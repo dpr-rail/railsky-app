@@ -15,6 +15,7 @@ use App\Filament\Admin\Resources\SecurityEventResource;
 use App\Filament\Concerns\HasAuthorityReportQuickActions;
 use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
+use App\Models\AuthorityReportSetting;
 use App\Models\DrivingLicense;
 use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeFunctionAssignment;
@@ -24,6 +25,8 @@ use App\Models\EmployeeSuspension;
 use App\Models\MedicalExamination;
 use App\Models\SecurityEvent;
 use App\Models\SecurityEventInvolvedPerson;
+use App\Services\AuthorityReportPdfService;
+use App\Services\AuthorityReportService;
 use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Actions\Action;
@@ -33,6 +36,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Collection;
 
 class EmployeeOverview extends ViewRecord
@@ -104,7 +108,7 @@ class EmployeeOverview extends ViewRecord
 
     // Filament's page shell falls back to Width::SevenExtraLarge (~1280px) when a page doesn't set
     // its own — too narrow for this page's tables/vertical function sub-menu layout.
-    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = \Filament\Support\Enums\Width::Full;
+    protected \Filament\Support\Enums\Width|string|null $maxContentWidth = Width::Full;
 
     protected const STATUS_PALETTE = [
         'ok' => ['bg' => 'rgb(220 252 231)', 'color' => 'rgb(22 101 52)', 'border' => 'rgb(134 239 172)'],
@@ -119,7 +123,7 @@ class EmployeeOverview extends ViewRecord
     {
         return [
             Actions\EditAction::make(),
-            Actions\Action::make('back')
+            Action::make('back')
                 ->label(t('railsky.actions.back'))
                 ->icon('heroicon-o-arrow-left')
                 ->url(fn () => static::getResource()::getUrl('index'))
@@ -875,7 +879,7 @@ class EmployeeOverview extends ViewRecord
                     // fillForm() sets initial state directly, bypassing the form's own
                     // afterStateUpdated() reactivity — compose the subject up front here too, so
                     // the modal doesn't open with a blank required field.
-                    $data['subject'] = app(\App\Services\AuthorityReportService::class)
+                    $data['subject'] = app(AuthorityReportService::class)
                         ->generateSubject($data['report_type'], $this->record);
                 }
 
@@ -919,7 +923,7 @@ class EmployeeOverview extends ViewRecord
             case 'authority_report':
                 // CreateAuthorityReport::mutateFormDataBeforeCreate() — email_to/email_from have no
                 // form field either; without these, "jetzt absenden" would have no recipient.
-                $settings = \App\Models\AuthorityReportSetting::first();
+                $settings = AuthorityReportSetting::first();
                 if ($settings) {
                     $data['email_to'] = $settings->authority_email;
                     $data['email_from'] = config('mail.from.address');
@@ -975,7 +979,7 @@ class EmployeeOverview extends ViewRecord
                         ->requiresConfirmation()
                         ->action(function () use ($report) {
                             try {
-                                $pdfPath = app(\App\Services\AuthorityReportPdfService::class)->generatePdf($report, auth()->user());
+                                $pdfPath = app(AuthorityReportPdfService::class)->generatePdf($report, auth()->user());
                                 $report->update(['pdf_path' => $pdfPath]);
 
                                 Notification::make()->success()
@@ -1006,7 +1010,7 @@ class EmployeeOverview extends ViewRecord
                         ->modalDescription(t('onboarding.confirmation.send_now_description', ['email' => $report->email_to]))
                         ->action(function () use ($report) {
                             try {
-                                app(\App\Services\AuthorityReportService::class)->queueReport($report, auth()->user());
+                                app(AuthorityReportService::class)->queueReport($report, auth()->user());
 
                                 Notification::make()->success()
                                     ->title(__('railsky.admin.authority_report.messages.send_queued_title'))

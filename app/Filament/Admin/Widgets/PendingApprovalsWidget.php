@@ -5,14 +5,17 @@ namespace App\Filament\Admin\Widgets;
 use App\Models\Absence;
 use App\Models\TimeTracking;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Collection;
 
 class PendingApprovalsWidget extends BaseWidget
 {
-    protected function getTableHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    protected function getTableHeading(): string|Htmlable|null
     {
         return __('railsky.admin.pending_approvals.heading');
     }
@@ -118,7 +121,7 @@ class PendingApprovalsWidget extends BaseWidget
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->form([
-                        \Filament\Forms\Components\Textarea::make('rejection_reason')
+                        Textarea::make('rejection_reason')
                             ->label(t('railsky.admin.pending_approvals.actions.rejection_reason'))
                             ->required()
                             ->rows(3),
@@ -150,7 +153,7 @@ class PendingApprovalsWidget extends BaseWidget
     }
 
     // Override the table data method to provide our custom data
-    public function getTableRecords(): \Illuminate\Support\Collection
+    public function getTableRecords(): Collection
     {
 
         $absences = Absence::whereHas('employee', function ($query) {})

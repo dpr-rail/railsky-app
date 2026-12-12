@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\SecurityEventResource\Pages;
 
 use App\Filament\Admin\Resources\SecurityEventResource;
+use App\Models\SecurityEvent;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateSecurityEvent extends CreateRecord
@@ -38,7 +39,7 @@ class CreateSecurityEvent extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['event_number'] = \App\Models\SecurityEvent::generateEventNumber();
+        $data['event_number'] = SecurityEvent::generateEventNumber();
 
         return $data;
     }

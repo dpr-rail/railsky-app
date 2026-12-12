@@ -19,6 +19,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -87,11 +90,11 @@ class InfLevelCrossingResource extends Resource
         return $schema->components([
 
             // Tab-Navigation via Tabs component (Filament 4)
-            \Filament\Schemas\Components\Tabs::make('tabs')
+            Tabs::make('tabs')
                 ->tabs([
 
                     // ── Tab 1: Stammdaten ─────────────────────────────────
-                    \Filament\Schemas\Components\Tabs\Tab::make(__('railsky.infrastructure.level_crossing.tabs.master_data'))
+                    Tab::make(__('railsky.infrastructure.level_crossing.tabs.master_data'))
                         ->schema([
                             Hidden::make('inf_line_id')
                                 ->default(fn () => app(InfLineAccessService::class)->getActiveLine()?->id),
@@ -210,17 +213,17 @@ class InfLevelCrossingResource extends Resource
                         ]),
 
                     // ── Tab 3: Sichtflächen (Wizard) ──────────────────────
-                    \Filament\Schemas\Components\Tabs\Tab::make(__('railsky.infrastructure.level_crossing.tabs.sight'))
+                    Tab::make(__('railsky.infrastructure.level_crossing.tabs.sight'))
                         ->schema([
                             Section::make(__('railsky.infrastructure.level_crossing.sections.sight_wizard'))
                                 ->schema([
-                                    \Filament\Schemas\Components\View::make('filament.admin.components.buvne-wizard-hint')
+                                    View::make('filament.admin.components.buvne-wizard-hint')
                                         ->viewData([]),
                                 ]),
                         ]),
 
                     // ── Tab 4: BÜ-Pass ────────────────────────────────────
-                    \Filament\Schemas\Components\Tabs\Tab::make(__('railsky.infrastructure.level_crossing.tabs.bue_pass'))
+                    Tab::make(__('railsky.infrastructure.level_crossing.tabs.bue_pass'))
                         ->schema([
                             Section::make(__('railsky.infrastructure.level_crossing.sections.photos'))
                                 ->columns(2)
@@ -262,7 +265,7 @@ class InfLevelCrossingResource extends Resource
                         ]),
 
                     // ── Tab 5: Bemerkungen ────────────────────────────────
-                    \Filament\Schemas\Components\Tabs\Tab::make(__('railsky.infrastructure.level_crossing.tabs.remarks'))
+                    Tab::make(__('railsky.infrastructure.level_crossing.tabs.remarks'))
                         ->schema([
                             Textarea::make('remarks')
                                 ->label(t('railsky.infrastructure.level_crossing.fields.remarks'))

@@ -3,6 +3,7 @@
 namespace App\Services\PriceSheet;
 
 use App\Models\InfDistanceTable;
+use App\Models\InfElement;
 use App\Models\InfPriceSheetVersion;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +77,7 @@ class PriceSheetService
      */
     public function generateDistances(InfDistanceTable $table): int
     {
-        $points = \App\Models\InfElement::where('line_id', $table->line_id)
+        $points = InfElement::where('line_id', $table->line_id)
             ->whereHas('elementType', fn ($q) => $q->where('code', 'operational_point'))
             ->whereNotNull('km_from')->orderBy('km_from')->get();
 

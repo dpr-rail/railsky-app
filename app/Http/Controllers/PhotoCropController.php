@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -50,7 +51,7 @@ class PhotoCropController extends Controller
             $employeeId = $request->input('employee_id');
 
             // Find employee
-            $employee = \App\Models\Employee::find($employeeId);
+            $employee = Employee::find($employeeId);
 
             if (! $employee) {
                 return response()->json([
