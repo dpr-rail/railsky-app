@@ -112,24 +112,27 @@ class AdditionalCertificateService
             return "{$skill->language}: {$skill->level}";
         })->join(', ') ?: 'Keine';
 
+        // Spacing is explicit (block layout, fixed pt values): TCPDF 6 rendered the former
+        // display:table/table-cell fields stacked, TCPDF 7 honours table-cell and would lay
+        // them out side by side. These values reproduce the TCPDF 6 appearance.
         $html = '
         <style>
             @page { size: 10cm 21cm; margin: 0.5cm; }
             body { font-family: Arial, sans-serif; font-size: 8pt; line-height: 1.2; margin: 0; padding: 0; }
             .certificate { width: 100%; height: 100%; }
-            .header { text-align: center; border: 2px solid #000; padding: 5px; margin-bottom: 10px; }
+            .header { text-align: center; border: 2px solid #000; padding: 16.3pt 5pt 13.3pt 5pt; margin-bottom: 10pt; }
             .title { font-size: 10pt; font-weight: bold; margin: 0; }
-            .subtitle { font-size: 7pt; margin: 2px 0 0 0; }
-            .eu-text { font-size: 6pt; margin: 2px 0; color: #666; }
+            .subtitle { font-size: 7pt; margin: 8.75pt 0 0 0; }
+            .eu-text { font-size: 6pt; margin: 8.75pt 0 2px 0; color: #666; }
 
             .section { margin: 5px 0; }
-            .field-row { display: table; width: 100%; margin: 2px 0; }
-            .field-label { display: table-cell; width: 30%; font-size: 7pt; vertical-align: top; }
-            .field-value { display: table-cell; width: 70%; border-bottom: 1px solid #000; min-height: 10pt; font-size: 8pt; padding-left: 2px; }
+            .field-row { margin: 0 0 21.2pt 0; padding: 0; }
+            .field-label { font-size: 7pt; padding-bottom: 8.75pt; }
+            .field-value { border-bottom: 1px solid #000; font-size: 8pt; padding: 0 0 3pt 0; height: 11pt; }
 
-            .classes-section { border: 1px solid #000; padding: 5px; margin: 5px 0; }
-            .class-header { font-size: 8pt; font-weight: bold; margin-bottom: 3px; }
-            .class-item { margin: 2px 0; font-size: 7pt; }
+            .classes-section { border: 1px solid #000; padding: 0; margin: 5px 0; }
+            .class-header { font-size: 8pt; font-weight: bold; margin-bottom: 8.85pt; }
+            .class-item { margin: 2px 0; padding-bottom: 7.25pt; font-size: 7pt; }
             .checkbox { display: inline-block; width: 8pt; height: 8pt; border: 1px solid #000; margin-right: 3px; text-align: center; font-size: 6pt; }
             .checked { background-color: #000; color: white; }
 
