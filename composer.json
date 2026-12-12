@@ -26,11 +26,10 @@
         "laravel/tinker": "^3.2.0",
         "phpoffice/phpspreadsheet": "^5.5",
         "pragmarx/google2fa-laravel": "^3.0",
-        "setasign/fpdi": "^2.6",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/browsershot": "^5.0",
         "spatie/laravel-permission": "^6.21",
-        "tecnickcom/tcpdf": "^6.10",
+        "tecnickcom/tcpdf": "^7.0",
         "zircote/swagger-php": "^5.7"
     },
     "require-dev": {
@@ -103,9 +102,7 @@
             "php-http/discovery": true
         },
         "audit": {
-            "ignore": {
-                "PKSA-2q83-1815-s24b": "TCPDF follows redirects for remote resources; the fix needs TCPDF 7 (rewrite, breaks PDF generation). PDFs are built from internal HTML without remote resources."
-            },
+            "ignore": [],
             "abandoned": "report"
         }
     },
