@@ -17,8 +17,8 @@ tell admins which of their enabled modules a new release affects.
 - [core] Security: Composer and npm dependencies updated, closing 68 known advisories (Laravel framework, Filament,
   Guzzle, phpseclib, Symfony components, league/commonmark, Carbon and others). The nightly security scan is now clean.
   Update by pulling the new image or running `composer install` / `npm ci`.
-- [core] The Docker image now runs on PHP 8.4 (CI too). PHP 8.2 and newer remain supported when you run Railsky
-  without the image.
+- [core] The Docker image now runs on PHP 8.4 (CI too). PHP 8.3 is the minimum when you run Railsky without the image
+  (the locked dependencies, e.g. league/csv and openspout, no longer support PHP 8.2); `composer.json` now requires `^8.3`.
 - [core] PDF generation (additional certificate, authority reports) now uses TCPDF 7, which fixes a security advisory
   in TCPDF 6. The core PDF fonts ship in `resources/pdf-fonts`; the additional certificate looks the same as before.
   The employment declaration (HTML fallback without pdftk template) can now be generated; it failed with TCPDF 6.
