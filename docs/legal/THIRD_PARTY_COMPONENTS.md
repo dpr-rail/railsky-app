@@ -247,7 +247,8 @@ Lizenzen bei Dependencies sind kein Problem mehr, da Railsky selbst bereits Copy
 | **BSD-3-Clause** | ✅ Erlaubt | Copyright-Hinweis erforderlich | ZRender (Abhängigkeit von ECharts) |
 | **0BSD** | ✅ Erlaubt | keine Bedingungen | tslib (Abhängigkeit von ECharts/ZRender) |
 | **ISC** | ✅ Erlaubt | Copyright-Hinweis erforderlich | Viele NPM-Packages |
-| **LGPL-3.0** | ✅ Erlaubt | Kompatibel mit AGPL-3.0 | tecnickcom/tcpdf |
+| **LGPL-3.0** | ✅ Erlaubt | Kompatibel mit AGPL-3.0 | tecnickcom/tcpdf, tecnickcom/tc-lib-* |
+| **Adobe AFM-Lizenz** | ✅ Erlaubt | Lizenztext muss den Schriftdateien beiliegen (`resources/pdf-fonts/core/LICENSE`), Änderungen kennzeichnen | Core-14-Schriftmetriken (Helvetica, Times, Courier), als JSON für TCPDF 7 gebündelt |
 | **GPL / AGPL** | ✅ Erlaubt | Kompatibel, da Railsky selbst AGPL-3.0 ist | — |
 
 ### 5.2 Nicht erlaubte Lizenzen
@@ -270,7 +271,7 @@ composer licenses
 # laravel/framework               v12.29.0 MIT
 # filament/filament               v4.0.17  MIT
 # spatie/laravel-permission       v6.21.0  MIT
-# tecnickcom/tcpdf                6.10.0   LGPL-3.0-or-later
+# tecnickcom/tcpdf                7.0.31   LGPL-3.0-or-later
 
 # JSON-Format für Automatisierung
 composer licenses --format=json > licenses.json
@@ -379,8 +380,7 @@ die Dateien unter `docs/legal/licenses/` sowie `NOTICE` entsprechend aktualisier
 
 **PDF Generation:**
 - `barryvdh/laravel-dompdf` - ✅ Barry vd. Heuvel (bekannter Maintainer)
-- `tecnickcom/tcpdf` - ✅ Tecnick.com, sehr aktiv
-- `setasign/fpdi` - ✅ Setasign, aktiv gewartet
+- `tecnickcom/tcpdf` (7.x, Kompatibilitätsschicht über `tecnickcom/tc-lib-pdf`) - ✅ Tecnick.com, sehr aktiv. Die Schriftdefinitionen (JSON) werden nicht vom Paket geliefert, sondern liegen in `resources/pdf-fonts` (aus `tecnickcom/tc-font-mirror` mit dem Konverter von `tc-lib-pdf-font` erzeugt, nur die Core-14-Schriften).
 
 **Frontend (Bundle):**
 - `echarts` (+ `zrender`, `tslib`) - ✅ Apache Software Foundation (Diagramme im Report-Builder, siehe 5.5)
@@ -798,6 +798,7 @@ php artisan licenses:generate
 |-------|----------|-------|-------|
 | 2025-10-24 | Initial Version | Security Team | BSI-TR-03185 Compliance |
 | 2026-07-14 | Stripe/Cashier/stancl-tenancy als Dependencies entfernt, Lizenzpolitik an AGPL-3.0-Eigenlizenz angepasst (GPL/AGPL sind jetzt erlaubt statt verboten), Dependency-Liste korrigiert | Security Team | Open-Source-Pivot |
+| 2026-12-12 | TCPDF 6 → 7 (inkl. `tc-lib-*`), `setasign/fpdi` entfernt, Core-Schriftmetriken (Adobe AFM-Lizenz) gebündelt, google2fa-laravel 3 | Security Team | Behebung Advisory PKSA-2q83-1815-s24b, Release v0.3.0 |
 
 ### 14.2 Review-Zyklus
 

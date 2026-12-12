@@ -114,15 +114,14 @@ Siehe `generated` Feld in CycloneDX SBOM
 ### 4.4 2FA & QR-Code
 | Package | Version | License | Purpose | Security-Relevant |
 |---------|---------|---------|---------|-------------------|
-| pragmarx/google2fa-laravel | ^2.3 | MIT | TOTP-basierte Zwei-Faktor-Authentifizierung | ✅ Ja |
+| pragmarx/google2fa-laravel | ^3.0 | MIT | TOTP-basierte Zwei-Faktor-Authentifizierung | ✅ Ja |
 | simplesoftwareio/simple-qrcode | ^4.2 | MIT | QR-Code-Generierung (Mobile-App-Onboarding) | ✅ Ja |
 
 ### 4.5 PDF & Dokumente
 | Package | Version | License | Purpose | Security-Relevant |
 |---------|---------|---------|---------|-------------------|
 | barryvdh/laravel-dompdf | ^3.1 | MIT | PDF-Generierung | ⚠️ Mittel |
-| tecnickcom/tcpdf | ^6.10 | LGPL-3.0 | PDF-Generierung (AcroForms) | ⚠️ Mittel |
-| setasign/fpdi | ^2.6 | MIT | PDF-Import/-Manipulation | ⚠️ Mittel |
+| tecnickcom/tcpdf | ^7.0 | LGPL-3.0-or-later | PDF-Generierung (HTML → PDF; Schriftdefinitionen in `resources/pdf-fonts`). Zieht die `tecnickcom/tc-lib-*`-Pakete (ebenfalls LGPL-3.0-or-later) nach | ⚠️ Mittel |
 | phpoffice/phpspreadsheet | ^5.5 | MIT | Excel-Import/-Export | ⚠️ Mittel |
 
 *(Vollständige Liste siehe sbom-composer.json)*
