@@ -1,0 +1,21 @@
+# Historic gitleaks findings accepted by the repo owner (files no longer exist at HEAD)
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/lib/core/security/encryption_service.dart:generic-api-key:26
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/aes_manual_test.dart:generic-api-key:9
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/fixed_iv_test.dart:generic-api-key:14
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/key_parsing_debug_test.dart:generic-api-key:45
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/key_parsing_debug_test.dart:generic-api-key:7
+307a81eeaf4110757951b7b309b9bf97ba8d3dde:railsky_mobile/test/core/security/qr_decryption_integration_test.dart:generic-api-key:14
+44759de6b222e94043f7769cd27df4805a51a963:QR_ENCRYPTION_FIX.md:generic-api-key:115
+44759de6b222e94043f7769cd27df4805a51a963:QR_ENCRYPTION_FIX.md:generic-api-key:264
+44759de6b222e94043f7769cd27df4805a51a963:QR_ENCRYPTION_FIX_SUMMARY.md:generic-api-key:131
+44759de6b222e94043f7769cd27df4805a51a963:test-qr-encryption.php:generic-api-key:85
+6920365e7e52d1d5d86482beed6a4448f36a1616:lang/en/railsky.php:linkedin-client-id:1512
+8ef7657f5977f75a0fbf23ffd6a4cd1d24089b1d:QR_ENCRYPTION_FIX.md:generic-api-key:115
+8ef7657f5977f75a0fbf23ffd6a4cd1d24089b1d:QR_ENCRYPTION_FIX.md:generic-api-key:264
+8ef7657f5977f75a0fbf23ffd6a4cd1d24089b1d:QR_ENCRYPTION_FIX_SUMMARY.md:generic-api-key:131
+8ef7657f5977f75a0fbf23ffd6a4cd1d24089b1d:test-qr-encryption.php:generic-api-key:85
+98b2515ebe591f2d321ab87c96cc98adba82f12b:QR_ENCRYPTION_FIX.md:generic-api-key:115
+98b2515ebe591f2d321ab87c96cc98adba82f12b:QR_ENCRYPTION_FIX.md:generic-api-key:264
+98b2515ebe591f2d321ab87c96cc98adba82f12b:QR_ENCRYPTION_FIX_SUMMARY.md:generic-api-key:131
+98b2515ebe591f2d321ab87c96cc98adba82f12b:test-qr-encryption.php:generic-api-key:85
+ebe182e443c64832e20daf36c5603618a2d45f64:lang/en/railsky.php:linkedin-client-id:1512
