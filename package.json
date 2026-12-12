@@ -12,7 +12,7 @@
         "autoprefixer": "^10.4.21",
         "axios": "^1.22.0",
         "baseline-browser-mapping": "^2.11.36",
-        "concurrently": "^9.0.1",
+        "concurrently": "^9.2.5",
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.3.5",
         "vite": "^7.0.4"
