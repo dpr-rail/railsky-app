@@ -42,7 +42,7 @@ jobs:
           syft dir:. -o cyclonedx-json=sbom-railsky-$(date +%Y-%m-%d).cdx.json
 
       - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-railsky-${{ github.run_id }}
           path: sbom-railsky-*.cdx.json
