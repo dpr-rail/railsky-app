@@ -2,6 +2,7 @@
 
 namespace App\Reporting;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -429,7 +430,7 @@ class ReportDefinitionValidator
             return null;
         }
 
-        $parsed = \Carbon\CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        $parsed = CarbonImmutable::createFromFormat('!Y-m-d', $value);
 
         return $parsed && $parsed->format('Y-m-d') === $value ? $value : null;
     }

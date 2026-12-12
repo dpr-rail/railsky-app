@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Where the top-bar module switcher sends the user: back to the page they last
@@ -44,7 +45,7 @@ final class ModuleLanding
 
         $route = self::DASHBOARDS[$module] ?? null;
 
-        return $route && \Illuminate\Support\Facades\Route::has($route)
+        return $route && Route::has($route)
             ? route($route, absolute: false)
             : null;
     }

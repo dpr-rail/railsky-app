@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\InfTrainPathResource\Pages;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Models\InfTrainPath;
 use App\Models\InfTrainPathOperatingDay;
+use App\Models\Settings;
 use App\Services\InfLineAccessService;
 use App\Services\ReservailSyncService;
 use Carbon\Carbon;
@@ -89,7 +90,7 @@ class ListInfTrainPaths extends ListRecords
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('warning')
                 ->action(function () {
-                    $tenant = \App\Models\Settings::current();
+                    $tenant = Settings::current();
                     if (! $tenant) {
                         Notification::make()->danger()->title(__('railsky.infrastructure.train_path_order.messages.no_tenant_context'))->send();
 

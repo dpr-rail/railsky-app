@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\InfDistancePriceBand;
+use App\Models\InfTariff;
 use App\Models\InfTimetablePrice;
 use App\Services\Pricing\TariffService;
 use Illuminate\Support\Facades\DB;
@@ -43,9 +45,9 @@ it('returns null when no train path tariff exists', function () {
 it('prices a train path in distance bands via the tariff component', function () {
     Fx::enableTimetable();
     $line = Fx::line();
-    $near = App\Models\InfDistancePriceBand::create(['line_id' => $line->id, 'from_km' => 0, 'to_km' => 15, 'price_per_km' => 3.6, 'valid_from' => '2026-01-01']);
-    App\Models\InfDistancePriceBand::create(['line_id' => $line->id, 'from_km' => 15, 'to_km' => null, 'price_per_km' => 3.1, 'valid_from' => '2026-01-01']);
-    $tariff = App\Models\InfTariff::create(['subject' => 'train_path', 'name' => 'Trasse', 'line_id' => $line->id, 'valid_from' => '2026-01-01', 'tax_rate' => 0]);
+    $near = InfDistancePriceBand::create(['line_id' => $line->id, 'from_km' => 0, 'to_km' => 15, 'price_per_km' => 3.6, 'valid_from' => '2026-01-01']);
+    InfDistancePriceBand::create(['line_id' => $line->id, 'from_km' => 15, 'to_km' => null, 'price_per_km' => 3.1, 'valid_from' => '2026-01-01']);
+    $tariff = InfTariff::create(['subject' => 'train_path', 'name' => 'Trasse', 'line_id' => $line->id, 'valid_from' => '2026-01-01', 'tax_rate' => 0]);
     $tariff->components()->create(['name' => 'km', 'basis' => 'per_km', 'unit_price' => 0, 'distance_price_band_id' => $near->id]);
 
     $a = Fx::element($line, 'operational_point', 0, 'A');

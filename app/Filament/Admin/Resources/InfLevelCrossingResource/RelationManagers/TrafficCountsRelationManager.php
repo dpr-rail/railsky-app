@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -52,7 +53,7 @@ class TrafficCountsRelationManager extends RelationManager
                 ->label(t('railsky.infrastructure.level_crossing.fields.counter_name'))
                 ->maxLength(255),
 
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.daily_totals'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.daily_totals'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('total_motorcycles')
@@ -84,7 +85,7 @@ class TrafficCountsRelationManager extends RelationManager
                         ->afterStateUpdated(fn ($component, $state, $set, $get) => self::recalcK($set, $get)),
                 ]),
 
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.calculated_values'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.calculated_values'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('pcu_sum')

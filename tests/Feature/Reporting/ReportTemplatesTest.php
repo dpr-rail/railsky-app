@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\InstalledModule;
+use App\Models\SavedReport;
 use App\Models\Settings;
 use App\Models\User;
 use App\Reporting\DatasetRegistry;
@@ -9,9 +10,11 @@ use App\Reporting\ReportEngine;
 use App\Reporting\ReportTemplates;
 use App\Services\ModuleAccessService;
 use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 function enableAllModules(): void
 {
@@ -33,7 +36,7 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create(['is_active' => true]));
 });
 
-function templatesFor(): \Illuminate\Support\Collection
+function templatesFor(): Collection
 {
     return ReportTemplates::availableTo(app(DatasetRegistry::class), app(ReportDefinitionValidator::class));
 }
@@ -67,7 +70,7 @@ it('uses chart types that fit the mode of each template', function () {
             expect($t['chart_type'])->toBe('table', $key);
         }
 
-        expect(in_array($t['chart_type'], \App\Models\SavedReport::CHART_TYPES, true))->toBeTrue("{$key}: unknown chart type {$t['chart_type']}");
+        expect(in_array($t['chart_type'], SavedReport::CHART_TYPES, true))->toBeTrue("{$key}: unknown chart type {$t['chart_type']}");
     }
 });
 

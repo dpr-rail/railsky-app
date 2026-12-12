@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\OperationalDivision;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
@@ -80,7 +81,7 @@ class OperationalDivisionAccessService
      * Restrict a query to the divisions in scope. $column is a direct column
      * ("operational_division_id") or "relation.column" to scope through a relation.
      */
-    public function scopeQuery(\Illuminate\Database\Eloquent\Builder $query, string $column, ?User $user = null): \Illuminate\Database\Eloquent\Builder
+    public function scopeQuery(Builder $query, string $column, ?User $user = null): Builder
     {
         $ids = $this->scopeDivisionIds($user);
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Admin\Resources\ReportScheduleResource;
 use App\Filament\Admin\Resources\ReportScheduleResource\Pages\CreateReportSchedule;
 use App\Filament\Admin\Resources\ReportScheduleResource\Pages\EditReportSchedule;
 use App\Filament\Admin\Resources\ReportScheduleResource\Pages\ListReportSchedules;
@@ -17,7 +18,9 @@ use App\Services\ModuleAccessService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -238,7 +241,7 @@ describe('sending', function () {
     });
 
     it('counts failures and pauses after repeated ones; one success resets the counter', function () {
-        Mail::swap(new \Illuminate\Mail\MailManager(app())); // the real (array) mailer rejects invalid addresses, the fake does not
+        Mail::swap(new MailManager(app())); // the real (array) mailer rejects invalid addresses, the fake does not
         $broken = reportUserWith(['view_employee'], $this->divA, ['email' => 'not an address']);
         $schedule = ($this->makeSchedule)(['recipient_user_ids' => [$broken->id]]);
         $service = app(ScheduledReportService::class);
@@ -259,7 +262,7 @@ describe('sending', function () {
     });
 
     it('reports "partial" when some mails fail and others go out', function () {
-        Mail::swap(new \Illuminate\Mail\MailManager(app()));
+        Mail::swap(new MailManager(app()));
         $good = reportUserWith(['view_employee'], $this->divA, ['email' => 'good@example.test']);
         $bad = reportUserWith(['view_employee'], $this->divA, ['email' => 'not an address']);
         $schedule = ($this->makeSchedule)(['recipient_user_ids' => [$good->id, $bad->id]]);
@@ -321,7 +324,7 @@ describe('command', function () {
     });
 
     it('is registered with the scheduler', function () {
-        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map->command;
+        $events = collect(app(Schedule::class)->events())->map->command;
 
         expect($events->contains(fn ($c) => str_contains((string) $c, 'reports:send-scheduled')))->toBeTrue();
     });
@@ -380,9 +383,9 @@ describe('management screen', function () {
         Livewire::actingAs($this->manager)->test(EditReportSchedule::class, ['record' => $this->mine->getKey()])->assertSuccessful();
 
         $this->actingAs($this->manager);
-        expect(\App\Filament\Admin\Resources\ReportScheduleResource::canEdit($this->mine))->toBeTrue()
-            ->and(\App\Filament\Admin\Resources\ReportScheduleResource::canEdit($this->others))->toBeFalse()
-            ->and(\App\Filament\Admin\Resources\ReportScheduleResource::canDelete($this->others))->toBeFalse();
+        expect(ReportScheduleResource::canEdit($this->mine))->toBeTrue()
+            ->and(ReportScheduleResource::canEdit($this->others))->toBeFalse()
+            ->and(ReportScheduleResource::canDelete($this->others))->toBeFalse();
     });
 
     it('sends a test mail to the current user only via the table action', function () {

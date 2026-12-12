@@ -5,6 +5,8 @@ namespace App\Filament\Admin\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\AuthorityReport;
 use App\Models\Employee;
+use App\Models\Settings;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -15,6 +17,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class InformalCorrespondence extends Page implements HasForms
@@ -137,7 +140,7 @@ class InformalCorrespondence extends Page implements HasForms
                 $threadId = $parentReport->thread_id;
             }
 
-            $settings = \App\Models\Settings::current()->authorityReportSettings;
+            $settings = Settings::current()->authorityReportSettings;
 
             $report = AuthorityReport::create([
                 'employee_id' => $data['employee_id'],
@@ -189,17 +192,17 @@ class InformalCorrespondence extends Page implements HasForms
     protected function getFormActions(): array
     {
         return [
-            \Filament\Actions\Action::make('create')
+            Action::make('create')
                 ->label(t('railsky.actions.save_as_draft'))
                 ->action('create')
                 ->color('primary'),
         ];
     }
 
-    public function getExistingThreads(): \Illuminate\Database\Eloquent\Collection
+    public function getExistingThreads(): Collection
     {
         if (! $this->data['employee_id'] ?? null) {
-            return new \Illuminate\Database\Eloquent\Collection;
+            return new Collection;
         }
 
         return AuthorityReport::where('employee_id', $this->data['employee_id'])

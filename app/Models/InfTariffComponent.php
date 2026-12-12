@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Price component of a tariff.
@@ -41,7 +42,7 @@ class InfTariffComponent extends Model
 
     public const TIME_UNITS = ['minute', 'hour', 'day', 'night', 'week', 'month'];
 
-    public function tariff(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function tariff(): BelongsTo
     {
         return $this->belongsTo(InfTariff::class, 'tariff_id');
     }

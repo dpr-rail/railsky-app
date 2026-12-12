@@ -4,16 +4,20 @@ namespace App\Filament\Admin\Resources\EmployeeMonitoringResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringResource;
 use App\Models\Employee;
+use App\Models\FunctionMonitoringEventTypePermission;
 use App\Models\MonitoringEvent;
 use App\Models\MonitoringEventCriteriaResult;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRelatedRecords;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 {
@@ -42,7 +46,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
         try {
             if (empty($formData)) {
-                \Filament\Notifications\Notification::make()
+                Notification::make()
                     ->warning()
                     ->title(__('railsky.notifications.no_data'))
                     ->body(__('railsky.messages.form_data_not_readable'))
@@ -62,7 +66,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
             // Save as draft
             static::saveEventExecution($formData, $record, false);
 
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->success()
                 ->title(__('railsky.notifications.draft_saved'))
                 ->body(__('railsky.messages.current_state_saved'))
@@ -74,7 +78,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            \Filament\Notifications\Notification::make()
+            Notification::make()
                 ->danger()
                 ->title(__('railsky.notifications.error'))
                 ->body($e->getMessage())
@@ -183,8 +187,8 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
 
                                         // Calculate planned date
                                         $ownerRecord = $this->getOwnerRecord();
-                                        $startDate = \Carbon\Carbon::parse($ownerRecord->start_date);
-                                        $endDate = \Carbon\Carbon::parse($ownerRecord->end_date);
+                                        $startDate = Carbon::parse($ownerRecord->start_date);
+                                        $endDate = Carbon::parse($ownerRecord->end_date);
                                         $plannedDate = $event->calculateDueDate($startDate, $endDate);
 
                                         if ($plannedDate) {
@@ -248,14 +252,14 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         // Check if user can plan for others
                         $canPlanForOthers = false;
                         if (! empty($currentFunctionIds)) {
-                            $canPlanForOthers = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $currentFunctionIds)
+                            $canPlanForOthers = FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $currentFunctionIds)
                                 ->where('monitoring_event_type_id', $eventTypeId)
                                 ->where('can_plan_for_others', true)
                                 ->exists();
                         }
 
                         // Get function IDs that can execute this event type
-                        $executorFunctionIds = \App\Models\FunctionMonitoringEventTypePermission::where('monitoring_event_type_id', $eventTypeId)
+                        $executorFunctionIds = FunctionMonitoringEventTypePermission::where('monitoring_event_type_id', $eventTypeId)
                             ->where('can_execute', true)
                             ->pluck('employee_function_id')
                             ->toArray();
@@ -362,7 +366,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         $eventTypeId = $record->monitoringEvent->monitoring_event_type_id;
 
                         // Check if user has can_plan permission for this event type
-                        return \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+                        return FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
                             ->where('monitoring_event_type_id', $eventTypeId)
                             ->where('can_plan', true)
                             ->exists();
@@ -466,7 +470,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                         if ($isDraft) {
                             \Log::info('💾 isDraft is TRUE - sending notification');
 
-                            \Filament\Notifications\Notification::make()
+                            Notification::make()
                                 ->success()
                                 ->title(__('railsky.notifications.draft_saved'))
                                 ->body(__('railsky.notifications.draft_saved_body'))
@@ -779,7 +783,7 @@ class ManageEmployeeMonitoringEvents extends ManageRelatedRecords
                             // Show existing signature as image
                             $fieldSchema[] = Forms\Components\Placeholder::make("criteria.{$index}.existing_signature")
                                 ->label(t('railsky.labels.existing_signature'))
-                                ->content(new \Illuminate\Support\HtmlString(
+                                ->content(new HtmlString(
                                     '<img src="data:image/png;base64,'.$defaultValue.'" style="max-width: 300px; border: 1px solid #ccc; padding: 5px;" />'
                                 ));
                         }

@@ -101,7 +101,7 @@ class AuditLogService
      * Record that report data left the system as a file (export or scheduled mail). Reports can contain
      * personal data, so who exported what — not the data itself — is kept in the immutable audit log.
      */
-    public function logReportExport(string $format, string $dataset, string $name, int $rows, ?int $reportId = null, ?string $channel = 'download', ?\App\Models\User $user = null): void
+    public function logReportExport(string $format, string $dataset, string $name, int $rows, ?int $reportId = null, ?string $channel = 'download', ?User $user = null): void
     {
         try {
             $user ??= Auth::user();

@@ -1,12 +1,14 @@
 <?php
 
+use App\Models\InfElement;
+use App\Models\InfElementType;
 use App\Models\InfIntegrationClient;
 use Tests\Support\TimetableFixtures as Fx;
 
-function occupancyFacility(array $attributes = []): App\Models\InfElement
+function occupancyFacility(array $attributes = []): InfElement
 {
     $line = Fx::line();
-    $type = App\Models\InfElementType::where('code', 'stabling_track')->firstOrFail();
+    $type = InfElementType::where('code', 'stabling_track')->firstOrFail();
 
     return Fx::element($line, $type, 1.0, 'AG1', 'Abstellgleis 1', $attributes + ['external_ref' => 'sensor-ag1', 'km_to' => 1.25]);
 }

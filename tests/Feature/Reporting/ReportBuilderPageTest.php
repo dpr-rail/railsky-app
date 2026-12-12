@@ -10,11 +10,13 @@ use App\Models\User;
 use App\Services\ModuleAccessService;
 use App\Services\OperationalDivisionAccessService;
 use Filament\Facades\Filament;
+use Filament\Support\Enums\Width;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 function reportUser(array $permissions = ['view_report_builder', 'view_employee']): User
 {
@@ -255,5 +257,5 @@ it('defaults to the reports context when it is the only enabled module', functio
 });
 
 it('uses the full page width', function () {
-    expect(Livewire::test(ReportBuilder::class)->instance()->getMaxContentWidth())->toBe(\Filament\Support\Enums\Width::Full);
+    expect(Livewire::test(ReportBuilder::class)->instance()->getMaxContentWidth())->toBe(Width::Full);
 });

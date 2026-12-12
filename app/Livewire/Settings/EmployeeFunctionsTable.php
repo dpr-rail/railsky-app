@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\EmployeeFunctionResource;
+use App\Models\EmployeeFunction;
 use Filament\Actions;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -17,10 +18,10 @@ class EmployeeFunctionsTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\EmployeeFunction::class;
+        $modelClass = EmployeeFunction::class;
 
         return $table
-            ->query(\App\Models\EmployeeFunction::query())
+            ->query(EmployeeFunction::query())
             ->modelLabel('Mitarbeiterfunktion')
             ->pluralModelLabel('Mitarbeiterfunktionen')
             ->columns([

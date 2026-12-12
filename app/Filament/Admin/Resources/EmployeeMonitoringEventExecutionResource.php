@@ -6,7 +6,10 @@ use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SignaturePad;
+use App\Models\DeploymentLocation;
+use App\Models\Employee;
 use App\Models\EmployeeMonitoringEventExecution;
+use App\Models\MonitoringEventCriteriaResult;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -209,7 +212,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
 
                         return $query;
                     })
-                    ->options(\App\Models\DeploymentLocation::pluck('name', 'id'))
+                    ->options(DeploymentLocation::pluck('name', 'id'))
                     ->searchable(),
 
                 Tables\Filters\Filter::make('my_planned_events')
@@ -317,13 +320,13 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                 ->schema([
                     Forms\Components\Select::make('executor_employee_id')
                         ->label(t('railsky.labels.executor'))
-                        ->options(\App\Models\Employee::where('status', 'active')->get()->pluck('full_name', 'id'))
+                        ->options(Employee::where('status', 'active')->get()->pluck('full_name', 'id'))
                         ->searchable()
                         ->required()
                         ->default(function () {
                             $user = auth()->user();
                             if ($user) {
-                                $employee = \App\Models\Employee::where('user_id', $user->id)->first();
+                                $employee = Employee::where('user_id', $user->id)->first();
 
                                 return $employee ? $employee->id : null;
                             }
@@ -574,7 +577,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
         $overallScore = null;
 
         // Delete existing criteria results for this execution
-        \App\Models\MonitoringEventCriteriaResult::where('employee_monitoring_event_execution_id', $record->id)->delete();
+        MonitoringEventCriteriaResult::where('employee_monitoring_event_execution_id', $record->id)->delete();
 
         // Save new criteria results
         if (! empty($criteriaData) && $data['status'] !== 'cancelled') {
@@ -652,7 +655,7 @@ class EmployeeMonitoringEventExecutionResource extends Resource
                         break;
                 }
 
-                \App\Models\MonitoringEventCriteriaResult::create($resultData);
+                MonitoringEventCriteriaResult::create($resultData);
             }
 
             // Calculate overall score as percentage (only from score-type criteria)

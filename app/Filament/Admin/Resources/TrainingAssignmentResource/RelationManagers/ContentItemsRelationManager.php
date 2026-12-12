@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManage
 use App\Models\Employee;
 use App\Models\TrainingContentLearningRecord;
 use App\Models\TrainingFeedbackResponse;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -387,8 +388,8 @@ class ContentItemsRelationManager extends RelationManager
         }
 
         try {
-            $start = \Carbon\Carbon::parse($get('start_time'));
-            $end = \Carbon\Carbon::parse($get('end_time'));
+            $start = Carbon::parse($get('start_time'));
+            $end = Carbon::parse($get('end_time'));
 
             // Calculate difference in minutes
             // diffInMinutes returns absolute value, but we need to handle overnight shifts

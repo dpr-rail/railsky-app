@@ -1,9 +1,11 @@
 <?php
 
+use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Models\DeploymentLocation;
 use App\Models\DeploymentLocationRouteRequirement;
 use App\Models\Employee;
 use App\Models\EmployeeFunction;
+use App\Models\InstalledModule;
 use App\Models\LearningUnitType;
 use App\Models\OperationalDivision;
 use App\Models\ProfessionalExperienceType;
@@ -15,6 +17,7 @@ use App\Models\TrainingContentType;
 use App\Models\TrainingLocation;
 use App\Models\TrainingRoute;
 use App\Models\TrainingRouteSection;
+use App\Services\ModuleAccessService;
 use App\Services\TrainingAssignmentService;
 
 beforeEach(function () {
@@ -392,15 +395,15 @@ it('renders the edit page with the route/location items relation manager without
 
     $this->tenant->update(['setup_completed' => true]);
 
-    \App\Models\InstalledModule::query()->updateOrInsert(
+    InstalledModule::query()->updateOrInsert(
         ['code' => 'personal_management'],
         ['name' => 'Personalmanagement', 'item_type' => 'module', 'is_enabled' => true]
     );
-    \App\Models\InstalledModule::query()->updateOrInsert(
+    InstalledModule::query()->updateOrInsert(
         ['code' => 'training_management'],
         ['name' => 'Ausbildungsmanagement', 'item_type' => 'feature', 'parent_module_code' => 'personal_management', 'is_enabled' => true]
     );
-    app(\App\Services\ModuleAccessService::class)->clearCache();
+    app(ModuleAccessService::class)->clearCache();
 
     $admin = createUser([
         'user_type' => 'admin',
@@ -408,7 +411,7 @@ it('renders the edit page with the route/location items relation manager without
     ]);
     $this->actingAs($admin);
 
-    $url = \App\Filament\Admin\Resources\TrainingAssignmentResource::getUrl('edit', ['record' => $assignment]).'?relation=1';
+    $url = TrainingAssignmentResource::getUrl('edit', ['record' => $assignment]).'?relation=1';
 
     $this->get($url)->assertSuccessful();
 });
@@ -423,15 +426,15 @@ it('renders the plain edit page with the Deployment Locations section (no longer
 
     $this->tenant->update(['setup_completed' => true]);
 
-    \App\Models\InstalledModule::query()->updateOrInsert(
+    InstalledModule::query()->updateOrInsert(
         ['code' => 'personal_management'],
         ['name' => 'Personalmanagement', 'item_type' => 'module', 'is_enabled' => true]
     );
-    \App\Models\InstalledModule::query()->updateOrInsert(
+    InstalledModule::query()->updateOrInsert(
         ['code' => 'training_management'],
         ['name' => 'Ausbildungsmanagement', 'item_type' => 'feature', 'parent_module_code' => 'personal_management', 'is_enabled' => true]
     );
-    app(\App\Services\ModuleAccessService::class)->clearCache();
+    app(ModuleAccessService::class)->clearCache();
 
     $admin = createUser([
         'user_type' => 'admin',
@@ -439,7 +442,7 @@ it('renders the plain edit page with the Deployment Locations section (no longer
     ]);
     $this->actingAs($admin);
 
-    $response = $this->get(\App\Filament\Admin\Resources\TrainingAssignmentResource::getUrl('edit', ['record' => $assignment]));
+    $response = $this->get(TrainingAssignmentResource::getUrl('edit', ['record' => $assignment]));
 
     $response->assertSuccessful();
     $response->assertSee(__('railsky.training.labels.deployment_locations'));

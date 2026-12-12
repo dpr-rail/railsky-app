@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\InfChangeFeeRule;
 use App\Models\InfElement;
 use App\Models\InfElementType;
+use App\Models\InfElementTypeAttribute;
 use App\Models\InfRailwayOperator;
 use App\Models\InfServiceOrder;
 use App\Models\InfTariff;
@@ -19,7 +21,7 @@ function stablingTrack(string $code = 'AG1', ?int $capacity = null): InfElement
     $element = Fx::element($line, $type, 2.0, $code, 'Abstellgleis '.$code, ['reservail_service_id' => 77, 'km_to' => 2.3]);
 
     if ($capacity) {
-        $attr = App\Models\InfElementTypeAttribute::where('element_type_id', $type->id)->where('attribute_code', 'capacity_vehicles')->first();
+        $attr = InfElementTypeAttribute::where('element_type_id', $type->id)->where('attribute_code', 'capacity_vehicles')->first();
         $element->attributeValues()->create(['attribute_id' => $attr->id, 'value_integer' => $capacity]);
     }
 
@@ -138,7 +140,7 @@ it('books the cancellation fee by lead time and waives it for infrastructure cau
     Http::fake(['*' => Http::response(['success' => true])]);
     $element = stablingTrack();
     dayTariff($element, 100.0);
-    App\Models\InfChangeFeeRule::create(['subject' => 'service', 'name' => '<48h', 'action' => 'cancel', 'lead_time_from_hours' => 0, 'lead_time_to_hours' => 48, 'fee_type' => 'percent_of_order', 'value' => 50]);
+    InfChangeFeeRule::create(['subject' => 'service', 'name' => '<48h', 'action' => 'cancel', 'lead_time_from_hours' => 0, 'lead_time_to_hours' => 48, 'fee_type' => 'percent_of_order', 'value' => 50]);
 
     $order = InfServiceOrder::create(['element_id' => $element->id, 'from_dt' => now()->addHours(10), 'to_dt' => now()->addHours(20), 'status' => 'open']);
     $tariffs = app(TariffService::class);

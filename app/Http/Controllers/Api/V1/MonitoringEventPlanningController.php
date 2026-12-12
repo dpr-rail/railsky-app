@@ -480,7 +480,7 @@ class MonitoringEventPlanningController extends Controller
             ->toArray();
 
         // Get function IDs that have can_execute permission for this event type
-        $executorFunctionIds = \App\Models\FunctionMonitoringEventTypePermission::where('monitoring_event_type_id', $eventTypeId)
+        $executorFunctionIds = FunctionMonitoringEventTypePermission::where('monitoring_event_type_id', $eventTypeId)
             ->where('can_execute', true)
             ->pluck('employee_function_id')
             ->toArray();

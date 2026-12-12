@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Distance table between operational points.
@@ -26,12 +28,12 @@ class InfDistanceTable extends Model
         'is_active' => 'boolean',
     ];
 
-    public function rows(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function rows(): HasMany
     {
         return $this->hasMany(InfDistanceTableRow::class, 'distance_table_id');
     }
 
-    public function line(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function line(): BelongsTo
     {
         return $this->belongsTo(InfLine::class, 'line_id');
     }

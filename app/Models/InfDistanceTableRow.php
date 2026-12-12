@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Row of a distance table.
@@ -23,12 +24,12 @@ class InfDistanceTableRow extends Model
         'distance_km' => 'decimal:3',
     ];
 
-    public function from(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function from(): BelongsTo
     {
         return $this->belongsTo(InfElement::class, 'from_element_id');
     }
 
-    public function to(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function to(): BelongsTo
     {
         return $this->belongsTo(InfElement::class, 'to_element_id');
     }

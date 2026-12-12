@@ -8,7 +8,9 @@ use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentContentItem;
 use App\Models\TrainingAssignmentRouteLocationItem;
 use App\Models\TrainingContentRequirement;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class TrainingAssignmentService
 {
@@ -300,10 +302,10 @@ class TrainingAssignmentService
             throw new \Exception('Employee must have an email address to provision user account.');
         }
 
-        $user = \App\Models\User::create([
+        $user = User::create([
             'name' => $employee->full_name,
             'email' => $employee->email,
-            'password' => bcrypt(\Illuminate\Support\Str::random(16)),
+            'password' => bcrypt(Str::random(16)),
             'employee_id' => $employee->id,
             'must_change_password' => true,
         ]);

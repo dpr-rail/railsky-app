@@ -340,7 +340,7 @@ class InfBuVneWizard extends Component
     {
         return [
             'vst_kmh' => $vstKmh,
-            'ia_m' => \App\Services\InfBuVneCalculationService::lookupLa((float) $vstKmh),
+            'ia_m' => InfBuVneCalculationService::lookupLa((float) $vstKmh),
             'sa_ist_current_m' => null,
             'sa_ist_improved_m' => null,
             'sa_soll_m' => null,

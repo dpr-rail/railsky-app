@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\AdditionalCertificateResource;
 use App\Models\AdditionalCertificate;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -71,7 +72,7 @@ class EditAdditionalCertificate extends EditRecord
                         'notes' => $existingNotes.$reason,
                     ]);
 
-                    \Filament\Notifications\Notification::make()
+                    Notification::make()
                         ->title(__('railsky.notifications.certificate_suspended'))
                         ->success()
                         ->send();
@@ -100,7 +101,7 @@ class EditAdditionalCertificate extends EditRecord
                         'notes' => $existingNotes.$reason,
                     ]);
 
-                    \Filament\Notifications\Notification::make()
+                    Notification::make()
                         ->title(__('railsky.notifications.certificate_revoked'))
                         ->success()
                         ->send();

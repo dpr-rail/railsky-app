@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\ExamTypeResource;
+use App\Models\ExamType;
 use Filament\Actions;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -17,10 +18,10 @@ class ExamTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\ExamType::class;
+        $modelClass = ExamType::class;
 
         return $table
-            ->query(\App\Models\ExamType::query())
+            ->query(ExamType::query())
             ->modelLabel('Prüfungstyp')
             ->pluralModelLabel('Prüfungstypen')
             ->columns([

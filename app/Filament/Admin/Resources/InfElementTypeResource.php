@@ -3,14 +3,17 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfElementTypeResource\Pages;
+use App\Filament\Admin\Resources\InfElementTypeResource\RelationManagers\TypeAttributesRelationManager;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SvgEditor;
+use App\Models\InfElement;
 use App\Models\InfElementType;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -127,8 +130,8 @@ class InfElementTypeResource extends Resource
 
                         Forms\Components\Select::make('service_kind')
                             ->label(t('railsky.infrastructure.labels.service_kind'))
-                            ->options(fn () => collect(\App\Models\InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
-                            ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get): bool => (bool) $get('is_service_facility')),
+                            ->options(fn () => collect(InfElement::SERVICE_KINDS)->mapWithKeys(fn (string $k) => [$k => __('railsky.infrastructure.options.service_kind.'.$k)])->all())
+                            ->visible(fn (Get $get): bool => (bool) $get('is_service_facility')),
                     ])->columns(2)
                     ->collapsible(),
 
@@ -444,7 +447,7 @@ class InfElementTypeResource extends Resource
     public static function getRelations(): array
     {
         return [
-            \App\Filament\Admin\Resources\InfElementTypeResource\RelationManagers\TypeAttributesRelationManager::class,
+            TypeAttributesRelationManager::class,
         ];
     }
 

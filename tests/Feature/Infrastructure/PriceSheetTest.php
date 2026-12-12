@@ -5,6 +5,7 @@ use App\Models\InfDiscount;
 use App\Models\InfDistancePriceBand;
 use App\Models\InfDistanceTable;
 use App\Models\InfTariff;
+use App\Services\PriceSheet\PriceSheetBuilder;
 use App\Services\PriceSheet\PriceSheetDiffService;
 use App\Services\PriceSheet\PriceSheetService;
 use Tests\Support\TimetableFixtures as Fx;
@@ -23,7 +24,7 @@ function seedPriceSheetData(): InfTariff
 
 it('builds structured, keyed content for all sections', function () {
     seedPriceSheetData();
-    $content = app(App\Services\PriceSheet\PriceSheetBuilder::class)->build('2026-12-01');
+    $content = app(PriceSheetBuilder::class)->build('2026-12-01');
 
     expect(collect($content['sections'])->pluck('id')->all())
         ->toBe(['distance_prices', 'tariffs_service', 'discounts', 'change_fees']);

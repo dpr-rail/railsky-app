@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Api\V1\Concerns\AuthorizesPersonnelTables;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,7 +36,7 @@ class EmployeeNestedResourceController extends Controller
      * covers everything; an employee without it may only read their own records
      * on tables that allow self-service.
      */
-    private function denyEmployeeAccess(string $table, string $action, int $employeeId): ?\Illuminate\Http\JsonResponse
+    private function denyEmployeeAccess(string $table, string $action, int $employeeId): ?JsonResponse
     {
         if ($this->canManage($table, $action)) {
             return null;

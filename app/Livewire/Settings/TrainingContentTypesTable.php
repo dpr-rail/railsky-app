@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\TrainingContentTypeResource;
+use App\Models\TrainingContentType;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -16,10 +17,10 @@ class TrainingContentTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\TrainingContentType::class;
+        $modelClass = TrainingContentType::class;
 
         return $table
-            ->query(\App\Models\TrainingContentType::query())
+            ->query(TrainingContentType::query())
             ->modelLabel('Ausbildungsinhaltstyp')
             ->pluralModelLabel('Ausbildungsinhaltstypen')
             ->columns([

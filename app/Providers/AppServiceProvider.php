@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Auth\NoRegenerateSessionGuard;
 use App\Models\Employee;
 use App\Models\EmployeeActionPlanTask;
 use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\InfElement;
 use App\Models\InfLevelCrossing;
 use App\Models\InfLine;
+use App\Models\InfServiceOrder;
 use App\Models\InfTrainPathOrder;
 use App\Models\Translation;
 use App\Observers\EmployeeAccessControlObserver;
@@ -16,6 +18,7 @@ use App\Observers\EmployeeMonitoringEventExecutionObserver;
 use App\Observers\InfElementObserver;
 use App\Observers\InfLevelCrossingObserver;
 use App\Observers\InfLineObserver;
+use App\Observers\InfServiceOrderObserver;
 use App\Observers\InfTrainPathOrderObserver;
 use App\Observers\TranslationObserver;
 use App\Services\AuditLogService;
@@ -23,10 +26,16 @@ use App\Services\InfLineAccessService;
 use Filament\Actions\Action;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use L5Swagger\ConfigFactory;
 use Lab404\Impersonate\Events\LeaveImpersonation;
 use Lab404\Impersonate\Events\TakeImpersonation;
+use OpenApi\Analysers\AttributeAnnotationFactory;
+use OpenApi\Analysers\DocBlockAnnotationFactory;
+use OpenApi\Analysers\ReflectionAnalyser;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,16 +52,16 @@ class AppServiceProvider extends ServiceProvider
         // (swagger-php's own default pairing) by decorating L5Swagger's ConfigFactory
         // rather than writing the analyser object into config() — the latter breaks
         // `php artisan config:cache`, which eagerly var_export()s every config value.
-        $this->app->bind(\L5Swagger\ConfigFactory::class, function () {
-            return new class extends \L5Swagger\ConfigFactory
+        $this->app->bind(ConfigFactory::class, function () {
+            return new class extends ConfigFactory
             {
                 public function documentationConfig(?string $documentation = null): array
                 {
                     $config = parent::documentationConfig($documentation);
 
-                    $config['scanOptions']['analyser'] = new \OpenApi\Analysers\ReflectionAnalyser([
-                        new \OpenApi\Analysers\AttributeAnnotationFactory,
-                        new \OpenApi\Analysers\DocBlockAnnotationFactory,
+                    $config['scanOptions']['analyser'] = new ReflectionAnalyser([
+                        new AttributeAnnotationFactory,
+                        new DocBlockAnnotationFactory,
                     ]);
 
                     return $config;
@@ -71,11 +80,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Override the web guard to use our custom guard without session regeneration
         $this->app->singleton('auth', function ($app) {
-            $auth = new \Illuminate\Auth\AuthManager($app);
+            $auth = new AuthManager($app);
 
             // Override the 'web' guard creator
             $auth->extend('no-regenerate-session', function ($app, $name, array $config) {
-                $guard = new \App\Auth\NoRegenerateSessionGuard(
+                $guard = new NoRegenerateSessionGuard(
                     $name,
                     $app['auth']->createUserProvider($config['provider'] ?? null),
                     $app['session.store']
@@ -112,12 +121,12 @@ class AppServiceProvider extends ServiceProvider
         EmployeeActionPlanTask::observe(EmployeeActionPlanTaskObserver::class);
         Translation::observe(TranslationObserver::class);
         InfTrainPathOrder::observe(InfTrainPathOrderObserver::class);
-        \App\Models\InfServiceOrder::observe(\App\Observers\InfServiceOrderObserver::class);
+        InfServiceOrder::observe(InfServiceOrderObserver::class);
 
         // Polymorphic order charges (train path and service orders)
-        \Illuminate\Database\Eloquent\Relations\Relation::morphMap([
+        Relation::morphMap([
             'train_path_order' => InfTrainPathOrder::class,
-            'service_order' => \App\Models\InfServiceOrder::class,
+            'service_order' => InfServiceOrder::class,
         ]);
 
         // Audit-log impersonation start/end

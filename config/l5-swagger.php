@@ -1,5 +1,7 @@
 <?php
 
+use L5Swagger\Generator;
+
 return [
     'default' => 'authentication',
     'documentations' => [
@@ -100,7 +102,7 @@ return [
             'exclude' => [
                 base_path('app/Filament'),
             ],
-            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', \L5Swagger\Generator::OPEN_API_DEFAULT_SPEC_VERSION),
+            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', Generator::OPEN_API_DEFAULT_SPEC_VERSION),
         ],
 
         'securityDefinitions' => [

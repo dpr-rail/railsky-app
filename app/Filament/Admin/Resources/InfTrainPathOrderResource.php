@@ -23,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Livewire\Component;
 
 class InfTrainPathOrderResource extends Resource
 {
@@ -398,7 +399,7 @@ class InfTrainPathOrderResource extends Resource
                                 ->visible($record->trainPaths()->count() > 1),
                         ];
                     })
-                    ->action(function (InfTrainPathOrder $record, array $data, \Livewire\Component $livewire) {
+                    ->action(function (InfTrainPathOrder $record, array $data, Component $livewire) {
                         $trainScope = $data['train_scope'] ?? 'all';
                         $dateScope = $data['date_scope'] ?? 'all';
                         $date = ($dateScope === 'one_day') ? ($data['operating_date'] ?? null) : null;

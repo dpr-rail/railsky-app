@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Settings;
+use App\Support\ModuleContexts;
+
 if (! function_exists('current_module_context')) {
     /**
      * Returns the currently active module context: 'personnel' or 'infrastructure'.
@@ -9,11 +12,11 @@ if (! function_exists('current_module_context')) {
     {
         try {
             $stored = session('module_context');
-            if ($stored && in_array($stored, ['personnel', 'infrastructure', 'reports', ...\App\Support\ModuleContexts::keys()])) {
+            if ($stored && in_array($stored, ['personnel', 'infrastructure', 'reports', ...ModuleContexts::keys()])) {
                 return $stored;
             }
 
-            $settings = \App\Models\Settings::current();
+            $settings = Settings::current();
             $hasPersonnel = $settings->hasModule('personal_management');
             $hasInfra = $settings->hasModule('infrastructure_module');
 
@@ -28,7 +31,7 @@ if (! function_exists('current_module_context')) {
             }
 
             return 'personnel';
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return 'personnel';
         }
     }

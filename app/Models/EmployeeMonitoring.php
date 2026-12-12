@@ -408,14 +408,14 @@ class EmployeeMonitoring extends Model
             switch ($event->window_start_absolute_day_type) {
                 case 'date':
                     if ($event->window_start_absolute_day) {
-                        return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, $event->window_start_absolute_day);
+                        return Carbon::createFromDate($year, $event->window_start_absolute_month, $event->window_start_absolute_day);
                     }
                     break;
 
                 case 'relative_weekday':
                     if ($event->window_start_absolute_weekday !== null && $event->window_start_absolute_week_occurrence) {
                         // Use simple Carbon date manipulation for nth weekday
-                        $firstDay = \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+                        $firstDay = Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
                         $targetWeekday = $event->window_start_absolute_weekday; // 1=Monday, 7=Sunday
                         $occurrence = $event->window_start_absolute_week_occurrence;
 
@@ -438,7 +438,7 @@ class EmployeeMonitoring extends Model
             }
 
             // Fallback: First day of the month if no specific date rules
-            return \Carbon\Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
+            return Carbon::createFromDate($year, $event->window_start_absolute_month, 1);
 
         } catch (\Exception $e) {
             return null;

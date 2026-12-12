@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Admin\Resources\InfTrainPathOrderResource;
 use App\Filament\Admin\Resources\InfTrainPathResource;
 use App\Filament\Admin\Resources\InfTrainPathResource\Pages\EditInfTrainPath;
 use App\Filament\Admin\Resources\InfTrainPathResource\Pages\ViewInfTrainPath;
@@ -96,7 +97,7 @@ it('links "back to order" to the order', function () {
     [$path, $order] = orderWithPath(InfTrainPathOrder::STATUS_CONFIRMED);
 
     Livewire::actingAs($this->admin)->test(ViewInfTrainPath::class, ['record' => $path->getKey()])
-        ->assertActionHasUrl('back_to_order', \App\Filament\Admin\Resources\InfTrainPathOrderResource::getUrl('edit', ['record' => $order->id]));
+        ->assertActionHasUrl('back_to_order', InfTrainPathOrderResource::getUrl('edit', ['record' => $order->id]));
 });
 
 it('hides the edit button while the order is locked, and shows it while it is not', function (string $status, bool $editable) {

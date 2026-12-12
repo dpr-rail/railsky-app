@@ -7,6 +7,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -58,7 +59,7 @@ class SightMeasurementsRelationManager extends RelationManager
                 ->step(0.1)
                 ->suffix('m'),
 
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.nach_aufnahme'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.nach_aufnahme'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('sa_soll_m')
@@ -87,7 +88,7 @@ class SightMeasurementsRelationManager extends RelationManager
                         ->suffix('m'),
                 ]),
 
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.nach_sichtverbesserung'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.nach_sichtverbesserung'))
                 ->columns(2)
                 ->schema([
                     TextInput::make('sa_ist_improved_m')

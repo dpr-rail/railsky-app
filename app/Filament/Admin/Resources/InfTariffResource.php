@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfTariffResource\Pages;
+use App\Models\InfDistancePriceBand;
 use App\Models\InfElement;
 use App\Models\InfElementType;
 use App\Models\InfLine;
@@ -12,6 +13,7 @@ use App\Models\InfTariffComponent;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
@@ -90,7 +92,7 @@ class InfTariffResource extends PricingResource
                         Forms\Components\TextInput::make('max_charge')->label(static::label('max_charge'))->numeric()->prefix('€'),
                         Forms\Components\Select::make('distance_price_band_id')->label(static::label('distance_band_ref'))
                             ->helperText(__('railsky.infrastructure.pricing.labels.distance_band_help'))
-                            ->options(fn () => \App\Models\InfDistancePriceBand::orderBy('from_km')->get()->mapWithKeys(fn ($b) => [$b->id => ($b->name ?: '#'.$b->id).' ('.$b->from_km.'–'.($b->to_km ?? '∞').' km)'])->all())
+                            ->options(fn () => InfDistancePriceBand::orderBy('from_km')->get()->mapWithKeys(fn ($b) => [$b->id => ($b->name ?: '#'.$b->id).' ('.$b->from_km.'–'.($b->to_km ?? '∞').' km)'])->all())
                             ->placeholder('—')->columnSpanFull()
                             ->visible(fn ($get) => in_array($get('basis'), ['per_km', 'per_train_km'], true)),
                         Forms\Components\Repeater::make('tiers')->label(static::label('tiers'))->columnSpanFull()->defaultItems(0)
@@ -99,7 +101,7 @@ class InfTariffResource extends PricingResource
                                 Forms\Components\TextInput::make('to')->label(static::label('tier_to'))->numeric(),
                                 Forms\Components\TextInput::make('unit_price')->label(static::label('tier_price'))->numeric()->step(0.0001)->required()->prefix('€'),
                             ])->columns(3),
-                        \Filament\Schemas\Components\Fieldset::make(static::label('window'))->columnSpanFull()->columns(3)->schema([
+                        Fieldset::make(static::label('window'))->columnSpanFull()->columns(3)->schema([
                             Forms\Components\TextInput::make('conditions.window.from')->label(static::label('window_from'))->placeholder('22:00')->regex('/^([01]\d|2[0-3]):[0-5]\d$/'),
                             Forms\Components\TextInput::make('conditions.window.to')->label(static::label('window_to'))->placeholder('06:00')->regex('/^([01]\d|2[0-3]):[0-5]\d$/'),
                             Forms\Components\CheckboxList::make('conditions.window.days')->label(static::label('window_days'))

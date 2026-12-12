@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\InspectionDueNotification;
 use App\Notifications\InspectionOverdueNotification;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 
 class NotifyUpcomingInspections extends Command
 {
@@ -68,7 +69,7 @@ class NotifyUpcomingInspections extends Command
      * Get users who should be notified for this execution.
      * Users with inspector/admin/editor role on the element's line.
      */
-    private function getUsersForExecution(InfInspectionExecution $execution): \Illuminate\Support\Collection
+    private function getUsersForExecution(InfInspectionExecution $execution): Collection
     {
         $line = $execution->element?->line;
 

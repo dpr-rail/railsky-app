@@ -2,6 +2,9 @@
 
 use App\Reporting\Dataset;
 use App\Reporting\Field;
+use App\Reporting\FieldValueService;
+use App\Reporting\RelativeDateRange;
+use App\Reporting\ReportDefinitionValidator;
 use App\Reporting\ReportEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -274,10 +277,10 @@ it('handles month arithmetic at the end of a month without overflowing', functio
     CarbonImmutable::setTestNow('2026-03-31');
 
     // one month before 31 March must not skip into March again (28 Feb in 2026)
-    [$from] = \App\Reporting\RelativeDateRange::resolve('last_months', 1, CarbonImmutable::today());
+    [$from] = RelativeDateRange::resolve('last_months', 1, CarbonImmutable::today());
     expect($from->toDateString())->toBe('2026-02-28');
 
-    [$from, $to] = \App\Reporting\RelativeDateRange::resolve('last_month', null, CarbonImmutable::today());
+    [$from, $to] = RelativeDateRange::resolve('last_month', null, CarbonImmutable::today());
     expect([$from->toDateString(), $to->toDateString()])->toBe(['2026-02-01', '2026-03-01']);
 
     CarbonImmutable::setTestNow();
@@ -329,7 +332,7 @@ it('compares dates by whole days, also on timestamp columns', function (array $f
 })->with('date comparisons on timestamps');
 
 it('offers only fitting operators per field type', function () {
-    $ops = fn (string $type) => \App\Reporting\ReportDefinitionValidator::operatorsFor($type);
+    $ops = fn (string $type) => ReportDefinitionValidator::operatorsFor($type);
 
     expect($ops('date'))->toContain('between', '<', 'this_month', 'last_calendar_months')->not->toContain('like', 'in')
         ->and($ops('dimension'))->toContain('like', 'in')->not->toContain('>', 'between', 'this_month')
@@ -357,7 +360,7 @@ it('rejects operators and values that do not fit the field', function (array $fi
 it('lists the existing values of a category field with counts, most frequent first', function () {
     DB::table('mode_test_rows')->insert([['team' => 'C'], ['team' => 'B'], ['team' => null]]);
 
-    $result = app(\App\Reporting\FieldValueService::class)->distinct(modeDataset(), 'team');
+    $result = app(FieldValueService::class)->distinct(modeDataset(), 'team');
 
     // A×2, B×3, C×1; the empty value is not a pickable category
     expect($result['values'])->toBe([['v' => 'B', 'n' => 3], ['v' => 'A', 'n' => 2], ['v' => 'C', 'n' => 1]])
@@ -366,7 +369,7 @@ it('lists the existing values of a category field with counts, most frequent fir
 
 it('searches values and treats % and _ literally', function () {
     DB::table('mode_test_rows')->insert([['team' => '50% rebate'], ['team' => 'plain']]);
-    $service = app(\App\Reporting\FieldValueService::class);
+    $service = app(FieldValueService::class);
 
     expect(collect($service->distinct(modeDataset(), 'team', '%')['values'])->pluck('v')->all())->toBe(['50% rebate'])
         ->and(collect($service->distinct(modeDataset(), 'team', 'pla')['values'])->pluck('v')->all())->toBe(['plain'])
@@ -376,13 +379,13 @@ it('searches values and treats % and _ literally', function () {
 it('caps the list and says there are more values', function () {
     DB::table('mode_test_rows')->insert([['team' => 'C'], ['team' => 'D'], ['team' => 'E']]);
 
-    $result = app(\App\Reporting\FieldValueService::class)->distinct(modeDataset(), 'team', '', 3);
+    $result = app(FieldValueService::class)->distinct(modeDataset(), 'team', '', 3);
 
     expect($result['values'])->toHaveCount(3)->and($result['more'])->toBeTrue();
 });
 
 it('lists values only for category fields', function (string $field) {
-    app(\App\Reporting\FieldValueService::class)->distinct(modeDataset(), $field);
+    app(FieldValueService::class)->distinct(modeDataset(), $field);
 })->with(['number' => 'amount', 'date' => 'done_on', 'unknown' => 'password'])->throws(InvalidArgumentException::class);
 
 it('filters by a picked set of values and by its complement, keeping records without a value', function () {

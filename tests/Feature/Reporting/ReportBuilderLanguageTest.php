@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SavedReport;
 use App\Reporting\RelativeDateRange;
 use App\Reporting\ReportDefinitionValidator;
 use Illuminate\Support\Arr;
@@ -64,7 +65,7 @@ it('translates every zone title, mode and chart type used by the designer', func
             ->and($texts['zone_title'][$mode] ?? null)->toBeArray();
     }
 
-    foreach (\App\Models\SavedReport::CHART_TYPES as $type) {
+    foreach (SavedReport::CHART_TYPES as $type) {
         expect($texts['chart'][$type] ?? null)->toBeString("chart type {$type} ({$locale})");
     }
 })->with(['de', 'en']);

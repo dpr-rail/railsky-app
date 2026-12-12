@@ -3,6 +3,8 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\Settings;
+use App\Services\ModuleAccessService;
 use App\Services\SettingsCompletionService;
 use App\Services\SettingsTabAccessService;
 use Filament\Pages\Page;
@@ -31,7 +33,7 @@ class SettingsPage extends Page
     public function setSection(string $tab, string $section): void
     {
         if ($tab === 'infrastructure' && $section === 'entgelte'
-            && ! app(\App\Services\ModuleAccessService::class)->isFeatureEnabled('inf_timetable_management')) {
+            && ! app(ModuleAccessService::class)->isFeatureEnabled('inf_timetable_management')) {
             return;
         }
 
@@ -57,7 +59,7 @@ class SettingsPage extends Page
 
     public function getTabStatuses(): array
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         if (! $tenant) {
             return [];
         }

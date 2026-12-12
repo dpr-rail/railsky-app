@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\TrainingRouteResource;
+use App\Models\TrainingRoute;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -22,10 +23,10 @@ class TrainingRoutesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\TrainingRoute::class;
+        $modelClass = TrainingRoute::class;
 
         return $table
-            ->query(\App\Models\TrainingRoute::query()->withCount('sections'))
+            ->query(TrainingRoute::query()->withCount('sections'))
             ->modelLabel('Trainingsroute')
             ->pluralModelLabel('Trainingsrouten')
             ->columns([

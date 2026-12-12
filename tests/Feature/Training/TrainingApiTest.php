@@ -13,6 +13,7 @@ use App\Models\TrainingContentType;
 use App\Models\TrainingRoute;
 use App\Models\TrainingRouteSection;
 use App\Models\User;
+use App\Services\LearningRecordService;
 use App\Services\ModuleAccessService;
 use Database\Seeders\TrainingManagementRolesAndPermissionsSeeder;
 
@@ -293,7 +294,7 @@ it('returns a route_location_matrix whose columns have independent outbound/retu
 });
 
 it('places a confirmed return-trip record in return_slots, not outbound_slots', function () {
-    $this->service = app(\App\Services\LearningRecordService::class);
+    $this->service = app(LearningRecordService::class);
     $this->service->createRouteLocationLearningRecord([
         'training_assignment_id' => $this->assignment->id,
         'training_assignment_route_location_item_id' => $this->routeItemA->id,

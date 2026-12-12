@@ -3,8 +3,15 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\ExamSession;
+use App\Models\Settings;
+use App\Services\ExamAssessmentService;
+use App\Services\ExamSessionService;
 use BackedEnum;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class ExaminerDashboard extends Page
 {
@@ -48,7 +55,7 @@ class ExaminerDashboard extends Page
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return false;
@@ -56,7 +63,7 @@ class ExaminerDashboard extends Page
 
         // Check user roles/permissions
         try {
-            $user = \Illuminate\Support\Facades\Auth::user();
+            $user = Auth::user();
             if (! $user) {
                 return false;
             }
@@ -77,7 +84,7 @@ class ExaminerDashboard extends Page
             }
 
             return false;
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist|\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+        } catch (PermissionDoesNotExist|RoleDoesNotExist $e) {
             return false;
         }
     }
@@ -97,13 +104,13 @@ class ExaminerDashboard extends Page
             ];
         }
 
-        $examSessionService = app(\App\Services\ExamSessionService::class);
-        $examAssessmentService = app(\App\Services\ExamAssessmentService::class);
+        $examSessionService = app(ExamSessionService::class);
+        $examAssessmentService = app(ExamAssessmentService::class);
 
         return [
             'upcomingSessions' => $examSessionService->getExaminerUpcomingSessions($employee->id),
             'pendingApprovals' => $examAssessmentService->getPendingApprovalsForUser(auth()->id()),
-            'completedSessions' => \App\Models\ExamSession::whereHas('examiners', function ($query) use ($employee) {
+            'completedSessions' => ExamSession::whereHas('examiners', function ($query) use ($employee) {
                 $query->where('examiner_employee_id', $employee->id);
             })
                 ->where('status', 'completed')

@@ -1,12 +1,16 @@
 <?php
 
+use App\Models\DeploymentLocation;
 use App\Models\Employee;
 use App\Models\EmployeeFunction;
+use App\Models\LearningUnitType;
 use App\Models\OperationalDivision;
 use App\Models\ProfessionalExperienceType;
 use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentContentItem;
 use App\Models\TrainingAssignmentRouteLocationItem;
+use App\Models\TrainingContentType;
+use App\Models\TrainingRoute;
 use App\Services\TrainingProgressService;
 
 beforeEach(function () {
@@ -51,7 +55,7 @@ it('returns 100 percent progress when no items exist', function () {
 it('returns 0 percent when content items have no completions', function () {
     TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 4,
         'completed_repetitions' => 0,
     ]);
@@ -66,7 +70,7 @@ it('returns 0 percent when content items have no completions', function () {
 it('calculates correct percentage for partial completion', function () {
     TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 4,
         'completed_repetitions' => 2,
     ]);
@@ -82,12 +86,12 @@ it('calculates correct percentage for partial completion', function () {
 it('calculates route location progress separately from content progress', function () {
     TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 2,
         'completed_repetitions' => 2, // complete
     ]);
 
-    $deploymentLocation = \App\Models\DeploymentLocation::create([
+    $deploymentLocation = DeploymentLocation::create([
         'operational_division_id' => $this->assignment->employee->operational_division_id,
         'name' => 'Test Location',
         'code' => 'TL-01',
@@ -98,7 +102,7 @@ it('calculates route location progress separately from content progress', functi
         'deployment_location_id' => $deploymentLocation->id,
         'training_route_id' => null,
         'training_location_id' => null,
-        'learning_unit_type_id' => \App\Models\LearningUnitType::factory()->create()->id,
+        'learning_unit_type_id' => LearningUnitType::factory()->create()->id,
         'required_repetitions' => 4,
         'completed_repetitions_outbound' => 0,
         'completed_repetitions_return' => 0,
@@ -115,7 +119,7 @@ it('calculates route location progress separately from content progress', functi
 });
 
 it('requires both outbound and return completion independently when applies_to_return_trip is true', function () {
-    $deploymentLocation = \App\Models\DeploymentLocation::create([
+    $deploymentLocation = DeploymentLocation::create([
         'operational_division_id' => $this->assignment->employee->operational_division_id,
         'name' => 'Return Trip Location',
         'code' => 'RTL-01',
@@ -124,8 +128,8 @@ it('requires both outbound and return completion independently when applies_to_r
     $item = TrainingAssignmentRouteLocationItem::create([
         'training_assignment_id' => $this->assignment->id,
         'deployment_location_id' => $deploymentLocation->id,
-        'training_route_id' => \App\Models\TrainingRoute::create(['name' => 'Return Route', 'code' => 'RR-1', 'is_active' => true])->id,
-        'learning_unit_type_id' => \App\Models\LearningUnitType::factory()->create()->id,
+        'training_route_id' => TrainingRoute::create(['name' => 'Return Route', 'code' => 'RR-1', 'is_active' => true])->id,
+        'learning_unit_type_id' => LearningUnitType::factory()->create()->id,
         'required_repetitions' => 3,
         'completed_repetitions_outbound' => 3,
         'completed_repetitions_return' => 0,
@@ -148,7 +152,7 @@ it('requires both outbound and return completion independently when applies_to_r
 it('auto-completes assignment when all items are finished', function () {
     $item = TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 1,
         'completed_repetitions' => 0,
     ]);
@@ -163,13 +167,13 @@ it('auto-completes assignment when all items are finished', function () {
 it('does not auto-complete if only some items are finished', function () {
     $item1 = TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 1,
         'completed_repetitions' => 0,
     ]);
     TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 3,
         'completed_repetitions' => 0,
     ]);
@@ -183,7 +187,7 @@ it('does not auto-complete if only some items are finished', function () {
 it('getContentItemProgress returns correct details for a single item', function () {
     $item = TrainingAssignmentContentItem::create([
         'training_assignment_id' => $this->assignment->id,
-        'training_content_type_id' => \App\Models\TrainingContentType::factory()->create()->id,
+        'training_content_type_id' => TrainingContentType::factory()->create()->id,
         'required_repetitions' => 5,
         'completed_repetitions' => 3,
     ]);

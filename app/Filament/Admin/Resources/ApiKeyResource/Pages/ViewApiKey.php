@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\ApiKeyResource\Pages;
 
 use App\Filament\Admin\Resources\ApiKeyResource;
+use App\Models\InstalledModule;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
@@ -83,7 +84,7 @@ class ViewApiKey extends ViewRecord
                                     return '⭐ '.__('railsky.options.all_modules');
                                 }
 
-                                $moduleNames = \App\Models\InstalledModule::query()
+                                $moduleNames = InstalledModule::query()
                                     ->modules()
                                     ->pluck('name', 'code');
 

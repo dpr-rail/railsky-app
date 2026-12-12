@@ -6,6 +6,7 @@ use App\Models\DeploymentLocation;
 use App\Models\EmployeeFunction;
 use App\Models\OperationalDivision;
 use Filament\Widgets\Widget;
+use Illuminate\Contracts\View\View;
 
 class EmployeeSearchWidget extends Widget
 {
@@ -24,7 +25,7 @@ class EmployeeSearchWidget extends Widget
 
     public ?int $employee_function_id = null;
 
-    public function render(): \Illuminate\Contracts\View\View
+    public function render(): View
     {
         return view('filament.admin.widgets.employee-search-widget', [
             'operationalDivisions' => OperationalDivision::pluck('name', 'id')->toArray(),

@@ -6,22 +6,28 @@ use App\Filament\Admin\Resources\EmployeeSuspensionResource\Pages;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ActionPlanTaskType;
+use App\Models\Employee;
 use App\Models\EmployeeActionPlanTask;
+use App\Models\EmployeeFunctionAssignment;
+use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\EmployeeSuspension;
+use App\Models\MedicalExamination;
+use App\Models\SecurityEvent;
 use App\Models\SuspensionReason;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
+// use Filament\Actions\ViewAction;
+// use Filament\Actions\EditAction;
+// use Filament\Actions\DeleteAction;
+// use Filament\Actions\BulkActionGroup;
+// use Filament\Actions\DeleteBulkAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Schema;
 use Filament\Tables;
-// use Filament\Actions\ViewAction;
-// use Filament\Actions\EditAction;
-// use Filament\Actions\DeleteAction;
-// use Filament\Actions\BulkActionGroup;
-// use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -84,7 +90,7 @@ class EmployeeSuspensionResource extends Resource
                                             ->label(t('railsky.labels.affected_function'))
                                             ->helperText(t('railsky.help.affected_function'))
                                             ->options(fn (callable $get) => $get('employee_id')
-                                                ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                ? EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
                                                     ->active()
                                                     ->with('employeeFunction')
                                                     ->get()
@@ -183,7 +189,7 @@ class EmployeeSuspensionResource extends Resource
 
                                                 switch ($incidentType) {
                                                     case 'medical_examination':
-                                                        return \App\Models\MedicalExamination::where('employee_id', $employeeId)
+                                                        return MedicalExamination::where('employee_id', $employeeId)
                                                             ->orderBy('examination_date', 'desc')
                                                             ->get()
                                                             ->mapWithKeys(function ($exam) {
@@ -191,7 +197,7 @@ class EmployeeSuspensionResource extends Resource
                                                             });
 
                                                     case 'employee_monitoring_event_execution':
-                                                        return \App\Models\EmployeeMonitoringEventExecution::whereHas('employeeMonitoring', function ($query) use ($employeeId) {
+                                                        return EmployeeMonitoringEventExecution::whereHas('employeeMonitoring', function ($query) use ($employeeId) {
                                                             $query->where('employee_id', $employeeId);
                                                         })
                                                             ->orderBy('planned_date', 'desc')
@@ -203,7 +209,7 @@ class EmployeeSuspensionResource extends Resource
                                                             });
 
                                                     case 'security_event':
-                                                        return \App\Models\SecurityEvent::whereHas('involvedPersons', function ($query) use ($employeeId) {
+                                                        return SecurityEvent::whereHas('involvedPersons', function ($query) use ($employeeId) {
                                                             $query->where('employee_id', $employeeId);
                                                         })
                                                             ->orderBy('occurrence_date', 'desc')
@@ -352,7 +358,7 @@ class EmployeeSuspensionResource extends Resource
                                                 Forms\Components\Select::make('assigned_to_employee_id')
                                                     ->label(t('railsky.labels.assigned_to'))
                                                     ->options(function () {
-                                                        return \App\Models\Employee::orderBy('employee_number')
+                                                        return Employee::orderBy('employee_number')
                                                             ->get()
                                                             ->mapWithKeys(fn ($employee) => [
                                                                 $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
@@ -362,7 +368,7 @@ class EmployeeSuspensionResource extends Resource
                                                 Forms\Components\Select::make('supervisor_employee_id')
                                                     ->label(t('railsky.labels.supervisor'))
                                                     ->options(function () {
-                                                        return \App\Models\Employee::orderBy('employee_number')
+                                                        return Employee::orderBy('employee_number')
                                                             ->get()
                                                             ->mapWithKeys(fn ($employee) => [
                                                                 $employee->id => "{$employee->employee_number} - {$employee->first_name} {$employee->last_name}",
@@ -423,11 +429,11 @@ class EmployeeSuspensionResource extends Resource
                                                 // Add due date if available
                                                 if (isset($state['due_date']) && $state['due_date']) {
                                                     $dueDate = $state['due_date'];
-                                                    if ($dueDate instanceof \Carbon\Carbon) {
+                                                    if ($dueDate instanceof Carbon) {
                                                         $label .= ' | '.__('railsky.labels.due').': '.$dueDate->format('d.m.Y');
                                                     } elseif (is_string($dueDate)) {
                                                         try {
-                                                            $label .= ' | '.__('railsky.labels.due').': '.\Carbon\Carbon::parse($dueDate)->format('d.m.Y');
+                                                            $label .= ' | '.__('railsky.labels.due').': '.Carbon::parse($dueDate)->format('d.m.Y');
                                                         } catch (\Exception $e) {
                                                             // Ignore parsing errors
                                                         }

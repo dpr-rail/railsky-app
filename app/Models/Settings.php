@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\ModuleAccessService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -90,12 +92,12 @@ class Settings extends Model
 
     public function hasModule(string $moduleCode): bool
     {
-        return app(\App\Services\ModuleAccessService::class)->isModuleEnabled($moduleCode);
+        return app(ModuleAccessService::class)->isModuleEnabled($moduleCode);
     }
 
     public function hasFeature(string $featureCode): bool
     {
-        return app(\App\Services\ModuleAccessService::class)->isFeatureEnabled($featureCode);
+        return app(ModuleAccessService::class)->isFeatureEnabled($featureCode);
     }
 
     /**
@@ -121,12 +123,12 @@ class Settings extends Model
 
     public function getActiveModules(): array
     {
-        return app(\App\Services\ModuleAccessService::class)->getEnabledModuleCodes();
+        return app(ModuleAccessService::class)->getEnabledModuleCodes();
     }
 
     public function getActiveFeatures(): array
     {
-        return app(\App\Services\ModuleAccessService::class)->getEnabledFeatureCodes();
+        return app(ModuleAccessService::class)->getEnabledFeatureCodes();
     }
 
     public function isInTrial(): bool
@@ -146,7 +148,7 @@ class Settings extends Model
 
     public function canAccessResource(?string $requiredModule = null, ?string $requiredFeature = null): bool
     {
-        return app(\App\Services\ModuleAccessService::class)->canAccess($requiredModule, $requiredFeature);
+        return app(ModuleAccessService::class)->canAccess($requiredModule, $requiredFeature);
     }
 
     /**
@@ -160,7 +162,7 @@ class Settings extends Model
     /**
      * Get admin users, falling back to all users if no admins exist.
      */
-    public function getAdminsOrFallback(): \Illuminate\Database\Eloquent\Collection
+    public function getAdminsOrFallback(): Collection
     {
         $admins = User::whereHas('roles', function ($query) {
             $query->where('name', 'LIKE', '%admin%');

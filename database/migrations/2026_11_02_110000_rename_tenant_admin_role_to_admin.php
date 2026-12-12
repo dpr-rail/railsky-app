@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * "tenant_admin" is a leftover from the multi-tenant days. The installation administrator is
@@ -92,8 +93,8 @@ return new class extends Migration
     private function forgetPermissionCache(): void
     {
         try {
-            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
-        } catch (\Throwable) {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        } catch (Throwable) {
             // no cache configured
         }
     }

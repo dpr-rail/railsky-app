@@ -11,6 +11,7 @@ use App\Services\InfLineAccessService;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Interactive travel time calculation page (Fahrzeitrechnung).
@@ -192,7 +193,7 @@ class InfFahrzeitberechnungPage extends Page
             return;
         }
 
-        $opTypeId = \Illuminate\Support\Facades\DB::table('inf_element_types')
+        $opTypeId = DB::table('inf_element_types')
             ->where('code', 'operational_point')
             ->value('id');
 

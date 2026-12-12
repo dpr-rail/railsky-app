@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\ExamCertificateResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamCertificate;
+use App\Services\ExamCertificateService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -207,7 +208,7 @@ class ExamCertificateResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->action(function (ExamCertificate $record) {
-                        $service = app(\App\Services\ExamCertificateService::class);
+                        $service = app(ExamCertificateService::class);
                         $service->issueCertificate($record);
                     })
                     ->visible(fn (ExamCertificate $record) => $record->status === 'draft'),
@@ -220,7 +221,7 @@ class ExamCertificateResource extends Resource
                             ->label(t('railsky.training.labels.revocation_reason')),
                     ])
                     ->action(function (ExamCertificate $record, array $data) {
-                        $service = app(\App\Services\ExamCertificateService::class);
+                        $service = app(ExamCertificateService::class);
                         $service->revokeCertificate($record, $data['reason']);
                     })
                     ->visible(fn (ExamCertificate $record) => $record->status === 'issued'),

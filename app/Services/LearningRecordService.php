@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\TrainingAssignment;
 use App\Models\TrainingAssignmentContentItem;
 use App\Models\TrainingAssignmentRouteLocationItem;
 use App\Models\TrainingContentLearningRecord;
 use App\Models\TrainingFeedbackForm;
 use App\Models\TrainingFeedbackResponse;
+use App\Models\TrainingManagerFunctionAssignment;
 use App\Models\TrainingRouteLocationLearningRecord;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 class LearningRecordService
@@ -162,7 +165,7 @@ class LearningRecordService
         // If confirming user provided, verify they are the trainer
         if ($confirmingUserId !== null) {
             if (! $record->trainer || $record->trainer->user_id !== $confirmingUserId) {
-                throw new \Illuminate\Auth\Access\AuthorizationException('You are not authorized to confirm this learning record.');
+                throw new AuthorizationException('You are not authorized to confirm this learning record.');
             }
         }
 
@@ -188,7 +191,7 @@ class LearningRecordService
     {
         // Verify rejecting user is the trainer
         if (! $record->trainer || $record->trainer->user_id !== $rejectingUserId) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('You are not authorized to reject this learning record.');
+            throw new AuthorizationException('You are not authorized to reject this learning record.');
         }
 
         $record->update([
@@ -261,7 +264,7 @@ class LearningRecordService
     public function getRecordsWithBadResultsForManager(int $managerId): array
     {
         // Get function IDs for this manager
-        $functionIds = \App\Models\TrainingManagerFunctionAssignment::where('user_id', $managerId)
+        $functionIds = TrainingManagerFunctionAssignment::where('user_id', $managerId)
             ->pluck('employee_function_id')
             ->toArray();
 
@@ -273,7 +276,7 @@ class LearningRecordService
         }
 
         // Get assignments for these functions
-        $assignmentIds = \App\Models\TrainingAssignment::whereIn('target_function_id', $functionIds)
+        $assignmentIds = TrainingAssignment::whereIn('target_function_id', $functionIds)
             ->pluck('id')
             ->toArray();
 

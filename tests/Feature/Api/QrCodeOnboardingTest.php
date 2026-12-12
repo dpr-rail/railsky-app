@@ -2,6 +2,7 @@
 
 use App\Models\InstalledModule;
 use App\Models\User;
+use App\Services\ModuleAccessService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,7 +24,7 @@ beforeEach(function () {
         ['code' => 'mobile_app_access'],
         ['name' => 'Mobile App-Zugriff', 'item_type' => 'feature', 'is_enabled' => true]
     );
-    app(\App\Services\ModuleAccessService::class)->clearCache();
+    app(ModuleAccessService::class)->clearCache();
 });
 
 describe('QR-Code Onboarding Token Exchange', function () {

@@ -3,7 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\AuthorityReport;
+use App\Models\Settings;
 use App\Services\AuthorityEmailService;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -121,7 +123,7 @@ class SendAuthorityReportEmail implements ShouldQueue
     private function notifyFailure(\Throwable $exception): void
     {
         // Get all admins
-        $admins = \App\Models\Settings::current()->users()
+        $admins = Settings::current()->users()
             ->where('user_type', 'admin')
             ->get();
 
@@ -135,7 +137,7 @@ class SendAuthorityReportEmail implements ShouldQueue
                     'error' => $exception->getMessage(),
                 ]))
                 ->actions([
-                    \Filament\Actions\Action::make('view')
+                    Action::make('view')
                         ->label('Meldung ansehen')
                         ->url(route('filament.admin.resources.authority-reports.view', ['record' => $this->report->id])),
                 ])

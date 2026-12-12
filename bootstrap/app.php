@@ -1,5 +1,14 @@
 <?php
 
+use App\Http\Middleware\ApiKeyAuthMiddleware;
+use App\Http\Middleware\ApiModuleAccessMiddleware;
+use App\Http\Middleware\ApiRateLimitMiddleware;
+use App\Http\Middleware\ApiRequestLoggerMiddleware;
+use App\Http\Middleware\EnsureMobileAppEnabled;
+use App\Http\Middleware\IntegrationClientAuth;
+use App\Http\Middleware\ReservailWebhookMiddleware;
+use App\Http\Middleware\ValidateDeviceBinding;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,14 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'api.ratelimit' => \App\Http\Middleware\ApiRateLimitMiddleware::class,
-            'api.logger' => \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
-            'api.key' => \App\Http\Middleware\ApiKeyAuthMiddleware::class,
-            'device.binding' => \App\Http\Middleware\ValidateDeviceBinding::class,
-            'reservail.webhook' => \App\Http\Middleware\ReservailWebhookMiddleware::class,
-            'api.module' => \App\Http\Middleware\ApiModuleAccessMiddleware::class,
-            'mobile.app.enabled' => \App\Http\Middleware\EnsureMobileAppEnabled::class,
-            'integration.client' => \App\Http\Middleware\IntegrationClientAuth::class,
+            'api.ratelimit' => ApiRateLimitMiddleware::class,
+            'api.logger' => ApiRequestLoggerMiddleware::class,
+            'api.key' => ApiKeyAuthMiddleware::class,
+            'device.binding' => ValidateDeviceBinding::class,
+            'reservail.webhook' => ReservailWebhookMiddleware::class,
+            'api.module' => ApiModuleAccessMiddleware::class,
+            'mobile.app.enabled' => EnsureMobileAppEnabled::class,
+            'integration.client' => IntegrationClientAuth::class,
         ]);
 
         // The app has no plain `login` route (Filament owns authentication), so guests
@@ -29,13 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Apply rate limiting and logging to all API routes
         $middleware->api(append: [
-            \App\Http\Middleware\ApiRateLimitMiddleware::class,
-            \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
+            ApiRateLimitMiddleware::class,
+            ApiRequestLoggerMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Configure authentication exception handling for API routes
-        $exceptions->renderable(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+        $exceptions->renderable(function (AuthenticationException $e, $request) {
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'Unauthenticated.',

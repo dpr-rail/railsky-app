@@ -1,17 +1,24 @@
 <?php
 
 use App\Filament\Admin\Pages\PriceSheetPage;
+use App\Filament\Admin\Pages\SettingsPage;
 use App\Filament\Admin\Resources\InfChangeFeeRuleResource\Pages as FeePages;
 use App\Filament\Admin\Resources\InfDiscountResource\Pages as DiscountPages;
 use App\Filament\Admin\Resources\InfIntegrationClientResource\Pages as ClientPages;
 use App\Filament\Admin\Resources\InfServiceOrderResource\Pages as OrderPages;
+use App\Filament\Admin\Resources\InfTariffResource;
 use App\Filament\Admin\Resources\InfTariffResource\Pages as TariffPages;
+use App\Livewire\Settings\InfDistanceMatrix;
+use App\Livewire\Settings\InfTariffsTable;
 use App\Models\InfChangeFeeRule;
 use App\Models\InfDiscount;
+use App\Models\InfDistanceTableRow;
 use App\Models\InfElementType;
 use App\Models\InfIntegrationClient;
 use App\Models\InfServiceOrder;
 use App\Models\InfTariff;
+use App\Models\InstalledModule;
+use App\Services\ModuleAccessService;
 use Livewire\Livewire;
 use Tests\Support\TimetableFixtures as Fx;
 
@@ -109,7 +116,7 @@ it('edits the distance table of a line as a symmetric matrix', function () {
     $line = Fx::line();
     [$a, $b, $c] = [Fx::element($line, 'operational_point', 0, 'A'), Fx::element($line, 'operational_point', 10, 'B'), Fx::element($line, 'operational_point', 20, 'C')];
 
-    Livewire::test(\App\Livewire\Settings\InfDistanceMatrix::class)
+    Livewire::test(InfDistanceMatrix::class)
         ->set('lineId', $line->id)
         ->set("matrix.{$a->id}.{$b->id}", '12,5')
         ->set("matrix.{$c->id}.{$a->id}", '30')
@@ -117,29 +124,29 @@ it('edits the distance table of a line as a symmetric matrix', function () {
         ->assertSet("matrix.{$b->id}.{$a->id}", '12.5')
         ->assertSet("matrix.{$a->id}.{$c->id}", '30');
 
-    $rows = \App\Models\InfDistanceTableRow::all();
+    $rows = InfDistanceTableRow::all();
     expect($rows)->toHaveCount(2)
         ->and((float) $rows->firstWhere('to_element_id', $b->id)->distance_km)->toBe(12.5);
 });
 
 it('shows pricing in the infrastructure settings instead of the side menu', function () {
-    Livewire::test(\App\Filament\Admin\Pages\SettingsPage::class)
+    Livewire::test(SettingsPage::class)
         ->set('activeTab', 'infrastructure')
         ->call('setSection', 'infrastructure', 'entgelte')
-        ->assertSeeLivewire(\App\Livewire\Settings\InfTariffsTable::class)
-        ->assertSeeLivewire(\App\Livewire\Settings\InfDistanceMatrix::class);
+        ->assertSeeLivewire(InfTariffsTable::class)
+        ->assertSeeLivewire(InfDistanceMatrix::class);
 
-    expect(\App\Filament\Admin\Resources\InfTariffResource::shouldRegisterNavigation())->toBeFalse()
-        ->and(\App\Filament\Admin\Pages\PriceSheetPage::shouldRegisterNavigation())->toBeFalse();
+    expect(InfTariffResource::shouldRegisterNavigation())->toBeFalse()
+        ->and(PriceSheetPage::shouldRegisterNavigation())->toBeFalse();
 });
 
 it('hides the pricing settings section when the timetable feature is disabled', function () {
-    \App\Models\InstalledModule::where('code', 'inf_timetable_management')->update(['is_enabled' => false]);
-    app(\App\Services\ModuleAccessService::class)->clearCache();
+    InstalledModule::where('code', 'inf_timetable_management')->update(['is_enabled' => false]);
+    app(ModuleAccessService::class)->clearCache();
 
-    Livewire::test(\App\Filament\Admin\Pages\SettingsPage::class)
+    Livewire::test(SettingsPage::class)
         ->set('activeTab', 'infrastructure')
         ->call('setSection', 'infrastructure', 'entgelte')
         ->assertSet('activeSections.infrastructure', 'streckennetz')
-        ->assertDontSeeLivewire(\App\Livewire\Settings\InfTariffsTable::class);
+        ->assertDontSeeLivewire(InfTariffsTable::class);
 });

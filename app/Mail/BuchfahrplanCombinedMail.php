@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\InfLine;
 use App\Services\InfBildfahrplanPdfService;
 use App\Services\InfBuchfahrplanPdfService;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -46,7 +47,7 @@ class BuchfahrplanCombinedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $date = \Carbon\Carbon::parse($this->dateFilter)->format('d.m.Y');
+        $date = Carbon::parse($this->dateFilter)->format('d.m.Y');
         $subject = "Buchfahrplan Tagesexport {$date}";
         if ($this->operatorName) {
             $subject .= " – {$this->operatorName}";

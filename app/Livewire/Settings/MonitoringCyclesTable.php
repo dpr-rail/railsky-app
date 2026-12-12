@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\MonitoringCycleResource;
+use App\Models\MonitoringCycle;
 use Filament\Actions;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -17,10 +18,10 @@ class MonitoringCyclesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\MonitoringCycle::class;
+        $modelClass = MonitoringCycle::class;
 
         return $table
-            ->query(\App\Models\MonitoringCycle::query())
+            ->query(MonitoringCycle::query())
             ->modelLabel('Überwachungszyklus')
             ->pluralModelLabel('Überwachungszyklen')
             ->columns([

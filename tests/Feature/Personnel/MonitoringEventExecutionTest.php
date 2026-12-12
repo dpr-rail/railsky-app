@@ -9,6 +9,7 @@ use App\Models\MonitoringEventCriteriaResult;
 use App\Models\MonitoringEventType;
 use App\Models\OperationalDivision;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->tenant = createTenant();
@@ -247,7 +248,7 @@ it('event execution belongs to employee via monitoring', function () {
 
 it('event execution supports offline sync', function () {
     $this->execution->update([
-        'offline_id' => \Illuminate\Support\Str::uuid(),
+        'offline_id' => Str::uuid(),
         'is_synced' => false,
         'last_modified_at' => now(),
     ]);

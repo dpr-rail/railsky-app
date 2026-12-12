@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Employee;
+use App\Models\ExamAssessmentApproval;
 use App\Models\ExamAssessmentForm;
 use App\Models\ExamRegistration;
 use App\Models\ExamSession;
@@ -8,7 +9,10 @@ use App\Models\ExamSessionExaminer;
 use App\Models\ExamType;
 use App\Models\InstalledModule;
 use App\Models\User;
+use App\Services\ExamAssessmentService;
 use App\Services\ModuleAccessService;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 function enableExamApiAccess(): void
 {
@@ -49,7 +53,7 @@ function examHeaders(string $token): array
  * Issue a request as the owner of $token. The sanctum guard caches the first
  * resolved user for the rest of a test, so it is reset before each request.
  */
-function examAs(string $token): \Tests\TestCase
+function examAs(string $token): TestCase
 {
     app('auth')->forgetGuards();
 
@@ -350,7 +354,7 @@ it('lets the lead correct and resubmit after the co-examiner rejected', function
 it('requires the manager step when the form demands it', function () {
     $this->form->update(['requires_manager_approval' => true]);
     [, $managerUser, $managerToken] = examUser();
-    $managerUser->assignRole(\Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+    $managerUser->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
     $this->session->update(['status' => 'in_progress']);
 
     examAs($this->leadToken)
@@ -362,7 +366,7 @@ it('requires the manager step when the form demands it', function () {
         ->postJson("/api/v1/exams/assessments/{$assessmentId}/submit")->assertOk();
 
     // the manager cannot decide before the co-examiner confirmed
-    $managerStep = \App\Models\ExamAssessmentApproval::where('exam_assessment_id', $assessmentId)
+    $managerStep = ExamAssessmentApproval::where('exam_assessment_id', $assessmentId)
         ->where('approver_type', 'manager')->first();
     examAs($managerToken)
         ->postJson("/api/v1/exams/approvals/{$managerStep->id}/approve")
@@ -388,7 +392,7 @@ it('requires the manager step when the form demands it', function () {
 
 it('submits and confirms through the same service path as the web admin', function () {
     $this->session->update(['status' => 'in_progress']);
-    $service = app(\App\Services\ExamAssessmentService::class);
+    $service = app(ExamAssessmentService::class);
 
     $assessment = $service->createAssessment(
         $this->session,

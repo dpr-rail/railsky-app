@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\SuspensionReasonResource;
+use App\Models\SuspensionReason;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -16,10 +17,10 @@ class SuspensionReasonsTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\SuspensionReason::class;
+        $modelClass = SuspensionReason::class;
 
         return $table
-            ->query(\App\Models\SuspensionReason::query())
+            ->query(SuspensionReason::query())
             ->modelLabel('Sperrgrund')
             ->pluralModelLabel('Sperrgründe')
             ->columns([

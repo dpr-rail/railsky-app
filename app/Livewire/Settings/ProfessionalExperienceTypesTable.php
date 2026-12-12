@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\ProfessionalExperienceTypeResource;
+use App\Models\ProfessionalExperienceType;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -16,10 +17,10 @@ class ProfessionalExperienceTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\ProfessionalExperienceType::class;
+        $modelClass = ProfessionalExperienceType::class;
 
         return $table
-            ->query(\App\Models\ProfessionalExperienceType::query())
+            ->query(ProfessionalExperienceType::query())
             ->modelLabel('Berufserfahrungstyp')
             ->pluralModelLabel('Berufserfahrungstypen')
             ->columns([

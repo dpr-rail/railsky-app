@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Manages Zuglaufstellen (station configs) for a Zugleitstrecke.
@@ -23,7 +24,7 @@ class StationConfigsRelationManager extends RelationManager
 
     protected static bool $isLazy = false;
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.zlb.relations.station_configs');
     }

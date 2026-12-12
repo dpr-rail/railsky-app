@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Tariff (price position) for train paths or services.
@@ -42,7 +43,7 @@ class InfTariff extends Model
 
     public const SUBJECT_SERVICE = 'service';
 
-    public function components(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function components(): HasMany
     {
         return $this->hasMany(InfTariffComponent::class, 'tariff_id')->orderBy('sort_order')->orderBy('id');
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * API client (token) of an external system.
@@ -37,7 +38,7 @@ class InfIntegrationClient extends Model
      */
     public static function issue(string $name, array $abilities = ['occupancy:write']): array
     {
-        $plain = 'rsk_'.\Illuminate\Support\Str::random(40);
+        $plain = 'rsk_'.Str::random(40);
         $client = static::create([
             'name' => $name,
             'token_hash' => hash('sha256', $plain),

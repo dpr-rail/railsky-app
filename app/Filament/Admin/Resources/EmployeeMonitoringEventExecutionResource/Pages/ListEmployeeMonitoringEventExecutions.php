@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeMonitoringEventExecutionResource;
+use App\Models\EmployeeMonitoringEventExecution;
 use App\Models\MonitoringEventType;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -28,7 +29,7 @@ class ListEmployeeMonitoringEventExecutions extends ListRecords
 
         foreach ($eventTypes as $eventType) {
             $tabs[$eventType->code] = Tab::make($eventType->name)
-                ->badge(fn () => \App\Models\EmployeeMonitoringEventExecution::query()
+                ->badge(fn () => EmployeeMonitoringEventExecution::query()
                     ->whereHas('monitoringEvent', function (Builder $query) use ($eventType) {
                         $query->where('monitoring_event_type_id', $eventType->id);
                     })

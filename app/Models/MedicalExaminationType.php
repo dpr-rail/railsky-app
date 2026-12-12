@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasFunctionRequirement;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -88,10 +89,10 @@ class MedicalExaminationType extends Model
      * Takes into account that age groups might change during validity period
      *
      * @param  int  $age  Employee age at time of examination
-     * @param  \Carbon\Carbon|null  $lastExamination  Last examination date
-     * @param  \Carbon\Carbon|null  $birthDate  Employee birth date for accurate age transition calculation
+     * @param  Carbon|null  $lastExamination  Last examination date
+     * @param  Carbon|null  $birthDate  Employee birth date for accurate age transition calculation
      */
-    public function getNextExaminationDate(int $age, $lastExamination = null, $birthDate = null): \Carbon\Carbon
+    public function getNextExaminationDate(int $age, $lastExamination = null, $birthDate = null): Carbon
     {
         $baseDate = $lastExamination ?? now();
         $requirements = $this->age_requirements ?? [];

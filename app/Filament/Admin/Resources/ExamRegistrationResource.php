@@ -8,6 +8,7 @@ use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamRegistration;
 use App\Models\ExamRegistrationForm;
 use App\Models\ExamTypeSequence;
+use App\Services\ExamRegistrationService;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -216,7 +217,7 @@ class ExamRegistrationResource extends Resource
                     ->color('success')
                     ->requiresConfirmation()
                     ->action(function (ExamRegistration $record) {
-                        $service = app(\App\Services\ExamRegistrationService::class);
+                        $service = app(ExamRegistrationService::class);
                         $service->approveRegistration($record, auth()->id());
                     })
                     ->visible(fn (ExamRegistration $record) => $record->status === 'submitted'),
@@ -229,7 +230,7 @@ class ExamRegistrationResource extends Resource
                             ->label(t('railsky.training.labels.rejection_reason')),
                     ])
                     ->action(function (ExamRegistration $record, array $data) {
-                        $service = app(\App\Services\ExamRegistrationService::class);
+                        $service = app(ExamRegistrationService::class);
                         $service->rejectRegistration($record, auth()->id(), $data['rejection_reason']);
                     })
                     ->visible(fn (ExamRegistration $record) => $record->status === 'submitted'),

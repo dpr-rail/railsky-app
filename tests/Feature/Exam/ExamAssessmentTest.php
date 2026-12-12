@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Admin\Resources\ExamSessionResource\Pages\ViewExamSession;
+use App\Filament\Admin\Resources\ExamSessionResource\RelationManagers\ExaminersRelationManager;
 use App\Models\Employee;
 use App\Models\ExamAssessment;
 use App\Models\ExamRegistration;
@@ -8,6 +10,7 @@ use App\Models\ExamSession;
 use App\Models\ExamType;
 use App\Models\ExamTypeSequence;
 use App\Models\OperationalDivision;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->tenant = createTenant();
@@ -126,9 +129,9 @@ it('shows the assigned examiners on the exam session page', function () {
     $session->examiners()->create(['examiner_employee_id' => $lead->id, 'role' => 'lead']);
     $session->examiners()->create(['examiner_employee_id' => $co->id, 'role' => 'co_examiner']);
 
-    \Livewire\Livewire::test(
-        \App\Filament\Admin\Resources\ExamSessionResource\RelationManagers\ExaminersRelationManager::class,
-        ['ownerRecord' => $session, 'pageClass' => \App\Filament\Admin\Resources\ExamSessionResource\Pages\ViewExamSession::class],
+    Livewire::test(
+        ExaminersRelationManager::class,
+        ['ownerRecord' => $session, 'pageClass' => ViewExamSession::class],
     )->assertCanSeeTableRecords($session->examiners)
         ->assertSee('Lena Leitner')
         ->assertSee('Carlo Conradi')

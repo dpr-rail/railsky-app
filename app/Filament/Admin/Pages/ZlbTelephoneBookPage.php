@@ -11,6 +11,7 @@ use App\Services\InfLineAccessService;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -176,7 +177,7 @@ class ZlbTelephoneBookPage extends Page
     }
 
     /** All entries for the selected station across all books, respecting display filters. */
-    public function getDisplayEntries(): \Illuminate\Support\Collection
+    public function getDisplayEntries(): Collection
     {
         if (! $this->selectedStationConfigId) {
             return collect();
