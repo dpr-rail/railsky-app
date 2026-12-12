@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\SystemSetting;
 use App\Socialite\OidcProvider;
+use Laravel\Socialite\Contracts\Factory;
 
 class SsoService
 {
@@ -35,7 +36,7 @@ class SsoService
         $scopes = array_filter(preg_split('/[\s,]+/', (string) $this->get('scopes', 'openid profile email')));
 
         /** @var OidcProvider $driver */
-        $driver = app(\Laravel\Socialite\Contracts\Factory::class)->buildProvider(OidcProvider::class, [
+        $driver = app(Factory::class)->buildProvider(OidcProvider::class, [
             'client_id' => $this->get('client_id'),
             'client_secret' => $this->get('client_secret'),
             'redirect' => url('/auth/sso/callback'),

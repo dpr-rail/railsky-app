@@ -1,13 +1,14 @@
 <?php
 
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 it('seeds one CRUD permission set per registered Resource and one view permission per non-exempt Page', function () {
     (new RolesAndPermissionsSeeder)->run();
 
-    $panel = \Filament\Facades\Filament::getPanel('admin');
+    $panel = Filament::getPanel('admin');
     $expectedCount = 4 * count($panel->getResources());
     foreach ($panel->getPages() as $pageClass) {
         if (! in_array($pageClass, RolesAndPermissionsSeeder::EXEMPT_PAGE_CLASSES, true)) {

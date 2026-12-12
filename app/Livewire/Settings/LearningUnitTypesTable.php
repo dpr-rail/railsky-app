@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\LearningUnitTypeResource;
+use App\Models\LearningUnitType;
 use Filament\Actions;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -17,10 +18,10 @@ class LearningUnitTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\LearningUnitType::class;
+        $modelClass = LearningUnitType::class;
 
         return $table
-            ->query(\App\Models\LearningUnitType::query())
+            ->query(LearningUnitType::query())
             ->modelLabel('Lerneinheitstyp')
             ->pluralModelLabel('Lerneinheitstypen')
             ->columns([

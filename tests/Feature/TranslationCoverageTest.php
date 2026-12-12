@@ -1,5 +1,8 @@
 <?php
 
+use App\Filament\Admin\Pages\Dashboard;
+use Filament\Pages\BasePage;
+
 it('has no translation keys referenced in code but missing from lang/de and lang/en', function () {
     $this->artisan('translations:check-missing')->assertExitCode(0);
 });
@@ -12,7 +15,7 @@ it('has every custom Filament page define its own translated heading', function 
     // Dashboard extends Filament's own Dashboard page, which already provides
     // a translated title via the filament-panels package language files.
     $excluded = [
-        \App\Filament\Admin\Pages\Dashboard::class,
+        Dashboard::class,
     ];
 
     $offenders = [];
@@ -26,7 +29,7 @@ it('has every custom Filament page define its own translated heading', function 
 
         $reflection = new ReflectionClass($class);
 
-        if ($reflection->isAbstract() || ! $reflection->isSubclassOf(\Filament\Pages\BasePage::class)) {
+        if ($reflection->isAbstract() || ! $reflection->isSubclassOf(BasePage::class)) {
             continue;
         }
 
@@ -70,7 +73,7 @@ it('has every Filament resource define its own translated singular and plural la
 
         $reflection = new ReflectionClass($class);
 
-        if ($reflection->isAbstract() || ! $reflection->isSubclassOf(\Filament\Resources\Resource::class)) {
+        if ($reflection->isAbstract() || ! $reflection->isSubclassOf(Filament\Resources\Resource::class)) {
             continue;
         }
 

@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Employee;
 use App\Models\EmployeeFieldRequirement;
+use App\Models\Nationality;
+use App\Models\Settings;
 use Filament\Forms;
+use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Component;
 
 class EmployeeFieldConfigService
@@ -141,7 +145,7 @@ class EmployeeFieldConfigService
                     // IMPORTANT: Ensure field is always dehydrated even when not visible
                     // This prevents data loss when switching between functions
                     // EXCEPTION: FileUpload fields need special handling to prevent string/array conflicts
-                    if (method_exists($component, 'dehydrated') && ! ($component instanceof \Filament\Forms\Components\FileUpload)) {
+                    if (method_exists($component, 'dehydrated') && ! ($component instanceof FileUpload)) {
                         $component->dehydrated(true);
                     }
 
@@ -166,7 +170,7 @@ class EmployeeFieldConfigService
             'employee_number' => Forms\Components\TextInput::make($fullName)
                 ->label($label)
                 ->maxLength(50)
-                ->unique(\App\Models\Employee::class, 'employee_number', ignoreRecord: true)
+                ->unique(Employee::class, 'employee_number', ignoreRecord: true)
                 ->required($isRequired),
 
             'birth_date' => Forms\Components\DatePicker::make($fullName)
@@ -179,15 +183,15 @@ class EmployeeFieldConfigService
 
             'nationality_code' => Forms\Components\Select::make($fullName)
                 ->label($label)
-                ->options(\App\Models\Nationality::getForSelect())
+                ->options(Nationality::getForSelect())
                 ->searchable()
-                ->default(fn () => \App\Models\Settings::current()->default_nationality_code ?? 'DE')
+                ->default(fn () => Settings::current()->default_nationality_code ?? 'DE')
                 ->required($isRequired),
 
             'email' => Forms\Components\TextInput::make($fullName)
                 ->label($label)
                 ->email()
-                ->unique(\App\Models\Employee::class, 'email', ignoreRecord: true)
+                ->unique(Employee::class, 'email', ignoreRecord: true)
                 ->maxLength(255)
                 ->required($isRequired),
 
@@ -234,7 +238,7 @@ class EmployeeFieldConfigService
                 ->maxLength(50)
                 ->required($isRequired),
 
-            'passport_photo' => Forms\Components\FileUpload::make($fullName)
+            'passport_photo' => FileUpload::make($fullName)
                 ->label($label)
                 ->directory('passport-photos')
                 ->image()

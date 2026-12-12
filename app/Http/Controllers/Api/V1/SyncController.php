@@ -6,7 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\EmployeeCompleteResource;
 use App\Http\Resources\Api\V1\SecurityEventResource;
 use App\Models\Employee;
+use App\Models\EmployeeMonitoringEventExecution;
+use App\Models\FunctionMonitoringEventTypePermission;
+use App\Models\MonitoringEvent;
 use App\Models\SecurityEvent;
+use App\Models\SecurityEventInvolvedPerson;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -425,7 +429,7 @@ class SyncController extends Controller
         $securityEventIds = collect($securityEvents)->pluck('id')->toArray();
 
         if (! empty($securityEventIds)) {
-            $involvedPersons = \App\Models\SecurityEventInvolvedPerson::whereIn('security_event_id', $securityEventIds)
+            $involvedPersons = SecurityEventInvolvedPerson::whereIn('security_event_id', $securityEventIds)
                 ->with('employee')
                 ->get();
 
@@ -492,8 +496,8 @@ class SyncController extends Controller
             'severity_levels' => DB::table('severity_levels')->get(),
             'event_statuses' => DB::table('event_statuses')->get(),
             'csm_classifications' => SecurityEvent::CSM_CLASSIFICATIONS,
-            'involvement_types' => \App\Models\SecurityEventInvolvedPerson::INVOLVEMENT_TYPES,
-            'responsibility_levels' => \App\Models\SecurityEventInvolvedPerson::RESPONSIBILITY_LEVELS,
+            'involvement_types' => SecurityEventInvolvedPerson::INVOLVEMENT_TYPES,
+            'responsibility_levels' => SecurityEventInvolvedPerson::RESPONSIBILITY_LEVELS,
         ];
     }
 
@@ -532,7 +536,7 @@ class SyncController extends Controller
             return [];
         }
 
-        $employee = \App\Models\Employee::find($user->employee_id);
+        $employee = Employee::find($user->employee_id);
         if (! $employee) {
             return [];
         }
@@ -545,7 +549,7 @@ class SyncController extends Controller
         }
 
         // Get allowed event type IDs based on function permissions
-        $allowedEventTypeIds = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+        $allowedEventTypeIds = FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
             ->where('can_view', true)
             ->pluck('monitoring_event_type_id')
             ->toArray();
@@ -555,12 +559,12 @@ class SyncController extends Controller
         }
 
         // Get monitoring event IDs that match the allowed types
-        $allowedMonitoringEventIds = \App\Models\MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
+        $allowedMonitoringEventIds = MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
             ->pluck('id')
             ->toArray();
 
         // Get event executions for allowed monitoring events
-        return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
+        return EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
             ->where('status', '!=', 'completed')
             ->with(['monitoringEvent.monitoringEventType', 'employee', 'criteriaResults'])
             ->get()
@@ -578,7 +582,7 @@ class SyncController extends Controller
             return [];
         }
 
-        $employee = \App\Models\Employee::find($user->employee_id);
+        $employee = Employee::find($user->employee_id);
         if (! $employee) {
             return [];
         }
@@ -591,7 +595,7 @@ class SyncController extends Controller
         }
 
         // Get allowed event type IDs based on function permissions
-        $allowedEventTypeIds = \App\Models\FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
+        $allowedEventTypeIds = FunctionMonitoringEventTypePermission::whereIn('employee_function_id', $functionIds)
             ->where('can_view', true)
             ->pluck('monitoring_event_type_id')
             ->toArray();
@@ -601,12 +605,12 @@ class SyncController extends Controller
         }
 
         // Get monitoring event IDs that match the allowed types
-        $allowedMonitoringEventIds = \App\Models\MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
+        $allowedMonitoringEventIds = MonitoringEvent::whereIn('monitoring_event_type_id', $allowedEventTypeIds)
             ->pluck('id')
             ->toArray();
 
         // Get event executions for allowed monitoring events (updated since timestamp)
-        return \App\Models\EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
+        return EmployeeMonitoringEventExecution::whereIn('monitoring_event_id', $allowedMonitoringEventIds)
             ->where('status', '!=', 'completed')
             ->where('updated_at', '>', $since)
             ->with(['monitoringEvent.monitoringEventType', 'employee', 'criteriaResults'])

@@ -1,19 +1,24 @@
 <?php
 
+use App\Filament\Admin\Pages\ReportBuilder;
+use App\Filament\Admin\Resources\EmployeeResource;
 use App\Models\Employee;
 use App\Models\InstalledModule;
 use App\Models\OperationalDivision;
 use App\Models\Settings;
 use App\Models\User;
 use App\Reporting\DatasetRegistry;
+use App\Reporting\FieldValueService;
 use App\Reporting\PivotService;
 use App\Services\ModuleAccessService;
 use App\Services\OperationalDivisionAccessService;
 use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Settings::current()->update(['setup_completed' => true]);
@@ -203,14 +208,14 @@ it('lists category values only from records the user may see, and never for bloc
 
     $this->actingAs($this->user);
     app(OperationalDivisionAccessService::class)->selectAllDivisions();
-    $service = app(\App\Reporting\FieldValueService::class);
+    $service = app(FieldValueService::class);
     $dataset = app(DatasetRegistry::class)->find('employee');
 
     // only the user's own division contributes values — "all" never means every division
     expect(collect($service->distinct($dataset, 'department')['values'])->pluck('v')->all())->toBe(['Operations']);
 
     // the page endpoint refuses fields the registry does not expose or that are not categories
-    $page = \Livewire\Livewire::test(\App\Filament\Admin\Pages\ReportBuilder::class);
+    $page = Livewire::test(ReportBuilder::class);
     expect($page->instance()->fieldValues('employee', 'iban'))->toHaveKey('error')            // blocked column
         ->and($page->instance()->fieldValues('employee', 'weekly_hours'))->toHaveKey('error') // number
         ->and($page->instance()->fieldValues('nope', 'status'))->toHaveKey('error');
@@ -225,6 +230,6 @@ it('names a data source like its resource, so the report builder speaks the lang
         app()->setLocale($locale);
         app(DatasetRegistry::class)->forget();
 
-        expect(app(DatasetRegistry::class)->find('employee')->label)->toBe(\App\Filament\Admin\Resources\EmployeeResource::getPluralModelLabel());
+        expect(app(DatasetRegistry::class)->find('employee')->label)->toBe(EmployeeResource::getPluralModelLabel());
     }
 });

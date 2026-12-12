@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 class EmployeeFieldRequirementResource extends Resource
 {
@@ -157,7 +158,7 @@ class EmployeeFieldRequirementResource extends Resource
                                     // We're configuring for a function, check if it exists tenant-wide
                                     $conflict = $query->whereNull('employee_function_id')->first();
                                     if ($conflict) {
-                                        return new \Illuminate\Support\HtmlString('<span class="text-danger-600 font-semibold">⚠️ '.__('railsky.messages.field_already_tenant_wide').'</span>');
+                                        return new HtmlString('<span class="text-danger-600 font-semibold">⚠️ '.__('railsky.messages.field_already_tenant_wide').'</span>');
                                     }
                                 } else {
                                     // We're configuring tenant-wide, check if it exists for any function
@@ -165,7 +166,7 @@ class EmployeeFieldRequirementResource extends Resource
                                     if ($conflict) {
                                         $functionName = $conflict->employeeFunction?->name ?? __('railsky.labels.unknown_function');
 
-                                        return new \Illuminate\Support\HtmlString('<span class="text-danger-600 font-semibold">⚠️ '.__('railsky.messages.field_already_function_specific', ['function' => $functionName]).'</span>');
+                                        return new HtmlString('<span class="text-danger-600 font-semibold">⚠️ '.__('railsky.messages.field_already_function_specific', ['function' => $functionName]).'</span>');
                                     }
                                 }
 

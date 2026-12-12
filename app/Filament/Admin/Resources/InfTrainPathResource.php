@@ -20,6 +20,7 @@ use App\Models\InfVehicleType;
 use App\Services\InfLineAccessService;
 use App\Services\InfTravelTimeResolverService;
 use BackedEnum;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -33,6 +34,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Component;
 
 class InfTrainPathResource extends Resource
 {
@@ -148,10 +150,10 @@ class InfTrainPathResource extends Resource
                     ->label(t('railsky.infrastructure.train_path.labels.from_station'))
                     ->options(fn (Get $get) => $stationQuery((int) $get('to_station_id') ?: null))
                     ->searchable()
-                    ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
+                    ->required(fn (Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
                     ->dehydrated(false)
                     ->live()
-                    ->afterStateUpdated(function (Set $set, \Livewire\Component $livewire) {
+                    ->afterStateUpdated(function (Set $set, Component $livewire) {
                         $set('stops_json', '[]');
                         $livewire->dispatch('stopsClear');
                     }),
@@ -159,24 +161,24 @@ class InfTrainPathResource extends Resource
                     ->label(t('railsky.infrastructure.train_path.labels.to_station'))
                     ->options(fn (Get $get) => $stationQuery((int) $get('from_station_id') ?: null))
                     ->searchable()
-                    ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
+                    ->required(fn (Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
                     ->dehydrated(false)
                     ->live()
-                    ->afterStateUpdated(function (Set $set, \Livewire\Component $livewire) {
+                    ->afterStateUpdated(function (Set $set, Component $livewire) {
                         $set('stops_json', '[]');
                         $livewire->dispatch('stopsClear');
                     }),
                 Forms\Components\TimePicker::make('initial_departure_time')
                     ->label(t('railsky.infrastructure.train_path.labels.departure_from'))
                     ->seconds(false)
-                    ->required(fn (\Livewire\Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
+                    ->required(fn (Component $livewire) => $livewire instanceof Pages\CreateInfTrainPath)
                     ->dehydrated(false)
                     ->hintAction(
                         Actions\Action::make('calculate_stops')
                             ->label(t('railsky.infrastructure.train_path.labels.calculate_stops'))
                             ->icon('heroicon-o-calculator')
                             ->color('info')
-                            ->action(function (Get $get, Set $set, \Livewire\Component $livewire) {
+                            ->action(function (Get $get, Set $set, Component $livewire) {
                                 $fromId = (int) $get('from_station_id');
                                 $toId = (int) $get('to_station_id');
                                 $depTime = $get('initial_departure_time');
@@ -360,7 +362,7 @@ class InfTrainPathResource extends Resource
                     ->label(t('railsky.infrastructure.train_path.labels.check_conflicts'))
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('warning')
-                    ->action(function (Get $get, \Livewire\Component $livewire): void {
+                    ->action(function (Get $get, Component $livewire): void {
                         $stops = json_decode($get('stops_json') ?? '[]', true) ?: [];
                         $line = app(InfLineAccessService::class)->getActiveLine();
                         if (count($stops) < 2 || ! $line) {
@@ -385,7 +387,7 @@ class InfTrainPathResource extends Resource
                         $livewire->pendingConflictData = $conflictData;
                         $livewire->dispatch('openConflictModal')->self();
                     }),
-            ])->hidden(function (\Livewire\Component $livewire) {
+            ])->hidden(function (Component $livewire) {
                 // Only show on Create or Edit page
                 if (! ($livewire instanceof Pages\CreateInfTrainPath || $livewire instanceof Pages\EditInfTrainPath)) {
                     return true;
@@ -514,7 +516,7 @@ class InfTrainPathResource extends Resource
                         if (! $first) {
                             return (string) $count;
                         }
-                        $date = $first instanceof \Carbon\Carbon ? $first : \Carbon\Carbon::parse($first);
+                        $date = $first instanceof Carbon ? $first : Carbon::parse($first);
 
                         return "{$count} (ab {$date->format('d.m.Y')})";
                     }),

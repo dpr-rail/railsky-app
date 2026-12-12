@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\QualificationTypeResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\EmployeeFunction;
 use App\Models\QualificationType;
 use BackedEnum;
 use Filament\Actions;
@@ -11,12 +12,12 @@ use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
+use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -126,7 +127,7 @@ class QualificationTypeResource extends Resource
                         Forms\Components\Select::make('required_for_functions')
                             ->label(t('railsky.labels.required_for_functions'))
                             ->multiple()
-                            ->options(\App\Models\EmployeeFunction::pluck('name', 'id'))
+                            ->options(EmployeeFunction::pluck('name', 'id'))
                             ->searchable()
                             ->helperText(t('railsky.help.select_required_functions_qualification')),
                     ]),

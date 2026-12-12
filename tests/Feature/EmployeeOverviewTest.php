@@ -1,18 +1,29 @@
 <?php
 
+use App\Filament\Admin\Resources\EmployeeResource;
 use App\Filament\Admin\Resources\EmployeeResource\Pages\EmployeeOverview;
+use App\Filament\Admin\Resources\SecurityEventResource;
+use App\Models\AdditionalCertificate;
 use App\Models\AuthorityReport;
+use App\Models\AuthorityReportSetting;
+use App\Models\DrivingLicense;
 use App\Models\Employee;
 use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeFunction;
 use App\Models\EmployeeFunctionAssignment;
+use App\Models\EmployeeMonitoring;
 use App\Models\EmployeeQualification;
+use App\Models\EmployeeSuspension;
 use App\Models\InstalledModule;
 use App\Models\MedicalExamination;
 use App\Models\MedicalExaminationType;
 use App\Models\QualificationType;
+use App\Models\SecurityEvent;
+use App\Models\SecurityEventInvolvedPerson;
 use App\Models\Settings;
+use App\Models\SuspensionReason;
 use App\Models\User;
+use App\Services\AuthorityReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -58,7 +69,7 @@ it('renders the employee overview page without error', function () {
     $employee = Employee::factory()->create(['employee_number' => 'OVW-001']);
 
     $response = $this->actingAs($this->user)
-        ->get(\App\Filament\Admin\Resources\EmployeeResource::getUrl('overview', ['record' => $employee]));
+        ->get(EmployeeResource::getUrl('overview', ['record' => $employee]));
 
     $response->assertSuccessful();
 });
@@ -215,18 +226,18 @@ it('treats a missing expiry/due date on an existing record as ok, not "missing" 
     $suspendedQualification = EmployeeQualification::make(['status' => 'suspended', 'expiry_date' => null]);
     expect($ref->invoke($page, 'qualification', $suspendedQualification))->toBe('blocked');
 
-    $revokedLicense = \App\Models\DrivingLicense::make(['status' => 'revoked', 'expiry_date' => null]);
+    $revokedLicense = DrivingLicense::make(['status' => 'revoked', 'expiry_date' => null]);
     expect($ref->invoke($page, 'driving_license', $revokedLicense))->toBe('blocked');
 
     // Bug report: a fresh AdditionalCertificate is created with status "in_progress" (set via a
     // dedicated action, not directly editable) and no expiry_date yet — must not read as "Fehlt".
-    $inProgressCertificate = \App\Models\AdditionalCertificate::make(['status' => 'in_progress', 'expiry_date' => null]);
+    $inProgressCertificate = AdditionalCertificate::make(['status' => 'in_progress', 'expiry_date' => null]);
     expect($ref->invoke($page, 'additional_certificate', $inProgressCertificate))->toBe('pending');
 
-    $unfitExam = \App\Models\MedicalExamination::make(['result' => 'unfit', 'next_examination_date' => null]);
+    $unfitExam = MedicalExamination::make(['result' => 'unfit', 'next_examination_date' => null]);
     expect($ref->invoke($page, 'medical_examination', $unfitExam))->toBe('blocked');
 
-    $cancelledMonitoring = \App\Models\EmployeeMonitoring::make(['status' => 'cancelled', 'end_date' => null]);
+    $cancelledMonitoring = EmployeeMonitoring::make(['status' => 'cancelled', 'end_date' => null]);
     expect($ref->invoke($page, 'monitoring', $cancelledMonitoring))->toBe('ok');
 });
 
@@ -249,7 +260,7 @@ it('adds, edits and deletes a record via the generic modal actions without leavi
     // only one pre-filled by the action); action_plan's other required field is "status".
     $test->callAction('addRecord', data: [
         'title' => 'Test-Aktionsplan',
-        'status' => \App\Models\EmployeeActionPlan::STATUS_PENDING,
+        'status' => EmployeeActionPlan::STATUS_PENDING,
     ], arguments: [
         'category' => 'action_plan',
         'employeeId' => $employee->id,
@@ -384,7 +395,7 @@ it('defaults start_date to today and suspended_by to the current user\'s employe
     $this->user->assignRole('hr_manager');
     $this->user->update(['employee_id' => $suspendingEmployee->id]);
 
-    $reason = \App\Models\SuspensionReason::create(['code' => 'SR-1', 'name' => 'Test-Grund', 'category' => 'disciplinary', 'severity_level' => 'medium', 'is_active' => true]);
+    $reason = SuspensionReason::create(['code' => 'SR-1', 'name' => 'Test-Grund', 'category' => 'disciplinary', 'severity_level' => 'medium', 'is_active' => true]);
 
     Permission::findOrCreate('create_employee_suspension', 'web');
     $this->user->givePermissionTo('create_employee_suspension');
@@ -406,7 +417,7 @@ it('defaults start_date to today and suspended_by to the current user\'s employe
             'functionAssignmentId' => null,
         ])->assertHasNoActionErrors();
 
-    $suspension = \App\Models\EmployeeSuspension::where('employee_id', $employee->id)->firstOrFail();
+    $suspension = EmployeeSuspension::where('employee_id', $employee->id)->firstOrFail();
 
     expect($suspension->suspended_by_employee_id)->toBe($suspendingEmployee->id)
         ->and($suspension->start_date->isToday())->toBeTrue();
@@ -432,7 +443,7 @@ it('does not report "missing" on the aggregate Status tab for an existing but da
         'is_active' => true,
     ]);
 
-    \App\Models\AdditionalCertificate::create([
+    AdditionalCertificate::create([
         'employee_id' => $employee->id,
         'status' => 'in_progress',
         'issue_date' => now(),
@@ -456,7 +467,7 @@ it('composes the authority report subject from Meldungsart, Mitarbeitername and 
         'expiry_date' => now()->addYears(9),
     ]);
 
-    $subject = app(\App\Services\AuthorityReportService::class)
+    $subject = app(AuthorityReportService::class)
         ->generateSubject(AuthorityReport::TYPE_EMPLOYMENT_START, $employee->fresh());
 
     expect($subject)->toBe('Aufnahme einer Beschäftigung - Erika Musterfrau - DE-99887766');
@@ -522,7 +533,7 @@ it('applies each category\'s create-only fields that have no form component, sam
         'code' => 'personal_drivermanagement', 'name' => 'x',
         'item_type' => InstalledModule::TYPE_FEATURE, 'parent_module_code' => 'personal_management', 'is_enabled' => true,
     ]);
-    \App\Models\AuthorityReportSetting::create([
+    AuthorityReportSetting::create([
         'authority_email' => 'behoerde@example.test',
         'competence_check_interval_months' => 36,
         'retention_period_years' => 10,
@@ -537,7 +548,7 @@ it('applies each category\'s create-only fields that have no form component, sam
     $test->callAction('addRecord', data: ['issue_date' => now()->format('Y-m-d')], arguments: [
         'category' => 'additional_certificate', 'employeeId' => $employee->id, 'functionAssignmentId' => null,
     ])->assertHasNoActionErrors();
-    $certificate = \App\Models\AdditionalCertificate::where('employee_id', $employee->id)->firstOrFail();
+    $certificate = AdditionalCertificate::where('employee_id', $employee->id)->firstOrFail();
     expect($certificate->status)->toBe('in_progress');
 
     // authority_report: email_to has no form field either — without it "jetzt absenden" has no recipient.
@@ -548,7 +559,7 @@ it('applies each category\'s create-only fields that have no form component, sam
     expect($report->email_to)->toBe('behoerde@example.test');
 
     // suspension: created_by has no form field.
-    $reason = \App\Models\SuspensionReason::create(['code' => 'SR-2', 'name' => 'Grund', 'category' => 'disciplinary', 'severity_level' => 'medium', 'is_active' => true]);
+    $reason = SuspensionReason::create(['code' => 'SR-2', 'name' => 'Grund', 'category' => 'disciplinary', 'severity_level' => 'medium', 'is_active' => true]);
     $supervisor = Employee::factory()->create();
     $test->callAction('addRecord', data: [
         'suspension_reason_id' => $reason->id, 'severity_level' => 'medium', 'status' => 'pending',
@@ -556,7 +567,7 @@ it('applies each category\'s create-only fields that have no form component, sam
     ], arguments: [
         'category' => 'suspension', 'employeeId' => $employee->id, 'functionAssignmentId' => null,
     ])->assertHasNoActionErrors();
-    $suspension = \App\Models\EmployeeSuspension::where('employee_id', $employee->id)->firstOrFail();
+    $suspension = EmployeeSuspension::where('employee_id', $employee->id)->firstOrFail();
     expect($suspension->created_by)->toBe($this->user->id);
 });
 
@@ -564,7 +575,7 @@ it('removes only this employee\'s involvement in a security event, not the event
     $employee = Employee::factory()->create();
     $otherEmployee = Employee::factory()->create();
 
-    $event = \App\Models\SecurityEvent::create(['title' => 'Test-Ereignis', 'occurrence_date' => now()]);
+    $event = SecurityEvent::create(['title' => 'Test-Ereignis', 'occurrence_date' => now()]);
     $event->involvedPersons()->create(['employee_id' => $employee->id, 'involvement_type' => 'witness']);
     $event->involvedPersons()->create(['employee_id' => $otherEmployee->id, 'involvement_type' => 'witness']);
 
@@ -577,9 +588,9 @@ it('removes only this employee\'s involvement in a security event, not the event
         ->call('openRemoveSecurityEventInvolvementModal', $employee->id, $event->id)
         ->call('callMountedAction');
 
-    expect(\App\Models\SecurityEventInvolvedPerson::where('security_event_id', $event->id)->where('employee_id', $employee->id)->exists())->toBeFalse()
-        ->and(\App\Models\SecurityEventInvolvedPerson::where('security_event_id', $event->id)->where('employee_id', $otherEmployee->id)->exists())->toBeTrue()
-        ->and(\App\Models\SecurityEvent::find($event->id))->not->toBeNull();
+    expect(SecurityEventInvolvedPerson::where('security_event_id', $event->id)->where('employee_id', $employee->id)->exists())->toBeFalse()
+        ->and(SecurityEventInvolvedPerson::where('security_event_id', $event->id)->where('employee_id', $otherEmployee->id)->exists())->toBeTrue()
+        ->and(SecurityEvent::find($event->id))->not->toBeNull();
 });
 
 it('pre-fills the security event create form from employee_id/employee_function_assignment_id query params', function () {
@@ -594,7 +605,7 @@ it('pre-fills the security event create form from employee_id/employee_function_
     Permission::findOrCreate('create_security_event', 'web');
     $this->user->givePermissionTo(['view_security_event', 'create_security_event']);
 
-    $this->actingAs($this->user)->get(\App\Filament\Admin\Resources\SecurityEventResource::getUrl('create', [
+    $this->actingAs($this->user)->get(SecurityEventResource::getUrl('create', [
         'employee_id' => $employee->id,
         'employee_function_assignment_id' => $assignment->id,
     ]))->assertSuccessful();

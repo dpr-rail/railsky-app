@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\TrainingAssignmentResource\Pages;
 use App\Filament\Admin\Resources\TrainingAssignmentResource\RelationManagers;
 use App\Filament\Concerns\HasActiveDivisionScope;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\DeploymentLocation;
 use App\Models\TrainingAssignment;
 use App\Services\TrainingAssignmentService;
 use App\Services\TrainingProgressService;
@@ -119,7 +120,7 @@ class TrainingAssignmentResource extends Resource
                     ->description(t('railsky.training.help.deployment_locations_description'))
                     ->schema([
                         Forms\Components\Select::make('deployment_location_ids')
-                            ->options(fn () => \App\Models\DeploymentLocation::active()->pluck('name', 'id'))
+                            ->options(fn () => DeploymentLocation::active()->pluck('name', 'id'))
                             ->multiple()
                             ->searchable()
                             ->preload()

@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\AuthorityReportResource\Pages;
 
 use App\Filament\Admin\Resources\AuthorityReportResource;
 use App\Models\AuthorityReport;
+use App\Models\Settings;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +51,7 @@ class CreateAuthorityReport extends CreateRecord
         $data['status'] = AuthorityReport::STATUS_DRAFT;
 
         // Generate email addresses from settings
-        $settings = \App\Models\Settings::current()->authorityReportSettings;
+        $settings = Settings::current()->authorityReportSettings;
         if ($settings) {
             $data['email_to'] = $settings->authority_email;
             $data['email_from'] = Auth::user()->email;

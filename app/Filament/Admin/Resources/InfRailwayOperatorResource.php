@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\InfRailwayOperatorResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfRailwayOperator;
+use App\Models\Settings;
 use App\Services\ReservailSyncService;
 use BackedEnum;
 use Filament\Actions;
@@ -127,7 +128,7 @@ class InfRailwayOperatorResource extends Resource
                     ->color('warning')
                     ->action(function (InfRailwayOperator $record) {
                         try {
-                            app(ReservailSyncService::class)->syncRailwayOperator($record, \App\Models\Settings::current());
+                            app(ReservailSyncService::class)->syncRailwayOperator($record, Settings::current());
                             $record->refresh();
                             Notification::make()->success()
                                 ->title(__('railsky.infrastructure.railway_operator.messages.synced'))

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\ZlbPdfService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -90,7 +92,7 @@ class ZlbBook extends Model
         ]);
 
         // Generate PDF asynchronously
-        dispatch(fn () => app(\App\Services\ZlbPdfService::class)->generateForBook($this));
+        dispatch(fn () => app(ZlbPdfService::class)->generateForBook($this));
     }
 
     public function getNextSequenceNumber(): int
@@ -112,7 +114,7 @@ class ZlbBook extends Model
         return ($this->commands()->max('sequence_number') ?? 0) + 1;
     }
 
-    public function getActiveSectionLocks(): \Illuminate\Database\Eloquent\Collection
+    public function getActiveSectionLocks(): Collection
     {
         return $this->sectionLocks()->where('status', 'active')->get();
     }

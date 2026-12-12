@@ -7,6 +7,7 @@ use App\Filament\Concerns\HasModuleAccess;
 use App\Models\EmailLog;
 use BackedEnum;
 use Filament\Actions;
+use Filament\Forms\Components\DatePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -157,8 +158,8 @@ class EmailLogResource extends Resource
                     ]),
                 Tables\Filters\Filter::make('sent_at')
                     ->form([
-                        \Filament\Forms\Components\DatePicker::make('from')->label(t('railsky.labels.date_from')),
-                        \Filament\Forms\Components\DatePicker::make('until')->label(t('railsky.labels.date_until')),
+                        DatePicker::make('from')->label(t('railsky.labels.date_from')),
+                        DatePicker::make('until')->label(t('railsky.labels.date_until')),
                     ])
                     ->query(function ($query, array $data) {
                         return $query

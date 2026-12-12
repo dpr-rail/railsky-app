@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\ExamSessionResource\RelationManagers;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
@@ -14,7 +15,7 @@ class ExaminersRelationManager extends RelationManager
 {
     protected static string $relationship = 'examiners';
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.training.labels.examiners');
     }

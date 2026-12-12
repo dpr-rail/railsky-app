@@ -8,6 +8,7 @@ use App\Models\InfDefectSeverityType;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -131,7 +132,7 @@ class InfDefectSeverityTypeResource extends Resource
                     ->before(function ($record, $action) {
                         if ($record->defects()->exists()) {
                             $action->cancel();
-                            \Filament\Notifications\Notification::make()
+                            Notification::make()
                                 ->danger()
                                 ->title(__('railsky.notifications.not_deletable'))
                                 ->body(__('railsky.notifications.defect_severity_type_in_use'))

@@ -25,6 +25,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
@@ -469,7 +470,7 @@ class InfInspectionExecutionResource extends Resource
                         if ($hasExistingSignature) {
                             $fieldSchema[] = Forms\Components\Placeholder::make("criteria.{$index}.existing_signature")
                                 ->label(Translation::getTranslation('railsky.labels.existing_signature', 'Vorhandene Unterschrift'))
-                                ->content(new \Illuminate\Support\HtmlString(
+                                ->content(new HtmlString(
                                     '<img src="data:image/png;base64,'.$defaultValue.'" style="max-width: 300px; border: 1px solid #ccc; padding: 5px;" />'
                                 ));
                         }
@@ -823,7 +824,7 @@ class InfInspectionExecutionResource extends Resource
     protected static function buildChecklistItemFields(
         InfInspectionChecklistItem $item,
         int $elementId,
-        \Illuminate\Support\Collection $existingResults,
+        Collection $existingResults,
         int $executionId
     ): array {
         $key = "cl_{$item->id}_{$elementId}";

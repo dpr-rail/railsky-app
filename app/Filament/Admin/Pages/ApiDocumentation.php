@@ -3,6 +3,8 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\ApiKey;
+use App\Models\Settings;
 use Filament\Pages\Page;
 
 class ApiDocumentation extends Page
@@ -51,17 +53,17 @@ class ApiDocumentation extends Page
 
     public function canAccessPersonnelApi(): bool
     {
-        return \App\Models\Settings::current()->hasModule('personal_management');
+        return Settings::current()->hasModule('personal_management');
     }
 
     public function canAccessInfrastructureApi(): bool
     {
-        return \App\Models\Settings::current()->hasModule('infrastructure_module');
+        return Settings::current()->hasModule('infrastructure_module');
     }
 
     public function hasApiKey(): bool
     {
-        return \App\Models\ApiKey::where('is_active', true)
+        return ApiKey::where('is_active', true)
             ->exists();
     }
 

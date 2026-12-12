@@ -236,7 +236,7 @@ class ApiKey extends Model
             $apiFeatureCode = $this->getApiFeatureCode($moduleCode);
 
             // Check if the installation has this API feature enabled
-            if (\App\Models\Settings::current()->hasFeature($apiFeatureCode)) {
+            if (Settings::current()->hasFeature($apiFeatureCode)) {
                 $authorizedModules[] = $moduleCode;
             }
         }

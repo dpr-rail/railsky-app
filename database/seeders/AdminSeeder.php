@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 class AdminSeeder extends Seeder
@@ -22,7 +23,7 @@ class AdminSeeder extends Seeder
         $email = env('ADMIN_EMAIL', 'admin@railsky.app');
         $envPassword = env('ADMIN_PASSWORD');
         $isGenerated = empty($envPassword);
-        $password = $isGenerated ? \Illuminate\Support\Str::password(20) : $envPassword;
+        $password = $isGenerated ? Str::password(20) : $envPassword;
 
         $admin = User::firstOrCreate(
             ['email' => $email],

@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\QualificationTypeResource;
+use App\Models\QualificationType;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -16,10 +17,10 @@ class QualificationTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\QualificationType::class;
+        $modelClass = QualificationType::class;
 
         return $table
-            ->query(\App\Models\QualificationType::query())
+            ->query(QualificationType::query())
             ->modelLabel('Qualifikationstyp')
             ->pluralModelLabel('Qualifikationstypen')
             ->columns([

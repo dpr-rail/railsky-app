@@ -6,15 +6,19 @@ use App\Filament\Concerns\HasModuleAccess;
 use App\Models\SavedReport;
 use App\Reporting\DashboardTargets;
 use App\Reporting\DatasetRegistry;
+use App\Reporting\Field;
+use App\Reporting\FieldValueService;
 use App\Reporting\ReportDefinitionValidator;
 use App\Reporting\ReportRunner;
 use App\Reporting\ReportTemplates;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
+use Spatie\Permission\Models\Role;
 
 /**
  * Graphical pivot / chart designer. All state lives in the Alpine component
@@ -45,9 +49,9 @@ class ReportBuilder extends Page
     public ?string $template = null;
 
     /** The designer needs the full page width (field list, four zones and the preview side by side). */
-    public function getMaxContentWidth(): \Filament\Support\Enums\Width|string|null
+    public function getMaxContentWidth(): Width|string|null
     {
-        return \Filament\Support\Enums\Width::Full;
+        return Width::Full;
     }
 
     public static function getNavigationIcon(): ?string
@@ -138,12 +142,12 @@ class ReportBuilder extends Page
         $this->skipRender();
         $ds = app(DatasetRegistry::class)->find($dataset);
 
-        if (! $ds || $ds->field($field)?->type !== \App\Reporting\Field::TYPE_DIMENSION) {
+        if (! $ds || $ds->field($field)?->type !== Field::TYPE_DIMENSION) {
             return ['values' => [], 'more' => false, 'error' => __('railsky.pages.report_builder.unknown_dataset')];
         }
 
         try {
-            return app(\App\Reporting\FieldValueService::class)->distinct($ds, $field, mb_substr(trim($search), 0, 100));
+            return app(FieldValueService::class)->distinct($ds, $field, mb_substr(trim($search), 0, 100));
         } catch (\Throwable $e) {
             report($e);
 
@@ -163,7 +167,7 @@ class ReportBuilder extends Page
 
         try {
             // Store the validated, normalized definition — never the raw client payload.
-            $definition = app(\App\Reporting\ReportDefinitionValidator::class)->validate((array) ($payload['definition'] ?? []), $dataset);
+            $definition = app(ReportDefinitionValidator::class)->validate((array) ($payload['definition'] ?? []), $dataset);
         } catch (ValidationException $e) {
             return ['error' => collect($e->errors())->flatten()->first()];
         }
@@ -189,7 +193,7 @@ class ReportBuilder extends Page
     /** @return list<string> */
     public function roles(): array
     {
-        return \Spatie\Permission\Models\Role::query()->orderBy('name')->pluck('name')->all();
+        return Role::query()->orderBy('name')->pluck('name')->all();
     }
 
     /** Owner only. Sharing never widens data access: viewers run the report with their own permissions. */

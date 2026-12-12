@@ -162,5 +162,5 @@ it('log() does not throw when audit write fails', function () {
     $model = new Employee;
     // $model->id is null; AuditLog::create will store auditable_id = null which is allowed
 
-    expect(fn () => $this->service->log('created', $model, [], []))->not->toThrow(\Throwable::class);
+    expect(fn () => $this->service->log('created', $model, [], []))->not->toThrow(Throwable::class);
 });

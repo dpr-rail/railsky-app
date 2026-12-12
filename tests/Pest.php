@@ -1,6 +1,11 @@
 <?php
 
+use App\Models\Employee;
+use App\Models\Settings;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /*
@@ -52,9 +57,9 @@ expect()->extend('toBeActive', function () {
 |--------------------------------------------------------------------------
 */
 
-function createTenant(array $attributes = []): \App\Models\Settings
+function createTenant(array $attributes = []): Settings
 {
-    $settings = \App\Models\Settings::current();
+    $settings = Settings::current();
     if (! empty($attributes)) {
         $settings->update($attributes);
     }
@@ -62,8 +67,8 @@ function createTenant(array $attributes = []): \App\Models\Settings
     // TODO(Phase 4): many tables still have a NOT NULL tenant_id FK pointing at the
     // legacy "tenants" table (schema consolidation not done yet). Insert a matching
     // stub row so those FK constraints don't break tests until Phase 4 removes them.
-    if (\Illuminate\Support\Facades\Schema::hasTable('tenants')) {
-        \Illuminate\Support\Facades\DB::table('tenants')->updateOrInsert(
+    if (Schema::hasTable('tenants')) {
+        DB::table('tenants')->updateOrInsert(
             ['id' => $settings->id],
             [
                 'name' => $settings->name ?: 'Railsky',
@@ -80,12 +85,12 @@ function createTenant(array $attributes = []): \App\Models\Settings
     return $settings;
 }
 
-function createUser(array $attributes = []): \App\Models\User
+function createUser(array $attributes = []): User
 {
-    return \App\Models\User::factory()->create($attributes);
+    return User::factory()->create($attributes);
 }
 
-function actingAsTenantAdmin(?\App\Models\Settings $tenant = null): \App\Models\User
+function actingAsTenantAdmin(?Settings $tenant = null): User
 {
     $tenant = $tenant ?? createTenant();
     $user = createUser([]);
@@ -98,7 +103,7 @@ function actingAsTenantAdmin(?\App\Models\Settings $tenant = null): \App\Models\
     return $user;
 }
 
-function createEmployee(array $attributes = []): \App\Models\Employee
+function createEmployee(array $attributes = []): Employee
 {
-    return \App\Models\Employee::factory()->create($attributes);
+    return Employee::factory()->create($attributes);
 }

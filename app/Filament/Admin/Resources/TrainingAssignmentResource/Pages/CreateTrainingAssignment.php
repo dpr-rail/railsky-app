@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\TrainingAssignmentResource\Pages;
 use App\Filament\Admin\Resources\TrainingAssignmentResource;
 use App\Services\TrainingAssignmentService;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
 
 class CreateTrainingAssignment extends CreateRecord
 {
@@ -17,7 +18,7 @@ class CreateTrainingAssignment extends CreateRecord
         return $data;
     }
 
-    protected function handleRecordCreation(array $data): \Illuminate\Database\Eloquent\Model
+    protected function handleRecordCreation(array $data): Model
     {
         $service = app(TrainingAssignmentService::class);
 

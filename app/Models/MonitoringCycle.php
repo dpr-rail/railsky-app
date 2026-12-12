@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasFunctionRequirement;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -69,7 +70,7 @@ class MonitoringCycle extends Model
         return $query->where('is_active', true);
     }
 
-    public function getNextDueDateForEmployee(Employee $employee): ?\Carbon\Carbon
+    public function getNextDueDateForEmployee(Employee $employee): ?Carbon
     {
         $lastMonitoring = $this->employeeMonitorings()
             ->where('employee_id', $employee->id)

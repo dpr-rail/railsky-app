@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\EventTypeResource;
+use App\Models\EventType;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -16,10 +17,10 @@ class EventTypesTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\EventType::class;
+        $modelClass = EventType::class;
 
         return $table
-            ->query(\App\Models\EventType::query())
+            ->query(EventType::query())
             ->modelLabel('Ereignistyp')
             ->pluralModelLabel('Ereignistypen')
             ->columns([

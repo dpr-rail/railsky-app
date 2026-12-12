@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\SecurityEventResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\EmployeeFunctionAssignment;
 use App\Models\SecurityEvent;
 use BackedEnum;
 use Filament\Actions;
@@ -12,12 +13,12 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Schema;
-use Filament\Tables;
 // use Filament\Actions\ViewAction;
 // use Filament\Actions\EditAction;
 // use Filament\Actions\DeleteAction;
 // use Filament\Actions\BulkActionGroup;
 // use Filament\Actions\DeleteBulkAction;
+use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -198,7 +199,7 @@ class SecurityEventResource extends Resource
                                                     ->label(t('railsky.labels.affected_function'))
                                                     ->helperText(t('railsky.help.affected_function'))
                                                     ->options(fn (callable $get) => $get('employee_id')
-                                                        ? \App\Models\EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
+                                                        ? EmployeeFunctionAssignment::where('employee_id', $get('employee_id'))
                                                             ->active()
                                                             ->with('employeeFunction')
                                                             ->get()

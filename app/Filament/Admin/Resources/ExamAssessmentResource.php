@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\ExamAssessmentResource\Pages;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\ExamAssessment;
+use App\Models\ExamAssessmentForm;
 use BackedEnum;
 use Filament\Actions;
 use Filament\Forms;
@@ -209,7 +210,7 @@ class ExamAssessmentResource extends Resource
     public static function withDerivedResult(array $data): array
     {
         $form = isset($data['exam_assessment_form_id'])
-            ? \App\Models\ExamAssessmentForm::find($data['exam_assessment_form_id'])
+            ? ExamAssessmentForm::find($data['exam_assessment_form_id'])
             : null;
 
         if ($form) {

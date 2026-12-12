@@ -3,8 +3,13 @@
 namespace App\Filament\Admin\Resources\EmployeeFieldRequirementResource\Pages;
 
 use App\Filament\Admin\Resources\EmployeeFieldRequirementResource;
+use App\Models\EmployeeFieldRequirement;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class ListEmployeeFieldRequirements extends ListRecords
 {
@@ -23,14 +28,14 @@ class ListEmployeeFieldRequirements extends ListRecords
         ];
     }
 
-    protected function getTableQuery(): ?\Illuminate\Database\Eloquent\Builder
+    protected function getTableQuery(): ?Builder
     {
         // Override to bypass Filament's authorization filtering
         // Return ALL records - authorization is handled at resource level
-        return \App\Models\EmployeeFieldRequirement::query()->with('employeeFunction');
+        return EmployeeFieldRequirement::query()->with('employeeFunction');
     }
 
-    public function getTableRecords(): \Illuminate\Support\Collection|\Illuminate\Contracts\Pagination\Paginator|\Illuminate\Contracts\Pagination\CursorPaginator
+    public function getTableRecords(): Collection|Paginator|CursorPaginator
     {
         // Bypass parent::getTableRecords() completely to avoid authorization filtering
         // Get the query and paginate manually

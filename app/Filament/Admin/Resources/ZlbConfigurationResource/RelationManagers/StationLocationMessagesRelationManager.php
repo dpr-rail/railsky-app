@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\ZlbConfigurationResource\RelationManagers;
 
+use App\Models\ZlbConfiguration;
 use App\Models\ZlbStationConfig;
 use Filament\Actions;
 use Filament\Forms;
@@ -10,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Manages predefined free-text messages per Zuglaufstelle, selectable to pre-fill a
@@ -21,14 +23,14 @@ class StationLocationMessagesRelationManager extends RelationManager
 
     protected static bool $isLazy = false;
 
-    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('railsky.zlb.relations.station_location_messages');
     }
 
     public function form(Schema $schema): Schema
     {
-        /** @var \App\Models\ZlbConfiguration $configuration */
+        /** @var ZlbConfiguration $configuration */
         $configuration = $this->ownerRecord;
 
         return $schema->components([

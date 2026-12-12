@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\InfElementTypeResource\Pages;
+use App\Filament\Admin\Resources\InfElementTypeResource\RelationManagers\TypeAttributesRelationManager;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Forms\Components\SvgEditor;
 use App\Models\InfElementType;
@@ -429,7 +430,7 @@ class InfElementTypeResource extends Resource
     public static function getRelations(): array
     {
         return [
-            \App\Filament\Admin\Resources\InfElementTypeResource\RelationManagers\TypeAttributesRelationManager::class,
+            TypeAttributesRelationManager::class,
         ];
     }
 

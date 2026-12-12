@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class TrainingManagerFunctionAssignmentResource extends Resource
 {
@@ -63,7 +64,7 @@ class TrainingManagerFunctionAssignmentResource extends Resource
                             ->options(function () {
                                 try {
                                     return User::role('TrainingManager')->pluck('name', 'id');
-                                } catch (\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+                                } catch (RoleDoesNotExist $e) {
                                     return [];
                                 }
                             })
@@ -121,7 +122,7 @@ class TrainingManagerFunctionAssignmentResource extends Resource
                     ->options(function () {
                         try {
                             return User::role('TrainingManager')->pluck('name', 'id');
-                        } catch (\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+                        } catch (RoleDoesNotExist $e) {
                             return [];
                         }
                     })

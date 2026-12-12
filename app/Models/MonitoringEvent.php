@@ -125,7 +125,7 @@ class MonitoringEvent extends Model
     /**
      * Calculate the due date for this event within a specific monitoring period
      */
-    public function calculateDueDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
+    public function calculateDueDate(Carbon $monitoringStartDate, Carbon $monitoringEndDate): ?Carbon
     {
         switch ($this->scheduling_type) {
             case 'absolute':
@@ -144,7 +144,7 @@ class MonitoringEvent extends Model
         }
     }
 
-    private function calculateRelativeDueDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
+    private function calculateRelativeDueDate(Carbon $monitoringStartDate, Carbon $monitoringEndDate): ?Carbon
     {
         if ($this->due_after_days && $this->due_before_days) {
             $afterDate = $monitoringStartDate->copy()->addDays($this->due_after_days);
@@ -162,7 +162,7 @@ class MonitoringEvent extends Model
         return $monitoringStartDate->copy()->addDays($totalDays / 2);
     }
 
-    private function calculateAbsoluteDueDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
+    private function calculateAbsoluteDueDate(Carbon $monitoringStartDate, Carbon $monitoringEndDate): ?Carbon
     {
         $allDates = $this->calculateAllAbsoluteDueDates($monitoringStartDate, $monitoringEndDate);
 
@@ -172,7 +172,7 @@ class MonitoringEvent extends Model
     /**
      * Calculate all occurrences of this absolute event within the monitoring period
      */
-    public function calculateAllAbsoluteDueDates(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): array
+    public function calculateAllAbsoluteDueDates(Carbon $monitoringStartDate, Carbon $monitoringEndDate): array
     {
         if (! $this->absolute_month) {
             return [];
@@ -208,7 +208,7 @@ class MonitoringEvent extends Model
     /**
      * Calculate the absolute window start date for this event within a specific monitoring period
      */
-    public function calculateAbsoluteWindowStartDate(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): ?\Carbon\Carbon
+    public function calculateAbsoluteWindowStartDate(Carbon $monitoringStartDate, Carbon $monitoringEndDate): ?Carbon
     {
         $allDates = $this->calculateAllAbsoluteWindowStartDates($monitoringStartDate, $monitoringEndDate);
 
@@ -218,7 +218,7 @@ class MonitoringEvent extends Model
     /**
      * Calculate all occurrences of absolute window start dates within the monitoring period
      */
-    public function calculateAllAbsoluteWindowStartDates(\Carbon\Carbon $monitoringStartDate, \Carbon\Carbon $monitoringEndDate): array
+    public function calculateAllAbsoluteWindowStartDates(Carbon $monitoringStartDate, Carbon $monitoringEndDate): array
     {
         if (! $this->absolute_window_start_month) {
             return [];
@@ -246,7 +246,7 @@ class MonitoringEvent extends Model
         return $possibleDates;
     }
 
-    public function calculateAbsoluteWindowStartDateForYear(int $year): ?\Carbon\Carbon
+    public function calculateAbsoluteWindowStartDateForYear(int $year): ?Carbon
     {
         if (! $this->absolute_window_start_month) {
             return null;
@@ -279,7 +279,7 @@ class MonitoringEvent extends Model
         }
     }
 
-    public function calculateAbsoluteDateForYear(int $year): ?\Carbon\Carbon
+    public function calculateAbsoluteDateForYear(int $year): ?Carbon
     {
         if (! $this->absolute_month) {
             return null;
@@ -289,7 +289,7 @@ class MonitoringEvent extends Model
             switch ($this->absolute_day_type) {
                 case 'date':
                     if ($this->absolute_day) {
-                        return \Carbon\Carbon::createFromDate($year, $this->absolute_month, $this->absolute_day);
+                        return Carbon::createFromDate($year, $this->absolute_month, $this->absolute_day);
                     }
                     break;
 
@@ -307,10 +307,10 @@ class MonitoringEvent extends Model
         return null;
     }
 
-    private function calculateNthWeekdayOfMonth(int $year, int $month, int $weekday, int $occurrence): ?\Carbon\Carbon
+    private function calculateNthWeekdayOfMonth(int $year, int $month, int $weekday, int $occurrence): ?Carbon
     {
         // Create first day of month
-        $date = \Carbon\Carbon::createFromDate($year, $month, 1);
+        $date = Carbon::createFromDate($year, $month, 1);
 
         if ($occurrence > 0) {
             // Positive occurrence (1st, 2nd, 3rd, 4th)

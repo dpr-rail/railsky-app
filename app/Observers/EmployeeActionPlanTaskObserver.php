@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\EmployeeActionPlan;
 use App\Models\EmployeeActionPlanTask;
 
 class EmployeeActionPlanTaskObserver
@@ -62,7 +63,7 @@ class EmployeeActionPlanTaskObserver
      */
     protected function updateActionPlanCounts(int $actionPlanId): void
     {
-        $actionPlan = \App\Models\EmployeeActionPlan::find($actionPlanId);
+        $actionPlan = EmployeeActionPlan::find($actionPlanId);
 
         if ($actionPlan) {
             $actionPlan->total_tasks = $actionPlan->tasks()->count();

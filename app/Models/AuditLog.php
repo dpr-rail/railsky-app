@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,12 +64,12 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function scopeForModel(\Illuminate\Database\Eloquent\Builder $query, string $type, int|string $id): \Illuminate\Database\Eloquent\Builder
+    public function scopeForModel(Builder $query, string $type, int|string $id): Builder
     {
         return $query->where('auditable_type', $type)->where('auditable_id', $id);
     }
 
-    public function scopeEvent(\Illuminate\Database\Eloquent\Builder $query, string $event): \Illuminate\Database\Eloquent\Builder
+    public function scopeEvent(Builder $query, string $event): Builder
     {
         return $query->where('event', $event);
     }

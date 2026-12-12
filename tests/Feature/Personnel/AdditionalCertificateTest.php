@@ -4,6 +4,7 @@ use App\Models\AdditionalCertificate;
 use App\Models\Employee;
 use App\Models\OperationalDivision;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 
 beforeEach(function () {
     $this->tenant = createTenant();
@@ -302,7 +303,7 @@ it('only one valid certificate per employee allowed', function () {
     // Try to create second valid certificate - should fail due to unique constraint
     $exceptionThrown = false;
     try {
-        \DB::beginTransaction();
+        DB::beginTransaction();
         AdditionalCertificate::create([
             'employee_id' => $this->employee->id,
             'certificate_number' => 'AC-2025-019',
@@ -310,9 +311,9 @@ it('only one valid certificate per employee allowed', function () {
             'expiry_date' => now()->addYears(5),
             'status' => 'valid',
         ]);
-        \DB::commit();
-    } catch (\Illuminate\Database\QueryException $e) {
-        \DB::rollBack();
+        DB::commit();
+    } catch (QueryException $e) {
+        DB::rollBack();
         $exceptionThrown = true;
         // SQLite: "UNIQUE constraint failed: …", PostgreSQL: "unique constraint …"
         expect($e->getMessage())->toMatch('/unique|duplicate key/i');

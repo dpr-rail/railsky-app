@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\MedicalExaminationTypes\Tables;
 use Filament\Actions;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class MedicalExaminationTypesTable
@@ -62,20 +63,20 @@ class MedicalExaminationTypesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                \Filament\Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->label(t('railsky.labels.type'))
                     ->options([
                         'medical' => __('railsky.options.examination_type.medical_short'),
                         'psychological' => __('railsky.options.examination_type.psychological_short'),
                         'combined' => __('railsky.options.examination_type.combined_short'),
                     ]),
-                \Filament\Tables\Filters\SelectFilter::make('is_active')
+                SelectFilter::make('is_active')
                     ->label(t('railsky.fields.status'))
                     ->options([
                         '1' => __('railsky.options.status.active'),
                         '0' => __('railsky.options.status.inactive'),
                     ]),
-                \Filament\Tables\Filters\SelectFilter::make('is_mandatory')
+                SelectFilter::make('is_mandatory')
                     ->label(t('railsky.labels.mandatory_examination'))
                     ->options([
                         '1' => __('railsky.labels.yes'),

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Models\Settings;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -19,7 +20,7 @@ class TimetableRecipientsSettingsForm extends Component implements HasForms
     public function mount(): void
     {
         $this->form->fill([
-            'timetable_recipients' => \App\Models\Settings::current()->timetable_recipients ?? [],
+            'timetable_recipients' => Settings::current()->timetable_recipients ?? [],
         ]);
     }
 
@@ -53,7 +54,7 @@ class TimetableRecipientsSettingsForm extends Component implements HasForms
     {
         $data = $this->form->getState();
 
-        \App\Models\Settings::current()->update([
+        Settings::current()->update([
             'timetable_recipients' => $data['timetable_recipients'] ?? [],
         ]);
 

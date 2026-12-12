@@ -1,11 +1,13 @@
 <?php
 
+use App\Filament\Admin\Resources\EmployeeMonitoringResource;
 use App\Models\InstalledModule;
 use App\Models\Settings;
 use App\Models\User;
 use App\Services\ModuleAccessService;
 use Database\Seeders\InstalledModuleSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Permission\Models\Role;
 
 /**
  * Verifies User::canAccessPanel() lets any active user log in (not just
@@ -31,7 +33,7 @@ it('lets an active non-admin user into the panel, but not a gated resource witho
 it('lets an active non-admin user reach a resource once granted the matching permission', function () {
     (new RolesAndPermissionsSeeder)->run();
 
-    $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'employee_viewer', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => 'employee_viewer', 'guard_name' => 'web']);
     $role->syncPermissions(['view_employee']);
 
     $user = User::factory()->create(['user_type' => 'user', 'is_active' => true]);
@@ -54,9 +56,9 @@ it('hides a gated resource from navigation when the user lacks its permission, a
     $user = User::factory()->create(['user_type' => 'user', 'is_active' => true]);
     $this->actingAs($user);
 
-    expect(\App\Filament\Admin\Resources\EmployeeMonitoringResource::shouldRegisterNavigation())->toBeFalse();
+    expect(EmployeeMonitoringResource::shouldRegisterNavigation())->toBeFalse();
 
     $user->givePermissionTo('view_employee_monitoring');
 
-    expect(\App\Filament\Admin\Resources\EmployeeMonitoringResource::shouldRegisterNavigation())->toBeTrue();
+    expect(EmployeeMonitoringResource::shouldRegisterNavigation())->toBeTrue();
 });

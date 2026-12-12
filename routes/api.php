@@ -1,5 +1,23 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActionPlanTaskController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BrandingController;
+use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\EmployeeNestedResourceController;
+use App\Http\Controllers\Api\V1\ExamApiController;
+use App\Http\Controllers\Api\V1\GenericPersonnelController;
+use App\Http\Controllers\Api\V1\InfrastructureApiController;
+use App\Http\Controllers\Api\V1\MonitoringEventController;
+use App\Http\Controllers\Api\V1\MonitoringEventPlanningController;
+use App\Http\Controllers\Api\V1\PersonnelLookupController;
+use App\Http\Controllers\Api\V1\ReservailWebhookController;
+use App\Http\Controllers\Api\V1\SecurityEventController;
+use App\Http\Controllers\Api\V1\SyncController;
+use App\Http\Controllers\Api\V1\TrainingApiController;
+use App\Http\Middleware\ApiModuleAccessMiddleware;
+use App\Http\Middleware\ApiRateLimitMiddleware;
+use App\Http\Middleware\ApiRequestLoggerMiddleware;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,21 +35,21 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     // Auth endpoints — throttled to prevent brute-force, and gated behind the
     // 'mobile_app_access' master switch (Module Settings page)
-    Route::post('/auth/login', [\App\Http\Controllers\Api\V1\AuthController::class, 'login'])
+    Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware(['throttle:10,1', 'mobile.app.enabled']);
-    Route::post('/auth/exchange-onboarding-token', [\App\Http\Controllers\Api\V1\AuthController::class, 'exchangeOnboardingToken'])
+    Route::post('/auth/exchange-onboarding-token', [AuthController::class, 'exchangeOnboardingToken'])
         ->middleware(['throttle:10,1', 'mobile.app.enabled']);
 
     // Public branding (installation name + admin logo) so the mobile app can show it
     // on the login screen before any token exists.
-    Route::get('/branding', [\App\Http\Controllers\Api\V1\BrandingController::class, 'show'])
+    Route::get('/branding', [BrandingController::class, 'show'])
         ->middleware(['throttle:30,1', 'mobile.app.enabled']);
-    Route::get('/branding/logo', [\App\Http\Controllers\Api\V1\BrandingController::class, 'logo'])
+    Route::get('/branding/logo', [BrandingController::class, 'logo'])
         ->middleware(['throttle:30,1', 'mobile.app.enabled']);
 
     // Reservail webhook receiver (authenticated via shared secret in ReservailWebhookMiddleware)
     Route::post('/reservail/webhook',
-        [\App\Http\Controllers\Api\V1\ReservailWebhookController::class, 'receive'])
+        [ReservailWebhookController::class, 'receive'])
         ->middleware('reservail.webhook')
         ->name('api.reservail.webhook');
 });
@@ -42,170 +60,170 @@ Route::prefix('v1')
         'auth:sanctum',
         'mobile.app.enabled',
         'device.binding',
-        \App\Http\Middleware\ApiRateLimitMiddleware::class,
-        \App\Http\Middleware\ApiRequestLoggerMiddleware::class,
+        ApiRateLimitMiddleware::class,
+        ApiRequestLoggerMiddleware::class,
     ])
     ->group(function () {
         // Auth endpoints
-        Route::post('/auth/logout', [\App\Http\Controllers\Api\V1\AuthController::class, 'logout']);
-        Route::post('/auth/logout-all', [\App\Http\Controllers\Api\V1\AuthController::class, 'logoutAll']);
-        Route::post('/auth/refresh', [\App\Http\Controllers\Api\V1\AuthController::class, 'refresh']);
-        Route::get('/auth/me', [\App\Http\Controllers\Api\V1\AuthController::class, 'me']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
+        Route::post('/auth/refresh', [AuthController::class, 'refresh']);
+        Route::get('/auth/me', [AuthController::class, 'me']);
 
         // User module list — Flutter module selector
-        Route::get('/user/modules', [\App\Http\Controllers\Api\V1\AuthController::class, 'modules']);
+        Route::get('/user/modules', [AuthController::class, 'modules']);
 
         // Infrastructure Module API (Flutter App) — no api_access feature required, just module subscription
         Route::prefix('infrastructure')
-            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':infrastructure_module'])
+            ->middleware([ApiModuleAccessMiddleware::class.':infrastructure_module'])
             ->group(function () {
-                Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncInitial']);
-                Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'syncDelta']);
+                Route::get('/sync/initial', [InfrastructureApiController::class, 'syncInitial']);
+                Route::get('/sync/delta', [InfrastructureApiController::class, 'syncDelta']);
 
-                Route::get('/lines', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'lines']);
+                Route::get('/lines', [InfrastructureApiController::class, 'lines']);
 
-                Route::get('/elements', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'elements']);
-                Route::get('/elements/{id}', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'elementDetail'])
+                Route::get('/elements', [InfrastructureApiController::class, 'elements']);
+                Route::get('/elements/{id}', [InfrastructureApiController::class, 'elementDetail'])
                     ->where('id', '[0-9]+');
 
-                Route::get('/inspections', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'inspections']);
-                Route::post('/inspections/{id}/execute', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'executeInspection'])
+                Route::get('/inspections', [InfrastructureApiController::class, 'inspections']);
+                Route::post('/inspections/{id}/execute', [InfrastructureApiController::class, 'executeInspection'])
                     ->where('id', '[0-9]+');
 
-                Route::get('/defects', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'defects']);
-                Route::post('/defects', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'createDefect']);
-                Route::patch('/defects/{id}', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'updateDefect'])
+                Route::get('/defects', [InfrastructureApiController::class, 'defects']);
+                Route::post('/defects', [InfrastructureApiController::class, 'createDefect']);
+                Route::patch('/defects/{id}', [InfrastructureApiController::class, 'updateDefect'])
                     ->where('id', '[0-9]+');
 
-                Route::get('/executions/{id}/checklist', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'executionChecklist'])
+                Route::get('/executions/{id}/checklist', [InfrastructureApiController::class, 'executionChecklist'])
                     ->where('id', '[0-9]+');
-                Route::post('/executions/{id}/checklist/results', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'saveChecklistResults'])
+                Route::post('/executions/{id}/checklist/results', [InfrastructureApiController::class, 'saveChecklistResults'])
                     ->where('id', '[0-9]+');
-                Route::post('/executions/{id}/complete', [\App\Http\Controllers\Api\V1\InfrastructureApiController::class, 'completeExecution'])
+                Route::post('/executions/{id}/complete', [InfrastructureApiController::class, 'completeExecution'])
                     ->where('id', '[0-9]+');
             });
 
         // Ausbildungsmanagement (Flutter App) — requires personal_management module
         // AND the training_management feature to be enabled.
         Route::prefix('training')
-            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management,training_management'])
+            ->middleware([ApiModuleAccessMiddleware::class.':personal_management,training_management'])
             ->group(function () {
-                Route::get('/context', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'trainingContext']);
+                Route::get('/context', [TrainingApiController::class, 'trainingContext']);
 
-                Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'syncInitial']);
-                Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'syncDelta']);
+                Route::get('/sync/initial', [TrainingApiController::class, 'syncInitial']);
+                Route::get('/sync/delta', [TrainingApiController::class, 'syncDelta']);
 
-                Route::post('/content-records', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'createContentLearningRecord']);
-                Route::post('/route-location-records', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'createRouteLocationLearningRecord']);
+                Route::post('/content-records', [TrainingApiController::class, 'createContentLearningRecord']);
+                Route::post('/route-location-records', [TrainingApiController::class, 'createRouteLocationLearningRecord']);
 
-                Route::post('/{type}-records/{id}/confirm', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'confirmLearningRecord'])
+                Route::post('/{type}-records/{id}/confirm', [TrainingApiController::class, 'confirmLearningRecord'])
                     ->where(['type' => 'content|route-location', 'id' => '[0-9]+']);
-                Route::post('/{type}-records/{id}/reject', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'rejectLearningRecord'])
+                Route::post('/{type}-records/{id}/reject', [TrainingApiController::class, 'rejectLearningRecord'])
                     ->where(['type' => 'content|route-location', 'id' => '[0-9]+']);
 
-                Route::get('/assignments/{id}/progress', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'assignmentProgress'])
+                Route::get('/assignments/{id}/progress', [TrainingApiController::class, 'assignmentProgress'])
                     ->where('id', '[0-9]+');
-                Route::get('/trainer/overview', [\App\Http\Controllers\Api\V1\TrainingApiController::class, 'traineeProgressOverview']);
+                Route::get('/trainer/overview', [TrainingApiController::class, 'traineeProgressOverview']);
             });
 
         // Prüfungsmanagement (Flutter App) — requires personal_management module
         // AND the exam_organization feature to be enabled.
         Route::prefix('exams')
-            ->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management,exam_organization'])
+            ->middleware([ApiModuleAccessMiddleware::class.':personal_management,exam_organization'])
             ->group(function () {
-                Route::get('/context', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'context']);
-                Route::get('/sessions', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'sessions']);
+                Route::get('/context', [ExamApiController::class, 'context']);
+                Route::get('/sessions', [ExamApiController::class, 'sessions']);
 
-                Route::post('/sessions/{id}/start', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'startSession'])
+                Route::post('/sessions/{id}/start', [ExamApiController::class, 'startSession'])
                     ->where('id', '[0-9]+');
-                Route::put('/sessions/{id}/assessment', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'saveAssessment'])
-                    ->where('id', '[0-9]+');
-
-                Route::post('/assessments/{id}/submit', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'submitAssessment'])
+                Route::put('/sessions/{id}/assessment', [ExamApiController::class, 'saveAssessment'])
                     ->where('id', '[0-9]+');
 
-                Route::post('/approvals/{id}/approve', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'approve'])
+                Route::post('/assessments/{id}/submit', [ExamApiController::class, 'submitAssessment'])
                     ->where('id', '[0-9]+');
-                Route::post('/approvals/{id}/reject', [\App\Http\Controllers\Api\V1\ExamApiController::class, 'reject'])
+
+                Route::post('/approvals/{id}/approve', [ExamApiController::class, 'approve'])
+                    ->where('id', '[0-9]+');
+                Route::post('/approvals/{id}/reject', [ExamApiController::class, 'reject'])
                     ->where('id', '[0-9]+');
             });
 
         // Sync endpoints (Flutter App) - Require personnel_module, NO api_access feature needed
-        Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
+        Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
             ->group(function () {
-                Route::get('/sync/initial', [\App\Http\Controllers\Api\V1\SyncController::class, 'initialSync']);
-                Route::get('/sync/full', [\App\Http\Controllers\Api\V1\SyncController::class, 'fullSync']);
-                Route::get('/sync/delta', [\App\Http\Controllers\Api\V1\SyncController::class, 'deltaSync']);
+                Route::get('/sync/initial', [SyncController::class, 'initialSync']);
+                Route::get('/sync/full', [SyncController::class, 'fullSync']);
+                Route::get('/sync/delta', [SyncController::class, 'deltaSync']);
             });
 
         // Security Events endpoints - Require personnel_module
-        Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
+        Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
             ->group(function () {
-                Route::get('/security-events', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'index']);
-                Route::get('/security-events/{securityEvent}', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'show']);
-                Route::post('/security-events', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'store']);
-                Route::put('/security-events/{securityEvent}', [\App\Http\Controllers\Api\V1\SecurityEventController::class, 'update']);
+                Route::get('/security-events', [SecurityEventController::class, 'index']);
+                Route::get('/security-events/{securityEvent}', [SecurityEventController::class, 'show']);
+                Route::post('/security-events', [SecurityEventController::class, 'store']);
+                Route::put('/security-events/{securityEvent}', [SecurityEventController::class, 'update']);
             });
 
         // Personnel Management API - Require personnel_module + api_access feature
         Route::prefix('personnel')
             ->group(function () {
                 // Employees endpoint - Full CRUD
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
                     ->group(function () {
                         // Employee CRUD by ID
-                        Route::get('/employees', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'index']);
-                        Route::post('/employees', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'store']);
-                        Route::get('/employees/{id}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'show'])
+                        Route::get('/employees', [EmployeeController::class, 'index']);
+                        Route::post('/employees', [EmployeeController::class, 'store']);
+                        Route::get('/employees/{id}', [EmployeeController::class, 'show'])
                             ->where('id', '[0-9]+');
-                        Route::put('/employees/{id}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'update'])
+                        Route::put('/employees/{id}', [EmployeeController::class, 'update'])
                             ->where('id', '[0-9]+');
-                        Route::delete('/employees/{id}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'destroy'])
+                        Route::delete('/employees/{id}', [EmployeeController::class, 'destroy'])
                             ->where('id', '[0-9]+');
 
                         // Employee CRUD by Email
-                        Route::get('/employees/by-email/{email}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'showByEmail'])
+                        Route::get('/employees/by-email/{email}', [EmployeeController::class, 'showByEmail'])
                             ->where('email', '.*');
-                        Route::put('/employees/by-email/{email}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'updateByEmail'])
+                        Route::put('/employees/by-email/{email}', [EmployeeController::class, 'updateByEmail'])
                             ->where('email', '.*');
-                        Route::delete('/employees/by-email/{email}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'destroyByEmail'])
+                        Route::delete('/employees/by-email/{email}', [EmployeeController::class, 'destroyByEmail'])
                             ->where('email', '.*');
 
                         // Employee CRUD by Personnel Number
-                        Route::get('/employees/by-personnel-number/{personnelNumber}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'showByPersonnelNumber']);
-                        Route::put('/employees/by-personnel-number/{personnelNumber}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'updateByPersonnelNumber']);
-                        Route::delete('/employees/by-personnel-number/{personnelNumber}', [\App\Http\Controllers\Api\V1\EmployeeController::class, 'destroyByPersonnelNumber']);
+                        Route::get('/employees/by-personnel-number/{personnelNumber}', [EmployeeController::class, 'showByPersonnelNumber']);
+                        Route::put('/employees/by-personnel-number/{personnelNumber}', [EmployeeController::class, 'updateByPersonnelNumber']);
+                        Route::delete('/employees/by-personnel-number/{personnelNumber}', [EmployeeController::class, 'destroyByPersonnelNumber']);
 
                         // Nested resources by ID (e.g., /employees/1/qualifications/5)
-                        Route::get('/employees/{employeeId}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'index'])
+                        Route::get('/employees/{employeeId}/{resourceType}', [EmployeeNestedResourceController::class, 'index'])
                             ->where('employeeId', '[0-9]+');
-                        Route::get('/employees/{employeeId}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'show'])
+                        Route::get('/employees/{employeeId}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'show'])
                             ->where('employeeId', '[0-9]+')->where('id', '[0-9]+');
-                        Route::post('/employees/{employeeId}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'store'])
+                        Route::post('/employees/{employeeId}/{resourceType}', [EmployeeNestedResourceController::class, 'store'])
                             ->where('employeeId', '[0-9]+');
-                        Route::put('/employees/{employeeId}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'update'])
+                        Route::put('/employees/{employeeId}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'update'])
                             ->where('employeeId', '[0-9]+')->where('id', '[0-9]+');
-                        Route::delete('/employees/{employeeId}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'destroy'])
+                        Route::delete('/employees/{employeeId}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'destroy'])
                             ->where('employeeId', '[0-9]+')->where('id', '[0-9]+');
 
                         // Nested resources by Email
-                        Route::get('/employees/by-email/{email}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'indexByEmail'])
+                        Route::get('/employees/by-email/{email}/{resourceType}', [EmployeeNestedResourceController::class, 'indexByEmail'])
                             ->where('email', '[^/]+');
-                        Route::get('/employees/by-email/{email}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'showByEmail'])
+                        Route::get('/employees/by-email/{email}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'showByEmail'])
                             ->where('email', '[^/]+');
-                        Route::post('/employees/by-email/{email}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'storeByEmail'])
+                        Route::post('/employees/by-email/{email}/{resourceType}', [EmployeeNestedResourceController::class, 'storeByEmail'])
                             ->where('email', '[^/]+');
-                        Route::put('/employees/by-email/{email}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'updateByEmail'])
+                        Route::put('/employees/by-email/{email}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'updateByEmail'])
                             ->where('email', '[^/]+');
-                        Route::delete('/employees/by-email/{email}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'destroyByEmail'])
+                        Route::delete('/employees/by-email/{email}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'destroyByEmail'])
                             ->where('email', '[^/]+');
 
                         // Nested resources by Personnel Number
-                        Route::get('/employees/by-personnel-number/{personnelNumber}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'indexByPersonnelNumber']);
-                        Route::get('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'showByPersonnelNumber']);
-                        Route::post('/employees/by-personnel-number/{personnelNumber}/{resourceType}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'storeByPersonnelNumber']);
-                        Route::put('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'updateByPersonnelNumber']);
-                        Route::delete('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [\App\Http\Controllers\Api\V1\EmployeeNestedResourceController::class, 'destroyByPersonnelNumber']);
+                        Route::get('/employees/by-personnel-number/{personnelNumber}/{resourceType}', [EmployeeNestedResourceController::class, 'indexByPersonnelNumber']);
+                        Route::get('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'showByPersonnelNumber']);
+                        Route::post('/employees/by-personnel-number/{personnelNumber}/{resourceType}', [EmployeeNestedResourceController::class, 'storeByPersonnelNumber']);
+                        Route::put('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'updateByPersonnelNumber']);
+                        Route::delete('/employees/by-personnel-number/{personnelNumber}/{resourceType}/{id}', [EmployeeNestedResourceController::class, 'destroyByPersonnelNumber']);
                     });
 
                 // Generic Personnel Resources (with individual table checks)
@@ -227,90 +245,90 @@ Route::prefix('v1')
                 ];
 
                 foreach ($personnelRoutes as $uri => $modelName) {
-                    Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
+                    Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
                         ->group(function () use ($uri, $modelName) {
-                            Route::get("/{$uri}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'index'])
+                            Route::get("/{$uri}", [GenericPersonnelController::class, 'index'])
                                 ->defaults('modelName', $modelName);
-                            Route::get("/{$uri}/{id}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'show'])
+                            Route::get("/{$uri}/{id}", [GenericPersonnelController::class, 'show'])
                                 ->defaults('modelName', $modelName);
-                            Route::post("/{$uri}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'store'])
+                            Route::post("/{$uri}", [GenericPersonnelController::class, 'store'])
                                 ->defaults('modelName', $modelName);
-                            Route::put("/{$uri}/{id}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'update'])
+                            Route::put("/{$uri}/{id}", [GenericPersonnelController::class, 'update'])
                                 ->defaults('modelName', $modelName);
-                            Route::delete("/{$uri}/{id}", [\App\Http\Controllers\Api\V1\GenericPersonnelController::class, 'destroy'])
+                            Route::delete("/{$uri}/{id}", [GenericPersonnelController::class, 'destroy'])
                                 ->defaults('modelName', $modelName);
                         });
                 }
 
                 // Monitoring event templates (for mobile app)
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
-                    ->get('/monitoring-event-templates', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'index']);
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
+                    ->get('/monitoring-event-templates', [MonitoringEventController::class, 'index']);
 
                 // Monitoring event start
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
-                    ->post('/monitoring-events/{id}/start', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'start']);
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
+                    ->post('/monitoring-events/{id}/start', [MonitoringEventController::class, 'start']);
 
                 // Monitoring event draft update
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
-                    ->patch('/monitoring-events/{id}/draft', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'updateDraft']);
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
+                    ->patch('/monitoring-events/{id}/draft', [MonitoringEventController::class, 'updateDraft']);
 
                 // Monitoring event completion
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
-                    ->post('/monitoring-events/{id}/complete', [\App\Http\Controllers\Api\V1\MonitoringEventController::class, 'complete']);
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
+                    ->post('/monitoring-events/{id}/complete', [MonitoringEventController::class, 'complete']);
 
                 // Monitoring event planning
-                Route::prefix('monitoring')->middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])->group(function () {
-                    Route::get('/plannable-employees', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getPlannableEmployees']);
-                    Route::get('/plannable-events', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getPlannableEvents']);
-                    Route::post('/plan-event', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'planEvent']);
-                    Route::get('/my-planned-events', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getMyPlannedEvents']);
-                    Route::get('/unplanned-events', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getUnplannedEvents']);
-                    Route::get('/suitable-executors/{id}', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'getSuitableExecutors']);
-                    Route::post('/schedule-event/{id}', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'scheduleEvent']);
-                    Route::post('/unschedule-event/{id}', [\App\Http\Controllers\Api\V1\MonitoringEventPlanningController::class, 'unscheduleEvent']);
+                Route::prefix('monitoring')->middleware([ApiModuleAccessMiddleware::class.':personal_management'])->group(function () {
+                    Route::get('/plannable-employees', [MonitoringEventPlanningController::class, 'getPlannableEmployees']);
+                    Route::get('/plannable-events', [MonitoringEventPlanningController::class, 'getPlannableEvents']);
+                    Route::post('/plan-event', [MonitoringEventPlanningController::class, 'planEvent']);
+                    Route::get('/my-planned-events', [MonitoringEventPlanningController::class, 'getMyPlannedEvents']);
+                    Route::get('/unplanned-events', [MonitoringEventPlanningController::class, 'getUnplannedEvents']);
+                    Route::get('/suitable-executors/{id}', [MonitoringEventPlanningController::class, 'getSuitableExecutors']);
+                    Route::post('/schedule-event/{id}', [MonitoringEventPlanningController::class, 'scheduleEvent']);
+                    Route::post('/unschedule-event/{id}', [MonitoringEventPlanningController::class, 'unscheduleEvent']);
                 });
 
                 // Action plan task progress update
-                Route::middleware([\App\Http\Middleware\ApiModuleAccessMiddleware::class.':personal_management'])
-                    ->post('/action-plan-tasks/{id}/update-progress', [\App\Http\Controllers\Api\V1\ActionPlanTaskController::class, 'updateProgress']);
+                Route::middleware([ApiModuleAccessMiddleware::class.':personal_management'])
+                    ->post('/action-plan-tasks/{id}/update-progress', [ActionPlanTaskController::class, 'updateProgress']);
 
                 // Lookup/Master Data endpoints - Full CRUD (system-wide data)
                 Route::prefix('lookup')->group(function () {
                     // Qualification Types
-                    Route::get('/qualification-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'qualificationTypes']);
-                    Route::post('/qualification-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeQualificationType']);
-                    Route::put('/qualification-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateQualificationType']);
-                    Route::delete('/qualification-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyQualificationType']);
+                    Route::get('/qualification-types', [PersonnelLookupController::class, 'qualificationTypes']);
+                    Route::post('/qualification-types', [PersonnelLookupController::class, 'storeQualificationType']);
+                    Route::put('/qualification-types/{id}', [PersonnelLookupController::class, 'updateQualificationType']);
+                    Route::delete('/qualification-types/{id}', [PersonnelLookupController::class, 'destroyQualificationType']);
 
                     // Medical Examination Types
-                    Route::get('/medical-examination-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'medicalExaminationTypes']);
-                    Route::post('/medical-examination-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeMedicalExaminationType']);
-                    Route::put('/medical-examination-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateMedicalExaminationType']);
-                    Route::delete('/medical-examination-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyMedicalExaminationType']);
+                    Route::get('/medical-examination-types', [PersonnelLookupController::class, 'medicalExaminationTypes']);
+                    Route::post('/medical-examination-types', [PersonnelLookupController::class, 'storeMedicalExaminationType']);
+                    Route::put('/medical-examination-types/{id}', [PersonnelLookupController::class, 'updateMedicalExaminationType']);
+                    Route::delete('/medical-examination-types/{id}', [PersonnelLookupController::class, 'destroyMedicalExaminationType']);
 
                     // Monitoring Event Types
-                    Route::get('/monitoring-event-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'monitoringEventTypes']);
-                    Route::post('/monitoring-event-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeMonitoringEventType']);
-                    Route::put('/monitoring-event-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateMonitoringEventType']);
-                    Route::delete('/monitoring-event-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyMonitoringEventType']);
+                    Route::get('/monitoring-event-types', [PersonnelLookupController::class, 'monitoringEventTypes']);
+                    Route::post('/monitoring-event-types', [PersonnelLookupController::class, 'storeMonitoringEventType']);
+                    Route::put('/monitoring-event-types/{id}', [PersonnelLookupController::class, 'updateMonitoringEventType']);
+                    Route::delete('/monitoring-event-types/{id}', [PersonnelLookupController::class, 'destroyMonitoringEventType']);
 
                     // Event Types (CSM ASLP)
-                    Route::get('/event-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'eventTypes']);
-                    Route::post('/event-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeEventType']);
-                    Route::put('/event-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateEventType']);
-                    Route::delete('/event-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyEventType']);
+                    Route::get('/event-types', [PersonnelLookupController::class, 'eventTypes']);
+                    Route::post('/event-types', [PersonnelLookupController::class, 'storeEventType']);
+                    Route::put('/event-types/{id}', [PersonnelLookupController::class, 'updateEventType']);
+                    Route::delete('/event-types/{id}', [PersonnelLookupController::class, 'destroyEventType']);
 
                     // Action Plan Task Types
-                    Route::get('/action-plan-task-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'actionPlanTaskTypes']);
-                    Route::post('/action-plan-task-types', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeActionPlanTaskType']);
-                    Route::put('/action-plan-task-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateActionPlanTaskType']);
-                    Route::delete('/action-plan-task-types/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyActionPlanTaskType']);
+                    Route::get('/action-plan-task-types', [PersonnelLookupController::class, 'actionPlanTaskTypes']);
+                    Route::post('/action-plan-task-types', [PersonnelLookupController::class, 'storeActionPlanTaskType']);
+                    Route::put('/action-plan-task-types/{id}', [PersonnelLookupController::class, 'updateActionPlanTaskType']);
+                    Route::delete('/action-plan-task-types/{id}', [PersonnelLookupController::class, 'destroyActionPlanTaskType']);
 
                     // Nationalities
-                    Route::get('/nationalities', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'nationalities']);
-                    Route::post('/nationalities', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'storeNationality']);
-                    Route::put('/nationalities/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'updateNationality']);
-                    Route::delete('/nationalities/{id}', [\App\Http\Controllers\Api\V1\PersonnelLookupController::class, 'destroyNationality']);
+                    Route::get('/nationalities', [PersonnelLookupController::class, 'nationalities']);
+                    Route::post('/nationalities', [PersonnelLookupController::class, 'storeNationality']);
+                    Route::put('/nationalities/{id}', [PersonnelLookupController::class, 'updateNationality']);
+                    Route::delete('/nationalities/{id}', [PersonnelLookupController::class, 'destroyNationality']);
                 });
             });
     });

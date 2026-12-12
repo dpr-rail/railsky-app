@@ -12,6 +12,7 @@ use App\Models\InfInspectionExecution;
 use App\Models\InfLine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class InfrastructureApiController extends Controller
@@ -985,14 +986,14 @@ class InfrastructureApiController extends Controller
     // Private helpers
     // ─────────────────────────────────────────────────────────────────────────
 
-    private function getLinesForUser($user): \Illuminate\Support\Collection
+    private function getLinesForUser($user): Collection
     {
         return InfLine::withoutTrashed()
             ->select(['id', 'code', 'name', 'description', 'length_km', 'updated_at'])
             ->get();
     }
 
-    private function getElementsForUser($user): \Illuminate\Support\Collection
+    private function getElementsForUser($user): Collection
     {
         return InfElement::with('elementType')
             ->withoutTrashed()
@@ -1020,7 +1021,7 @@ class InfrastructureApiController extends Controller
         ];
     }
 
-    private function getInspectionsForUser($user): \Illuminate\Support\Collection
+    private function getInspectionsForUser($user): Collection
     {
         return InfInspectionExecution::with(['element', 'inspectionEvent'])
             ->withoutTrashed()
@@ -1032,7 +1033,7 @@ class InfrastructureApiController extends Controller
             ->get();
     }
 
-    private function getDefectsForUser($user): \Illuminate\Support\Collection
+    private function getDefectsForUser($user): Collection
     {
         return InfDefect::with(['element', 'line'])
             ->withoutTrashed()

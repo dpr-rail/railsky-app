@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\InstalledModule;
 use App\Support\Restrictions;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -110,7 +111,7 @@ class ModuleAccessService
      */
     public function userCanAccessResourceGroup(string $requiredModule): bool
     {
-        $panel = \Filament\Facades\Filament::getPanel('admin');
+        $panel = Filament::getPanel('admin');
 
         foreach ([...$panel->getResources(), ...$panel->getPages()] as $class) {
             if (! method_exists($class, 'getRequiredModule') || ! method_exists($class, 'canViewAny')) {

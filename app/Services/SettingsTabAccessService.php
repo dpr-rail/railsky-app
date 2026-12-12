@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Settings;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 class SettingsTabAccessService
@@ -14,7 +15,7 @@ class SettingsTabAccessService
 
     public function getVisibleTabs(Authenticatable $user): array
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         if (! $tenant) {
             return [];
         }

@@ -3,6 +3,7 @@
 use App\Models\InfLevelCrossing;
 use App\Models\InfLevelCrossingTrafficCount;
 use App\Services\InfBuVneCalculationService;
+use Illuminate\Support\Facades\DB;
 
 // ─── Static lookup methods ─────────────────────────────────────────────────
 
@@ -104,7 +105,7 @@ it('traffic count recalculate computes k_daily correctly from vehicle counts', f
 });
 
 it('level crossing average k value is calculated from traffic counts', function () {
-    $lineId = \Illuminate\Support\Facades\DB::table('inf_lines')->insertGetId([
+    $lineId = DB::table('inf_lines')->insertGetId([
         'code' => 'K-TEST-'.rand(1000, 9999),
         'name' => 'K-Wert Teststrecke',
         'is_active' => true,

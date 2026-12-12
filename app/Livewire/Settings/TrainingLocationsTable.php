@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Filament\Admin\Resources\TrainingLocationResource;
+use App\Models\TrainingLocation;
 use Filament\Actions;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -21,10 +22,10 @@ class TrainingLocationsTable extends BaseSettingsTable
 
     public function table(Table $table): Table
     {
-        $modelClass = \App\Models\TrainingLocation::class;
+        $modelClass = TrainingLocation::class;
 
         return $table
-            ->query(\App\Models\TrainingLocation::query())
+            ->query(TrainingLocation::query())
             ->modelLabel('Trainingsort')
             ->pluralModelLabel('Trainingsorte')
             ->columns([

@@ -3,8 +3,25 @@
 use App\Http\Controllers\AdditionalCertificateController;
 use App\Http\Controllers\Admin\EmployeeHierarchyController;
 use App\Http\Controllers\AuthorityReportController;
+use App\Http\Controllers\ExamCertificateController;
+use App\Http\Controllers\InfBuVneOptimizationPdfController;
 use App\Http\Controllers\PhotoCropController;
 use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\SsoController;
+use App\Models\InfLevelCrossing;
+use App\Models\InfLine;
+use App\Models\InfTrainPath;
+use App\Models\InfTrainPathOrder;
+use App\Models\OperationalDivision;
+use App\Models\Settings;
+use App\Services\InfBildfahrplanPdfService;
+use App\Services\InfBuchfahrplanPdfService;
+use App\Services\InfBuVnePdfService;
+use App\Services\InfLineAccessService;
+use App\Services\OperationalDivisionAccessService;
+use App\Support\ModuleContexts;
+use App\Support\ModuleLanding;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // User impersonation (lab404/laravel-impersonate)
@@ -50,14 +67,14 @@ Route::middleware(['auth'])->group(function () {
 
 // Exam Certificate routes
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/exam-certificates/{certificate}/download', [\App\Http\Controllers\ExamCertificateController::class, 'downloadPdf'])
+    Route::get('/admin/exam-certificates/{certificate}/download', [ExamCertificateController::class, 'downloadPdf'])
         ->name('filament.admin.resources.exam-certificates.download');
 });
 
 // BÜV NE Streckenoptimierung PDF
 Route::middleware(['auth'])->get(
     '/admin/buvne-optimierung/pdf',
-    [\App\Http\Controllers\InfBuVneOptimizationPdfController::class, 'download']
+    [InfBuVneOptimizationPdfController::class, 'download']
 )->name('buvne.optimization.pdf');
 
 // Public legal notice (Impressum) — content is set by the installing admin via
@@ -65,8 +82,8 @@ Route::middleware(['auth'])->get(
 // (mobile app, trainee access) and German Impressumspflicht may apply.
 Route::get('/legal/imprint', function () {
     return view('legal.imprint', [
-        'imprintText' => \App\Models\Settings::current()->imprint_text,
-        'installationName' => \App\Models\Settings::current()->name,
+        'imprintText' => Settings::current()->imprint_text,
+        'installationName' => Settings::current()->name,
     ]);
 })->name('legal.imprint');
 
@@ -79,17 +96,17 @@ Route::get('/health', function () {
     ];
 
     try {
-        \DB::connection()->getPdo();
-    } catch (\Exception $e) {
+        DB::connection()->getPdo();
+    } catch (Exception $e) {
         $checks['database'] = 'fail';
     }
 
     try {
-        \Cache::put('health-check', true, 5);
-        if (! \Cache::has('health-check')) {
+        Cache::put('health-check', true, 5);
+        if (! Cache::has('health-check')) {
             $checks['redis'] = 'fail';
         }
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         $checks['redis'] = 'fail';
     }
 
@@ -110,21 +127,21 @@ Route::get('/health', function () {
 Route::middleware(['auth'])->group(function () {
     // Single train (direct link, e.g. from train-path detail view)
     Route::get('/admin/train-paths/{trainPath}/buchfahrplan.pdf', function (
-        \App\Models\InfTrainPath $trainPath,
-        \Illuminate\Http\Request $request,
+        InfTrainPath $trainPath,
+        Request $request,
     ) {
-        return app(\App\Services\InfBuchfahrplanPdfService::class)
+        return app(InfBuchfahrplanPdfService::class)
             ->generate($trainPath, $request->query('date'));
     })->name('timetable.buchfahrplan.pdf');
 
     // Order summary — kept for direct-route access
-    Route::get('/admin/train-path-orders/{order}/buchfahrplan.pdf', function (\App\Models\InfTrainPathOrder $order) {
-        return app(\App\Services\InfBuchfahrplanPdfService::class)->generateForOrder($order);
+    Route::get('/admin/train-path-orders/{order}/buchfahrplan.pdf', function (InfTrainPathOrder $order) {
+        return app(InfBuchfahrplanPdfService::class)->generateForOrder($order);
     })->name('timetable.buchfahrplan.order.pdf');
 
     // Combined Buchfahrplan — selected train IDs, optional date filter, optional overview page
     // Optional: ?bildfahrplan=1&line_id=X embeds the Bildfahrplan as the first page.
-    Route::get('/admin/train-paths/combined-buchfahrplan.pdf', function (\Illuminate\Http\Request $request) {
+    Route::get('/admin/train-paths/combined-buchfahrplan.pdf', function (Request $request) {
         $ids = array_filter(array_map('intval', explode(',', $request->query('trains', ''))));
         $date = $request->query('date');
         $overview = $request->boolean('overview');
@@ -132,23 +149,23 @@ Route::middleware(['auth'])->group(function () {
 
         $diagramData = null;
         if ($request->boolean('bildfahrplan') && $request->query('line_id') && $date) {
-            $line = \App\Models\InfLine::find((int) $request->query('line_id'));
+            $line = InfLine::find((int) $request->query('line_id'));
             if ($line) {
-                $svc = app(\App\Services\InfBildfahrplanPdfService::class);
+                $svc = app(InfBildfahrplanPdfService::class);
                 $diagramData = array_merge($svc->getDiagramData($line, $date), ['date' => $date]);
             }
         }
 
-        return app(\App\Services\InfBuchfahrplanPdfService::class)->generateCombined($ids, $date, $overview, $diagramData, $fdlTable);
+        return app(InfBuchfahrplanPdfService::class)->generateCombined($ids, $date, $overview, $diagramData, $fdlTable);
     })->name('timetable.buchfahrplan.trains.pdf');
 
     // Bildfahrplan (graphic timetable / space-time diagram) PDF for a line and date
     Route::get('/admin/bildfahrplan/{lineId}/{date}.pdf', function (
         int $lineId,
         string $date,
-        \App\Services\InfBildfahrplanPdfService $service,
+        InfBildfahrplanPdfService $service,
     ) {
-        $line = \App\Models\InfLine::findOrFail($lineId);
+        $line = InfLine::findOrFail($lineId);
 
         return $service->generatePdf($line, $date);
     })->middleware([])->name('timetable.bildfahrplan.pdf');
@@ -157,10 +174,10 @@ Route::middleware(['auth'])->group(function () {
 // BÜV NE: Verzeichnis PDF + BÜ-Pass PDF
 Route::middleware(['auth'])->group(function () {
     Route::get('/admin/buvne/verzeichnis.pdf', function () {
-        $service = app(\App\Services\InfLineAccessService::class);
+        $service = app(InfLineAccessService::class);
         $activeLine = $service->getActiveLine();
 
-        $query = \App\Models\InfLevelCrossing::with(['line', 'element', 'sightMeasurements', 'sightResults', 'signs'])
+        $query = InfLevelCrossing::with(['line', 'element', 'sightMeasurements', 'sightResults', 'signs'])
             ->where('is_active', true);
 
         if ($activeLine) {
@@ -171,50 +188,50 @@ Route::middleware(['auth'])->group(function () {
 
         $crossings = $query->orderBy('km_position')->get();
 
-        return app(\App\Services\InfBuVnePdfService::class)->exportVerzeichnis($crossings);
+        return app(InfBuVnePdfService::class)->exportVerzeichnis($crossings);
     })->name('buvne.verzeichnis.pdf');
 
-    Route::get('/admin/buvne/{crossing}/pass.pdf', function (\App\Models\InfLevelCrossing $crossing) {
-        return app(\App\Services\InfBuVnePdfService::class)->exportPass($crossing);
+    Route::get('/admin/buvne/{crossing}/pass.pdf', function (InfLevelCrossing $crossing) {
+        return app(InfBuVnePdfService::class)->exportPass($crossing);
     })->name('buvne.pass.pdf');
 
-    Route::get('/admin/buvne/{crossing}/ermittlungsblatt.pdf', function (\App\Models\InfLevelCrossing $crossing) {
-        return app(\App\Services\InfBuVnePdfService::class)->exportErmittlungsblatt($crossing);
+    Route::get('/admin/buvne/{crossing}/ermittlungsblatt.pdf', function (InfLevelCrossing $crossing) {
+        return app(InfBuVnePdfService::class)->exportErmittlungsblatt($crossing);
     })->name('buvne.ermittlungsblatt.pdf');
 });
 
 // Topbar badge: select active infrastructure line
-Route::get('/admin/select-active-line/{line}', function (\App\Models\InfLine $line) {
-    app(\App\Services\InfLineAccessService::class)->setActiveLine($line);
+Route::get('/admin/select-active-line/{line}', function (InfLine $line) {
+    app(InfLineAccessService::class)->setActiveLine($line);
 
     return back();
 })->middleware(['web', 'auth'])->name('admin.select-active-line');
 
 // Topbar badge: select active operational division
-Route::get('/admin/select-active-division/{division}', function (\App\Models\OperationalDivision $division) {
-    app(\App\Services\OperationalDivisionAccessService::class)->setActiveDivision($division);
+Route::get('/admin/select-active-division/{division}', function (OperationalDivision $division) {
+    app(OperationalDivisionAccessService::class)->setActiveDivision($division);
 
     return back();
 })->middleware(['web', 'auth'])->name('admin.select-active-division');
 
 // Topbar badge: lift the division scope, showing all accessible divisions
 Route::get('/admin/select-all-divisions', function () {
-    app(\App\Services\OperationalDivisionAccessService::class)->selectAllDivisions();
+    app(OperationalDivisionAccessService::class)->selectAllDivisions();
 
     return back();
 })->middleware(['web', 'auth'])->name('admin.select-all-divisions');
 
 // Module context switcher (stores 'personnel', 'infrastructure' or 'reports' in session)
-Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request) {
+Route::post('/admin/switch-module', function (Request $request) {
     $module = $request->input('module');
-    if (in_array($module, ['personnel', 'infrastructure', 'reports', ...\App\Support\ModuleContexts::keys()], true)) {
+    if (in_array($module, ['personnel', 'infrastructure', 'reports', ...ModuleContexts::keys()], true)) {
         $previous = current_module_context();
         session(['module_context' => $module]);
 
         // Switching to another module lands on its last viewed page or its dashboard;
         // clicking the already active module keeps the current page.
         if ($module !== $previous) {
-            $target = \App\Support\ModuleLanding::urlFor($request, $module);
+            $target = ModuleLanding::urlFor($request, $module);
             if ($target !== null) {
                 return redirect($target);
             }
@@ -225,7 +242,7 @@ Route::post('/admin/switch-module', function (\Illuminate\Http\Request $request)
 })->middleware(['web', 'auth'])->name('admin.switch-module');
 
 // Dismiss the "update available" topbar badge for this version (session-based)
-Route::post('/admin/dismiss-update-notice', function (\Illuminate\Http\Request $request) {
+Route::post('/admin/dismiss-update-notice', function (Request $request) {
     session(['dismissed_update_version' => $request->input('version')]);
 
     return redirect()->intended($request->input('redirect', '/'));
@@ -240,6 +257,6 @@ Route::middleware(['web', 'auth', 'throttle:30,1'])->prefix('report-builder')->g
 });
 
 Route::middleware(['web', 'throttle:20,1'])->prefix('auth/sso')->group(function () {
-    Route::get('/redirect', [\App\Http\Controllers\SsoController::class, 'redirect'])->name('sso.redirect');
-    Route::get('/callback', [\App\Http\Controllers\SsoController::class, 'callback'])->name('sso.callback');
+    Route::get('/redirect', [SsoController::class, 'redirect'])->name('sso.redirect');
+    Route::get('/callback', [SsoController::class, 'callback'])->name('sso.callback');
 });

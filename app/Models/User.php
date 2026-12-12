@@ -11,6 +11,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Lab404\Impersonate\Models\Impersonate;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
@@ -183,7 +184,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             return null;
         }
 
-        return \Illuminate\Support\Facades\Storage::url($this->signature_path);
+        return Storage::url($this->signature_path);
     }
 
     /**
@@ -192,6 +193,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function hasSignature(): bool
     {
         return ! empty($this->signature_path) &&
-               \Illuminate\Support\Facades\Storage::exists($this->signature_path);
+               Storage::exists($this->signature_path);
     }
 }

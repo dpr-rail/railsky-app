@@ -18,7 +18,7 @@ class NoRegenerateSessionGuard extends SessionGuard
     /**
      * Log a user into the application.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
+     * @param  Authenticatable  $user
      * @param  bool  $remember
      * @return void
      */

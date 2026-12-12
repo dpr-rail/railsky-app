@@ -290,7 +290,7 @@ class AuthorityReportFieldMapping extends Component implements HasForms
         if ($this->templatePath) {
             $fullPath = storage_path('app/private/'.$this->templatePath);
             if (file_exists($fullPath)) {
-                $extractor = app(\App\Services\PdfFormFieldExtractorService::class);
+                $extractor = app(PdfFormFieldExtractorService::class);
                 $fieldNamesByPage = $extractor->extractFieldNamesByPage($fullPath);
 
                 // Remove duplicate field names on each page (radiobuttons can have same name)

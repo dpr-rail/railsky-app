@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\Settings;
 use App\Services\SettingsCompletionService;
 use App\Services\SettingsTabAccessService;
 use Filament\Pages\Page;
@@ -52,7 +53,7 @@ class SettingsPage extends Page
 
     public function getTabStatuses(): array
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
         if (! $tenant) {
             return [];
         }

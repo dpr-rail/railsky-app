@@ -3,8 +3,17 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Filament\Concerns\HasModuleAccess;
+use App\Models\ExamAssessment;
+use App\Models\ExamCertificate;
+use App\Models\ExamRegistration;
+use App\Models\ExamSession;
+use App\Models\Settings;
+use App\Services\ExamAssessmentService;
 use BackedEnum;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class ExamOrganizationManagerDashboard extends Page
 {
@@ -48,7 +57,7 @@ class ExamOrganizationManagerDashboard extends Page
 
     public static function canAccess(array $parameters = []): bool
     {
-        $tenant = \App\Models\Settings::current();
+        $tenant = Settings::current();
 
         if (! $tenant) {
             return false;
@@ -56,7 +65,7 @@ class ExamOrganizationManagerDashboard extends Page
 
         // Check user roles/permissions
         try {
-            $user = \Illuminate\Support\Facades\Auth::user();
+            $user = Auth::user();
             if (! $user) {
                 return false;
             }
@@ -77,7 +86,7 @@ class ExamOrganizationManagerDashboard extends Page
             }
 
             return false;
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist|\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+        } catch (PermissionDoesNotExist|RoleDoesNotExist $e) {
             return false;
         }
     }
@@ -87,19 +96,19 @@ class ExamOrganizationManagerDashboard extends Page
      */
     protected function getViewData(): array
     {
-        $examAssessmentService = app(\App\Services\ExamAssessmentService::class);
+        $examAssessmentService = app(ExamAssessmentService::class);
 
         return [
-            'pendingRegistrations' => \App\Models\ExamRegistration::submitted()->with(['employee', 'examType', 'examTypeSequence'])->get(),
-            'upcomingSessions' => \App\Models\ExamSession::upcoming()->with(['examRegistration.employee', 'examiners'])->get(),
+            'pendingRegistrations' => ExamRegistration::submitted()->with(['employee', 'examType', 'examTypeSequence'])->get(),
+            'upcomingSessions' => ExamSession::upcoming()->with(['examRegistration.employee', 'examiners'])->get(),
             'pendingAssessments' => $examAssessmentService->getAssessmentsAwaitingApproval(),
-            'draftCertificates' => \App\Models\ExamCertificate::draft()->with(['employee', 'examType'])->get(),
-            'recentCertificates' => \App\Models\ExamCertificate::issued()->orderBy('issue_date', 'desc')->limit(10)->with(['employee', 'examType'])->get(),
+            'draftCertificates' => ExamCertificate::draft()->with(['employee', 'examType'])->get(),
+            'recentCertificates' => ExamCertificate::issued()->orderBy('issue_date', 'desc')->limit(10)->with(['employee', 'examType'])->get(),
             'statistics' => [
-                'pending_registrations' => \App\Models\ExamRegistration::submitted()->count(),
-                'upcoming_sessions' => \App\Models\ExamSession::upcoming()->count(),
-                'pending_assessments' => \App\Models\ExamAssessment::pending()->count(),
-                'draft_certificates' => \App\Models\ExamCertificate::draft()->count(),
+                'pending_registrations' => ExamRegistration::submitted()->count(),
+                'upcoming_sessions' => ExamSession::upcoming()->count(),
+                'pending_assessments' => ExamAssessment::pending()->count(),
+                'draft_certificates' => ExamCertificate::draft()->count(),
             ],
         ];
     }

@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\MonitoringEventType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\MonitoringEventType>
+ * @extends Factory<MonitoringEventType>
  */
 class MonitoringEventTypeFactory extends Factory
 {

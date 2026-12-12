@@ -10,6 +10,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -34,7 +35,7 @@ class LogEntriesRelationManager extends RelationManager
                 ->live(),
 
             // Teil 1: Abnahme
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.log_acceptance'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.log_acceptance'))
                 ->visible(fn ($get) => $get('entry_type') === InfLevelCrossingLogEntry::TYPE_ACCEPTANCE)
                 ->columns(2)
                 ->schema([
@@ -48,7 +49,7 @@ class LogEntriesRelationManager extends RelationManager
                 ]),
 
             // Teil 2: Störung / Wartung
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.log_event'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.log_event'))
                 ->visible(fn ($get) => in_array($get('entry_type'), [
                     InfLevelCrossingLogEntry::TYPE_INCIDENT,
                     InfLevelCrossingLogEntry::TYPE_MAINTENANCE,
@@ -81,7 +82,7 @@ class LogEntriesRelationManager extends RelationManager
                 ]),
 
             // Teil 3: Zählwerk-Bedienung
-            \Filament\Schemas\Components\Section::make(__('railsky.infrastructure.level_crossing.sections.log_counter_op'))
+            Section::make(__('railsky.infrastructure.level_crossing.sections.log_counter_op'))
                 ->visible(fn ($get) => $get('entry_type') === InfLevelCrossingLogEntry::TYPE_COUNTER_OP)
                 ->columns(2)
                 ->schema([

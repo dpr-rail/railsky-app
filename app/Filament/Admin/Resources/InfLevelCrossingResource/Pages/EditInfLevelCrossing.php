@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\InfLevelCrossingResource\Pages;
 
 use App\Filament\Admin\Resources\InfLevelCrossingResource;
+use App\Models\InfLevelCrossing;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -24,8 +25,8 @@ class EditInfLevelCrossing extends EditRecord
                 ->icon('heroicon-o-calculator')
                 ->color('success')
                 ->visible(fn ($record) => $record && in_array($record->technical_security, [
-                    \App\Models\InfLevelCrossing::SECURITY_NTG,
-                    \App\Models\InfLevelCrossing::SECURITY_SONSTIGE,
+                    InfLevelCrossing::SECURITY_NTG,
+                    InfLevelCrossing::SECURITY_SONSTIGE,
                 ]))
                 ->url(fn ($record) => route('buvne.ermittlungsblatt.pdf', $record))
                 ->openUrlInNewTab(),

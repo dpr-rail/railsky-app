@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ModuleAccessService;
 use Database\Seeders\InstalledModuleSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Permission\Models\Role;
 
 /**
  * Verifies that HasModuleAccess's canViewAny/canCreate/canEdit/canDelete
@@ -43,7 +44,7 @@ it('blocks a user without the matching module permission from a gated resource',
 it('lets a role scoped to a single resource through, but not other resources', function () {
     (new RolesAndPermissionsSeeder)->run();
 
-    $scopedRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'inf_line_only', 'guard_name' => 'web']);
+    $scopedRole = Role::firstOrCreate(['name' => 'inf_line_only', 'guard_name' => 'web']);
     $scopedRole->syncPermissions([
         'view_inf_line',
         'create_inf_line',
@@ -62,7 +63,7 @@ it('lets a role scoped to a single resource through, but not other resources', f
 it('grants only the exact permission given, not sibling CRUD actions on the same resource', function () {
     (new RolesAndPermissionsSeeder)->run();
 
-    $viewOnlyRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'employee_viewer', 'guard_name' => 'web']);
+    $viewOnlyRole = Role::firstOrCreate(['name' => 'employee_viewer', 'guard_name' => 'web']);
     $viewOnlyRole->syncPermissions(['view_employee']);
 
     $user = User::factory()->create(['user_type' => 'admin', 'is_active' => true]);

@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\InfLineResource\Pages;
 use App\Filament\Admin\Resources\InfLineResource\RelationManagers;
 use App\Filament\Concerns\HasModuleAccess;
 use App\Models\InfLine;
+use App\Models\Settings;
 use App\Services\ReservailSyncService;
 use BackedEnum;
 use Filament\Actions;
@@ -235,7 +236,7 @@ class InfLineResource extends Resource
                     ->color('warning')
                     ->action(function (InfLine $record) {
                         try {
-                            $tenant = \App\Models\Settings::current();
+                            $tenant = Settings::current();
                             $service = app(ReservailSyncService::class);
                             $service->syncLine($record, $tenant);
                             $record->refresh();
