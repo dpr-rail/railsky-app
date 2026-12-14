@@ -9,7 +9,7 @@
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.10",
-        "autoprefixer": "^10.4.21",
+        "autoprefixer": "^10.7.1",
         "axios": "^1.22.0",
         "baseline-browser-mapping": "^2.11.36",
         "concurrently": "^9.2.5",
