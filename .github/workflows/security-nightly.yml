@@ -78,7 +78,7 @@ jobs:
       - name: Open pull request with the fix
         id: pr
         if: steps.fix.outputs.fixed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: security/nightly-composer-fix
           base: opensource-single-tenant
