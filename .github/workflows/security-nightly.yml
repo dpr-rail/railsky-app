@@ -97,7 +97,7 @@ jobs:
       # Ticket nur, wenn der Scan eine Lücke fand und kein Fix-PR entstanden ist.
       - name: Create GitHub Issue on unfixed vulnerabilities
         if: steps.audit.outcome == 'failure' && steps.pr.outputs.pull-request-number == ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const title = 'Schwachstellen in Dependencies (Nightly Scan)';
